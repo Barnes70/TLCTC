@@ -15,6 +15,11 @@
 //              and every external script/stylesheet has a self-hosted equivalent in
 //              scripts/lib/tool-vendor-map.js (the site build must end up CDN-free)
 //   4. readme  tools/README.md lists the tool
+//   5. syntax  every inline script parses: text/babel as JSX (the browser compiles it with
+//              Babel standalone, so one stray quote blanks the whole tool), classic and
+//              module scripts as JavaScript, ld+json and importmap blocks as JSON. Added
+//              2026-11-27 after an apostrophe in a starter description broke control-matrix.html;
+//              only the browser render check caught it.
 //
 // Usage: node scripts/validate-tools.js [--verbose]
 // Exit 1 on any problem.
@@ -22,6 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { toSite, unmappedAssets } = require('./lib/tool-vendor-map');
+const babel = require('@babel/parser');
 
 const ROOT = path.resolve(__dirname, '..');
 const TOOLS = path.join(ROOT, 'tools');
@@ -70,9 +76,46 @@ const unescape = (s) => s.replace(/\\(['"`\\])/g, '$1').replace(/\\n/g, '\n');
 const problems = [];
 const report = (file, check, msg) => problems.push({ file, check, msg });
 
+// 5: inline <script> blocks. Returns the number of blocks parsed; reports with the HTML line number.
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const JSON_TYPES = /^(application\/(ld\+)?json|importmap)$/i;
+const SKIP_TYPES = /^text\/(template|x-template|plain|markdown|tailwindcss)$/i;
+function checkScripts(f, raw) {
+  let parsed = 0;
+  for (const m of raw.matchAll(SCRIPT)) {
+    const attrs = m[1];
+    if (/\bsrc\s*=/.test(attrs)) continue;
+    const body = m[2];
+    if (!body.trim()) continue;
+    const type = ((/\btype\s*=\s*["']([^"']+)["']/i.exec(attrs) || [])[1] || 'text/javascript').trim();
+    const startLine = raw.slice(0, m.index + m[0].indexOf('>') + 1).split('\n').length; // line of the opening tag's end
+    if (SKIP_TYPES.test(type)) continue;
+    parsed++;
+    if (JSON_TYPES.test(type)) {
+      try { JSON.parse(body); } catch (e) { report(f, 'syntax', `<script type="${type}"> at line ${startLine}: invalid JSON — ${e.message}`); }
+      continue;
+    }
+    const isBabel = /^text\/babel$/i.test(type);
+    const isModule = /^module$/i.test(type);
+    if (!isBabel && !isModule && !/^(text|application)\/(javascript|ecmascript)$/i.test(type)) {
+      report(f, 'syntax', `<script type="${type}"> at line ${startLine}: unknown script type (add it to validate-tools.js)`);
+      continue;
+    }
+    try {
+      babel.parse(body, { sourceType: isModule ? 'module' : 'script', allowReturnOutsideFunction: false,
+        plugins: isBabel ? ['jsx'] : [], errorRecovery: false });
+    } catch (e) {
+      const line = e.loc ? startLine + e.loc.line - 1 : startLine;
+      report(f, 'syntax', `line ${line}: ${isBabel ? 'JSX' : 'script'} does not parse — ${e.message.replace(/\s*\(\d+:\d+\)$/, '')}`);
+    }
+  }
+  return parsed;
+}
+
 const readme = fs.readFileSync(path.join(TOOLS, 'README.md'), 'utf8');
 const files = fs.readdirSync(TOOLS).filter((f) => f.endsWith('.html')).sort();
 let canonChecked = 0;
+let scriptsParsed = 0;
 
 for (const f of files) {
   const raw = fs.readFileSync(path.join(TOOLS, f), 'utf8');
@@ -104,6 +147,9 @@ for (const f of files) {
 
   // 4: README
   if (!readme.includes(`(${f})`)) report(f, 'readme', 'not listed in tools/README.md');
+
+  // 5: syntax of inline scripts
+  scriptsParsed += checkScripts(f, raw);
 }
 
 if (problems.length) {
@@ -111,5 +157,5 @@ if (problems.length) {
   for (const p of problems) console.error(`  ✗ [${p.check}] ${p.file} — ${p.msg}`);
   process.exit(1);
 }
-console.log(`validate-tools: ${files.length} tools OK — ${canonChecked} embedded canon strings verbatim ${DICT_FILE}, assets mapped, README complete`);
+console.log(`validate-tools: ${files.length} tools OK — ${canonChecked} embedded canon strings verbatim ${DICT_FILE}, assets mapped, README complete, ${scriptsParsed} inline scripts parse`);
 if (VERBOSE) for (const f of files) console.log(`  ${f}`);

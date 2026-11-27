@@ -69,16 +69,18 @@ function validate(m, { draft = false } = {}) {
       else if (!Array.isArray(s.feeds) || !s.feeds.length || s.feeds.some((c) => !CLUSTERS.includes(c))) errors.push(`${where}: feeds must be a non-empty array of cluster ids`);
     }
     if (s.enabler !== undefined && Array.isArray(s.clusters)) errors.push(`${where}: an enabler acts on no cluster step (clusters "all", feeds for the rows it serves)`);
+    // rows = the cluster rows (system layer) or the DRE rows (data layer) a Safeguard names explicitly
+    const rows = Array.isArray(s.clusters) ? s.clusters : Array.isArray(s.dre) ? s.dre : null;
     if (s.scope !== undefined) {
       if (s.scope !== 'umbrella') errors.push(`${where}: scope must be "umbrella" or absent (local)`);
-      if (!Array.isArray(s.clusters)) errors.push(`${where}: scope only on a Safeguard placed on cluster rows`);
+      if (!rows) errors.push(`${where}: scope only on a Safeguard placed on named rows (a cluster or DRE array)`);
       if (s.per_row === undefined) errors.push(`${where}: an umbrella Safeguard on rows needs per_row`);
     }
     if (s.per_row !== undefined) {
-      if (!Array.isArray(s.clusters) || typeof s.per_row !== 'object' || s.per_row === null) errors.push(`${where}: per_row only with a cluster array`);
+      if (!rows || typeof s.per_row !== 'object' || s.per_row === null) errors.push(`${where}: per_row only with a cluster or DRE array`);
       else {
         const keys = Object.keys(s.per_row);
-        if (keys.length !== s.clusters.length || s.clusters.some((c) => !keys.includes(c))) errors.push(`${where}: per_row keys must equal clusters`);
+        if (keys.length !== rows.length || rows.some((c) => !keys.includes(c))) errors.push(`${where}: per_row keys must equal its rows`);
         for (const [c, v] of Object.entries(s.per_row)) if (typeof v !== 'string' || !v.trim() || v.length > PER_ROW_MAX) errors.push(`${where}: per_row ${c} must be text of 1–${PER_ROW_MAX} characters`);
       }
     }
@@ -178,8 +180,8 @@ function buildDreStarter(m) {
     if (s.dre === undefined || s.dre === null) continue;
     if (s.enabler !== undefined) { enablers.push(enablerOf(s)); continue; }
     for (const r of s.dre === 'all' ? DRE : s.dre) cells[`${r}-${s.function}`].push({
-      id: `cis-${s.id}-${r}`, name: nameOf(s), description: descOf(s), kind: s.kind, maturity: 0, owner: '',
-      scope: s.dre === 'all' ? 'umbrella' : 'local', linkMore: LINK,
+      id: `cis-${s.id}-${r}`, name: rowNameOf(s, r), description: descOf(s), kind: s.kind, maturity: 0, owner: '',
+      scope: s.dre === 'all' || s.scope === 'umbrella' ? 'umbrella' : 'local', linkMore: LINK,
     });
   }
   return { version: '1.0.0', tool: 'TLCTC DRE Matrix', exportDate: `${m.meta.mapping_date}T00:00:00.000Z`,

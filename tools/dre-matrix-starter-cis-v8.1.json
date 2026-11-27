@@ -20,8 +20,8 @@
     "C-ID": [
       {
         "id": "cis-3.2-C",
-        "name": "CIS 3.2 — Data inventory",
-        "description": "CIS Control 3, IG1, Data. TLCTC: The data at stake in any Data Risk Event; enabler for every DRE row.",
+        "name": "CIS 3.2 — Data inventory (C): Entitled readers and sensitivity: who may see the record",
+        "description": "CIS Control 3, IG1, Data. TLCTC: Data inventory bound to threat identification: each entry carries what a record’s standing is checked against (DRE stopping rule: referent, declared scope, claimed origin, entitled agents), so the inventory is an IDENTIFY control per DRE row (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -30,8 +30,8 @@
       },
       {
         "id": "cis-3.7-C",
-        "name": "CIS 3.7 — Data classification scheme",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Sensitivity labels steer the controls of every DRE row; enabler.",
+        "name": "CIS 3.7 — Data classification scheme (C): Confidentiality class: who may read",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Classification scheme with one dimension per DRE row, so a label states the requirement each row is measured against (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -40,8 +40,8 @@
       },
       {
         "id": "cis-3.8-C",
-        "name": "CIS 3.8 — Data flow documentation",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Shows where data travels, providers included; enabler for every DRE row.",
+        "name": "CIS 3.8 — Data flow documentation (C): Where the data leaves for other parties, providers included",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Data flows documented per DRE row: disclosure paths (C), writers (Ii), provenance points (If), copies and deletion points (Av); a flow says nothing about data present but unusable (Ac) (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -169,8 +169,8 @@
     "Ii-ID": [
       {
         "id": "cis-3.2-Ii",
-        "name": "CIS 3.2 — Data inventory",
-        "description": "CIS Control 3, IG1, Data. TLCTC: The data at stake in any Data Risk Event; enabler for every DRE row.",
+        "name": "CIS 3.2 — Data inventory (Ii): Referent and declared scope: what the record must match and cover to be correct and complete",
+        "description": "CIS Control 3, IG1, Data. TLCTC: Data inventory bound to threat identification: each entry carries what a record’s standing is checked against (DRE stopping rule: referent, declared scope, claimed origin, entitled agents), so the inventory is an IDENTIFY control per DRE row (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -179,8 +179,8 @@
       },
       {
         "id": "cis-3.7-Ii",
-        "name": "CIS 3.7 — Data classification scheme",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Sensitivity labels steer the controls of every DRE row; enabler.",
+        "name": "CIS 3.7 — Data classification scheme (Ii): Correctness class: tolerance for wrong or incomplete content",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Classification scheme with one dimension per DRE row, so a label states the requirement each row is measured against (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -189,8 +189,8 @@
       },
       {
         "id": "cis-3.8-Ii",
-        "name": "CIS 3.8 — Data flow documentation",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Shows where data travels, providers included; enabler for every DRE row.",
+        "name": "CIS 3.8 — Data flow documentation (Ii): Which systems and processes write or transform it",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Data flows documented per DRE row: disclosure paths (C), writers (Ii), provenance points (If), copies and deletion points (Av); a flow says nothing about data present but unusable (Ac) (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -259,8 +259,8 @@
     "If-ID": [
       {
         "id": "cis-3.2-If",
-        "name": "CIS 3.2 — Data inventory",
-        "description": "CIS Control 3, IG1, Data. TLCTC: The data at stake in any Data Risk Event; enabler for every DRE row.",
+        "name": "CIS 3.2 — Data inventory (If): Claimed origin: the author, issuer or authority the record states, and how it is attested",
+        "description": "CIS Control 3, IG1, Data. TLCTC: Data inventory bound to threat identification: each entry carries what a record’s standing is checked against (DRE stopping rule: referent, declared scope, claimed origin, entitled agents), so the inventory is an IDENTIFY control per DRE row (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -269,8 +269,8 @@
       },
       {
         "id": "cis-3.7-If",
-        "name": "CIS 3.7 — Data classification scheme",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Sensitivity labels steer the controls of every DRE row; enabler.",
+        "name": "CIS 3.7 — Data classification scheme (If): Provenance class: whether the origin must be verifiable",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Classification scheme with one dimension per DRE row, so a label states the requirement each row is measured against (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -279,8 +279,8 @@
       },
       {
         "id": "cis-3.8-If",
-        "name": "CIS 3.8 — Data flow documentation",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Shows where data travels, providers included; enabler for every DRE row.",
+        "name": "CIS 3.8 — Data flow documentation (If): Where its origin is stamped or signed, and where that can be lost",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Data flows documented per DRE row: disclosure paths (C), writers (Ii), provenance points (If), copies and deletion points (Av); a flow says nothing about data present but unusable (Ac) (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -317,8 +317,8 @@
     "Av-ID": [
       {
         "id": "cis-3.2-Av",
-        "name": "CIS 3.2 — Data inventory",
-        "description": "CIS Control 3, IG1, Data. TLCTC: The data at stake in any Data Risk Event; enabler for every DRE row.",
+        "name": "CIS 3.2 — Data inventory (Av): Locations and copies: where the record exists and where it is reached from",
+        "description": "CIS Control 3, IG1, Data. TLCTC: Data inventory bound to threat identification: each entry carries what a record’s standing is checked against (DRE stopping rule: referent, declared scope, claimed origin, entitled agents), so the inventory is an IDENTIFY control per DRE row (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -327,8 +327,8 @@
       },
       {
         "id": "cis-3.7-Av",
-        "name": "CIS 3.7 — Data classification scheme",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Sensitivity labels steer the controls of every DRE row; enabler.",
+        "name": "CIS 3.7 — Data classification scheme (Av): Loss tolerance: recovery point for data that is gone",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Classification scheme with one dimension per DRE row, so a label states the requirement each row is measured against (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -337,8 +337,8 @@
       },
       {
         "id": "cis-3.8-Av",
-        "name": "CIS 3.8 — Data flow documentation",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Shows where data travels, providers included; enabler for every DRE row.",
+        "name": "CIS 3.8 — Data flow documentation (Av): Where copies live and where it can be deleted",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Data flows documented per DRE row: disclosure paths (C), writers (Ii), provenance points (If), copies and deletion points (Av); a flow says nothing about data present but unusable (Ac) (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -406,8 +406,8 @@
     "Ac-ID": [
       {
         "id": "cis-3.2-Ac",
-        "name": "CIS 3.2 — Data inventory",
-        "description": "CIS Control 3, IG1, Data. TLCTC: The data at stake in any Data Risk Event; enabler for every DRE row.",
+        "name": "CIS 3.2 — Data inventory (Ac): Use dependencies: keys, formats, applications and permissions authorised processes need",
+        "description": "CIS Control 3, IG1, Data. TLCTC: Data inventory bound to threat identification: each entry carries what a record’s standing is checked against (DRE stopping rule: referent, declared scope, claimed origin, entitled agents), so the inventory is an IDENTIFY control per DRE row (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",
@@ -416,18 +416,8 @@
       },
       {
         "id": "cis-3.7-Ac",
-        "name": "CIS 3.7 — Data classification scheme",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Sensitivity labels steer the controls of every DRE row; enabler.",
-        "kind": "org",
-        "maturity": 0,
-        "owner": "",
-        "scope": "umbrella",
-        "linkMore": "https://www.cisecurity.org/controls/v8-1"
-      },
-      {
-        "id": "cis-3.8-Ac",
-        "name": "CIS 3.8 — Data flow documentation",
-        "description": "CIS Control 3, IG2, Data. TLCTC: Shows where data travels, providers included; enabler for every DRE row.",
+        "name": "CIS 3.7 — Data classification scheme (Ac): Usability tolerance: recovery time for data present but unusable",
+        "description": "CIS Control 3, IG2, Data. TLCTC: Classification scheme with one dimension per DRE row, so a label states the requirement each row is measured against (owner ruling 2026-11-27).",
         "kind": "org",
         "maturity": 0,
         "owner": "",

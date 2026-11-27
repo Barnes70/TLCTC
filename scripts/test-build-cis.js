@@ -207,8 +207,8 @@ test('scope and per_row field checks', () => {
   const cases = [
     [{ scope: 'global', per_row: { '#1': 'x' } }, /scope must be "umbrella"/],
     [{ scope: 'umbrella' }, /needs per_row/],
-    [{ clusters: 'all', side: undefined, scope: 'umbrella', per_row: { '#1': 'x' } }, /scope only on a Safeguard placed on cluster rows/],
-    [{ per_row: { '#2': 'x' } }, /per_row keys must equal clusters/],
+    [{ clusters: 'all', side: undefined, scope: 'umbrella', per_row: { '#1': 'x' } }, /scope only on a Safeguard placed on named rows/],
+    [{ per_row: { '#2': 'x' } }, /per_row keys must equal its rows/],
     [{ per_row: { '#1': '' } }, /per_row #1 must be text/],
     [{ per_row: { '#1': 'x'.repeat(121) } }, /per_row #1 must be text/],
   ];
@@ -216,4 +216,20 @@ test('scope and per_row field checks', () => {
     const m = full(); Object.assign(m.safeguards[40], patch);
     assert.match(validate(m).join('\n'), re, JSON.stringify(patch));
   }
+});
+
+test('data-layer umbrella Safeguards carry a per_row objective per DRE code', () => {
+  const { buildDreStarter } = require('./build-cis.js');
+  const m = full();
+  Object.assign(m.safeguards[5], { clusters: null, dre: ['C', 'If'], function: 'ID', side: undefined, scope: 'umbrella',
+    per_row: { C: 'Entitled readers', If: 'Claimed origin' } });
+  assert.deepEqual(validate(m), []);
+  const st = buildDreStarter(m);
+  assert.equal(st.cells['If-ID'][0].name, 'CIS 1.6 — unused services off (If): Claimed origin');
+  assert.equal(st.cells['If-ID'][0].scope, 'umbrella');
+  assert.deepEqual(st.cells['Av-ID'], []);
+  assert.deepEqual(dreMatrix(m).cells['C-ID'], ['1.6']);
+  const bad = full();
+  Object.assign(bad.safeguards[5], { clusters: null, dre: ['C', 'If'], function: 'ID', side: undefined, scope: 'umbrella', per_row: { C: 'x' } });
+  assert.match(validate(bad).join('\n'), /per_row keys must equal its rows/);
 });

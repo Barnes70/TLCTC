@@ -23,9 +23,9 @@ Like most control standards, the CIS Controls mix two kinds of control without s
 | **Ii** incorrect state | 3.1, 11.1 | 3.2, 3.7, 3.8 | 11.3 | — | — | 11.2, 11.4, 11.5 |
 | **If** misattributed state | 3.1 | 3.2, 3.7, 3.8 | — | — | — | — |
 | **Av** unavailable | 3.1, 11.1 | 3.2, 3.7, 3.8 | — | — | — | 11.2, 11.4, 11.5 |
-| **Ac** inaccessible | 3.1, 11.1 | 3.2, 3.7, 3.8 | — | — | — | 11.2, 11.4, 11.5 |
+| **Ac** inaccessible | 3.1, 11.1 | 3.2, 3.7 | — | — | — | 11.2, 11.4, 11.5 |
 
-3.1, 3.2, 3.7 and 3.8 are data-layer enablers (`"dre": "all"`). Two gaps show at once: **`If` has no Safeguard of its own** — nothing in the CIS Controls protects or verifies provenance and attribution — and **detection and response do not exist at the data layer**: 3.14 logs access to sensitive data, which is the input a `[DRE: C]` detection rule would read, but no Safeguard asks for that rule, and none responds to a Data Risk Event. 3.14 is therefore a detection input, not a DE cell. Transit encryption (3.10) is not here: it denies the man-in-the-middle step itself, so it stays on `#5`.
+3.1 (data management process) is the data layer's GOVERN band and stays in all five rows (`"dre": "all"`). The three data inventories are split per DRE code like the cluster-layer inventories (owner ruling 2026-11-27): each entry carries what a record's standing is checked against under the DRE stopping rule — referent, declared scope, claimed origin, entitled agents. 3.2 data inventory → `C` entitled readers and sensitivity, `Ii` referent and declared scope, `If` claimed origin and how it is attested, `Av` locations and copies, `Ac` use dependencies (keys, formats, applications, permissions). 3.7 classification scheme → one dimension per row: confidentiality class, correctness class, provenance class, loss tolerance (recovery point), usability tolerance (recovery time). 3.8 data flows → disclosure paths (`C`), writers (`Ii`), provenance points (`If`), copies and deletion points (`Av`); a flow says nothing about `Ac`. These attributes are TLCTC's requirement on the inventory, not CIS text. Two gaps show at once: **`If` has no Safeguard of its own** — nothing in the CIS Controls protects or verifies provenance and attribution; only the TLCTC attribute requirement on the inventories reaches the row, at IDENTIFY — and **detection and response do not exist at the data layer**: 3.14 logs access to sensitive data, which is the input a `[DRE: C]` detection rule would read, but no Safeguard asks for that rule, and none responds to a Data Risk Event. 3.14 is therefore a detection input, not a DE cell. Transit encryption (3.10) is not here: it denies the man-in-the-middle step itself, so it stays on `#5`.
 
 ### The cluster matrix (system-risk layer, 135 Safeguards)
 
@@ -94,10 +94,10 @@ The TLCTC v2.6 dictionary defines the #1 generic vulnerability as *"The inherent
 | Field | Meaning |
 |---|---|
 | `clusters` | System-risk layer. `["#4"]`, `["#1", "#7"]`, … = the rows the Safeguard acts on, in its function column; `"all"` = every row, kept only for the GOVERN band, 16.14 threat modelling and enablers; `"none"` = outside the threat axis, no cell. `null` on data-layer entries. |
-| `scope` | `"umbrella"` = enterprise-wide reach (application §9); absent = local. Orthogonal to the rows. Requires a cluster array and `per_row`. |
-| `per_row` | The row-specific objective of a Safeguard on several rows, one entry per cluster in `clusters` (≤ 120 characters, TLCTC wording). For the inventories it is the attribute an entry must carry. |
+| `scope` | `"umbrella"` = enterprise-wide reach (application §9); absent = local. Orthogonal to the rows. Requires named rows (a cluster or DRE array) and `per_row`. |
+| `per_row` | The row-specific objective of a Safeguard on several rows, one entry per row in `clusters` or `dre` (≤ 120 characters, TLCTC wording). For the inventories it is the attribute an entry must carry. |
 | `side` | Cluster-acting Safeguards only: Bow-Tie side judged per Safeguard, `P` (keeps the step from succeeding) or `DR` (finds or contains it afterwards). |
-| `dre` | Data-risk layer only. `["C"]`, `["Ii", "Av", "Ac"]`, … = DRE matrix rows; `"all"` = data-layer enabler in all five rows. |
+| `dre` | Data-risk layer only. `["C"]`, `["Ii", "Av", "Ac"]`, … = DRE matrix rows; `"all"` = all five rows, kept only for the data layer's GOVERN band (3.1). |
 | `function` | CIS security function, the matrix column (GV/ID/PR/DE/RS/RC). |
 | `asset_class`, `ig` | CIS asset class and lowest implementation group. |
 | `kind`, `hardening` | `tech`/`org`; configuration flag. |
