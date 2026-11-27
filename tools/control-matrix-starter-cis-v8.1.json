@@ -267,23 +267,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.1-1",
-              "sharedControlId": "cis-1.1",
+              "id": "cis-2.1-r1-link",
+              "sharedControlId": "cis-2.1-r1",
               "maturity": 0
             },
             {
-              "id": "cis-1.4-1",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-1",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-1",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-5.1-r1-link",
+              "sharedControlId": "cis-5.1-r1",
               "maturity": 0
             }
           ]
@@ -805,33 +795,28 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-1",
-              "sharedControlId": "cis-3.12",
+              "id": "cis-3.12-r1-link",
+              "sharedControlId": "cis-3.12-r1",
               "maturity": 0
             },
             {
-              "id": "cis-4.4-1",
-              "sharedControlId": "cis-4.4",
+              "id": "cis-4.4-r1-link",
+              "sharedControlId": "cis-4.4-r1",
               "maturity": 0
             },
             {
-              "id": "cis-4.5-1",
-              "sharedControlId": "cis-4.5",
+              "id": "cis-4.5-r1-link",
+              "sharedControlId": "cis-4.5-r1",
               "maturity": 0
             },
             {
-              "id": "cis-13.4-1",
-              "sharedControlId": "cis-13.4",
+              "id": "cis-13.4-r1-link",
+              "sharedControlId": "cis-13.4-r1",
               "maturity": 0
             },
             {
-              "id": "cis-14.6-1",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-1",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.9-r1-link",
+              "sharedControlId": "cis-14.9-r1",
               "maturity": 0
             },
             {
@@ -840,13 +825,13 @@
               "maturity": 0
             },
             {
-              "id": "cis-18.3-1",
-              "sharedControlId": "cis-18.3",
+              "id": "cis-18.3-r1-link",
+              "sharedControlId": "cis-18.3-r1",
               "maturity": 0
             },
             {
-              "id": "cis-18.4-1",
-              "sharedControlId": "cis-18.4",
+              "id": "cis-18.4-r1-link",
+              "sharedControlId": "cis-18.4-r1",
               "maturity": 0
             }
           ]
@@ -984,28 +969,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.3-1",
-              "sharedControlId": "cis-1.3",
+              "id": "cis-13.11-r1-link",
+              "sharedControlId": "cis-13.11-r1",
               "maturity": 0
             },
             {
-              "id": "cis-1.5-1",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-1",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-1",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-1",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-16.3-r1-link",
+              "sharedControlId": "cis-16.3-r1",
               "maturity": 0
             }
           ]
@@ -1045,43 +1015,11 @@
               "ecr": null
             }
           ],
-          "umbrella": [
-            {
-              "id": "cis-17.1-1",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-1",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-1",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "1-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-1",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-1",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-1",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "2-GV": {
           "local": [],
@@ -1244,23 +1182,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.1-2",
-              "sharedControlId": "cis-1.1",
+              "id": "cis-1.1-r2-link",
+              "sharedControlId": "cis-1.1-r2",
               "maturity": 0
             },
             {
-              "id": "cis-1.4-2",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-2",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-2",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-2.1-r2-link",
+              "sharedControlId": "cis-2.1-r2",
               "maturity": 0
             }
           ]
@@ -1622,33 +1550,28 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-2",
-              "sharedControlId": "cis-3.12",
+              "id": "cis-3.12-r2-link",
+              "sharedControlId": "cis-3.12-r2",
               "maturity": 0
             },
             {
-              "id": "cis-4.4-2",
-              "sharedControlId": "cis-4.4",
+              "id": "cis-4.4-r2-link",
+              "sharedControlId": "cis-4.4-r2",
               "maturity": 0
             },
             {
-              "id": "cis-4.5-2",
-              "sharedControlId": "cis-4.5",
+              "id": "cis-4.5-r2-link",
+              "sharedControlId": "cis-4.5-r2",
               "maturity": 0
             },
             {
-              "id": "cis-13.4-2",
-              "sharedControlId": "cis-13.4",
+              "id": "cis-13.4-r2-link",
+              "sharedControlId": "cis-13.4-r2",
               "maturity": 0
             },
             {
-              "id": "cis-14.6-2",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-2",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.9-r2-link",
+              "sharedControlId": "cis-14.9-r2",
               "maturity": 0
             },
             {
@@ -1657,13 +1580,13 @@
               "maturity": 0
             },
             {
-              "id": "cis-18.3-2",
-              "sharedControlId": "cis-18.3",
+              "id": "cis-18.3-r2-link",
+              "sharedControlId": "cis-18.3-r2",
               "maturity": 0
             },
             {
-              "id": "cis-18.4-2",
-              "sharedControlId": "cis-18.4",
+              "id": "cis-18.4-r2-link",
+              "sharedControlId": "cis-18.4-r2",
               "maturity": 0
             }
           ]
@@ -1833,28 +1756,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.3-2",
-              "sharedControlId": "cis-1.3",
+              "id": "cis-13.11-r2-link",
+              "sharedControlId": "cis-13.11-r2",
               "maturity": 0
             },
             {
-              "id": "cis-1.5-2",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-2",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-2",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-2",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-16.3-r2-link",
+              "sharedControlId": "cis-16.3-r2",
               "maturity": 0
             }
           ]
@@ -1894,43 +1802,11 @@
               "ecr": null
             }
           ],
-          "umbrella": [
-            {
-              "id": "cis-17.1-2",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-2",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-2",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "2-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-2",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-2",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-2",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "3-GV": {
           "local": [],
@@ -2061,23 +1937,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.1-3",
-              "sharedControlId": "cis-1.1",
+              "id": "cis-1.1-r3-link",
+              "sharedControlId": "cis-1.1-r3",
               "maturity": 0
             },
             {
-              "id": "cis-1.4-3",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-3",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-3",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-2.1-r3-link",
+              "sharedControlId": "cis-2.1-r3",
               "maturity": 0
             }
           ]
@@ -2503,33 +2369,8 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-3",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-3",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-3",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-3",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-3",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-3",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.9-r3-link",
+              "sharedControlId": "cis-14.9-r3",
               "maturity": 0
             },
             {
@@ -2538,13 +2379,13 @@
               "maturity": 0
             },
             {
-              "id": "cis-18.3-3",
-              "sharedControlId": "cis-18.3",
+              "id": "cis-18.3-r3-link",
+              "sharedControlId": "cis-18.3-r3",
               "maturity": 0
             },
             {
-              "id": "cis-18.4-3",
-              "sharedControlId": "cis-18.4",
+              "id": "cis-18.4-r3-link",
+              "sharedControlId": "cis-18.4-r3",
               "maturity": 0
             }
           ]
@@ -2682,28 +2523,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.3-3",
-              "sharedControlId": "cis-1.3",
+              "id": "cis-13.11-r3-link",
+              "sharedControlId": "cis-13.11-r3",
               "maturity": 0
             },
             {
-              "id": "cis-1.5-3",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-3",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-3",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-3",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-16.3-r3-link",
+              "sharedControlId": "cis-16.3-r3",
               "maturity": 0
             }
           ]
@@ -2743,43 +2569,11 @@
               "ecr": null
             }
           ],
-          "umbrella": [
-            {
-              "id": "cis-17.1-3",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-3",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-3",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "3-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-3",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-3",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-3",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "4-GV": {
           "local": [
@@ -3007,23 +2801,8 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.1-4",
-              "sharedControlId": "cis-1.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.4-4",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-4",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-4",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-5.1-r4-link",
+              "sharedControlId": "cis-5.1-r4",
               "maturity": 0
             }
           ]
@@ -3641,33 +3420,28 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-4",
-              "sharedControlId": "cis-3.12",
+              "id": "cis-3.12-r4-link",
+              "sharedControlId": "cis-3.12-r4",
               "maturity": 0
             },
             {
-              "id": "cis-4.4-4",
-              "sharedControlId": "cis-4.4",
+              "id": "cis-4.4-r4-link",
+              "sharedControlId": "cis-4.4-r4",
               "maturity": 0
             },
             {
-              "id": "cis-4.5-4",
-              "sharedControlId": "cis-4.5",
+              "id": "cis-4.5-r4-link",
+              "sharedControlId": "cis-4.5-r4",
               "maturity": 0
             },
             {
-              "id": "cis-13.4-4",
-              "sharedControlId": "cis-13.4",
+              "id": "cis-13.4-r4-link",
+              "sharedControlId": "cis-13.4-r4",
               "maturity": 0
             },
             {
-              "id": "cis-14.6-4",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-4",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.9-r4-link",
+              "sharedControlId": "cis-14.9-r4",
               "maturity": 0
             },
             {
@@ -3676,13 +3450,13 @@
               "maturity": 0
             },
             {
-              "id": "cis-18.3-4",
-              "sharedControlId": "cis-18.3",
+              "id": "cis-18.3-r4-link",
+              "sharedControlId": "cis-18.3-r4",
               "maturity": 0
             },
             {
-              "id": "cis-18.4-4",
-              "sharedControlId": "cis-18.4",
+              "id": "cis-18.4-r4-link",
+              "sharedControlId": "cis-18.4-r4",
               "maturity": 0
             }
           ]
@@ -3788,71 +3562,19 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.3-4",
-              "sharedControlId": "cis-1.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.5-4",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-4",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-4",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-4",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-13.11-r4-link",
+              "sharedControlId": "cis-13.11-r4",
               "maturity": 0
             }
           ]
         },
         "4-RS": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.1-4",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-4",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-4",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "4-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-4",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-4",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-4",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "5-GV": {
           "local": [],
@@ -3916,28 +3638,7 @@
         },
         "5-ID": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-1.1-5",
-              "sharedControlId": "cis-1.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.4-5",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-5",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-5",
-              "sharedControlId": "cis-5.1",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "5-PR": {
           "local": [
@@ -4200,121 +3901,23 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-5",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-5",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-5",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-5",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-5",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-5",
-              "sharedControlId": "cis-14.9",
-              "maturity": 0
-            },
-            {
               "id": "cis-16.14-5",
               "sharedControlId": "cis-16.14",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.3-5",
-              "sharedControlId": "cis-18.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.4-5",
-              "sharedControlId": "cis-18.4",
               "maturity": 0
             }
           ]
         },
         "5-DE": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-1.3-5",
-              "sharedControlId": "cis-1.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.5-5",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-5",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-5",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-5",
-              "sharedControlId": "cis-16.3",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "5-RS": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.1-5",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-5",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-5",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "5-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-5",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-5",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-5",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "6-GV": {
           "local": [],
@@ -4380,23 +3983,8 @@
           "local": [],
           "umbrella": [
             {
-              "id": "cis-1.1-6",
-              "sharedControlId": "cis-1.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.4-6",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-6",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-6",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-1.1-r6-link",
+              "sharedControlId": "cis-1.1-r6",
               "maturity": 0
             }
           ]
@@ -4502,48 +4090,8 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-6",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-6",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-6",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-6",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-6",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-6",
-              "sharedControlId": "cis-14.9",
-              "maturity": 0
-            },
-            {
               "id": "cis-16.14-6",
               "sharedControlId": "cis-16.14",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.3-6",
-              "sharedControlId": "cis-18.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.4-6",
-              "sharedControlId": "cis-18.4",
               "maturity": 0
             }
           ]
@@ -4585,71 +4133,19 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.3-6",
-              "sharedControlId": "cis-1.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.5-6",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-6",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-6",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-6",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-13.11-r6-link",
+              "sharedControlId": "cis-13.11-r6",
               "maturity": 0
             }
           ]
         },
         "6-RS": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.1-6",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-6",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-6",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "6-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-6",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-6",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-6",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "7-GV": {
           "local": [],
@@ -4715,23 +4211,8 @@
           "local": [],
           "umbrella": [
             {
-              "id": "cis-1.1-7",
-              "sharedControlId": "cis-1.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.4-7",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-7",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-7",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-2.1-r7-link",
+              "sharedControlId": "cis-2.1-r7",
               "maturity": 0
             }
           ]
@@ -5189,48 +4670,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-7",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-7",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-7",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-7",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-7",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-7",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.6-r7-link",
+              "sharedControlId": "cis-14.6-r7",
               "maturity": 0
             },
             {
               "id": "cis-16.14-7",
               "sharedControlId": "cis-16.14",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.3-7",
-              "sharedControlId": "cis-18.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.4-7",
-              "sharedControlId": "cis-18.4",
               "maturity": 0
             }
           ]
@@ -5432,28 +4878,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.3-7",
-              "sharedControlId": "cis-1.3",
+              "id": "cis-2.4-r7-link",
+              "sharedControlId": "cis-2.4-r7",
               "maturity": 0
             },
             {
-              "id": "cis-1.5-7",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-7",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-7",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-7",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-13.11-r7-link",
+              "sharedControlId": "cis-13.11-r7",
               "maturity": 0
             }
           ]
@@ -5493,43 +4924,11 @@
               "ecr": null
             }
           ],
-          "umbrella": [
-            {
-              "id": "cis-17.1-7",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-7",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-7",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "7-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-7",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-7",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-7",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "8-GV": {
           "local": [],
@@ -5595,23 +4994,8 @@
           "local": [],
           "umbrella": [
             {
-              "id": "cis-1.1-8",
-              "sharedControlId": "cis-1.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.4-8",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-8",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-8",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-1.1-r8-link",
+              "sharedControlId": "cis-1.1-r8",
               "maturity": 0
             }
           ]
@@ -5717,48 +5101,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-8",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-8",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-8",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-8",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-8",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-8",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.6-r8-link",
+              "sharedControlId": "cis-14.6-r8",
               "maturity": 0
             },
             {
               "id": "cis-16.14-8",
               "sharedControlId": "cis-16.14",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.3-8",
-              "sharedControlId": "cis-18.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.4-8",
-              "sharedControlId": "cis-18.4",
               "maturity": 0
             }
           ]
@@ -5767,28 +5116,18 @@
           "local": [],
           "umbrella": [
             {
-              "id": "cis-1.3-8",
-              "sharedControlId": "cis-1.3",
+              "id": "cis-1.3-r8-link",
+              "sharedControlId": "cis-1.3-r8",
               "maturity": 0
             },
             {
-              "id": "cis-1.5-8",
-              "sharedControlId": "cis-1.5",
+              "id": "cis-1.5-r8-link",
+              "sharedControlId": "cis-1.5-r8",
               "maturity": 0
             },
             {
-              "id": "cis-2.4-8",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-8",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-8",
-              "sharedControlId": "cis-16.3",
+              "id": "cis-13.11-r8-link",
+              "sharedControlId": "cis-13.11-r8",
               "maturity": 0
             }
           ]
@@ -5828,43 +5167,11 @@
               "ecr": null
             }
           ],
-          "umbrella": [
-            {
-              "id": "cis-17.1-8",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-8",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-8",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "8-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-8",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-8",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-8",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "9-GV": {
           "local": [
@@ -5963,23 +5270,8 @@
           "local": [],
           "umbrella": [
             {
-              "id": "cis-1.1-9",
-              "sharedControlId": "cis-1.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.4-9",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-9",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-9",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-5.1-r9-link",
+              "sharedControlId": "cis-5.1-r9",
               "maturity": 0
             }
           ]
@@ -6181,121 +5473,28 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-9",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-9",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-9",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-9",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-9",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-9",
-              "sharedControlId": "cis-14.9",
+              "id": "cis-14.6-r9-link",
+              "sharedControlId": "cis-14.6-r9",
               "maturity": 0
             },
             {
               "id": "cis-16.14-9",
               "sharedControlId": "cis-16.14",
               "maturity": 0
-            },
-            {
-              "id": "cis-18.3-9",
-              "sharedControlId": "cis-18.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.4-9",
-              "sharedControlId": "cis-18.4",
-              "maturity": 0
             }
           ]
         },
         "9-DE": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-1.3-9",
-              "sharedControlId": "cis-1.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.5-9",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-9",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-9",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-9",
-              "sharedControlId": "cis-16.3",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "9-RS": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.1-9",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-9",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-9",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "9-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-9",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-9",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-9",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "10-GV": {
           "local": [
@@ -6587,23 +5786,13 @@
           ],
           "umbrella": [
             {
-              "id": "cis-1.1-10",
-              "sharedControlId": "cis-1.1",
+              "id": "cis-1.1-r10-link",
+              "sharedControlId": "cis-1.1-r10",
               "maturity": 0
             },
             {
-              "id": "cis-1.4-10",
-              "sharedControlId": "cis-1.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.1-10",
-              "sharedControlId": "cis-2.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-5.1-10",
-              "sharedControlId": "cis-5.1",
+              "id": "cis-2.1-r10-link",
+              "sharedControlId": "cis-2.1-r10",
               "maturity": 0
             }
           ]
@@ -6709,135 +5898,37 @@
           ],
           "umbrella": [
             {
-              "id": "cis-3.12-10",
-              "sharedControlId": "cis-3.12",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.4-10",
-              "sharedControlId": "cis-4.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-4.5-10",
-              "sharedControlId": "cis-4.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.4-10",
-              "sharedControlId": "cis-13.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.6-10",
-              "sharedControlId": "cis-14.6",
-              "maturity": 0
-            },
-            {
-              "id": "cis-14.9-10",
-              "sharedControlId": "cis-14.9",
-              "maturity": 0
-            },
-            {
               "id": "cis-16.14-10",
               "sharedControlId": "cis-16.14",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.3-10",
-              "sharedControlId": "cis-18.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-18.4-10",
-              "sharedControlId": "cis-18.4",
               "maturity": 0
             }
           ]
         },
         "10-DE": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-1.3-10",
-              "sharedControlId": "cis-1.3",
-              "maturity": 0
-            },
-            {
-              "id": "cis-1.5-10",
-              "sharedControlId": "cis-1.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-2.4-10",
-              "sharedControlId": "cis-2.4",
-              "maturity": 0
-            },
-            {
-              "id": "cis-13.11-10",
-              "sharedControlId": "cis-13.11",
-              "maturity": 0
-            },
-            {
-              "id": "cis-16.3-10",
-              "sharedControlId": "cis-16.3",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "10-RS": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.1-10",
-              "sharedControlId": "cis-17.1",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.5-10",
-              "sharedControlId": "cis-17.5",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.6-10",
-              "sharedControlId": "cis-17.6",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         },
         "10-RC": {
           "local": [],
-          "umbrella": [
-            {
-              "id": "cis-17.7-10",
-              "sharedControlId": "cis-17.7",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.8-10",
-              "sharedControlId": "cis-17.8",
-              "maturity": 0
-            },
-            {
-              "id": "cis-17.9-10",
-              "sharedControlId": "cis-17.9",
-              "maturity": 0
-            }
-          ]
+          "umbrella": []
         }
       }
     }
   ],
   "sharedControls": [
     {
-      "id": "cis-1.1",
-      "name": "CIS 1.1 — Enterprise asset inventory",
-      "description": "CIS Control 1, IG1, Devices. TLCTC: The asset base every row is assessed against; acts on no single generic vulnerability (June: enabler).",
+      "id": "cis-1.1-r2",
+      "name": "CIS 1.1 — Enterprise asset inventory (#2): Server role yes/no, with exposure zone (internet, partner, internal)",
+      "description": "CIS Control 1, IG1, Devices, prevention. TLCTC: Inventory bound to threat identification: each entry carries the attribute that lets a row be identified (R-ROLE: server or client), so the inventory is an IDENTIFY control per row (owner ruling 2026-11-27).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#2",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -6848,68 +5939,14 @@
       }
     },
     {
-      "id": "cis-1.3",
-      "name": "CIS 1.3 — Active network discovery",
-      "description": "CIS Control 1, IG2, Devices. TLCTC: Keeps the asset base current; cause-neutral enabler.",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-1.4",
-      "name": "CIS 1.4 — Inventory updates from address-assignment logs",
-      "description": "CIS Control 1, IG2, Devices. TLCTC: Feeds the asset base; cause-neutral enabler.",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-1.5",
-      "name": "CIS 1.5 — Passive network discovery",
-      "description": "CIS Control 1, IG3, Devices. TLCTC: Feeds the asset base; cause-neutral enabler.",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-2.1",
-      "name": "CIS 2.1 — Software inventory",
-      "description": "CIS Control 2, IG1, Software. TLCTC: The software base every row is assessed against; enabler.",
+      "id": "cis-1.1-r3",
+      "name": "CIS 1.1 — Enterprise asset inventory (#3): Client role yes/no",
+      "description": "CIS Control 1, IG1, Devices, prevention. TLCTC: Inventory bound to threat identification: each entry carries the attribute that lets a row be identified (R-ROLE: server or client), so the inventory is an IDENTIFY control per row (owner ruling 2026-11-27).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#3",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -6920,86 +5957,410 @@
       }
     },
     {
-      "id": "cis-2.4",
-      "name": "CIS 2.4 — Automated software discovery",
-      "description": "CIS Control 2, IG2, Software. TLCTC: Feeds the software base; cause-neutral enabler.",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-3.12",
-      "name": "CIS 3.12 — Separate processing by data sensitivity",
-      "description": "CIS Control 3, IG2, Data. TLCTC: Segmentation limits reach for several rows; cause-neutral (CSF PR.IR-01 precedent).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-4.4",
-      "name": "CIS 4.4 — Host firewall on servers",
-      "description": "CIS Control 4, IG1, Devices, hardening. TLCTC: Reachability filtering serves several rows; cause-neutral (CSF PR.IR-01 precedent).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-4.5",
-      "name": "CIS 4.5 — Default-deny host firewall on end-user devices",
-      "description": "CIS Control 4, IG1, Devices, hardening. TLCTC: Reachability filtering; cause-neutral.",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "tech",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-5.1",
-      "name": "CIS 5.1 — Account inventory",
-      "description": "CIS Control 5, IG1, Users. TLCTC: The identity base; enabler (CSF ID.AM precedent).",
+      "id": "cis-1.1-r6",
+      "name": "CIS 1.1 — Enterprise asset inventory (#6): Hosts a finite capacity reachable from untrusted networks yes/no",
+      "description": "CIS Control 1, IG1, Devices, prevention. TLCTC: Inventory bound to threat identification: each entry carries the attribute that lets a row be identified (R-ROLE: server or client), so the inventory is an IDENTIFY control per row (owner ruling 2026-11-27).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#6",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-1.1-r8",
+      "name": "CIS 1.1 — Enterprise asset inventory (#8): Physical location and accessibility; external ports and radio interfaces",
+      "description": "CIS Control 1, IG1, Devices, prevention. TLCTC: Inventory bound to threat identification: each entry carries the attribute that lets a row be identified (R-ROLE: server or client), so the inventory is an IDENTIFY control per row (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#8",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-1.1-r10",
+      "name": "CIS 1.1 — Enterprise asset inventory (#10): Managed by a third party or updated by vendor push yes/no",
+      "description": "CIS Control 1, IG1, Devices, prevention. TLCTC: Inventory bound to threat identification: each entry carries the attribute that lets a row be identified (R-ROLE: server or client), so the inventory is an IDENTIFY control per row (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#10",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-1.3-r8",
+      "name": "CIS 1.3 — Active network discovery (#8): Unknown device found on the network; keeps 1.1 complete",
+      "description": "CIS Control 1, IG2, Devices, detection-response. TLCTC: Finds devices nobody registered (consistent with 1.2 on #8); its find rate is also the completeness KCI of 1.1.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#8",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-1.5-r8",
+      "name": "CIS 1.5 — Passive network discovery (#8): Unknown device seen in passing traffic; keeps 1.1 complete",
+      "description": "CIS Control 1, IG3, Devices, detection-response. TLCTC: Finds devices nobody registered (consistent with 1.2 on #8); its find rate is also the completeness KCI of 1.1.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#8",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-2.1-r1",
+      "name": "CIS 2.1 — Software inventory (#1): Designed functions enabled (administration, remote management, APIs)",
+      "description": "CIS Control 2, IG1, Software, prevention. TLCTC: Software inventory bound to threat identification: role, execution capability and update source per entry (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-2.1-r2",
+      "name": "CIS 2.1 — Software inventory (#2): Server-role software yes/no (listens, accepts requests), with version",
+      "description": "CIS Control 2, IG1, Software, prevention. TLCTC: Software inventory bound to threat identification: role, execution capability and update source per entry (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-2.1-r3",
+      "name": "CIS 2.1 — Software inventory (#3): Client-role software yes/no (renders or parses external content), with version",
+      "description": "CIS Control 2, IG1, Software, prevention. TLCTC: Software inventory bound to threat identification: role, execution capability and update source per entry (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#3",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-2.1-r7",
+      "name": "CIS 2.1 — Software inventory (#7): Executes foreign code by design yes/no (interpreter, macro or script host, plugin loader)",
+      "description": "CIS Control 2, IG1, Software, prevention. TLCTC: Software inventory bound to threat identification: role, execution capability and update source per entry (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#7",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-2.1-r10",
+      "name": "CIS 2.1 — Software inventory (#10): Publisher and update or deployment channel (source of the trust artifact)",
+      "description": "CIS Control 2, IG1, Software, prevention. TLCTC: Software inventory bound to threat identification: role, execution capability and update source per entry (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#10",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-2.4-r7",
+      "name": "CIS 2.4 — Automated software discovery (#7): Unauthorised software found; keeps 2.1 complete",
+      "description": "CIS Control 2, IG2, Software, detection-response. TLCTC: Finds software nobody authorised (consistent with 2.3 on #7); its find rate is also the completeness KCI of 2.1.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#7",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-3.12-r1",
+      "name": "CIS 3.12 — Separate processing by data sensitivity (#1): Designed functions in the sensitive zone reachable only where needed",
+      "description": "CIS Control 3, IG2, Data, prevention. TLCTC: Segmentation by sensitivity limits reach into the zone: function use (#1), server-role flaws (#2), credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-3.12-r2",
+      "name": "CIS 3.12 — Separate processing by data sensitivity (#2): Server-role services in the sensitive zone out of reach of other zones",
+      "description": "CIS Control 3, IG2, Data, prevention. TLCTC: Segmentation by sensitivity limits reach into the zone: function use (#1), server-role flaws (#2), credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-3.12-r4",
+      "name": "CIS 3.12 — Separate processing by data sensitivity (#4): Credentials from other zones cannot reach the sensitive zone",
+      "description": "CIS Control 3, IG2, Data, prevention. TLCTC: Segmentation by sensitivity limits reach into the zone: function use (#1), server-role flaws (#2), credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#4",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-4.4-r1",
+      "name": "CIS 4.4 — Host firewall on servers (#1): Management interfaces and APIs reachable only from allowed sources",
+      "description": "CIS Control 4, IG1, Devices, hardening, prevention. TLCTC: Reachability filtering on servers: function use (#1), server-role flaws (#2), credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-4.4-r2",
+      "name": "CIS 4.4 — Host firewall on servers (#2): Server-role services reachable only from allowed sources",
+      "description": "CIS Control 4, IG1, Devices, hardening, prevention. TLCTC: Reachability filtering on servers: function use (#1), server-role flaws (#2), credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-4.4-r4",
+      "name": "CIS 4.4 — Host firewall on servers (#4): Authentication endpoints reachable only from allowed sources",
+      "description": "CIS Control 4, IG1, Devices, hardening, prevention. TLCTC: Reachability filtering on servers: function use (#1), server-role flaws (#2), credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#4",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-4.5-r1",
+      "name": "CIS 4.5 — Default-deny host firewall on end-user devices (#1): No inbound use of designed functions on endpoints (remote management, shares)",
+      "description": "CIS Control 4, IG1, Devices, hardening, prevention. TLCTC: Default-deny inbound on end-user devices: function use (#1), listening services (#2), lateral credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-4.5-r2",
+      "name": "CIS 4.5 — Default-deny host firewall on end-user devices (#2): No inbound reach to services listening on endpoints",
+      "description": "CIS Control 4, IG1, Devices, hardening, prevention. TLCTC: Default-deny inbound on end-user devices: function use (#1), listening services (#2), lateral credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-4.5-r4",
+      "name": "CIS 4.5 — Default-deny host firewall on end-user devices (#4): No lateral credential use against endpoints",
+      "description": "CIS Control 4, IG1, Devices, hardening, prevention. TLCTC: Default-deny inbound on end-user devices: function use (#1), listening services (#2), lateral credential use (#4).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "tech",
+      "scope": "#4",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-5.1-r1",
+      "name": "CIS 5.1 — Account inventory (#1): Entitlement scope: what the grant covers (the grant register R-SCOPE needs)",
+      "description": "CIS Control 5, IG1, Users, prevention. TLCTC: Account inventory bound to threat identification: how each account authenticates (#4) and what its grant covers (#1, R-SCOPE) (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-5.1-r4",
+      "name": "CIS 5.1 — Account inventory (#4): Authentication method (password, MFA, key, token), shared yes/no, human or service",
+      "description": "CIS Control 5, IG1, Users, prevention. TLCTC: Account inventory bound to threat identification: how each account authenticates (#4) and what its grant covers (#1, R-SCOPE) (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#4",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-5.1-r9",
+      "name": "CIS 5.1 — Account inventory (#9): Privileged human holder yes/no",
+      "description": "CIS Control 5, IG1, Users, prevention. TLCTC: Account inventory bound to threat identification: how each account authenticates (#4) and what its grant covers (#1, R-SCOPE) (owner ruling 2026-11-27).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#9",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7082,14 +6443,14 @@
       }
     },
     {
-      "id": "cis-13.4",
-      "name": "CIS 13.4 — Filtering between network segments",
-      "description": "CIS Control 13, IG2, Network, hardening. TLCTC: Reachability; cause-neutral.",
+      "id": "cis-13.4-r1",
+      "name": "CIS 13.4 — Filtering between network segments (#1): Designed functions not reachable across segments",
+      "description": "CIS Control 13, IG2, Network, hardening, prevention. TLCTC: Lateral reach between segments: function use (#1), server-role flaws (#2), credential use (#4).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "tech",
-      "scope": "all",
+      "scope": "#1",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7100,14 +6461,14 @@
       }
     },
     {
-      "id": "cis-13.11",
-      "name": "CIS 13.11 — Tune alert thresholds",
-      "description": "CIS Control 13, IG3, Network. TLCTC: Maintains the detection rules of every row (false-positive and false-negative rates); acts on the rules, so it is a control where they are.",
+      "id": "cis-13.4-r2",
+      "name": "CIS 13.4 — Filtering between network segments (#2): Server-role services not reachable across segments",
+      "description": "CIS Control 13, IG2, Network, hardening, prevention. TLCTC: Lateral reach between segments: function use (#1), server-role flaws (#2), credential use (#4).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
+      "kind": "tech",
+      "scope": "#2",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7118,14 +6479,14 @@
       }
     },
     {
-      "id": "cis-14.6",
-      "name": "CIS 14.6 — Recognise and report incidents",
-      "description": "CIS Control 14, IG1, Users. TLCTC: People as sensors for every row.",
+      "id": "cis-13.4-r4",
+      "name": "CIS 13.4 — Filtering between network segments (#4): Credentials not usable across segments",
+      "description": "CIS Control 13, IG2, Network, hardening, prevention. TLCTC: Lateral reach between segments: function use (#1), server-role flaws (#2), credential use (#4).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
+      "kind": "tech",
+      "scope": "#4",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7136,14 +6497,248 @@
       }
     },
     {
-      "id": "cis-14.9",
-      "name": "CIS 14.9 — Role-specific security training",
-      "description": "CIS Control 14, IG2, Users. TLCTC: Developers, administrators, responders: spans several rows (CSF PR.AT-02 precedent).",
+      "id": "cis-13.11-r1",
+      "name": "CIS 13.11 — Tune alert thresholds (#1): Thresholds of the #1 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-13.11-r2",
+      "name": "CIS 13.11 — Tune alert thresholds (#2): Thresholds of the #2 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-13.11-r3",
+      "name": "CIS 13.11 — Tune alert thresholds (#3): Thresholds of the #3 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#3",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-13.11-r4",
+      "name": "CIS 13.11 — Tune alert thresholds (#4): Thresholds of the #4 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#4",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-13.11-r6",
+      "name": "CIS 13.11 — Tune alert thresholds (#6): Thresholds of the #6 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#6",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-13.11-r7",
+      "name": "CIS 13.11 — Tune alert thresholds (#7): Thresholds of the #7 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#7",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-13.11-r8",
+      "name": "CIS 13.11 — Tune alert thresholds (#8): Thresholds of the #8 detection rules tuned",
+      "description": "CIS Control 13, IG3, Network, detection-response. TLCTC: Tuning belongs with the rules: placed on the rows that have detection controls in this mapping.",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#8",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.6-r7",
+      "name": "CIS 14.6 — Recognise and report incidents (#7): Staff report a device behaving strangely",
+      "description": "CIS Control 14, IG1, Users, detection-response. TLCTC: People as sensors for the rows a person can see: lures (#9), physical intrusion (#8), a machine acting strangely (#7).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#7",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.6-r8",
+      "name": "CIS 14.6 — Recognise and report incidents (#8): Staff report physical intrusion or unknown devices",
+      "description": "CIS Control 14, IG1, Users, detection-response. TLCTC: People as sensors for the rows a person can see: lures (#9), physical intrusion (#8), a machine acting strangely (#7).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#8",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.6-r9",
+      "name": "CIS 14.6 — Recognise and report incidents (#9): Staff recognise and report lures",
+      "description": "CIS Control 14, IG1, Users, detection-response. TLCTC: People as sensors for the rows a person can see: lures (#9), physical intrusion (#8), a machine acting strangely (#7).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#9",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.9-r1",
+      "name": "CIS 14.9 — Role-specific security training (#1): Administrators: secure configuration of designed functions",
+      "description": "CIS Control 14, IG2, Users, prevention. TLCTC: Role-specific training placed on the rows each role acts on (CSF PR.AT-02 precedent).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.9-r2",
+      "name": "CIS 14.9 — Role-specific security training (#2): Developers: server-side implementation flaws",
+      "description": "CIS Control 14, IG2, Users, prevention. TLCTC: Role-specific training placed on the rows each role acts on (CSF PR.AT-02 precedent).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.9-r3",
+      "name": "CIS 14.9 — Role-specific security training (#3): Developers: client-side implementation flaws",
+      "description": "CIS Control 14, IG2, Users, prevention. TLCTC: Role-specific training placed on the rows each role acts on (CSF PR.AT-02 precedent).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#3",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-14.9-r4",
+      "name": "CIS 14.9 — Role-specific security training (#4): Administrators: credential and secret handling",
+      "description": "CIS Control 14, IG2, Users, prevention. TLCTC: Role-specific training placed on the rows each role acts on (CSF PR.AT-02 precedent).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#4",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7190,14 +6785,50 @@
       }
     },
     {
-      "id": "cis-16.3",
-      "name": "CIS 16.3 — Root cause analysis of vulnerabilities",
-      "description": "CIS Control 16, IG2, Software. TLCTC: Process row (June: enabler).",
+      "id": "cis-16.3-r1",
+      "name": "CIS 16.3 — Root cause analysis of vulnerabilities (#1): Design flaws traced to their cause",
+      "description": "CIS Control 16, IG2, Software, prevention. TLCTC: Root cause analysis stops a flaw class from recurring: design (#1), implementation by role (#2/#3).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-16.3-r2",
+      "name": "CIS 16.3 — Root cause analysis of vulnerabilities (#2): Server-role implementation flaws traced to their cause",
+      "description": "CIS Control 16, IG2, Software, prevention. TLCTC: Root cause analysis stops a flaw class from recurring: design (#1), implementation by role (#2/#3).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-16.3-r3",
+      "name": "CIS 16.3 — Root cause analysis of vulnerabilities (#3): Client-role implementation flaws traced to their cause",
+      "description": "CIS Control 16, IG2, Software, prevention. TLCTC: Root cause analysis stops a flaw class from recurring: design (#1), implementation by role (#2/#3).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#3",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7229,24 +6860,6 @@
       "id": "cis-16.14",
       "name": "CIS 16.14 — Threat modelling",
       "description": "CIS Control 16, IG3, Software. TLCTC: A cluster-tagged threat model covers all ten rows.",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-17.1",
-      "name": "CIS 17.1 — Named incident handling lead",
-      "description": "CIS Control 17, IG1, Users. TLCTC: Response capability for every row (June: enabler).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
@@ -7316,96 +6929,6 @@
       }
     },
     {
-      "id": "cis-17.5",
-      "name": "CIS 17.5 — Incident response roles",
-      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability for every row (June: enabler).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-17.6",
-      "name": "CIS 17.6 — Incident communication channels",
-      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability for every row (June: enabler).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-17.7",
-      "name": "CIS 17.7 — Incident response exercises",
-      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability for every row (June: enabler).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-17.8",
-      "name": "CIS 17.8 — Post-incident reviews",
-      "description": "CIS Control 17, IG2, Users. TLCTC: Learning loop for every row (June: enabler).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
-      "id": "cis-17.9",
-      "name": "CIS 17.9 — Incident thresholds",
-      "description": "CIS Control 17, IG3, Documentation. TLCTC: Separates events from incidents for every row (June: enabler).",
-      "linkMore": "https://www.cisecurity.org/controls/v8-1",
-      "ownerName": "",
-      "ownerOrgChart": "",
-      "kind": "org",
-      "scope": "all",
-      "linkJira": "",
-      "cde_max": {
-        "value": null,
-        "rationale": "",
-        "set_by": "",
-        "last_reviewed": "",
-        "review_trigger": ""
-      }
-    },
-    {
       "id": "cis-18.1",
       "name": "CIS 18.1 — Penetration testing programme",
       "description": "CIS Control 18, IG2, Documentation. TLCTC: Programme row (June: enabler).",
@@ -7424,14 +6947,14 @@
       }
     },
     {
-      "id": "cis-18.3",
-      "name": "CIS 18.3 — Remediate penetration test findings",
-      "description": "CIS Control 18, IG2, Network. TLCTC: Process row (June: enabler).",
+      "id": "cis-18.3-r1",
+      "name": "CIS 18.3 — Remediate penetration test findings (#1): Function and configuration findings closed",
+      "description": "CIS Control 18, IG2, Network, prevention. TLCTC: Closes what the penetration tests found, on their rows (18.2, 18.5).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#1",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7442,14 +6965,122 @@
       }
     },
     {
-      "id": "cis-18.4",
-      "name": "CIS 18.4 — Re-validate defences after tests",
-      "description": "CIS Control 18, IG3, Network. TLCTC: Process row (June: enabler).",
+      "id": "cis-18.3-r2",
+      "name": "CIS 18.3 — Remediate penetration test findings (#2): Server-role flaw findings closed",
+      "description": "CIS Control 18, IG2, Network, prevention. TLCTC: Closes what the penetration tests found, on their rows (18.2, 18.5).",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "ownerName": "",
       "ownerOrgChart": "",
       "kind": "org",
-      "scope": "all",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-18.3-r3",
+      "name": "CIS 18.3 — Remediate penetration test findings (#3): Client-role flaw findings closed",
+      "description": "CIS Control 18, IG2, Network, prevention. TLCTC: Closes what the penetration tests found, on their rows (18.2, 18.5).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#3",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-18.3-r4",
+      "name": "CIS 18.3 — Remediate penetration test findings (#4): Authentication findings closed",
+      "description": "CIS Control 18, IG2, Network, prevention. TLCTC: Closes what the penetration tests found, on their rows (18.2, 18.5).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#4",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-18.4-r1",
+      "name": "CIS 18.4 — Re-validate defences after tests (#1): Function and configuration controls re-tested",
+      "description": "CIS Control 18, IG3, Network, prevention. TLCTC: Re-validates the fixes, on the rows of the penetration tests (18.2, 18.5).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#1",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-18.4-r2",
+      "name": "CIS 18.4 — Re-validate defences after tests (#2): Server-role fixes re-tested",
+      "description": "CIS Control 18, IG3, Network, prevention. TLCTC: Re-validates the fixes, on the rows of the penetration tests (18.2, 18.5).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#2",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-18.4-r3",
+      "name": "CIS 18.4 — Re-validate defences after tests (#3): Client-role fixes re-tested",
+      "description": "CIS Control 18, IG3, Network, prevention. TLCTC: Re-validates the fixes, on the rows of the penetration tests (18.2, 18.5).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#3",
+      "linkJira": "",
+      "cde_max": {
+        "value": null,
+        "rationale": "",
+        "set_by": "",
+        "last_reviewed": "",
+        "review_trigger": ""
+      }
+    },
+    {
+      "id": "cis-18.4-r4",
+      "name": "CIS 18.4 — Re-validate defences after tests (#4): Authentication controls re-tested",
+      "description": "CIS Control 18, IG3, Network, prevention. TLCTC: Re-validates the fixes, on the rows of the penetration tests (18.2, 18.5).",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
+      "ownerName": "",
+      "ownerOrgChart": "",
+      "kind": "org",
+      "scope": "#4",
       "linkJira": "",
       "cde_max": {
         "value": null,
@@ -7460,36 +7091,48 @@
       }
     }
   ],
-  "detectionInputs_note": "Log sources, log storage, time sync and the SIEM platform: inputs the detection rules read, not controls. Link each to the detection controls (rules, reviews) that read it; it is placed in no cell.",
-  "detectionInputs": [
+  "enablers_note": "Enabling register: placed in no cell. detection = log sources, log storage, time sync and the SIEM platform: inputs the detection rules read, not controls; link each to the rules and reviews that read it. asset = feeds an inventory. response = response capability; the controls are the per-event containment playbooks.",
+  "enablers": [
+    {
+      "id": "cis-1.4",
+      "name": "CIS 1.4 — Inventory updates from address-assignment logs",
+      "description": "CIS Control 1, IG2, Devices. TLCTC: A log feeding the asset inventory (1.1): an input, not a control.",
+      "enabler": "asset",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
     {
       "id": "cis-8.2",
       "name": "CIS 8.2 — Audit logging switched on",
       "description": "CIS Control 8, IG1, Data, hardening. TLCTC: Log source: input to the detection rules of every row, not itself a detection control (CSF files log generation under PROTECT, PR.PS-04).",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.3",
       "name": "CIS 8.3 — Enough log storage",
       "description": "CIS Control 8, IG1, Data, hardening. TLCTC: Keeps detection input from being lost; cause-neutral.",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.4",
       "name": "CIS 8.4 — Synchronised time sources",
       "description": "CIS Control 8, IG2, Network, hardening. TLCTC: Makes the records of every row correlatable and gives Δt and TTD a common clock; cause-neutral.",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.5",
       "name": "CIS 8.5 — Detailed audit logs on sensitive assets",
       "description": "CIS Control 8, IG2, Data, hardening. TLCTC: Richer detection input; cause-neutral.",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.6",
       "name": "CIS 8.6 — DNS query logging",
       "description": "CIS Control 8, IG2, Data, hardening. TLCTC: Log source for rules on command-and-control and tunnelling (#7) and redirection (#5).",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "feeds": [
         "#5",
@@ -7500,12 +7143,14 @@
       "id": "cis-8.7",
       "name": "CIS 8.7 — URL request logging",
       "description": "CIS Control 8, IG2, Data, hardening. TLCTC: Log source: a web request trail feeds rules on delivery, command-and-control and abuse; cause-neutral.",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.8",
       "name": "CIS 8.8 — Command-line logging",
       "description": "CIS Control 8, IG2, Data, hardening. TLCTC: Log source: records interpreter use, which rules on foreign code running (#7) and designed admin tools misused (#1) read.",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "feeds": [
         "#1",
@@ -7516,18 +7161,21 @@
       "id": "cis-8.9",
       "name": "CIS 8.9 — Central log collection",
       "description": "CIS Control 8, IG2, Data. TLCTC: Brings the records of every row to where the rules run; cause-neutral.",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.10",
       "name": "CIS 8.10 — Log retention of at least 90 days",
       "description": "CIS Control 8, IG2, Data, hardening. TLCTC: Keeps evidence for slow attack paths in every row. Where a norm requires records to be kept, retention is also the control on that duty (normative BRE layer, outside this matrix).",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-8.12",
       "name": "CIS 8.12 — Service provider logs collected",
       "description": "CIS Control 8, IG3, Data. TLCTC: Log source: what trusted third parties do, for rules on the #10 row (the monitoring itself is CSF DE.CM-06).",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "feeds": [
         "#10"
@@ -7537,12 +7185,56 @@
       "id": "cis-13.1",
       "name": "CIS 13.1 — Central security alerting (SIEM)",
       "description": "CIS Control 13, IG2, Network. TLCTC: The platform the detection rules run on; the rules, not the platform, are the controls (each placed on the event it detects).",
+      "enabler": "detection",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     },
     {
       "id": "cis-13.6",
       "name": "CIS 13.6 — Network flow logs",
       "description": "CIS Control 13, IG2, Network, hardening. TLCTC: Detection input for several rows; cause-neutral.",
+      "enabler": "detection",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
+    {
+      "id": "cis-17.1",
+      "name": "CIS 17.1 — Named incident handling lead",
+      "description": "CIS Control 17, IG1, Users. TLCTC: Response capability (June: enabler). The controls are the per-event containment playbooks, each with a time-to-contain target against Δt (DCS_c); the capability sits in no cell.",
+      "enabler": "response",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
+    {
+      "id": "cis-17.5",
+      "name": "CIS 17.5 — Incident response roles",
+      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability (June: enabler). The controls are the per-event containment playbooks, each with a time-to-contain target against Δt (DCS_c); the capability sits in no cell.",
+      "enabler": "response",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
+    {
+      "id": "cis-17.6",
+      "name": "CIS 17.6 — Incident communication channels",
+      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability (June: enabler). The controls are the per-event containment playbooks, each with a time-to-contain target against Δt (DCS_c); the capability sits in no cell.",
+      "enabler": "response",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
+    {
+      "id": "cis-17.7",
+      "name": "CIS 17.7 — Incident response exercises",
+      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability (June: enabler). The controls are the per-event containment playbooks, each with a time-to-contain target against Δt (DCS_c); the capability sits in no cell.",
+      "enabler": "response",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
+    {
+      "id": "cis-17.8",
+      "name": "CIS 17.8 — Post-incident reviews",
+      "description": "CIS Control 17, IG2, Users. TLCTC: Response capability (June: enabler). The controls are the per-event containment playbooks, each with a time-to-contain target against Δt (DCS_c); the capability sits in no cell.",
+      "enabler": "response",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+    },
+    {
+      "id": "cis-17.9",
+      "name": "CIS 17.9 — Incident thresholds",
+      "description": "CIS Control 17, IG3, Documentation. TLCTC: Response capability (June: enabler). The controls are the per-event containment playbooks, each with a time-to-contain target against Δt (DCS_c); the capability sits in no cell.",
+      "enabler": "response",
       "linkMore": "https://www.cisecurity.org/controls/v8-1"
     }
   ]

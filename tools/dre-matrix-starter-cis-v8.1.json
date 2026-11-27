@@ -471,15 +471,17 @@
       }
     ]
   },
-  "detectionInputs": [
+  "enablers_note": "Enabling register: placed in no cell. detection = log sources, log storage, time sync and the SIEM platform: inputs the detection rules read, not controls; link each to the rules and reviews that read it. asset = feeds an inventory. response = response capability; the controls are the per-event containment playbooks.",
+  "enablers": [
     {
       "id": "cis-3.14",
       "name": "CIS 3.14 — Log access to sensitive data",
       "description": "CIS Control 3, IG3, Data, hardening. TLCTC: Records who read sensitive data: the input a [DRE: C] detection rule reads, not the detection itself.",
+      "enabler": "detection",
+      "linkMore": "https://www.cisecurity.org/controls/v8-1",
       "dre": [
         "C"
-      ],
-      "linkMore": "https://www.cisecurity.org/controls/v8-1"
+      ]
     }
   ]
 }

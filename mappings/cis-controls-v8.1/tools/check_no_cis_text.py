@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if any topic/rationale shares a run of >= 6 consecutive words with CIS text in the spreadsheet.
+"""Fail if any topic/rationale/per_row text shares a run of >= 6 consecutive words with CIS text in the spreadsheet.
 
 Usage: python tools/check_no_cis_text.py <CIS xlsx> <mapping.json>
 """
@@ -30,8 +30,10 @@ def leaks(mapping, texts, n=6):
     pool = set().union(*(_grams(t, n) for t in texts)) if texts else set()
     hits = []
     for s in mapping['safeguards']:
-        for field in ('topic', 'rationale'):
-            shared = sorted(_grams(s.get(field) or '', n) & pool)
+        fields = [('topic', s.get('topic')), ('rationale', s.get('rationale'))]
+        fields += [(f'per_row {c}', v) for c, v in (s.get('per_row') or {}).items()]
+        for field, text in fields:
+            shared = sorted(_grams(text or '', n) & pool)
             if shared:
                 hits.append((s['id'], field, shared[0]))
     return hits

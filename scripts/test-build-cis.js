@@ -139,34 +139,78 @@ test('DRE starter for the DRE Matrix tool', () => {
   assert.equal(st.cells['C-PR'][0].scope, 'local');
 });
 
-test('detection enablers (log sources, SIEM) are placed in no cell and listed as detection inputs', () => {
+test('enablers (log sources, SIEM, inventory feeds, response capability) are placed in no cell and listed in the enabling register', () => {
   const { buildDreStarter } = require('./build-cis.js');
   const m = full();
-  Object.assign(m.safeguards[0], { function: 'DE', clusters: 'all', side: undefined, detection_enabler: true, feeds: ['#1', '#7'] });
-  Object.assign(m.safeguards[1], { function: 'DE', clusters: null, dre: ['C'], side: undefined, detection_enabler: true });
+  Object.assign(m.safeguards[0], { function: 'DE', clusters: 'all', side: undefined, enabler: 'detection', feeds: ['#1', '#7'] });
+  Object.assign(m.safeguards[1], { function: 'DE', clusters: null, dre: ['C'], side: undefined, enabler: 'detection' });
   assert.deepEqual(validate(m), []);
   const st = buildStarter(m);
   for (const cell of Object.values(st.environments[0].cells)) {
     assert.ok(!cell.local.concat(cell.umbrella).some((c) => String(c.id || c.sharedControlId).startsWith('cis-1.1')));
   }
   assert.ok(!st.sharedControls.some((c) => c.id === 'cis-1.1'));
-  assert.deepEqual(st.detectionInputs.map((c) => c.id), ['cis-1.1']);
-  assert.deepEqual(st.detectionInputs[0].feeds, ['#1', '#7']);
+  assert.deepEqual(st.enablers.map((c) => c.id), ['cis-1.1']);
+  assert.deepEqual(st.enablers[0].feeds, ['#1', '#7']);
   assert.deepEqual(dreMatrix(m).cells['C-DE'], []);
-  assert.deepEqual(dreMatrix(m).detection_inputs, ['1.2']);
-  assert.deepEqual(buildDreStarter(m).detectionInputs.map((c) => c.id), ['cis-1.2']);
+  assert.deepEqual(dreMatrix(m).enablers, ['1.2']);
+  assert.deepEqual(buildDreStarter(m).enablers.map((c) => c.id), ['cis-1.2']);
   const s = stats(m);
   assert.equal(s.enablers, 2);
   assert.equal(s.neutral, 0);
   assert.equal(s.dataLayer, 1);
 });
 
-test('detection enabler field checks', () => {
+test('enabler field checks', () => {
   const cases = [
-    [{ detection_enabler: true, clusters: ['#1'] }, /detection enabler acts on no cluster step/],
-    [{ detection_enabler: 'yes', clusters: 'all', side: undefined }, /detection_enabler must be true/],
+    [{ enabler: 'detection', clusters: ['#1'] }, /an enabler acts on no cluster step/],
+    [{ enabler: 'yes', clusters: 'all', side: undefined }, /enabler must be one of/],
+    [{ detection_enabler: true, clusters: 'all', side: undefined }, /renamed to enabler/],
     [{ feeds: ['#1'], clusters: 'all', side: undefined }, /feeds only on a detection enabler/],
-    [{ detection_enabler: true, clusters: 'all', side: undefined, feeds: ['#11'] }, /feeds must be/],
+    [{ enabler: 'detection', clusters: 'all', side: undefined, feeds: ['#11'] }, /feeds must be/],
+    [{ enabler: 'asset', clusters: 'all', side: undefined, feeds: ['#1'] }, /feeds only on a detection enabler/],
+  ];
+  for (const [patch, re] of cases) {
+    const m = full(); Object.assign(m.safeguards[40], patch);
+    assert.match(validate(m).join('\n'), re, JSON.stringify(patch));
+  }
+});
+
+test('umbrella Safeguards on rows: one shared control per row, named with its per_row objective, linked only there', () => {
+  const m = full();
+  Object.assign(m.safeguards[0], { function: 'ID', clusters: ['#2', '#3'], side: 'P', scope: 'umbrella',
+    per_row: { '#2': 'Server role yes/no', '#3': 'Client role yes/no' } });
+  assert.deepEqual(validate(m), []);
+  const st = buildStarter(m);
+  const cells = st.environments[0].cells;
+  assert.deepEqual(st.sharedControls.filter((c) => c.id.startsWith('cis-1.1-')).map((c) => c.id), ['cis-1.1-r2', 'cis-1.1-r3']);
+  assert.equal(st.sharedControls.find((c) => c.id === 'cis-1.1-r2').name, 'CIS 1.1 — unused services off (#2): Server role yes/no');
+  assert.ok(cells['2-ID'].umbrella.some((u) => u.sharedControlId === 'cis-1.1-r2'));
+  assert.ok(cells['3-ID'].umbrella.some((u) => u.sharedControlId === 'cis-1.1-r3'));
+  assert.ok(!cells['1-ID'].umbrella.some((u) => u.sharedControlId.startsWith('cis-1.1')));
+  assert.ok(!cells['2-ID'].local.some((c) => c.id.startsWith('cis-1.1')));
+  const s = stats(m);
+  assert.equal(s.split, 1);
+  assert.equal(s.umbrellaPlacements, 2);
+  assert.equal(s.byCluster['#3'], 1);
+});
+
+test('local Safeguards carry their per_row objective in the name', () => {
+  const m = full();
+  Object.assign(m.safeguards[0], { clusters: ['#1', '#4'], per_row: { '#1': 'Function scope', '#4': 'Credential use' } });
+  assert.deepEqual(validate(m), []);
+  const cells = buildStarter(m).environments[0].cells;
+  assert.equal(cells['4-PR'].local.find((c) => c.id === 'cis-1.1-4').name, 'CIS 1.1 — unused services off (#4): Credential use');
+});
+
+test('scope and per_row field checks', () => {
+  const cases = [
+    [{ scope: 'global', per_row: { '#1': 'x' } }, /scope must be "umbrella"/],
+    [{ scope: 'umbrella' }, /needs per_row/],
+    [{ clusters: 'all', side: undefined, scope: 'umbrella', per_row: { '#1': 'x' } }, /scope only on a Safeguard placed on cluster rows/],
+    [{ per_row: { '#2': 'x' } }, /per_row keys must equal clusters/],
+    [{ per_row: { '#1': '' } }, /per_row #1 must be text/],
+    [{ per_row: { '#1': 'x'.repeat(121) } }, /per_row #1 must be text/],
   ];
   for (const [patch, re] of cases) {
     const m = full(); Object.assign(m.safeguards[40], patch);
