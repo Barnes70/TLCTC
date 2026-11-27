@@ -138,3 +138,38 @@ test('DRE starter for the DRE Matrix tool', () => {
   assert.equal(st.cells['Ac-ID'][0].scope, 'umbrella');
   assert.equal(st.cells['C-PR'][0].scope, 'local');
 });
+
+test('detection enablers (log sources, SIEM) are placed in no cell and listed as detection inputs', () => {
+  const { buildDreStarter } = require('./build-cis.js');
+  const m = full();
+  Object.assign(m.safeguards[0], { function: 'DE', clusters: 'all', side: undefined, detection_enabler: true, feeds: ['#1', '#7'] });
+  Object.assign(m.safeguards[1], { function: 'DE', clusters: null, dre: ['C'], side: undefined, detection_enabler: true });
+  assert.deepEqual(validate(m), []);
+  const st = buildStarter(m);
+  for (const cell of Object.values(st.environments[0].cells)) {
+    assert.ok(!cell.local.concat(cell.umbrella).some((c) => String(c.id || c.sharedControlId).startsWith('cis-1.1')));
+  }
+  assert.ok(!st.sharedControls.some((c) => c.id === 'cis-1.1'));
+  assert.deepEqual(st.detectionInputs.map((c) => c.id), ['cis-1.1']);
+  assert.deepEqual(st.detectionInputs[0].feeds, ['#1', '#7']);
+  assert.deepEqual(dreMatrix(m).cells['C-DE'], []);
+  assert.deepEqual(dreMatrix(m).detection_inputs, ['1.2']);
+  assert.deepEqual(buildDreStarter(m).detectionInputs.map((c) => c.id), ['cis-1.2']);
+  const s = stats(m);
+  assert.equal(s.enablers, 2);
+  assert.equal(s.neutral, 0);
+  assert.equal(s.dataLayer, 1);
+});
+
+test('detection enabler field checks', () => {
+  const cases = [
+    [{ detection_enabler: true, clusters: ['#1'] }, /detection enabler acts on no cluster step/],
+    [{ detection_enabler: 'yes', clusters: 'all', side: undefined }, /detection_enabler must be true/],
+    [{ feeds: ['#1'], clusters: 'all', side: undefined }, /feeds only on a detection enabler/],
+    [{ detection_enabler: true, clusters: 'all', side: undefined, feeds: ['#11'] }, /feeds must be/],
+  ];
+  for (const [patch, re] of cases) {
+    const m = full(); Object.assign(m.safeguards[40], patch);
+    assert.match(validate(m).join('\n'), re, JSON.stringify(patch));
+  }
+});

@@ -10,6 +10,9 @@
 // Same placement rules as scripts/build-csf2.js: a cluster array becomes Local controls in those
 // rows of the Safeguard's security-function column; "all" becomes one shared control linked into
 // the Umbrella list of all ten rows; "none" (outside the threat axis) is placed in no cell.
+// A detection enabler (`detection_enabler: true`: log sources, log storage, time sync, the SIEM platform)
+// is placed in no cell of either matrix: a log is not a detection control, the rule that reads it is.
+// It is listed under `detectionInputs` in the starters (owner ruling 2026-11-27).
 // The source holds no CIS text (CC BY-NC-ND 4.0): ids and facts from the spreadsheet,
 // topic/rationale in TLCTC wording. `--draft` accepts unmapped rows and writes nothing.
 //
@@ -54,6 +57,12 @@ function validate(m, { draft = false } = {}) {
     if (!KINDS.includes(s.kind)) errors.push(`${where}: kind must be ${KINDS.join(' or ')}`);
     if (typeof s.hardening !== 'boolean') errors.push(`${where}: hardening must be boolean`);
     if (!s.rationale) errors.push(`${where}: rationale required`);
+    if (s.detection_enabler !== undefined && s.detection_enabler !== true) errors.push(`${where}: detection_enabler must be true or absent`);
+    if (s.feeds !== undefined) {
+      if (s.detection_enabler !== true) errors.push(`${where}: feeds only on a detection enabler`);
+      else if (!Array.isArray(s.feeds) || !s.feeds.length || s.feeds.some((c) => !CLUSTERS.includes(c))) errors.push(`${where}: feeds must be a non-empty array of cluster ids`);
+    }
+    if (s.detection_enabler === true && Array.isArray(s.clusters)) errors.push(`${where}: a detection enabler acts on no cluster step (clusters "all", feeds for the rows it serves)`);
     if (s.dre !== undefined && s.dre !== null) { // data-risk layer
       if (s.clusters !== null) errors.push(`${where}: either clusters or dre, not both (set clusters to null)`);
       if (Array.isArray(s.dre)) {
@@ -88,7 +97,12 @@ function buildStarter(m) {
   const cells = {};
   for (const c of CLUSTERS) for (const f of FUNCS) cells[`${c.slice(1)}-${f}`] = { local: [], umbrella: [] };
   const sharedControls = [];
+  const detectionInputs = [];
   for (const s of m.safeguards) {
+    if (s.detection_enabler === true) {
+      if (s.dre === undefined || s.dre === null) detectionInputs.push({ id: `cis-${s.id}`, name: nameOf(s), description: descOf(s), linkMore: LINK, ...(s.feeds ? { feeds: s.feeds } : {}) });
+      continue;
+    }
     if (Array.isArray(s.clusters)) {
       for (const c of s.clusters) cells[`${c.slice(1)}-${s.function}`].local.push({
         id: `cis-${s.id}-${c.slice(1)}`, name: nameOf(s), description: descOf(s), linkMore: LINK,
@@ -108,32 +122,38 @@ function buildStarter(m) {
     version: '1.0.0', tool: 'TLCTC Control Matrix Manager',
     exportDate: `${m.meta.mapping_date}T00:00:00.000Z`, orgName: 'CIS Controls v8.1.2 Starter', targetMaturity: 3,
     environments: [{ id: 'env-cis81', name: 'CIS Controls v8.1.2', cells }], sharedControls,
+    detectionInputs_note: 'Log sources, log storage, time sync and the SIEM platform: inputs the detection rules read, not controls. Link each to the detection controls (rules, reviews) that read it; it is placed in no cell.',
+    detectionInputs,
   };
 }
 
 function dreMatrix(m) {
   const cells = {};
   for (const r of DRE) for (const f of FUNCS) cells[`${r}-${f}`] = [];
+  const detection_inputs = [];
   for (const s of m.safeguards) {
     if (s.dre === undefined || s.dre === null) continue;
+    if (s.detection_enabler === true) { detection_inputs.push(s.id); continue; }
     for (const r of s.dre === 'all' ? DRE : s.dre) cells[`${r}-${s.function}`].push(s.id);
   }
-  return { rows: DRE, columns: FUNCS, cells };
+  return { rows: DRE, columns: FUNCS, cells, detection_inputs };
 }
 
 // Starter for tools/dre-matrix.html: one control per (DRE row, Safeguard); "all" = an umbrella control in every row.
 function buildDreStarter(m) {
   const cells = {};
   for (const r of DRE) for (const f of FUNCS) cells[`${r}-${f}`] = [];
+  const detectionInputs = [];
   for (const s of m.safeguards) {
     if (s.dre === undefined || s.dre === null) continue;
+    if (s.detection_enabler === true) { detectionInputs.push({ id: `cis-${s.id}`, name: nameOf(s), description: descOf(s), dre: s.dre, linkMore: LINK }); continue; }
     for (const r of s.dre === 'all' ? DRE : s.dre) cells[`${r}-${s.function}`].push({
       id: `cis-${s.id}-${r}`, name: nameOf(s), description: descOf(s), kind: s.kind, maturity: 0, owner: '',
       scope: s.dre === 'all' ? 'umbrella' : 'local', linkMore: LINK,
     });
   }
   return { version: '1.0.0', tool: 'TLCTC DRE Matrix', exportDate: `${m.meta.mapping_date}T00:00:00.000Z`,
-    orgName: 'CIS Controls v8.1.2 — data-layer Safeguards', targetMaturity: 3, cells };
+    orgName: 'CIS Controls v8.1.2 — data-layer Safeguards', targetMaturity: 3, cells, detectionInputs };
 }
 
 function stats(m) {
@@ -141,15 +161,16 @@ function stats(m) {
   const hardeningByCluster = Object.fromEntries(CLUSTERS.map((c) => [c, 0]));
   const byDre = Object.fromEntries(DRE.map((c) => [c, 0]));
   const bySide = Object.fromEntries(CLUSTERS.map((c) => [c, { P: 0, DR: 0 }]));
-  let neutral = 0, none = 0, hardening = 0, dataLayer = 0;
+  let neutral = 0, none = 0, hardening = 0, dataLayer = 0, enablers = 0;
   for (const s of m.safeguards) {
     if (s.hardening === true) hardening++;
+    if (s.detection_enabler === true) { enablers++; if (s.dre !== undefined && s.dre !== null) dataLayer++; continue; }
     if (s.dre !== undefined && s.dre !== null) { dataLayer++; for (const r of s.dre === 'all' ? DRE : s.dre) byDre[r]++; continue; }
     if (Array.isArray(s.clusters)) for (const c of s.clusters) { byCluster[c]++; if (s.hardening) hardeningByCluster[c]++; if (SIDES.includes(s.side)) bySide[c][s.side]++; }
     else if (s.clusters === 'all') neutral++;
     else if (s.clusters === 'none') none++;
   }
-  return { byCluster, hardeningByCluster, bySide, neutral, none, hardening, dataLayer, byDre };
+  return { byCluster, hardeningByCluster, bySide, neutral, none, hardening, dataLayer, byDre, enablers };
 }
 
 module.exports = { validate, buildStarter, buildDreStarter, dreMatrix, stats };
@@ -178,7 +199,7 @@ if (require.main === module) {
   const w3 = write(OUT_DRE_STARTER, JSON.stringify(buildDreStarter(m), null, 2) + '\n');
   const w2 = write(OUT_DRE, JSON.stringify({ schema: 'tlctc-cis-v8.1-dre-matrix.v1', generated_from: SRC, ...d }, null, 2) + '\n');
   const s = stats(m);
-  console.log(`build-cis: ${m.safeguards.length} safeguards — system-risk layer ${m.safeguards.length - s.dataLayer} (${s.neutral} cluster-neutral, ${s.none} outside the threat axis), data-risk layer ${s.dataLayer}; ${s.hardening} hardening`);
+  console.log(`build-cis: ${m.safeguards.length} safeguards — system-risk layer ${m.safeguards.length - s.dataLayer} (${s.neutral} cluster-neutral, ${s.none} outside the threat axis), data-risk layer ${s.dataLayer}; ${s.enablers} detection enablers in no cell; ${s.hardening} hardening`);
   for (const c of CLUSTERS) console.log(`  ${c.padEnd(4)} Local ${String(s.byCluster[c]).padStart(3)}  P/DR ${s.bySide[c].P}/${s.bySide[c].DR}  (hardening ${s.hardeningByCluster[c]})`);
   const width = Object.fromEntries(FUNCS.map((f) => [f, Math.max(4, ...DRE.map((r) => d.cells[`${r}-${f}`].join(',').length)) + 2]));
   console.log('  DRE   ' + FUNCS.map((f) => f.padEnd(width[f])).join(''));

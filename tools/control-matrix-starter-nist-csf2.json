@@ -5697,7 +5697,7 @@
     {
       "id": "csf-PR.PS-04",
       "name": "PR.PS-04 — Log records are generated and made available for continuous monitoring",
-      "description": "Platform Security (PR.PS). TLCTC: Log generation feeds detection for every row.",
+      "description": "Platform Security (PR.PS). TLCTC: Log generation feeds detection for every row: an input the detection rules read, not a detection control (CSF itself files it under PROTECT, not DETECT).",
       "linkMore": "https://doi.org/10.6028/NIST.CSWP.29",
       "ownerName": "",
       "ownerOrgChart": "",

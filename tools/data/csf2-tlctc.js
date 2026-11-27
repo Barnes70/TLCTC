@@ -702,7 +702,7 @@ window.TLCTC_CSF2 = {
    "text": "Log records are generated and made available for continuous monitoring",
    "clusters": "all",
    "kind": "tech",
-   "rationale": "Log generation feeds detection for every row."
+   "rationale": "Log generation feeds detection for every row: an input the detection rules read, not a detection control (CSF itself files it under PROTECT, not DETECT)."
   },
   {
    "id": "PR.PS-05",
