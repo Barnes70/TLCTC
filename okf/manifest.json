@@ -3,9 +3,9 @@
   "okf_spec_version": "0.1",
   "tlctc_version": "2.7",
   "generator": "scripts/build-okf.js",
-  "document_count": 441,
+  "document_count": 442,
   "type_counts": {
-    "attack-path": 60,
+    "attack-path": 61,
     "axiom": 10,
     "boundary-context": 17,
     "cluster": 10,
@@ -850,6 +850,20 @@
         "cluster-4",
         "cluster-1",
         "confidence-high"
+      ]
+    },
+    {
+      "path": "/attack-paths/usb2shell-cve-2026-98232-2026.md",
+      "type": "attack-path",
+      "title": "USB2SHELL-CVE-2026-98232-2026",
+      "description": "\"USB2Shell\" (CVE-2026-98232): a crafted USB storage device gains root on a Linux host during automatic device scan, with no login, no mount and no user action.",
+      "resource": "tlctc:attack-path:usb2shell-cve-2026-98232-2026",
+      "tags": [
+        "attack-path",
+        "cluster-8",
+        "cluster-3",
+        "cluster-7",
+        "confidence-medium"
       ]
     },
     {
