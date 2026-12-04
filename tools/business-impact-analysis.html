@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TLCTC Business Impact Analysis</title>
+    <meta name="description" content="Start basic process management and a Business Impact Analysis: describe products, processes, functions and information in your own words, rate the impact of the five Data Risk Event types (C, Ii, If, Av, Ac) on classes A–E with time profiles, and let information and systems inherit the classification.">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.tlctc.net/tools/business-impact-analysis.html">
+    <meta property="og:title" content="TLCTC Business Impact Analysis">
+    <meta property="og:description" content="Business layer first: processes, functions and information rated per Data Risk Event type, inherited down to the data and system layers.">
+    <meta property="og:image" content="https://www.tlctc.net/images/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="TLCTC logo — a decagon of ten interconnected, lock-guarded nodes, one per Top Level Cyber Threat Cluster.">
+    <meta property="og:site_name" content="TLCTC">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@fr33thought">
+    <meta name="twitter:creator" content="@fr33thought">
+    <meta name="twitter:url" content="https://www.tlctc.net/tools/business-impact-analysis.html">
+    <meta name="twitter:title" content="TLCTC Business Impact Analysis">
+    <meta name="twitter:description" content="Business layer first: processes, functions and information rated per Data Risk Event type, inherited down to the data and system layers.">
+    <meta name="twitter:image" content="https://www.tlctc.net/images/og-image.png">
+    <meta name="twitter:image:alt" content="TLCTC logo — a decagon of ten interconnected, lock-guarded nodes, one per Top Level Cyber Threat Cluster.">
+    <meta name="robots" content="noindex">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="lib/bia-core.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        border: "hsl(var(--border))",
+                        input: "hsl(var(--input))",
+                        ring: "hsl(var(--ring))",
+                        background: "hsl(var(--background))",
+                        foreground: "hsl(var(--foreground))",
+                        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
+                        secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
+                        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
+                        accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
+                        card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
+                        destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
+                    },
+                },
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer base {
+            :root {
+                --radius: 0.75rem;
+                --background: 210 40% 98%;
+                --foreground: 222 47% 11%;
+                --card: 0 0% 100%;
+                --card-foreground: 222 47% 11%;
+                --primary: 221 83% 53%;
+                --primary-foreground: 210 40% 98%;
+                --secondary: 210 40% 96.1%;
+                --secondary-foreground: 222 47% 11%;
+                --muted: 210 40% 96.1%;
+                --muted-foreground: 215.4 16.3% 46.9%;
+                --accent: 210 40% 96.1%;
+                --accent-foreground: 222 47% 11%;
+                --destructive: 0 84.2% 60.2%;
+                --destructive-foreground: 210 40% 98%;
+                --border: 214.3 31.8% 91.4%;
+                --input: 214.3 31.8% 91.4%;
+                --ring: 221 83% 53%;
+            }
+            .dark {
+                --background: 222 47% 11%;
+                --foreground: 210 40% 98%;
+                --card: 217 33% 17%;
+                --card-foreground: 210 40% 98%;
+                --primary: 217 91% 60%;
+                --primary-foreground: 222 47% 11%;
+                --secondary: 217 33% 17%;
+                --secondary-foreground: 210 40% 98%;
+                --muted: 217 33% 17%;
+                --muted-foreground: 215 20.2% 65.1%;
+                --accent: 217 33% 17%;
+                --accent-foreground: 210 40% 98%;
+                --destructive: 0 63% 31%;
+                --destructive-foreground: 210 40% 98%;
+                --border: 217 33% 22%;
+                --input: 217 33% 22%;
+                --ring: 224 76% 48%;
+            }
+        }
+        @layer components {
+            .glass-header { @apply bg-background/80 backdrop-blur-md border-b border-border sticky top-0 z-40; }
+            .card { @apply bg-card text-card-foreground rounded-xl border border-border shadow-sm; }
+            .input-ctrl { @apply w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring text-foreground; }
+            .app-btn { @apply inline-flex items-center justify-center gap-2 font-semibold rounded-lg px-4 py-2 transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background text-sm disabled:opacity-40 disabled:cursor-not-allowed; }
+            .app-btn-primary { @apply bg-primary text-primary-foreground hover:opacity-90; }
+            .app-btn-outline { @apply border border-border text-foreground hover:bg-accent; }
+            .app-btn-sm { @apply text-xs px-2.5 py-1.5 rounded-md; }
+            .tab-btn { @apply px-3 sm:px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 whitespace-nowrap; }
+            .tab-btn.active { @apply border-primary text-foreground; }
+            .lbl { @apply text-[11px] text-muted-foreground font-medium; }
+            .th { @apply text-left text-[11px] uppercase tracking-wider text-muted-foreground font-semibold px-2 py-1.5; }
+            .td { @apply px-2 py-1.5 align-top; }
+        }
+    </style>
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "TLCTC Business Impact Analysis",
+  "description": "Start basic process management and a Business Impact Analysis: processes, functions and information rated per Data Risk Event type (C, Ii, If, Av, Ac) on classes A–E, inherited to the data and system layers.",
+  "url": "https://www.tlctc.net/tools/business-impact-analysis.html",
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "https://www.tlctc.net/tools/business-impact-analysis.html" },
+  "inLanguage": "en",
+  "image": "https://www.tlctc.net/images/og-image.png",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (web browser)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "isAccessibleForFree": true,
+  "author": { "@type": "Person", "@id": "https://orcid.org/0009-0005-2148-9903", "sameAs": "https://orcid.org/0009-0005-2148-9903", "name": "Bernhard Kreinz" },
+  "publisher": { "@type": "Organization", "name": "TLCTC", "url": "https://www.tlctc.net/", "logo": { "@type": "ImageObject", "url": "https://www.tlctc.net/images/logo-middle.png" } }
+}
+    </script>
+
+    <style>
+        .hatch { background-image: repeating-linear-gradient(135deg, transparent 0 6px, hsl(var(--border)) 6px 7px); }
+        .chev { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%); }
+        .chev-first { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); }
+        .grid-cell select { appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; text-align: center; text-align-last: center; }
+        .bia-row:hover { background: hsl(var(--accent) / 0.6); }
+        .sel-row { background: hsl(var(--primary) / 0.08) !important; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card { box-shadow: none !important; break-inside: avoid; }
+            .print-break { break-before: page; }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen font-sans antialiased flex flex-col">
+    <div id="root"></div>
+
+    <script type="text/babel">
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+const B = window.TLCTCBia;
+
+// ═══════════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════════
+
+// The five DRE leaf codes (core §7.6) — "CIIAA". Names and definitions verbatim from the dictionary (data_risk_events).
+const DRE_ROWS = [
+    { code: 'C',  parent: null, name: 'Loss of Confidentiality', property: 'disclosure', color: '#ef4444',
+      definition: "Data has been disclosed to a party not entitled to it. No refinement: disclosed data is disclosed, and the record's standing is identical however it leaked." },
+    { code: 'Ii', parent: 'I', name: 'Incorrect state', property: 'correspondence, completeness', color: '#f59e0b',
+      definition: "The record no longer corresponds to what it represents, or is no longer complete; read off the record, the content is wrong. Answered by validation, reconciliation and four-eyes controls." },
+    { code: 'If', parent: 'I', name: 'Misattributed state', property: 'provenance, attribution', color: '#d97706',
+      definition: "The record claims an origin, author or authority it does not have; read off the record, provenance fails while the content may be perfectly accurate. Answered by segregation of duties, provenance logging and behavioural monitoring." },
+    { code: 'Av', parent: 'A', name: 'Unavailable state', property: 'operational presence', color: '#3b82f6',
+      definition: "Data is gone or unreachable — the resource no longer exists or cannot be technically reached by the infrastructure (deletion, wiper, storage loss, system offline)." },
+    { code: 'Ac', parent: 'A', name: 'Inaccessible state', property: 'retrievability', color: '#6366f1',
+      definition: "Data is present and reachable but cannot be used for its intended purpose by authorised processes (ransomware encryption, corruption of the container, permission lockout)." },
+];
+const DRE = Object.fromEntries(DRE_ROWS.map(r => [r.code, r]));
+
+// Impact classes: A (worst) … E. Colour ramp only — labels come from the organization's scale.
+const CLASS_STYLE = {
+    A:  { bg: '#881337', fg: '#ffffff' },
+    B:  { bg: '#dc2626', fg: '#ffffff' },
+    C:  { bg: '#f97316', fg: '#ffffff' },
+    D:  { bg: '#facc15', fg: '#422006' },
+    E:  { bg: '#bef264', fg: '#1a2e05' },
+    NR: { bg: '#cbd5e1', fg: '#334155' },
+};
+
+const STORAGE_KEY = 'tlctc-bia-v1';
+const OUTLINE_KEY = 'tlctc-bia-v1-outline';
+
+const TABS = [
+    { id: 'start',    label: 'Start',    icon: 'flag' },
+    { id: 'business',    label: 'Business',    icon: 'workflow',  role: 'business' },
+    { id: 'bia',         label: 'BIA',         icon: 'gauge',     role: 'business' },
+    { id: 'information', label: 'Information', icon: 'book-open', role: 'information' },
+    { id: 'it',          label: 'IT services', icon: 'server',    role: 'it' },
+    { id: 'report',      label: 'Report',      icon: 'file-text' },
+];
+
+// Who maintains which layer
+const ROLES = {
+    business:    { label: 'Business Architect',    icon: 'briefcase', color: '#2563eb', does: 'critical services, processes and functions; the BIA ratings with the process owners' },
+    information: { label: 'Information Architect', icon: 'book-open', color: '#7c3aed', does: 'the catalogue of business information and its owners' },
+    it:          { label: 'IT Architect',          icon: 'server',    color: '#0891b2', does: 'per IT service: the data objects (data layer) and the systems (system layer)' },
+};
+
+const CritContext = React.createContext(null);
+const useCrit = () => React.useContext(CritContext);
+
+function CriticalBadge({ on, inherited, size = 'sm', title }) {
+    if (!on) return null;
+    return (
+        <span className={`inline-flex items-center gap-0.5 rounded font-bold uppercase tracking-wide whitespace-nowrap ${size === 'xs' ? 'text-[8.5px] px-1 py-[1px]' : 'text-[9.5px] px-1.5 py-0.5'} ${inherited ? 'border border-rose-500 text-rose-600 dark:text-rose-400' : 'bg-rose-600 text-white'}`}
+              title={title || (inherited ? 'Critical — inherited from a critical service, process or function' : 'Critical service / process / function')}>
+            <Icon name="siren" size={size === 'xs' ? 9 : 10} />{size === 'xs' ? '' : ' critical'}
+        </span>
+    );
+}
+
+function RoleTag({ role }) {
+    const r = ROLES[role];
+    if (!r) return null;
+    return <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold rounded-full px-2 py-0.5" style={{ color: r.color, backgroundColor: r.color + '18' }}><Icon name={r.icon} size={11} /> {r.label}</span>;
+}
+
+// ─── templates: outlines in the same "in my words" syntax, shipped UNRATED ────────
+// A preset class would be a fake answer — the organization rates its own processes.
+const TEMPLATES = [
+    {
+        id: 'bank', label: 'Bank — deposit, payments, lending', icon: 'landmark',
+        desc: 'Three products, each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
+        outline: `// Bank template — rename, delete and extend freely
+Deposit (account opening and holding)
+  Product management (incl. pricing)
+    Define deposit products and terms: product terms
+    Set interest rates and fees: price list, interest rate table
+  Acquisition (incl. advertising)
+    Run campaigns and advertising: campaign material, prospect list
+    Advise prospects: prospect list, product terms
+  Onboarding (contract)
+    Identify and verify customer (KYC): customer master data, KYC file
+    Conclude account contract: account contract, customer master data
+    Open account: account master data, customer master data
+  Order instruction
+    Capture deposit and withdrawal instructions: deposit instruction
+  Fulfilment / execution (incl. processing)
+    Book deposits and withdrawals: deposit instruction, account balance
+  Billing & charging
+    Calculate and charge interest and fees: interest rate table, price list, fee record
+  Position keeping
+    Keep account balances: account balance, ledger position
+  Reporting
+    Produce customer statements: customer statement, account balance
+    Report to the regulator: regulatory report, ledger position
+Payments
+  Product management (incl. pricing)
+    Define payment services, cut-offs and prices: product terms, price list
+  Acquisition (incl. advertising)
+    Offer payment packages: campaign material, product terms
+  Onboarding (contract)
+    Set up payment mandate and channel access: payment mandate, customer master data, e-banking access data
+  Order instruction
+    Receive payment instructions: customer payment instruction
+    Check instructions (limits, beneficiary, sanctions): customer payment instruction, account balance, sanctions list
+  Fulfilment / execution (incl. processing)
+    Execute payment: customer payment instruction, account balance
+    Send to clearing and settlement: payment message, settlement position
+  Billing & charging
+    Charge payment fees: fee record, price list
+  Position keeping
+    Reconcile settlement and nostro accounts: settlement position, ledger position
+  Reporting
+    Confirm execution to the customer: customer statement, customer payment instruction
+    Report suspicious transactions: suspicious activity report
+Lending
+  Product management (incl. pricing)
+    Define credit products and risk pricing: product terms, credit pricing model
+  Acquisition (incl. advertising)
+    Advertise and advise on loans: campaign material, prospect list
+  Onboarding (contract)
+    Assess creditworthiness: loan application, credit rating, customer master data
+    Decide and sign the loan contract: credit decision, loan contract
+  Order instruction
+    Receive drawdown requests: drawdown request
+  Fulfilment / execution (incl. processing)
+    Disburse loan: drawdown request, account balance
+    Manage collateral: collateral register
+  Billing & charging
+    Calculate and collect interest and repayments: repayment schedule, interest rate table, fee record
+  Position keeping
+    Keep loan positions and monitor arrears: loan position, ledger position
+  Reporting
+    Report credit risk internally and to the regulator: regulatory report, loan position`,
+        // owner-style rewrites of generated events: [function, information, code, text]
+        examples: [
+            ['Execute payment', 'customer payment instruction', 'If', "Fraudulent payment instruction executed as the customer's — the instruction did not come from the customer"],
+            ['Execute payment', 'customer payment instruction', 'Ii', 'Payment executed with the wrong amount or to the wrong beneficiary'],
+            ['Execute payment', 'account balance', 'Av', 'Payments cannot be executed: account balances cannot be reached'],
+            ['Keep account balances', 'account balance', 'Ac', 'Account balances exist but cannot be used: no booking, no balance enquiry'],
+            ['Identify and verify customer (KYC)', 'KYC file', 'C', 'KYC documents of customers disclosed to unauthorised parties (bank-client secrecy)'],
+            ['Assess creditworthiness', 'credit rating', 'Ii', 'Credit decisions taken on wrong credit ratings'],
+            ['Report to the regulator', 'regulatory report', 'Ii', 'Regulatory report filed with incorrect or incomplete figures'],
+        ],
+    },
+    {
+        id: 'generic', label: 'Generic core processes', icon: 'building',
+        desc: 'The processes every organization runs, whatever it sells: strategy, finance, HR, procurement, legal & compliance, risk & audit, IT operations, facilities, communications.',
+        outline: `Generic: Core processes
+  Strategy & management
+    Set strategy and risk appetite: strategy, risk appetite statement
+    Steer and decide (board, management): board minutes, management reports
+  Finance & accounting
+    Keep the general ledger and close the books: general ledger, financial statements
+    Pay suppliers: supplier invoice, payment run file
+    Manage liquidity and treasury: liquidity position
+  HR
+    Recruit and onboard staff: applicant data, employee master data
+    Run payroll: employee master data, payroll file
+  Procurement & vendor management
+    Select and contract vendors: vendor contract, vendor register
+  Legal & compliance
+    Manage contracts and legal cases: contract register
+    Monitor regulatory obligations and reporting: regulatory obligation register, regulatory report
+  Risk, control & audit
+    Run internal controls and audits: control evidence, audit report
+    Manage incidents and business continuity: incident register, business continuity plan
+  IT operations
+    Operate and change IT services: configuration data, change records
+    Manage identities and access: identity and access data
+  Facilities
+    Manage buildings and physical access: physical access log
+  Communications
+    Communicate with customers, public and media: public communications`,
+        examples: [
+            ['Run payroll', 'employee master data', 'C', 'Salary and personal data of staff disclosed'],
+            ['Pay suppliers', 'payment run file', 'If', 'Supplier payment run contains payments the organization did not authorise'],
+            ['Manage identities and access', 'identity and access data', 'Ii', 'Access rights recorded wrongly: people hold rights they should not, or lack rights they need'],
+        ],
+    },
+];
+
+const OUTLINE_PLACEHOLDER = `Write your organization the way you would explain it — three levels, indented:
+
+Payments                                  ← what you sell (product / service)
+  Order execution                         ← a process
+    Execute payment: payment instruction, account balance
+                                          ← a function : the information it uses
+
+Generic: Core processes                   ← processes every organization has
+  HR
+    Run payroll: employee master data
+
+// a comment line
+Markers:  Payments [critical]  ·  a stage on a process: Daily close [pos]  ·  both: [pos, critical]`;
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+
+function loadModel() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return B.normalise(JSON.parse(raw)); } catch (e) { /* fall through */ }
+    return B.emptyModel();
+}
+function saveModel(m) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(m)); } catch (e) { console.warn('Failed to save', e); } }
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
+// remove a function and everything that hangs off it
+function dropFunctions(m, ids) {
+    const set = new Set(ids);
+    m.functions = m.functions.filter(f => !set.has(f.id));
+    for (const k of Object.keys(m.ratings)) if (set.has(m.ratings[k].functionId)) delete m.ratings[k];
+}
+function dropInformation(m, id) {
+    m.information = m.information.filter(i => i.id !== id);
+    m.functions.forEach(f => { f.uses = f.uses.filter(u => u.infoId !== id); });
+    m.dataObjects.forEach(d => { d.realises = d.realises.filter(x => x !== id); });
+    for (const k of Object.keys(m.ratings)) if (m.ratings[k].infoId === id) delete m.ratings[k];
+}
+function ensureInfo(m, name) {
+    const n = name.trim();
+    let info = m.information.find(i => i.name.toLowerCase() === n.toLowerCase());
+    if (!info) { info = { id: B.newId('i'), name: n, desc: '', owner: '', override: {} }; m.information.push(info); }
+    return info;
+}
+function getRating(m, functionId, infoId, code) {
+    const k = B.ratingKey(functionId, infoId, code);
+    if (!m.ratings[k]) m.ratings[k] = { functionId, infoId, code, text: '', textEdited: false, cls: null, profile: {}, rto: null, rationale: '', tags: [], quant: {} };
+    return m.ratings[k];
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SMALL COMPONENTS
+// ═══════════════════════════════════════════════════════════════════
+
+function Icon({ name, size = 16, className = '' }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const node = lucide?.icons?.[name] || lucide?.icons?.[name.replace(/(^|-)([a-z0-9])/g, (m, d, c) => c.toUpperCase())];
+        if (ref.current && node) {
+            const [tag, attrs, children] = node;
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries({ ...attrs, width: size, height: size, class: className }).forEach(([k, v]) => svg.setAttribute(k, v));
+            children.forEach(([cTag, cAttrs]) => {
+                const el = document.createElementNS('http://www.w3.org/2000/svg', cTag);
+                Object.entries(cAttrs).forEach(([k, v]) => el.setAttribute(k, v));
+                svg.appendChild(el);
+            });
+            ref.current.innerHTML = '';
+            ref.current.appendChild(svg);
+        }
+    }, [name, size, className]);
+    return <span ref={ref} className="inline-flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }} />;
+}
+
+const NAV_GROUPS = [
+    { id: 'analysis', label: 'Analysis', icon: 'scan-search', links: [
+        { href: 'threat-modeling.html', label: 'Threat Modeling', icon: 'file-search' },
+        { href: 'attack-path-architect.html', label: 'Attack Path Architect', icon: 'route' },
+        { href: 'attck-explorer.html', label: 'ATT&CK Explorer', icon: 'swords' },
+        { href: 'cwe-explorer.html', label: 'CWE Explorer', icon: 'bug' },
+    ]},
+    { id: 'actors', label: 'Actors', icon: 'user-search', links: [
+        { href: 'actor-profile-designer.html', label: 'Actor Profiler', icon: 'fingerprint' },
+        { href: 'actor-story-designer.html', label: 'Actor Story', icon: 'book-open' },
+    ]},
+    { id: 'defense', label: 'Defense', icon: 'shield-check', links: [
+        { href: 'radar-tlctc-app.html', label: 'Threat Radar', icon: 'radar' },
+        { href: 'tech-enablers-radar.html', label: 'Tech Enablers Radar', icon: 'cpu' },
+        { href: 'control-matrix.html', label: 'Control Matrix', icon: 'grid-3x3' },
+        { href: 'control-work-planner.html', label: 'Control Work Planner', icon: 'kanban' },
+        { href: 'dre-matrix.html', label: 'DRE Matrix', icon: 'database' },
+        { href: 'business-impact-analysis.html', label: 'Business Impact Analysis', icon: 'briefcase' },
+        { href: 'cbp-app.html', label: 'CBP', icon: 'building-2' },
+    ]},
+];
+
+function useOutsideClose(open, setOpen) {
+    const ref = useRef(null);
+    useEffect(() => {
+        if (!open) return;
+        const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+        document.addEventListener('mousedown', handler);
+        return () => document.removeEventListener('mousedown', handler);
+    }, [open]);
+    return ref;
+}
+
+function NavDropdown({ group }) {
+    const [open, setOpen] = useState(false);
+    const ref = useOutsideClose(open, setOpen);
+    const currentPath = window.location.pathname.split('/').pop() || '';
+    const isActive = group.links.some(l => currentPath === l.href);
+    return (
+        <div className="relative" ref={ref}>
+            <button onClick={() => setOpen(o => !o)}
+                    className={`text-sm font-medium flex items-center gap-1 px-2.5 py-1.5 rounded-md hover:bg-secondary transition-colors ${isActive ? 'text-foreground font-semibold' : 'text-muted-foreground'}`}>
+                <Icon name={group.icon} size={14} /> {group.label} <Icon name="chevron-down" size={12} className="opacity-50" />
+            </button>
+            {open && (
+                <div className="absolute left-0 top-full mt-1 bg-card border border-border rounded-lg shadow-xl z-50 py-1 min-w-[230px]">
+                    {group.links.map((link, i) => (
+                        <a key={i} href={link.href}
+                           className={`flex items-center gap-2 px-3 py-2 text-sm transition-colors ${currentPath === link.href ? 'text-foreground font-semibold bg-accent/50' : 'text-muted-foreground hover:text-foreground hover:bg-accent'}`}>
+                            <Icon name={link.icon} size={16} /> {link.label}
+                        </a>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function MobileNavMenu({ open, onClose }) {
+    if (!open) return null;
+    const currentPath = window.location.pathname.split('/').pop() || '';
+    return (
+        <div className="fixed inset-0 z-[60] bg-background/95 backdrop-blur-sm lg:hidden" onClick={onClose}>
+            <div className="flex h-14 items-center justify-between px-6 border-b border-border" onClick={e => e.stopPropagation()}>
+                <span className="font-display font-bold text-lg">TLCTC</span>
+                <button onClick={onClose} className="app-btn h-10 w-10 p-0 rounded-full hover:bg-secondary"><Icon name="x" size={24} /></button>
+            </div>
+            <nav className="flex flex-col p-8 gap-2 text-base font-medium" onClick={e => e.stopPropagation()}>
+                {NAV_GROUPS.map(group => (
+                    <React.Fragment key={group.id}>
+                        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mt-4 first:mt-0 mb-1 flex items-center gap-1.5">
+                            <Icon name={group.icon} size={14} /> {group.label}
+                        </span>
+                        {group.links.map((link, i) => (
+                            <a key={i} href={link.href} className={`pl-5 py-1 ${currentPath === link.href ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'}`}>{link.label}</a>
+                        ))}
+                    </React.Fragment>
+                ))}
+                <div className="border-t border-border mt-4 pt-4 flex flex-col gap-2">
+                    <a href="/" className="text-muted-foreground hover:text-foreground flex items-center gap-1.5">TLCTC.net <Icon name="external-link" size={14} /></a>
+                    <a href="https://github.com/Barnes70/TLCTC" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground flex items-center gap-1.5"><Icon name="github" size={16} /> GitHub</a>
+                </div>
+            </nav>
+        </div>
+    );
+}
+
+const scaleLabel = (org, cls) => cls === 'NR' ? 'Not relevant' : ((org.scale.find(s => s.cls === cls) || {}).label || cls);
+
+// An impact class is never shown as a bare letter: "A · Existence" — keeps class C apart from code C.
+function ClassPill({ cls, org, compact = false, title }) {
+    if (!cls) return <span className="text-muted-foreground text-xs">—</span>;
+    const st = CLASS_STYLE[cls];
+    return (
+        <span className="inline-flex items-center rounded-full font-semibold whitespace-nowrap text-[11px] leading-none"
+              style={{ backgroundColor: st.bg, color: st.fg, padding: compact ? '3px 7px' : '4px 9px' }}
+              title={title || `${cls === 'NR' ? '' : 'Class ' + cls + ' · '}${scaleLabel(org, cls)}`}>
+            {cls === 'NR' ? 'n/r' : compact ? cls : `${cls} · ${scaleLabel(org, cls)}`}
+        </span>
+    );
+}
+
+function CodeChip({ code, size = 'sm' }) {
+    const r = DRE[code];
+    return (
+        <span className={`font-mono font-bold normal-case tracking-normal rounded text-white inline-block ${size === 'lg' ? 'text-sm px-2 py-0.5' : 'text-[11px] px-1.5 py-0.5'}`}
+              style={{ backgroundColor: r.color }} title={`${r.code} — ${r.name}: ${r.definition}`}>{r.code}</span>
+    );
+}
+
+function ClassSelect({ value, onChange, org, allowNR = true, allowEmpty = true, emptyLabel = '— not rated', className = '' }) {
+    return (
+        <select className={`input-ctrl py-1 ${className}`} value={value || ''} onChange={e => onChange(e.target.value || null)}>
+            {allowEmpty && <option value="">{emptyLabel}</option>}
+            {B.CLASSES.map(c => <option key={c} value={c}>{c} · {scaleLabel(org, c)}</option>)}
+            {allowNR && <option value="NR">Not relevant</option>}
+        </select>
+    );
+}
+
+// five tiny squares, one per window
+function ProfileBar({ profile, org, threshold }) {
+    const m = B.mtpdIndex(profile, threshold);
+    return (
+        <span className="inline-flex items-center gap-1" title={B.WINDOWS.map(w => `${B.WINDOW_LABELS[w]}: ${profile && profile[w] ? profile[w] + ' · ' + scaleLabel(org, profile[w]) : '—'}`).join('\n')}>
+            <span className="inline-flex gap-[2px]">
+                {B.WINDOWS.map(w => {
+                    const c = profile && profile[w];
+                    return <span key={w} className="inline-block w-[9px] h-[14px] rounded-[2px]" style={{ backgroundColor: c ? CLASS_STYLE[c].bg : 'hsl(var(--border))' }} />;
+                })}
+            </span>
+            {m != null && <span className="text-[10px] whitespace-nowrap text-muted-foreground">{B.mtpdLabel(m)}</span>}
+        </span>
+    );
+}
+
+function ProfileEditor({ profile, onChange, org, threshold }) {
+    const mono = B.isMonotonic(profile || {});
+    return (
+        <div>
+            <div className="grid grid-cols-5 gap-1.5">
+                {B.WINDOWS.map(w => (
+                    <label key={w} className="lbl text-center">
+                        <span>{B.WINDOW_LABELS[w]}</span>
+                        <select className="input-ctrl py-1 px-1 mt-0.5 text-xs text-center font-semibold" value={(profile && profile[w]) || ''}
+                                style={profile && profile[w] ? { backgroundColor: CLASS_STYLE[profile[w]].bg, color: CLASS_STYLE[profile[w]].fg } : {}}
+                                onChange={e => onChange({ ...(profile || {}), [w]: e.target.value || undefined })}>
+                            <option value="">—</option>
+                            {B.CLASSES.map(c => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                    </label>
+                ))}
+            </div>
+            {!mono && <div className="text-[11px] text-red-600 dark:text-red-400 mt-1 flex items-center gap-1"><Icon name="alert-triangle" size={12} /> A later window is milder than an earlier one — an outage does not get better by lasting longer.</div>}
+        </div>
+    );
+}
+
+function Section({ title, icon, right, children, className = '' }) {
+    return (
+        <section className={`card p-4 ${className}`}>
+            {(title || right) && (
+                <div className="flex items-center justify-between gap-3 mb-3">
+                    <h2 className="font-display font-bold text-base flex items-center gap-2">{icon && <Icon name={icon} size={16} className="text-primary" />}{title}</h2>
+                    {right}
+                </div>
+            )}
+            {children}
+        </section>
+    );
+}
+
+function Empty({ icon = 'inbox', children }) {
+    return (
+        <div className="text-center text-sm text-muted-foreground py-10 px-4 border border-dashed border-border rounded-lg">
+            <div className="flex justify-center mb-2 opacity-60"><Icon name={icon} size={28} /></div>
+            {children}
+        </div>
+    );
+}
+
+function Field({ label, children, hint }) {
+    return (
+        <label className="block">
+            <span className="lbl">{label}</span>
+            <div className="mt-0.5">{children}</div>
+            {hint && <span className="text-[10px] text-muted-foreground">{hint}</span>}
+        </label>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// START TAB
+// ═══════════════════════════════════════════════════════════════════
+
+function LayerStrip() {
+    const layers = [
+        { icon: 'workflow', role: 'business', title: 'Business layer — BIA', text: 'Services (critical ones flagged), processes, functions. Each function × business information × CIIAA code is a business risk event, rated A–E.' },
+        { icon: 'book-open', role: 'information', title: 'Information layer', text: 'The catalogue of business information. Each object inherits, per code, the highest class of every function that uses it.' },
+        { icon: 'database', role: 'it', title: 'Data layer — per IT service', text: 'Data objects realise business information and inherit its classes.' },
+        { icon: 'server', role: 'it', title: 'System layer — per IT service', text: 'Systems inherit from the data they hold — and from every system running on them.' },
+    ];
+    return (
+        <div className="grid md:grid-cols-4 gap-3">
+            {layers.map((l, i) => (
+                <div key={i} className="relative rounded-lg border border-border bg-background/60 p-3 flex flex-col">
+                    <div className="flex items-center gap-2 font-semibold text-sm"><Icon name={l.icon} size={16} className="text-primary" />{l.title}</div>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed flex-1">{l.text}</p>
+                    <div className="mt-2"><RoleTag role={l.role} /></div>
+                    {i < 3 && <span className="hidden md:flex absolute -right-[13px] top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-primary text-primary-foreground items-center justify-center"><Icon name="arrow-right" size={14} /></span>}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function StartTab({ model, update, replaceModel, setTab, progressItems }) {
+    const [text, setText] = useState(() => { try { return localStorage.getItem(OUTLINE_KEY) || ''; } catch (e) { return ''; } });
+    const [flash, setFlash] = useState(null);
+    useEffect(() => { try { localStorage.setItem(OUTLINE_KEY, text); } catch (e) { /* ignore */ } }, [text]);
+    const parsed = useMemo(() => B.parseOutline(text), [text]);
+    const preview = useMemo(() => (parsed.errors.length || !parsed.tree.length) ? null : B.mergeOutline(model, parsed.tree).added, [parsed, model]);
+    const nothingNew = preview && Object.values(preview).every(v => v === 0);
+
+    const apply = () => {
+        const { model: m } = B.mergeOutline(model, parsed.tree);
+        replaceModel(m);
+        setFlash(`Added ${preview.products} product(s)/group(s), ${preview.processes} process(es), ${preview.functions} function(s), ${preview.information} information object(s).`);
+    };
+    const loadTemplate = (t) => {
+        const { tree, errors } = B.parseOutline(t.outline);
+        if (errors.length) { alert('Template error: ' + errors[0].msg); return; }
+        const { model: m, added } = B.mergeOutline(model, tree);
+        for (const [fn, inf, code, txt] of t.examples) {
+            const f = m.functions.find(x => x.name === fn);
+            const i = m.information.find(x => x.name === inf);
+            if (!f || !i || !f.uses.some(u => u.infoId === i.id)) continue;
+            const r = getRating(m, f.id, i.id, code);
+            if (!r.textEdited) { r.text = txt; r.textEdited = true; }
+        }
+        replaceModel(m);
+        setFlash(`${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s). Ratings are empty — your organization rates its own processes.`);
+    };
+    const done = progressItems.filter(i => i.done).length;
+    const rated = progressItems.find(i => i.id === 'rated');
+
+    return (
+        <div className="space-y-4">
+            <Section title="Start with the business, end with the systems" icon="layers">
+                <p className="text-sm text-muted-foreground mb-3 leading-relaxed max-w-4xl">
+                    A Business Impact Analysis asks one question per process: <em className="text-foreground">what would it cost us if the information this function works with were disclosed, wrong, of false origin, gone, or there but unusable?</em> Those five outcomes are the TLCTC Data Risk Event codes
+                    {' '}{DRE_ROWS.map(r => <span key={r.code} className="mx-0.5"><CodeChip code={r.code} /></span>)} — <strong className="text-foreground">CIIAA</strong>.
+                    You rate each on classes {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={model.org} compact /></span>)} ({B.CLASSES.map(c => `${c} ${scaleLabel(model.org, c)}`).join(', ')}); the data and system layers inherit the result.
+                </p>
+                <LayerStrip />
+            </Section>
+
+            <div className="grid lg:grid-cols-5 gap-4">
+                <Section className="lg:col-span-3" title="1 · Describe your organization — in your own words" icon="pen-line"
+                         right={<button className="app-btn app-btn-outline app-btn-sm" onClick={() => setText(B.modelToOutline(model))} disabled={!model.products.length} title="Write the current model as an outline (round trip)"><Icon name="file-down" size={13} /> Current model as outline</button>}>
+                    <textarea className="input-ctrl font-mono text-[12.5px] leading-relaxed min-h-[320px]" spellCheck={false}
+                              value={text} placeholder={OUTLINE_PLACEHOLDER} onChange={e => setText(e.target.value)} />
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                        <button className="app-btn app-btn-primary app-btn-sm" disabled={!preview || nothingNew} onClick={apply}><Icon name="git-merge" size={14} /> Add to the model</button>
+                        {preview && !nothingNew && <span className="text-xs text-muted-foreground">Will add {preview.products} product(s)/group(s) · {preview.processes} process(es) · {preview.functions} function(s) · {preview.information} information object(s) · {preview.uses} link(s). Nothing is deleted.</span>}
+                        {nothingNew && <span className="text-xs text-muted-foreground">Everything in the outline is already in the model.</span>}
+                        {!text.trim() && <span className="text-xs text-muted-foreground">Levels: product › process › function : information. Indent with spaces or tabs.</span>}
+                    </div>
+                    {parsed.errors.length > 0 && (
+                        <ul className="mt-2 text-xs text-red-600 dark:text-red-400 space-y-0.5">
+                            {parsed.errors.slice(0, 8).map((e, i) => <li key={i} className="flex gap-1.5"><span className="font-mono">line {e.line}</span> {e.msg}</li>)}
+                            {parsed.errors.length > 8 && <li>… {parsed.errors.length - 8} more</li>}
+                        </ul>
+                    )}
+                    {flash && <div className="mt-2 text-xs rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-3 py-2 flex items-start gap-2"><Icon name="check-circle-2" size={14} /> <span>{flash}</span></div>}
+                </Section>
+
+                <div className="lg:col-span-2 space-y-4">
+                    <Section title="…or start from a template" icon="rocket">
+                        <div className="space-y-2">
+                            {TEMPLATES.map(t => (
+                                <div key={t.id} className="rounded-lg border border-border p-3 flex gap-3 items-start">
+                                    <span className="text-primary mt-0.5"><Icon name={t.icon} size={20} /></span>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-sm font-semibold">{t.label}</div>
+                                        <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">{t.desc}</p>
+                                    </div>
+                                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => loadTemplate(t)} title="Merge into the current model"><Icon name="plus" size={13} /> Add</button>
+                                </div>
+                            ))}
+                            <p className="text-[11px] text-muted-foreground">Templates merge into what you have; loading one twice adds nothing. Both together give a bank with its core processes.</p>
+                        </div>
+                    </Section>
+
+                    <Section title="2 · Progress" icon="list-checks" right={<span className="text-xs text-muted-foreground">{done}/{progressItems.length} done</span>}>
+                        {rated && (
+                            <div className="mb-3">
+                                <div className="flex justify-between text-[11px] text-muted-foreground mb-1"><span>Ratings</span><span>{rated.detail}</span></div>
+                                <div className="h-2 rounded-full bg-secondary overflow-hidden"><div className="h-full bg-primary transition-all" style={{ width: `${Math.round((rated.ratio || 0) * 100)}%` }} /></div>
+                            </div>
+                        )}
+                        {Object.keys(ROLES).map(role => {
+                            const its = progressItems.filter(i => i.role === role);
+                            if (!its.length) return null;
+                            return (
+                                <div key={role} className="mb-2">
+                                    <div className="mb-1"><RoleTag role={role} /></div>
+                                    <ul className="space-y-0.5">
+                                        {its.map(it => (
+                                            <li key={it.id}>
+                                                <button className="w-full text-left flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-accent" onClick={() => setTab(it.tab)}>
+                                                    <span className={it.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}><Icon name={it.done ? 'check-circle-2' : 'circle'} size={16} /></span>
+                                                    <span className="flex-1 min-w-0">
+                                                        <span className={`text-sm ${it.done ? 'text-muted-foreground' : 'font-medium'}`}>{it.label}</span>
+                                                        {it.detail && <span className="block text-[11px] text-muted-foreground">{it.detail}</span>}
+                                                    </span>
+                                                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 whitespace-nowrap">{TABS.find(t => t.id === it.tab).label} →</span>
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            );
+                        })}
+                    </Section>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BUSINESS TAB — process view
+// ═══════════════════════════════════════════════════════════════════
+
+function worstOfProcess(summary) {
+    if (!summary) return null;
+    return B.worstOf(B.CODES.map(c => summary.codes[c].cls));
+}
+
+function ProcessChip({ proc, summary, org, selected, onSelect }) {
+    const w = worstOfProcess(summary);
+    const crit = useCrit();
+    const c = crit && crit.process[proc.id];
+    return (
+        <button onClick={() => onSelect({ type: 'process', id: proc.id })}
+                className={`w-full text-left text-[11px] leading-tight rounded-md px-1.5 py-1 border bg-card hover:border-primary flex items-center gap-1 ${selected ? 'border-primary ring-1 ring-primary' : c && c.critical ? 'border-rose-400/70' : 'border-border'}`}
+                title={`${proc.name}${proc.owner ? ' — owner: ' + proc.owner : ''}`}>
+            {c && c.critical && <CriticalBadge on inherited={!c.own} size="xs" />}
+            <span className="flex-1 min-w-0 truncate">{proc.name}</span>
+            {w && <ClassPill cls={w} org={org} compact />}
+        </button>
+    );
+}
+
+function ProcessMap({ model, summaries, selected, onSelect }) {
+    const products = model.products.filter(p => p.kind === 'product');
+    const generics = model.products.filter(p => p.kind === 'generic');
+    if (!model.products.length) return <Empty icon="workflow">No products or processes yet — describe them on the Start tab or load a template.</Empty>;
+    return (
+        <div className="space-y-4">
+            {products.length > 0 && (
+                <div className="overflow-x-auto">
+                    <table className="border-separate w-full" style={{ borderSpacing: '0 6px', minWidth: 980 }}>
+                        <thead>
+                            <tr>
+                                <th className="th w-44">Product / service</th>
+                                {B.STAGES.map((s, i) => (
+                                    <th key={s.id} className="px-0.5">
+                                        <div className={`${i === 0 ? 'chev-first' : 'chev'} bg-primary/90 text-primary-foreground text-[10.5px] font-semibold py-1.5 pl-4 pr-3 leading-tight`} title={s.hint}>{s.label}</div>
+                                    </th>
+                                ))}
+                                <th className="th">Other</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {products.map(p => {
+                                const procs = model.processes.filter(x => x.productId === p.id);
+                                return (
+                                    <tr key={p.id}>
+                                        <td className="pr-2 align-top min-w-[11rem]">
+                                            <button onClick={() => onSelect({ type: 'product', id: p.id })} className={`text-left text-sm font-semibold hover:text-primary ${selected && selected.id === p.id ? 'text-primary' : ''}`}>{p.name}</button>
+                                            {p.critical && <div className="mt-0.5"><CriticalBadge on title={p.criticalNote || 'Critical service'} /></div>}
+                                        </td>
+                                        {B.STAGES.map(s => {
+                                            const here = procs.filter(x => x.stage === s.id);
+                                            return (
+                                                <td key={s.id} className="px-0.5 align-top">
+                                                    {here.length ? <div className="space-y-1">{here.map(x => <ProcessChip key={x.id} proc={x} summary={summaries[x.id]} org={model.org} selected={selected && selected.id === x.id} onSelect={onSelect} />)}</div>
+                                                        : <div className="hatch rounded-md h-7 border border-dashed border-border" title={`No ${s.label.toLowerCase()} process for ${p.name}`} />}
+                                                </td>
+                                            );
+                                        })}
+                                        <td className="px-0.5 align-top min-w-[120px]">
+                                            <div className="space-y-1">{procs.filter(x => !x.stage).map(x => <ProcessChip key={x.id} proc={x} summary={summaries[x.id]} org={model.org} selected={selected && selected.id === x.id} onSelect={onSelect} />)}</div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+            {generics.map(g => (
+                <div key={g.id}>
+                    <button onClick={() => onSelect({ type: 'product', id: g.id })} className="text-sm font-semibold mb-1.5 flex items-center gap-1.5 hover:text-primary"><Icon name="building" size={14} /> {g.name} <CriticalBadge on={g.critical} title={g.criticalNote || 'Critical'} /></button>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-1.5">
+                        {model.processes.filter(x => x.productId === g.id).map(x => <ProcessChip key={x.id} proc={x} summary={summaries[x.id]} org={model.org} selected={selected && selected.id === x.id} onSelect={onSelect} />)}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function TreeView({ model, selected, onSelect, update }) {
+    const [open, setOpen] = useState({});
+    const isOpen = (id) => open[id] !== false;
+    const toggle = (id) => setOpen(o => ({ ...o, [id]: !isOpen(id) }));
+    const add = (kind, parentId) => {
+        let sel = null;
+        update(m => {
+            if (kind === 'product' || kind === 'generic') { const p = { id: B.newId('p'), name: kind === 'generic' ? 'New generic group' : 'New product', kind, desc: '', owner: '', critical: false, criticalNote: '' }; m.products.push(p); sel = { type: 'product', id: p.id }; }
+            if (kind === 'process') { const p = { id: B.newId('pr'), productId: parentId, name: 'New process', stage: null, desc: '', owner: '', ratedBy: '', reviewDate: '', critical: false }; m.processes.push(p); sel = { type: 'process', id: p.id }; }
+            if (kind === 'function') { const f = { id: B.newId('f'), processId: parentId, name: 'New function', desc: '', owner: '', critical: false, uses: [] }; m.functions.push(f); sel = { type: 'function', id: f.id }; }
+        });
+        setTimeout(() => sel && onSelect(sel), 0);
+    };
+    const row = (depth, node, type, label, extra) => (
+        <div className={`flex items-center gap-1 rounded-md pr-1 ${selected && selected.id === node.id ? 'bg-primary/10 text-primary' : 'hover:bg-accent'}`} style={{ paddingLeft: depth * 14 + 4 }}>
+            {type !== 'function' ? <button onClick={() => toggle(node.id)} className="text-muted-foreground"><Icon name={isOpen(node.id) ? 'chevron-down' : 'chevron-right'} size={13} /></button> : <span className="w-[13px]" />}
+            <button className="flex-1 min-w-0 text-left text-[13px] py-1 truncate" onClick={() => onSelect({ type, id: node.id })}>{label}</button>
+            {extra}
+        </div>
+    );
+    return (
+        <div className="text-sm">
+            <div className="flex gap-1.5 mb-2">
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={() => add('product')}><Icon name="plus" size={12} /> Product</button>
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={() => add('generic')}><Icon name="plus" size={12} /> Generic group</button>
+            </div>
+            {!model.products.length && <div className="text-xs text-muted-foreground italic">Empty.</div>}
+            {model.products.map(p => (
+                <div key={p.id}>
+                    {row(0, p, 'product', <span className="font-semibold">{p.kind === 'generic' ? '◇ ' : ''}{p.name} <CriticalBadge on={p.critical} size="xs" /></span>,
+                        <button title="Add process" className="text-muted-foreground hover:text-primary" onClick={() => add('process', p.id)}><Icon name="plus" size={13} /></button>)}
+                    {isOpen(p.id) && model.processes.filter(x => x.productId === p.id).map(pr => (
+                        <div key={pr.id}>
+                            {row(1, pr, 'process', <span>{pr.critical && <CriticalBadge on size="xs" />} {pr.name}{pr.stage && <span className="ml-1 text-[10px] font-mono text-muted-foreground">[{pr.stage}]</span>}</span>,
+                                <button title="Add function" className="text-muted-foreground hover:text-primary" onClick={() => add('function', pr.id)}><Icon name="plus" size={13} /></button>)}
+                            {isOpen(pr.id) && model.functions.filter(f => f.processId === pr.id).map(f => (
+                                <div key={f.id}>{row(2, f, 'function', <span className="text-muted-foreground">{f.critical && <CriticalBadge on size="xs" />} {f.name} <span className="text-[10px]">({f.uses.length})</span></span>)}</div>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function InfoPicker({ model, exclude, onPick, placeholder = 'Add information — type a new name or pick one' }) {
+    const [v, setV] = useState('');
+    const listId = useMemo(() => 'dl-' + Math.random().toString(36).slice(2), []);
+    const submit = () => { if (v.trim()) { onPick(v.trim()); setV(''); } };
+    return (
+        <div className="flex gap-1.5">
+            <input className="input-ctrl py-1" list={listId} value={v} placeholder={placeholder} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); }} />
+            <datalist id={listId}>{model.information.filter(i => !exclude.includes(i.id)).map(i => <option key={i.id} value={i.name} />)}</datalist>
+            <button className="app-btn app-btn-outline app-btn-sm" onClick={submit} disabled={!v.trim()}><Icon name="plus" size={13} /></button>
+        </div>
+    );
+}
+
+function CriticalToggle({ checked, onChange, inheritedFrom, children }) {
+    return (
+        <div className={`rounded-lg border p-2.5 ${checked || inheritedFrom ? 'border-rose-400/70 bg-rose-500/5' : 'border-border'}`}>
+            <label className="flex items-start gap-2 text-sm cursor-pointer">
+                <input type="checkbox" className="mt-1" checked={checked} onChange={e => onChange(e.target.checked)} />
+                <span className="flex-1">
+                    <span className="font-semibold flex items-center gap-1.5">Critical <Icon name="siren" size={13} className="text-rose-600" /></span>
+                    <span className="block text-[11px] text-muted-foreground">{inheritedFrom ? <>Already critical through <strong>{inheritedFrom}</strong>. </> : ''}A critical flag flows down: processes → functions → the business information they use → data → systems → IT services.</span>
+                </span>
+            </label>
+            {children}
+        </div>
+    );
+}
+
+function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
+    const crit = useCrit();
+    if (!selected) return <Empty icon="mouse-pointer-click">Select a product, process or function — in the map or the tree — to edit it.</Empty>;
+    const { type, id } = selected;
+    const node = type === 'product' ? model.products.find(x => x.id === id) : type === 'process' ? model.processes.find(x => x.id === id) : model.functions.find(x => x.id === id);
+    if (!node) return <Empty>That item no longer exists.</Empty>;
+    const set = (field, value) => update(m => {
+        const list = type === 'product' ? m.products : type === 'process' ? m.processes : m.functions;
+        const n = list.find(x => x.id === id); n[field] = value;
+    });
+    const del = () => {
+        const label = type === 'product' ? 'this product/group with all its processes, functions and ratings' : type === 'process' ? 'this process with its functions and ratings' : 'this function and its ratings';
+        if (!confirm(`Delete ${label}?`)) return;
+        update(m => {
+            if (type === 'product') {
+                const prIds = m.processes.filter(p => p.productId === id).map(p => p.id);
+                dropFunctions(m, m.functions.filter(f => prIds.includes(f.processId)).map(f => f.id));
+                m.processes = m.processes.filter(p => p.productId !== id);
+                m.products = m.products.filter(p => p.id !== id);
+            } else if (type === 'process') {
+                dropFunctions(m, m.functions.filter(f => f.processId === id).map(f => f.id));
+                m.processes = m.processes.filter(p => p.id !== id);
+            } else dropFunctions(m, [id]);
+        });
+        onSelect(null);
+    };
+    const head = (
+        <div className="flex items-start justify-between gap-2 mb-3">
+            <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">{type === 'product' ? (node.kind === 'generic' ? 'Generic group' : 'Product / service') : type}</div>
+            <button onClick={del} className="app-btn app-btn-outline app-btn-sm !text-red-600 dark:!text-red-400" title="Delete"><Icon name="trash-2" size={13} /></button>
+        </div>
+    );
+    if (type === 'product') {
+        const procs = model.processes.filter(p => p.productId === id);
+        return (
+            <div className="space-y-3">
+                {head}
+                <Field label="Name"><input className="input-ctrl font-semibold" value={node.name} onChange={e => set('name', e.target.value)} /></Field>
+                <Field label="Kind">
+                    <select className="input-ctrl py-1" value={node.kind} onChange={e => set('kind', e.target.value)}>
+                        <option value="product">Product / service — runs through the lifecycle stages</option>
+                        <option value="generic">Generic group — processes every organization has</option>
+                    </select>
+                </Field>
+                <Field label="In my words"><textarea className="input-ctrl text-sm" rows={3} value={node.desc} placeholder="What it is and who it is for" onChange={e => set('desc', e.target.value)} /></Field>
+                <Field label="Business owner"><input className="input-ctrl py-1" value={node.owner} placeholder="Role or unit" onChange={e => set('owner', e.target.value)} /></Field>
+                <CriticalToggle checked={node.critical} onChange={v => set('critical', v)}>
+                    {node.critical && <div className="mt-2"><Field label="Basis (why critical)"><input className="input-ctrl py-1" value={node.criticalNote} placeholder="e.g. NIS2 essential service · DORA critical or important function · CER critical entity" onChange={e => set('criticalNote', e.target.value)} /></Field></div>}
+                </CriticalToggle>
+                <div className="lbl">{procs.length} process(es)</div>
+                <div className="flex flex-wrap gap-1">{procs.map(p => <button key={p.id} className="text-xs rounded-md border border-border px-2 py-0.5 hover:border-primary" onClick={() => onSelect({ type: 'process', id: p.id })}>{p.name}</button>)}</div>
+            </div>
+        );
+    }
+    if (type === 'process') {
+        const prod = model.products.find(p => p.id === node.productId);
+        const fns = model.functions.filter(f => f.processId === id);
+        const sum = summaries[id];
+        return (
+            <div className="space-y-3">
+                {head}
+                <Field label="Name"><input className="input-ctrl font-semibold" value={node.name} onChange={e => set('name', e.target.value)} /></Field>
+                {prod && prod.kind === 'product' && (
+                    <Field label="Lifecycle stage" hint="Detected from the name; set it here or with a [marker] in the outline.">
+                        <select className="input-ctrl py-1" value={node.stage || ''} onChange={e => set('stage', e.target.value || null)}>
+                            <option value="">Other (no lifecycle stage)</option>
+                            {B.STAGES.map(s => <option key={s.id} value={s.id}>{s.label}{s.hint ? ` (${s.hint})` : ''}</option>)}
+                        </select>
+                    </Field>
+                )}
+                <Field label="In my words"><textarea className="input-ctrl text-sm" rows={3} value={node.desc} placeholder="What happens here, start to end" onChange={e => set('desc', e.target.value)} /></Field>
+                <CriticalToggle checked={node.critical} onChange={v => set('critical', v)} inheritedFrom={crit && crit.process[id] && crit.process[id].viaService ? `the service “${prod.name}”` : null} />
+                <div className="grid grid-cols-2 gap-2">
+                    <Field label="Process owner"><input className="input-ctrl py-1" value={node.owner} placeholder="Role or unit" onChange={e => set('owner', e.target.value)} /></Field>
+                    <Field label="BIA rated by"><input className="input-ctrl py-1" value={node.ratedBy} placeholder="Name / role" onChange={e => set('ratedBy', e.target.value)} /></Field>
+                    <Field label="Review date"><input type="date" className="input-ctrl py-1" value={node.reviewDate} onChange={e => set('reviewDate', e.target.value)} /></Field>
+                    <Field label="Shortest MTPD"><div className="text-sm tabular-nums py-1.5">{sum ? B.mtpdLabel(sum.mtpd) : '—'}</div></Field>
+                </div>
+                {sum && (
+                    <div className="flex flex-wrap gap-2 items-center">
+                        {B.CODES.map(c => <span key={c} className="inline-flex items-center gap-1"><CodeChip code={c} /><ClassPill cls={sum.codes[c].cls} org={model.org} compact /></span>)}
+                        <span className="text-[11px] text-muted-foreground ml-auto">{sum.rated}/{sum.total} rated</span>
+                    </div>
+                )}
+                <div>
+                    <div className="lbl mb-1">Functions</div>
+                    <div className="space-y-1">
+                        {fns.map(f => <button key={f.id} className="w-full text-left text-sm rounded-md border border-border px-2 py-1 hover:border-primary flex justify-between" onClick={() => onSelect({ type: 'function', id: f.id })}><span>{f.name}</span><span className="text-[11px] text-muted-foreground">{f.uses.length} info</span></button>)}
+                    </div>
+                </div>
+                <button className="app-btn app-btn-primary app-btn-sm" onClick={() => goRate(id)} disabled={!fns.length}><Icon name="gauge" size={13} /> Rate this process</button>
+            </div>
+        );
+    }
+    // function
+    const proc = model.processes.find(p => p.id === node.processId);
+    return (
+        <div className="space-y-3">
+            {head}
+            <div className="text-[11px] text-muted-foreground -mt-2">in <button className="underline" onClick={() => onSelect({ type: 'process', id: proc.id })}>{proc.name}</button></div>
+            <Field label="Name"><input className="input-ctrl font-semibold" value={node.name} onChange={e => set('name', e.target.value)} /></Field>
+            <Field label="In my words"><textarea className="input-ctrl text-sm" rows={2} value={node.desc} placeholder="What this function does" onChange={e => set('desc', e.target.value)} /></Field>
+            <CriticalToggle checked={node.critical} onChange={v => set('critical', v)} inheritedFrom={crit && crit.fn[id] && crit.fn[id].viaProcess ? `the process “${proc.name}”` : null} />
+            <Field label="Owner (optional — defaults to the process owner)"><input className="input-ctrl py-1" value={node.owner} placeholder={proc.owner || 'Role or unit'} onChange={e => set('owner', e.target.value)} /></Field>
+            <div>
+                <div className="lbl mb-1">Information this function uses</div>
+                <div className="space-y-1 mb-2">
+                    {node.uses.map(u => {
+                        const info = model.information.find(i => i.id === u.infoId);
+                        return (
+                            <div key={u.infoId} className="flex items-center gap-1.5">
+                                <span className="flex-1 text-sm truncate"><Icon name="file" size={12} className="inline mr-1 text-muted-foreground" />{info ? info.name : '?'}</span>
+                                <select className="input-ctrl py-0.5 w-24 text-xs" value={u.usage} onChange={e => update(m => { m.functions.find(f => f.id === id).uses.find(x => x.infoId === u.infoId).usage = e.target.value; })}>
+                                    {B.USAGES.map(x => <option key={x} value={x}>{x}</option>)}
+                                </select>
+                                <button className="text-muted-foreground hover:text-red-600" title="Remove (drops its ratings)" onClick={() => update(m => {
+                                    const f = m.functions.find(x => x.id === id); f.uses = f.uses.filter(x => x.infoId !== u.infoId);
+                                    for (const c of B.CODES) delete m.ratings[B.ratingKey(id, u.infoId, c)];
+                                })}><Icon name="x" size={14} /></button>
+                            </div>
+                        );
+                    })}
+                    {!node.uses.length && <div className="text-xs text-muted-foreground italic">None yet — a function without information cannot be rated.</div>}
+                </div>
+                <InfoPicker model={model} exclude={node.uses.map(u => u.infoId)} onPick={(name) => update(m => {
+                    const info = ensureInfo(m, name); const f = m.functions.find(x => x.id === id);
+                    if (!f.uses.some(x => x.infoId === info.id)) f.uses.push({ infoId: info.id, usage: 'use' });
+                })} />
+            </div>
+            <button className="app-btn app-btn-primary app-btn-sm" onClick={() => goRate(proc.id)} disabled={!node.uses.length}><Icon name="gauge" size={13} /> Rate</button>
+        </div>
+    );
+}
+
+function BusinessTab({ model, update, summaries, selected, setSelected, goRate }) {
+    return (
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="business" /> maintains {ROLES.business.does}.</div>
+            <Section title="Process map" icon="workflow" right={<span className="text-[11px] text-muted-foreground hidden md:block">Lifecycle per product · hatched = no process at that stage · pill = worst class rated · <span className="text-rose-600">critical</span> filled = flagged, outlined = inherited</span>}>
+                <ProcessMap model={model} summaries={summaries} selected={selected} onSelect={setSelected} />
+            </Section>
+            <div className="grid lg:grid-cols-5 gap-4 items-start">
+                <Section className="lg:col-span-2 max-h-[70vh] overflow-y-auto" title="Structure" icon="list-tree">
+                    <TreeView model={model} selected={selected} onSelect={setSelected} update={update} />
+                </Section>
+                <Section className="lg:col-span-3" title="Details" icon="pencil">
+                    <NodeEditor model={model} selected={selected} update={update} onSelect={setSelected} summaries={summaries} goRate={goRate} />
+                </Section>
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// BIA TAB — rate function × information × code
+// ═══════════════════════════════════════════════════════════════════
+
+function fmtAmount(v, currency) {
+    if (v == null) return '';
+    return `${currency} ${Number(v).toLocaleString('en-US')}`;
+}
+
+function NumInput({ value, onChange, placeholder }) {
+    return <input type="number" className="input-ctrl py-1" value={value == null ? '' : value} placeholder={placeholder}
+                  onChange={e => onChange(e.target.value === '' ? null : Number(e.target.value))} />;
+}
+
+function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext }) {
+    const fn = model.functions.find(f => f.id === sel.functionId);
+    const info = model.information.find(i => i.id === sel.infoId);
+    if (!fn || !info) return null;
+    const proc = model.processes.find(p => p.id === fn.processId);
+    const code = sel.code;
+    const row = DRE[code];
+    const key = B.ratingKey(fn.id, info.id, code);
+    const r = model.ratings[key] || { text: '', textEdited: false, cls: null, profile: {}, rto: null, rationale: '', tags: [], quant: {} };
+    const generated = B.eventText(code, fn.name, info.name);
+    const text = r.textEdited ? r.text : generated;
+    const lint = B.lintEventText(text);
+    const prof = B.isProfileCode(code);
+    const org = model.org;
+    const mod = (f) => update(m => f(getRating(m, fn.id, info.id, code)));
+    const mtpd = prof ? B.mtpdIndex(r.profile, org.threshold) : null;
+    const defRto = prof ? B.defaultRto(r.profile, org.threshold) : null;
+    const mism = org.mature ? B.quantMismatch(r, org.scale) : [];
+    const otherInfo = fn.uses.filter(u => u.infoId !== info.id);
+    const copyToOthers = () => update(m => {
+        let n = 0;
+        for (const u of otherInfo) {
+            const t = getRating(m, fn.id, u.infoId, code);
+            if (B.ratingDone(t)) continue;
+            t.cls = r.cls; t.profile = { ...r.profile }; t.rto = r.rto; n++;
+        }
+        setTimeout(() => alert(`Copied to ${n} unrated information object(s) of “${fn.name}”.`), 0);
+    });
+
+    return (
+        <aside className="w-full xl:w-[440px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <div className="text-[11px] text-muted-foreground truncate">{proc.name} › <span className="text-foreground font-medium">{fn.name}</span></div>
+                    <div className="text-sm font-semibold truncate"><Icon name="file" size={13} className="inline mr-1 text-muted-foreground" />{info.name}</div>
+                </div>
+                <button onClick={onClose} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+            </div>
+            <div className="flex gap-1">
+                {B.CODES.map(c => {
+                    const rr = model.ratings[B.ratingKey(fn.id, info.id, c)];
+                    return (
+                        <button key={c} onClick={() => onSelectCode(c)}
+                                className={`flex-1 rounded-md border py-1 flex flex-col items-center gap-0.5 ${c === code ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-primary/60'}`}>
+                            <CodeChip code={c} />
+                            <span className="h-3 flex items-center">{B.ratingDone(rr) ? <Icon name="check" size={11} className="text-emerald-600" /> : <span className="text-[9px] text-muted-foreground">open</span>}</span>
+                        </button>
+                    );
+                })}
+            </div>
+            <div className="rounded-lg border-l-4 pl-3 py-1" style={{ borderColor: row.color }}>
+                <div className="text-sm font-semibold">{row.code} — {row.name}</div>
+                <p className="text-[11px] text-muted-foreground leading-snug">{row.definition}</p>
+            </div>
+
+            <Field label="Business risk event (BRE₁ — what happens to the process)">
+                <textarea className="input-ctrl text-sm" rows={2} value={text} onChange={e => mod(x => { x.text = e.target.value; x.textEdited = true; })} />
+            </Field>
+            <div className="flex items-center gap-2 -mt-2">
+                {r.textEdited && <button className="text-[11px] text-primary underline" onClick={() => mod(x => { x.text = ''; x.textEdited = false; })}>Reset to generated</button>}
+                {!r.textEdited && <span className="text-[11px] text-muted-foreground">Generated — rewrite it in your words.</span>}
+            </div>
+            {lint.length > 0 && (
+                <div className="text-[11px] rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 px-2 py-1.5 flex gap-1.5">
+                    <Icon name="info" size={13} />
+                    <span>“{lint.join('”, “')}” names a cause, an actor or a mechanism. A business risk event describes what happens to the process; the cause belongs to the layers below (TLCTC clusters, Axiom III).</span>
+                </div>
+            )}
+
+            {!prof && (
+                <Field label="Impact class">
+                    <ClassSelect value={r.cls} org={org} onChange={v => mod(x => { x.cls = v; })} />
+                </Field>
+            )}
+            {prof && (
+                <div className="space-y-2">
+                    <label className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" checked={r.cls === 'NR'} onChange={e => mod(x => { x.cls = e.target.checked ? 'NR' : null; })} />
+                        Not relevant for this function
+                    </label>
+                    {r.cls !== 'NR' && (
+                        <>
+                            <div className="lbl">Impact if the {code === 'Av' ? 'information is unavailable' : 'information is there but unusable'} for …</div>
+                            <ProfileEditor profile={r.profile} org={org} threshold={org.threshold} onChange={p => mod(x => { x.profile = Object.fromEntries(Object.entries(p).filter(([, v]) => v)); })} />
+                            <div className="grid grid-cols-2 gap-2">
+                                <Field label={`MTPD (first window ≥ class ${org.threshold})`}><div className="tabular-nums text-sm py-1.5">{B.mtpdLabel(mtpd)}</div></Field>
+                                <Field label="RTO (recovery time objective)">
+                                    <select className="input-ctrl py-1" value={r.rto || ''} onChange={e => mod(x => { x.rto = e.target.value || null; })} disabled={mtpd == null || mtpd >= B.WINDOWS.length}>
+                                        <option value="">{defRto ? `default: ${B.rtoLabel(defRto)}` : '—'}</option>
+                                        <option value="<1h">&lt; 1 h</option>
+                                        {B.WINDOWS.filter((w, i) => mtpd != null && i < mtpd).map(w => <option key={w} value={w}>{B.WINDOW_LABELS[w]}</option>)}
+                                    </select>
+                                </Field>
+                            </div>
+                            {r.rto && !B.rtoValid(r.rto, r.profile, org.threshold) && <div className="text-[11px] text-red-600">RTO must stay below the MTPD — raise the profile or shorten the RTO.</div>}
+                        </>
+                    )}
+                </div>
+            )}
+
+            <Field label="Why this class (rationale)"><textarea className="input-ctrl text-sm" rows={2} value={r.rationale} placeholder="e.g. 40 000 customers affected, licence condition, contract penalty" onChange={e => mod(x => { x.rationale = e.target.value; })} /></Field>
+
+            <div>
+                <div className="lbl mb-1">Impact types (optional)</div>
+                <div className="flex flex-wrap gap-1.5">
+                    {B.TAGS.map(t => {
+                        const on = r.tags.includes(t);
+                        return <button key={t} onClick={() => mod(x => { x.tags = on ? x.tags.filter(y => y !== t) : [...x.tags, t]; })}
+                                       title={t === 'reputational' ? 'An amplifier: repeated events erode trust' : ''}
+                                       className={`text-[11px] rounded-full border px-2 py-0.5 ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:border-primary'}`}>{t}</button>;
+                    })}
+                </div>
+                {code === 'C' && <p className="text-[10.5px] text-muted-foreground mt-1.5 leading-snug"><Icon name="scale" size={11} className="inline mr-0.5" /> Disclosure usually reaches compliance, legal and contract consequences (data protection, secrecy, NDAs). Those are normative events that sit <em>on top of</em> this process event — tag them here; the process event stays the first one.</p>}
+            </div>
+
+            {org.mature && (
+                <div className="rounded-lg border border-border p-2.5 space-y-2 bg-background/50">
+                    <div className="lbl flex items-center gap-1"><Icon name="calculator" size={12} /> Quantitative (mature mode)</div>
+                    {!prof && <Field label={`Estimated loss (${org.currency})`}><NumInput value={r.quant.loss} onChange={v => mod(x => { x.quant = { ...x.quant, loss: v }; })} /></Field>}
+                    {prof && r.cls !== 'NR' && (
+                        <div className="grid grid-cols-5 gap-1">
+                            {B.WINDOWS.map(w => (
+                                <label key={w} className="lbl text-center">{B.WINDOW_LABELS[w]}
+                                    <input type="number" className="input-ctrl py-1 px-1 text-xs mt-0.5" value={(r.quant.lossByWindow && r.quant.lossByWindow[w]) ?? ''}
+                                           onChange={e => mod(x => { x.quant = { ...x.quant, lossByWindow: { ...(x.quant.lossByWindow || {}), [w]: e.target.value === '' ? undefined : Number(e.target.value) } }; })} />
+                                </label>
+                            ))}
+                        </div>
+                    )}
+                    <div className="grid grid-cols-2 gap-2">
+                        <Field label="Customers affected"><NumInput value={r.quant.customers} onChange={v => mod(x => { x.quant = { ...x.quant, customers: v }; })} /></Field>
+                        <Field label="Own metric"><div className="flex gap-1"><input className="input-ctrl py-1 w-1/2" placeholder="label" value={r.quant.metricLabel || ''} onChange={e => mod(x => { x.quant = { ...x.quant, metricLabel: e.target.value }; })} /><NumInput value={r.quant.metric} onChange={v => mod(x => { x.quant = { ...x.quant, metric: v }; })} /></div></Field>
+                    </div>
+                    {mism.length > 0 && <div className="text-[11px] text-amber-700 dark:text-amber-300">{mism.map((x, i) => <div key={i}>Figure{x.window ? ` at ${B.WINDOW_LABELS[x.window]}` : ''} suggests class {x.suggested}; you set {x.set}. Your class stands — check it or the thresholds.</div>)}</div>}
+                    {!org.scale.some(s => s.amount != null) && <div className="text-[10.5px] text-muted-foreground">Set amount thresholds per class in Settings to get a suggested class.</div>}
+                </div>
+            )}
+
+            <div className="flex flex-wrap gap-2 pt-1 border-t border-border">
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={copyToOthers} disabled={!otherInfo.length || !B.ratingDone(r)} title={`Copy this ${code} rating to the other information of “${fn.name}” that is not rated yet`}>
+                    <Icon name="copy" size={13} /> Copy to the function's other information
+                </button>
+                <button className="app-btn app-btn-primary app-btn-sm ml-auto" onClick={onNext}><Icon name="skip-forward" size={13} /> Next open</button>
+            </div>
+        </aside>
+    );
+}
+
+function BiaCell({ model, fn, info, code, selected, onOpen, update }) {
+    const r = model.ratings[B.ratingKey(fn.id, info.id, code)];
+    const prof = B.isProfileCode(code);
+    const w = B.ratingWorst(r);
+    const done = B.ratingDone(r);
+    const st = w && CLASS_STYLE[w];
+    const base = `grid-cell h-8 w-full rounded-md border flex items-center justify-center text-[11px] font-semibold ${selected ? 'ring-2 ring-primary' : ''}`;
+    if (prof) {
+        return (
+            <button className={`${base} ${done ? 'border-transparent' : 'border-dashed border-border'} px-1`} onClick={onOpen} title={r && r.textEdited ? r.text : ''}>
+                {r && r.cls === 'NR' ? <ClassPill cls="NR" org={model.org} compact /> : (r && Object.keys(r.profile || {}).length) ? <ProfileBar profile={r.profile} org={model.org} threshold={model.org.threshold} /> : <span className="text-muted-foreground">+</span>}
+            </button>
+        );
+    }
+    return (
+        <div className={`${base} relative ${done ? 'border-transparent' : 'border-dashed border-border'}`} style={st ? { backgroundColor: st.bg, color: st.fg } : {}}>
+            <select className="absolute inset-0 w-full h-full text-[11px] font-semibold" style={{ color: st ? st.fg : undefined }}
+                    value={(r && r.cls) || ''} title="Pick a class — or open the editor for the event text and rationale"
+                    onFocus={onOpen}
+                    onChange={e => { const v = e.target.value || null; update(m => { getRating(m, fn.id, info.id, code).cls = v; }); }}>
+                <option value="">+</option>
+                {B.CLASSES.map(c => <option key={c} value={c}>{c} · {scaleLabel(model.org, c)}</option>)}
+                <option value="NR">n/r</option>
+            </select>
+        </div>
+    );
+}
+
+function BiaTab({ model, update, summaries, focusProcess, setFocusProcess }) {
+    const [productId, setProductId] = useState('');
+    const [onlyOpen, setOnlyOpen] = useState(false);
+    const [onlyCrit, setOnlyCrit] = useState(false);
+    const crit = useCrit();
+    const [q, setQ] = useState('');
+    const [sel, setSel] = useState(null);
+    const rowsRef = useRef(null);
+
+    const rows = useMemo(() => {
+        const out = [];
+        const ql = q.trim().toLowerCase();
+        for (const p of model.products) {
+            if (productId && p.id !== productId) continue;
+            for (const pr of model.processes.filter(x => x.productId === p.id)) {
+                if (focusProcess && pr.id !== focusProcess) continue;
+                for (const f of model.functions.filter(x => x.processId === pr.id)) {
+                    for (const u of f.uses) {
+                        const info = model.information.find(i => i.id === u.infoId);
+                        if (!info) continue;
+                        if (ql && ![p.name, pr.name, f.name, info.name].some(s => s.toLowerCase().includes(ql))) continue;
+                        if (onlyOpen && B.CODES.every(c => B.ratingDone(model.ratings[B.ratingKey(f.id, info.id, c)]))) continue;
+                        if (onlyCrit && !crit.fn[f.id].critical) continue;
+                        out.push({ p, pr, f, info });
+                    }
+                }
+            }
+        }
+        return out;
+    }, [model, productId, focusProcess, onlyOpen, onlyCrit, q, crit]);
+
+    const nextOpen = () => {
+        // first open cell after the current one, in reading order; wraps once
+        const cells = [];
+        for (const x of rows) for (const c of B.CODES) cells.push({ functionId: x.f.id, infoId: x.info.id, code: c });
+        const start = sel ? cells.findIndex(c => c.functionId === sel.functionId && c.infoId === sel.infoId && c.code === sel.code) : -1;
+        for (let i = 1; i <= cells.length; i++) {
+            const c = cells[(start + i) % cells.length];
+            if (!B.ratingDone(model.ratings[B.ratingKey(c.functionId, c.infoId, c.code)])) { setSel(c); return; }
+        }
+        alert('Everything in this view is rated.');
+    };
+
+    let lastProc = null; let lastProd = null;
+    const focusName = focusProcess && (model.processes.find(p => p.id === focusProcess) || {}).name;
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+                <select className="input-ctrl py-1 w-auto" value={productId} onChange={e => { setProductId(e.target.value); setFocusProcess(null); }}>
+                    <option value="">All products and groups</option>
+                    {model.products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+                {focusName && <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary text-xs px-2.5 py-1">Process: {focusName}<button onClick={() => setFocusProcess(null)}><Icon name="x" size={12} /></button></span>}
+                <div className="relative">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"><Icon name="search" size={13} /></span>
+                    <input className="input-ctrl py-1 pl-7 w-56" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} />
+                </div>
+                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} /> only rows with open ratings</label>
+                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical functions</label>
+                <button className="app-btn app-btn-primary app-btn-sm ml-auto" onClick={nextOpen} disabled={!rows.length}><Icon name="skip-forward" size={13} /> Next open rating</button>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+                <span>Classes:</span>{B.CLASSES.map(c => <ClassPill key={c} cls={c} org={model.org} />)}<ClassPill cls="NR" org={model.org} />
+                <span className="ml-2">Av/Ac: five windows <span className="whitespace-nowrap">1 h · 4 h · 1 d · 3 d · 1 w</span>, then the MTPD</span>
+            </div>
+            <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
+                <div className="card p-0 flex-1 min-w-0 overflow-x-auto" ref={rowsRef}>
+                    {!rows.length ? <div className="p-4"><Empty icon="gauge">{model.functions.length ? 'Nothing matches the filter.' : 'No functions with information yet — start on the Start or Business tab.'}</Empty></div> : (
+                        <table className="w-full text-sm" style={{ minWidth: 760 }}>
+                            <thead className="sticky top-0 bg-card z-10 border-b border-border">
+                                <tr>
+                                    <th className="th">Function</th>
+                                    <th className="th">Information</th>
+                                    {DRE_ROWS.map(d => <th key={d.code} className={`th text-center ${B.isProfileCode(d.code) ? 'w-[120px]' : 'w-[92px]'}`} title={`${d.name}: ${d.definition}`}><CodeChip code={d.code} /><div className="normal-case tracking-normal font-normal text-[10px] mt-0.5">{d.name.replace('Loss of ', '')}</div></th>)}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map(({ p, pr, f, info }) => {
+                                    const out = [];
+                                    if (p.id !== lastProd) { lastProd = p.id; out.push(<tr key={'p' + p.id + f.id + info.id}><td colSpan={7} className="px-2 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-primary">{p.kind === 'generic' ? '◇ ' : ''}{p.name}</td></tr>); }
+                                    if (pr.id !== lastProc) {
+                                        lastProc = pr.id;
+                                        const s = summaries[pr.id];
+                                        out.push(
+                                            <tr key={'r' + pr.id + f.id + info.id} className="border-t border-border">
+                                                <td colSpan={2} className="px-2 py-1.5 font-semibold text-[13px]">{crit.process[pr.id].critical && <CriticalBadge on inherited={!crit.process[pr.id].own} size="xs" />} {pr.name} {pr.owner ? <span className="text-[11px] font-normal text-muted-foreground">· {pr.owner}</span> : <span className="text-[11px] font-normal text-amber-600">· no owner</span>}</td>
+                                                {B.CODES.map(c => <td key={c} className="text-center px-1">{s && s.codes[c].cls ? <span className="opacity-70"><ClassPill cls={s.codes[c].cls} org={model.org} compact title="Worst class in this process" /></span> : null}</td>)}
+                                            </tr>
+                                        );
+                                    }
+                                    const isSelRow = sel && sel.functionId === f.id && sel.infoId === info.id;
+                                    out.push(
+                                        <tr key={f.id + info.id} className={`bia-row ${isSelRow ? 'sel-row' : ''}`}>
+                                            <td className="td pl-4 text-[13px]">{f.name}{f.critical && <span className="ml-1"><CriticalBadge on size="xs" /></span>}</td>
+                                            <td className="td text-[13px] text-muted-foreground">{info.name}</td>
+                                            {B.CODES.map(c => (
+                                                <td key={c} className="px-1 py-1">
+                                                    <BiaCell model={model} fn={f} info={info} code={c} update={update}
+                                                             selected={isSelRow && sel.code === c}
+                                                             onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    );
+                                    return out;
+                                })}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+                {sel && <RatingEditor model={model} sel={sel} update={update} onClose={() => setSel(null)} onSelectCode={(c) => setSel({ ...sel, code: c })} onNext={nextOpen} />}
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INFORMATION TAB — the catalogue of business information (Information Architect)
+// ═══════════════════════════════════════════════════════════════════
+
+function InheritedCell({ v, code, org }) {
+    if (!v || !v.cls) return <span className="text-muted-foreground text-xs">—</span>;
+    const prof = B.isProfileCode(code) && v.cls !== 'NR';
+    return (
+        <span className="inline-flex items-center gap-1">
+            {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
+            {v.overridden && <span className="text-[10px] text-primary" title={`Raised from ${v.inheritedCls || '—'}: ${v.reason}`}><Icon name="arrow-up" size={11} /></span>}
+        </span>
+    );
+}
+
+function OverrideEditor({ code, inherited, override, org, onChange }) {
+    const prof = B.isProfileCode(code);
+    const ov = override && override[code];
+    const set = (next) => onChange(next);
+    return (
+        <div className="space-y-1.5">
+            {!prof && (
+                <ClassSelect value={ov ? ov.cls : null} org={org} allowNR={false} emptyLabel="— no override"
+                             onChange={v => set(v ? { cls: v, reason: ov ? ov.reason : '' } : null)} />
+            )}
+            {prof && <ProfileEditor profile={ov ? ov.profile : {}} org={org} threshold={org.threshold} onChange={p => {
+                const clean = Object.fromEntries(Object.entries(p).filter(([, x]) => x));
+                set(Object.keys(clean).length ? { profile: clean, reason: ov ? ov.reason : '' } : null);
+            }} />}
+            {ov && <input className="input-ctrl py-1 text-xs" placeholder="Reason (required)" value={ov.reason} onChange={e => set({ ...ov, reason: e.target.value })} />}
+            {ov && !ov.reason.trim() && <div className="text-[10.5px] text-red-600">An override needs a reason.</div>}
+            {inherited && inherited.overrideNoEffect && <div className="text-[10.5px] text-amber-600">Not above the inherited class — an override can only raise. It has no effect.</div>}
+        </div>
+    );
+}
+
+function nameOfFunction(model, fid) {
+    const f = model.functions.find(x => x.id === fid);
+    if (!f) return '?';
+    const p = model.processes.find(x => x.id === f.processId);
+    return `${p ? p.name + ' › ' : ''}${f.name}`;
+}
+
+function InformationTab({ model, update, infoInh, setTab }) {
+    const crit = useCrit();
+    const [sel, setSel] = useState(null);
+    const [q, setQ] = useState('');
+    const [onlyCrit, setOnlyCrit] = useState(false);
+    const [newName, setNewName] = useState('');
+    const realisedBy = useMemo(() => {
+        const m = {};
+        for (const d of model.dataObjects) for (const iid of d.realises) (m[iid] = m[iid] || []).push(d);
+        return m;
+    }, [model.dataObjects]);
+    const svcName = (id) => id ? ((model.itServices.find(s => s.id === id) || {}).name || '?') : 'no IT service';
+    const list = model.information
+        .filter(i => !q.trim() || i.name.toLowerCase().includes(q.trim().toLowerCase()))
+        .filter(i => !onlyCrit || crit.info[i.id].critical)
+        .slice().sort((a, b) => {
+            const wa = B.worstOf(B.CODES.map(c => infoInh[a.id].codes[c].cls)); const wb = B.worstOf(B.CODES.map(c => infoInh[b.id].codes[c].cls));
+            return (crit.info[b.id].critical ? 1 : 0) - (crit.info[a.id].critical ? 1 : 0) || B.sev(wb) - B.sev(wa) || a.name.localeCompare(b.name);
+        });
+    const info = sel && model.information.find(i => i.id === sel);
+    const inh = info && infoInh[info.id];
+    const org = model.org;
+    const addInfo = () => {
+        const n = newName.trim(); if (!n) return;
+        let id = null;
+        update(m => { id = ensureInfo(m, n).id; });
+        setNewName('');
+        setTimeout(() => id && setSel(id), 0);
+    };
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="information" /> maintains {ROLES.information.does}.</div>
+            <div className="card p-3 text-sm text-muted-foreground flex gap-2 items-start">
+                <span className="text-primary mt-0.5"><Icon name="arrow-down-wide-narrow" size={16} /></span>
+                <span>The <strong className="text-foreground">catalogue of business information</strong> — what the business works with, independent of where IT keeps it. Each object takes, per code, the <strong className="text-foreground">highest class</strong> of every function that uses it (Av/Ac: the strictest class per time window), and is critical when a critical function uses it. An override can only <em>raise</em> a class, with a reason — lowering one happens in the BIA, where the process owner rated it.</span>
+            </div>
+            <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
+                <div className="card p-0 flex-1 min-w-0 overflow-x-auto">
+                    <div className="p-3 flex flex-wrap items-center gap-2 border-b border-border">
+                        <div className="relative">
+                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"><Icon name="search" size={13} /></span>
+                            <input className="input-ctrl py-1 pl-7 w-52" placeholder="Search the catalogue" value={q} onChange={e => setQ(e.target.value)} />
+                        </div>
+                        <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical</label>
+                        <div className="flex gap-1 ml-auto">
+                            <input className="input-ctrl py-1 w-48" placeholder="New business information" value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addInfo(); }} />
+                            <button className="app-btn app-btn-outline app-btn-sm" onClick={addInfo} disabled={!newName.trim()}><Icon name="plus" size={13} /></button>
+                        </div>
+                    </div>
+                    {!list.length ? <div className="p-4"><Empty icon="book-open">{model.information.length ? 'Nothing matches the filter.' : 'The catalogue is empty — business information comes in with the outline on the Start tab, or add it here.'}</Empty></div> : (
+                        <table className="w-full text-sm" style={{ minWidth: 900 }}>
+                            <thead className="border-b border-border">
+                                <tr>
+                                    <th className="th">Business information</th>
+                                    <th className="th">Owner</th>
+                                    <th className="th text-center">Used by</th>
+                                    {DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}
+                                    <th className="th">MTPD</th>
+                                    <th className="th">Realised by (data)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {list.map(i => {
+                                    const x = infoInh[i.id];
+                                    const mt = sysMtpd(x, org.threshold);
+                                    const rb = realisedBy[i.id] || [];
+                                    return (
+                                        <tr key={i.id} className={`bia-row cursor-pointer border-b border-border/60 ${sel === i.id ? 'sel-row' : ''}`} onClick={() => setSel(i.id)}>
+                                            <td className="td font-medium"><span className="inline-flex items-center gap-1.5">{i.name} <CriticalBadge on={crit.info[i.id].critical} inherited size="xs" /></span></td>
+                                            <td className="td text-xs">{i.owner || <span className="text-amber-600">—</span>}</td>
+                                            <td className="td text-center text-xs text-muted-foreground">{x.usedBy.length}</td>
+                                            {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={x.codes[c]} code={c} org={org} /></td>)}
+                                            <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
+                                            <td className="td text-xs">{rb.length ? rb.map(d => d.name).join(', ') : <span className="text-amber-600">none</span>}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+                {info && (
+                    <aside className="w-full xl:w-[460px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                        <div className="flex items-start justify-between gap-2">
+                            <input className="input-ctrl font-semibold" value={info.name} onChange={e => update(m => { m.information.find(x => x.id === info.id).name = e.target.value; })} />
+                            <button onClick={() => { if (confirm(`Delete “${info.name}” with its ratings and its data links?`)) { update(m => dropInformation(m, info.id)); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
+                            <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+                        </div>
+                        {crit.info[info.id].critical && <div className="text-[11px] rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2 py-1.5 flex gap-1.5"><Icon name="siren" size={13} /> Critical — used by {crit.info[info.id].functions.map(fid => nameOfFunction(model, fid)).join('; ')}.</div>}
+                        <div className="grid grid-cols-2 gap-2">
+                            <Field label="Information owner"><input className="input-ctrl py-1" value={info.owner} placeholder="Role or unit" onChange={e => update(m => { m.information.find(x => x.id === info.id).owner = e.target.value; })} /></Field>
+                            <Field label="Realised by">
+                                <div className="text-xs py-1.5">{(realisedBy[info.id] || []).length ? (realisedBy[info.id] || []).map(d => `${d.name} (${svcName(d.itServiceId)})`).join(', ') : <button className="text-primary underline" onClick={() => setTab('it')}>no data object — IT services →</button>}</div>
+                            </Field>
+                        </div>
+                        <Field label="In my words"><textarea className="input-ctrl text-sm" rows={2} value={info.desc} placeholder="What this business information is" onChange={e => update(m => { m.information.find(x => x.id === info.id).desc = e.target.value; })} /></Field>
+                        <div className="space-y-3">
+                            {B.CODES.map(c => {
+                                const v = inh.codes[c];
+                                return (
+                                    <div key={c} className="rounded-lg border border-border p-2.5">
+                                        <div className="flex items-center gap-2 mb-1.5">
+                                            <CodeChip code={c} /><span className="text-sm font-semibold">{DRE[c].name}</span>
+                                            <span className="ml-auto flex items-center gap-1 text-xs">
+                                                {v.overridden && <><span className="opacity-60">{B.isProfileCode(c) ? <ProfileBar profile={v.inheritedProfile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.inheritedCls} org={org} compact />}</span><Icon name="arrow-right" size={11} /></>}
+                                                <InheritedCell v={v} code={c} org={org} />
+                                            </span>
+                                        </div>
+                                        <div className="text-[11px] text-muted-foreground mb-1.5">
+                                            {v.setBy.length ? <>Set by: {v.setBy.map(fid => nameOfFunction(model, fid)).join('; ')}</> : v.cls === 'NR' ? 'Not relevant for every function that rated it.' : 'Not rated by any function yet.'}
+                                        </div>
+                                        <details>
+                                            <summary className="text-[11px] text-primary cursor-pointer">Raise (override)…</summary>
+                                            <div className="mt-1.5"><OverrideEditor code={c} inherited={v} override={info.override} org={org}
+                                                onChange={(next) => update(m => { const x = m.information.find(y => y.id === info.id); if (next) x.override[c] = next; else delete x.override[c]; })} /></div>
+                                        </details>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Used by {inh.usedBy.length} function(s)</div>
+                            <ul className="text-xs space-y-0.5">{inh.usedBy.map(fid => <li key={fid}>· {nameOfFunction(model, fid)}</li>)}</ul>
+                        </div>
+                    </aside>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// IT SERVICES TAB — per IT service: data layer (data objects) and system layer (systems)
+// ═══════════════════════════════════════════════════════════════════
+
+function sourceName(model, src) {
+    const [kind, id] = src.split(':');
+    if (kind === 'info') return (model.information.find(i => i.id === id) || {}).name || '?';
+    if (kind === 'data') return '▤ ' + ((model.dataObjects.find(d => d.id === id) || {}).name || '?');
+    return '⛁ ' + ((model.systems.find(s => s.id === id) || {}).name || '?');
+}
+const sysMtpd = (x, threshold) => Math.min(...B.PROFILE_CODES.map(c => { const v = B.mtpdIndex(x.codes[c].profile, threshold); return v == null ? 99 : v; }));
+// RTO of a data object, system or IT service: the stricter of the Av / Ac defaults on its effective profiles
+function sysRto(x, threshold) {
+    const r = B.PROFILE_CODES.map(c => B.defaultRto(x.codes[c].profile, threshold)).filter(Boolean);
+    if (!r.length) return null;
+    return r.sort((a, b) => B.rtoIndex(a) - B.rtoIndex(b))[0];
+}
+const worstOfCodes = (x) => B.worstOf(B.CODES.map(c => x.codes[c].cls));
+
+function InheritedBlock({ model, codes, override, onOverride }) {
+    const org = model.org;
+    return (
+        <div className="space-y-2">
+            {B.CODES.map(c => {
+                const v = codes[c];
+                return (
+                    <div key={c} className="rounded-lg border border-border p-2">
+                        <div className="flex items-center gap-2">
+                            <CodeChip code={c} /><span className="text-xs font-semibold">{DRE[c].name}</span>
+                            <span className="ml-auto"><InheritedCell v={v} code={c} org={org} /></span>
+                        </div>
+                        {v.setBy.length > 0 && <div className="text-[10.5px] text-muted-foreground mt-1">Set by: {v.setBy.map(sv => sourceName(model, sv)).join('; ')}</div>}
+                        <details className="mt-1">
+                            <summary className="text-[11px] text-primary cursor-pointer">Raise (override)…</summary>
+                            <div className="mt-1.5"><OverrideEditor code={c} inherited={v} override={override} org={org} onChange={(next) => onOverride(c, next)} /></div>
+                        </details>
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+function LayerTable({ title, icon, rows, inh, critMap, sel, onSel, org, extra, emptyText, right }) {
+    return (
+        <div className="card p-0 overflow-x-auto">
+            <div className="px-3 py-2 flex items-center gap-2 border-b border-border">
+                <span className="font-semibold text-sm flex items-center gap-1.5"><Icon name={icon} size={15} className="text-primary" /> {title}</span>
+                <span className="ml-auto flex items-center gap-1.5">{right}</span>
+            </div>
+            {!rows.length ? <div className="p-3 text-xs text-muted-foreground italic">{emptyText}</div> : (
+                <table className="w-full text-sm" style={{ minWidth: 760 }}>
+                    <thead className="border-b border-border">
+                        <tr>
+                            <th className="th">Name</th>
+                            <th className="th">{extra.label}</th>
+                            {DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}
+                            <th className="th">MTPD</th>
+                            <th className="th">RTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map(r => {
+                            const y = inh[r.id];
+                            const mt = sysMtpd(y, org.threshold);
+                            return (
+                                <tr key={r.id} className={`bia-row cursor-pointer border-b border-border/60 ${sel === r.id ? 'sel-row' : ''}`} onClick={() => onSel(r.id)}>
+                                    <td className="td font-medium"><span className="inline-flex items-center gap-1.5">{r.name} <CriticalBadge on={critMap[r.id] && critMap[r.id].critical} inherited size="xs" />{y.cycle && <span className="text-red-600" title="Runs-on cycle"><Icon name="refresh-cw" size={12} /></span>}</span></td>
+                                    <td className="td text-[11px] text-muted-foreground">{extra.render(r, y)}</td>
+                                    {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={y.codes[c]} code={c} org={org} /></td>)}
+                                    <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
+                                    <td className="td text-xs tabular-nums whitespace-nowrap">{B.rtoLabel(sysRto(y, org.threshold))}</td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            )}
+        </div>
+    );
+}
+
+function ItTab({ model, update, dataInh, sysInh, svcSum }) {
+    const crit = useCrit();
+    const org = model.org;
+    const [svc, setSvc] = useState(() => (model.itServices[0] ? model.itServices[0].id : ''));
+    const [sel, setSel] = useState(null); // { type: 'service' | 'data' | 'system', id }
+    const service = model.itServices.find(s => s.id === svc) || null;
+    const inSvc = (x) => (x.itServiceId || '') === svc;
+    const dataRows = model.dataObjects.filter(inSvc);
+    const sysRows = model.systems.filter(inSvc);
+    const realised = new Set(model.dataObjects.flatMap(d => d.realises));
+    const unrealised = model.information.filter(i => !realised.has(i.id))
+        .sort((a, b) => (crit.info[b.id].critical ? 1 : 0) - (crit.info[a.id].critical ? 1 : 0) || a.name.localeCompare(b.name));
+    const infoName = (id) => (model.information.find(i => i.id === id) || {}).name || '?';
+    const dataName = (id) => (model.dataObjects.find(d => d.id === id) || {}).name || '?';
+    const sysName = (id) => (model.systems.find(s => s.id === id) || {}).name || '?';
+
+    const addService = () => {
+        const s = { id: B.newId('svc'), name: 'New IT service', desc: '', owner: '' };
+        update(m => { m.itServices.push(s); });
+        setSvc(s.id); setSel({ type: 'service', id: s.id });
+    };
+    const addData = (infoIds = [], name) => {
+        const d = { id: B.newId('d'), name: name || 'New data object', desc: '', itServiceId: svc || null, realises: infoIds, override: {} };
+        update(m => { m.dataObjects.push(d); });
+        setSel({ type: 'data', id: d.id });
+    };
+    const oneToOne = () => {
+        if (!unrealised.length) return;
+        if (!confirm(`Create ${unrealised.length} data object(s) — one per unrealised business information — in “${service ? service.name : 'Unassigned'}”? You can rename, merge and move them afterwards.`)) return;
+        update(m => { for (const i of unrealised) m.dataObjects.push({ id: B.newId('d'), name: i.name, desc: '', itServiceId: svc || null, realises: [i.id], override: {} }); });
+    };
+    const addSystem = () => {
+        const s = { id: B.newId('s'), name: 'New system', desc: '', type: 'application', owner: '', sphere: '@Org', itServiceId: svc || null, data: [], runsOn: [], roles: Object.fromEntries(B.SYSTEM_ROLE_ATTRS.map(a => [a.id, false])), override: {} };
+        update(m => { m.systems.push(s); });
+        setSel({ type: 'system', id: s.id });
+    };
+
+    const ServiceChip = ({ id, name, count }) => {
+        const sum = svcSum[id];
+        const w = sum ? worstOfCodes(sum) : null;
+        const c = id && crit.itService[id] && crit.itService[id].critical;
+        return (
+            <button onClick={() => { setSvc(id); setSel(id ? { type: 'service', id } : null); }}
+                    className={`rounded-lg border px-3 py-2 text-left min-w-[150px] ${svc === id ? 'border-primary ring-1 ring-primary bg-primary/5' : c ? 'border-rose-400/70 hover:border-primary' : 'border-border hover:border-primary'}`}>
+                <div className="flex items-center gap-1.5 text-sm font-semibold">{id ? <Icon name="layers" size={14} className="text-primary" /> : <Icon name="inbox" size={14} className="text-muted-foreground" />}<span className="truncate max-w-[180px]">{name}</span></div>
+                <div className="flex items-center gap-1.5 mt-1 text-[10.5px] text-muted-foreground">{count}{w && <ClassPill cls={w} org={org} compact />}<CriticalBadge on={c} inherited size="xs" /></div>
+            </button>
+        );
+    };
+
+    const selData = sel && sel.type === 'data' && model.dataObjects.find(d => d.id === sel.id);
+    const selSys = sel && sel.type === 'system' && model.systems.find(s => s.id === sel.id);
+    const selSvc = sel && sel.type === 'service' && model.itServices.find(s => s.id === sel.id);
+    const setData = (f) => update(m => f(m.dataObjects.find(d => d.id === sel.id)));
+    const setSys = (f) => update(m => f(m.systems.find(s => s.id === sel.id)));
+    const unassignedCount = model.dataObjects.filter(d => !d.itServiceId).length + model.systems.filter(s => !s.itServiceId).length;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="it" /> maintains {ROLES.it.does}.</div>
+            <div className="card p-3 text-sm text-muted-foreground flex gap-2 items-start">
+                <span className="text-primary mt-0.5"><Icon name="server" size={16} /></span>
+                <span>Per <strong className="text-foreground">IT service</strong>: the <strong className="text-foreground">data objects</strong> that realise business information (data layer) inherit its classes; the <strong className="text-foreground">systems</strong> that store, process or transmit them (system layer) inherit from the data — and from every system that <em>runs on</em> them, across services. Criticality follows the same path. The role attributes on a system are recorded now; in v2 they decide which TLCTC clusters apply, to generate the SRE → DRE → BRE chains.</span>
+            </div>
+
+            <div className="flex flex-wrap gap-2 items-stretch">
+                {model.itServices.map(s => <ServiceChip key={s.id} id={s.id} name={s.name} count={`${svcSum[s.id].data.length} data · ${svcSum[s.id].systems.length} sys`} />)}
+                {(unassignedCount > 0 || !model.itServices.length) && <ServiceChip id="" name="Unassigned" count={`${unassignedCount} item(s)`} />}
+                <button onClick={addService} className="rounded-lg border border-dashed border-border px-3 py-2 text-sm text-muted-foreground hover:border-primary hover:text-primary flex items-center gap-1.5"><Icon name="plus" size={14} /> IT service</button>
+            </div>
+
+            <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
+                <div className="flex-1 min-w-0 space-y-3">
+                    <LayerTable title={`Data layer — ${service ? service.name : 'unassigned'}`} icon="database" rows={dataRows} inh={dataInh} critMap={crit.data}
+                                sel={sel && sel.type === 'data' ? sel.id : null} onSel={(id) => setSel({ type: 'data', id })} org={org}
+                                emptyText="No data objects here yet. A data object is where IT keeps business information: a database, a table set, a file share, a message stream."
+                                extra={{ label: 'Realises · on systems', render: (r) => <>{r.realises.map(infoName).join(', ') || <span className="text-amber-600">nothing</span>}<span className="block">{model.systems.filter(s => s.data.some(l => l.dataId === r.id)).map(s => '⛁ ' + s.name).join(', ') || <span className="text-amber-600">on no system</span>}</span></> }}
+                                right={<button className="app-btn app-btn-outline app-btn-sm" onClick={() => addData()}><Icon name="plus" size={12} /> Data object</button>} />
+                    <LayerTable title={`System layer — ${service ? service.name : 'unassigned'}`} icon="server" rows={sysRows} inh={sysInh} critMap={crit.system}
+                                sel={sel && sel.type === 'system' ? sel.id : null} onSel={(id) => setSel({ type: 'system', id })} org={org}
+                                emptyText="No systems here yet. Add the applications that hold the data, then the platforms and infrastructure they run on."
+                                extra={{ label: 'Type · data · runs on', render: (r, y) => <>{r.type} · {r.sphere}<span className="block">{r.data.length} data{r.runsOn.length ? ` · runs on ${r.runsOn.map(sysName).join(', ')}` : ''}{y.supports.length ? ` · carries ${y.supports.length}` : ''}</span></> }}
+                                right={<button className="app-btn app-btn-outline app-btn-sm" onClick={addSystem}><Icon name="plus" size={12} /> System</button>} />
+                    {unrealised.length > 0 && (
+                        <div className="card p-3">
+                            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span className="text-sm font-semibold flex items-center gap-1.5"><Icon name="alert-circle" size={14} className="text-amber-600" /> {unrealised.length} business information object(s) not realised by any data object</span>
+                                <button className="app-btn app-btn-outline app-btn-sm ml-auto" onClick={oneToOne}><Icon name="wand-2" size={12} /> Create 1:1 in {service ? service.name : 'Unassigned'}</button>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {unrealised.map(i => {
+                                    const onData = selData;
+                                    return (
+                                        <button key={i.id} title={onData ? `Add to “${selData.name}”` : `Create a data object for it in ${service ? service.name : 'Unassigned'}`}
+                                                onClick={() => onData ? setData(d => { if (!d.realises.includes(i.id)) d.realises.push(i.id); }) : addData([i.id], i.name)}
+                                                className={`text-xs rounded-md border px-2 py-0.5 hover:border-primary flex items-center gap-1 ${crit.info[i.id].critical ? 'border-rose-400/70' : 'border-border'}`}>
+                                            <Icon name="plus" size={11} />{i.name}{crit.info[i.id].critical && <CriticalBadge on inherited size="xs" />}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <p className="text-[11px] text-muted-foreground mt-1.5">Click one to create a data object for it here — or select a data object first and click to add it there.</p>
+                        </div>
+                    )}
+                </div>
+
+                {selSvc && (
+                    <aside className="w-full xl:w-[460px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20">
+                        <div className="flex items-start justify-between gap-2">
+                            <input className="input-ctrl font-semibold" value={selSvc.name} onChange={e => update(m => { m.itServices.find(s => s.id === selSvc.id).name = e.target.value; })} />
+                            <button onClick={() => { if (confirm(`Delete the IT service “${selSvc.name}”? Its data objects and systems stay, unassigned.`)) { update(m => { m.itServices = m.itServices.filter(s => s.id !== selSvc.id); m.dataObjects.forEach(d => { if (d.itServiceId === selSvc.id) d.itServiceId = null; }); m.systems.forEach(s => { if (s.itServiceId === selSvc.id) s.itServiceId = null; }); }); setSvc(''); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
+                            <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+                        </div>
+                        <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">IT service</div>
+                        {crit.itService[selSvc.id] && crit.itService[selSvc.id].critical && <div className="text-[11px] rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2 py-1.5 flex gap-1.5"><Icon name="siren" size={13} /> Supports a critical service: it holds data or systems that critical business information depends on.</div>}
+                        <Field label="Service owner"><input className="input-ctrl py-1" value={selSvc.owner} placeholder="Role or unit" onChange={e => update(m => { m.itServices.find(s => s.id === selSvc.id).owner = e.target.value; })} /></Field>
+                        <Field label="In my words"><textarea className="input-ctrl text-sm" rows={3} value={selSvc.desc} placeholder="What the service delivers, to whom" onChange={e => update(m => { m.itServices.find(s => s.id === selSvc.id).desc = e.target.value; })} /></Field>
+                        <div>
+                            <div className="lbl mb-1">Inherited classification (worst over its data and systems)</div>
+                            <div className="flex flex-wrap gap-2 items-center">{B.CODES.map(c => <span key={c} className="inline-flex items-center gap-1"><CodeChip code={c} /><InheritedCell v={svcSum[selSvc.id].codes[c]} code={c} org={org} /></span>)}</div>
+                            <div className="text-xs mt-1.5">MTPD <strong>{(() => { const mt = sysMtpd(svcSum[selSvc.id], org.threshold); return mt === 99 ? '—' : B.mtpdLabel(mt); })()}</strong> · RTO <strong>{B.rtoLabel(sysRto(svcSum[selSvc.id], org.threshold))}</strong></div>
+                        </div>
+                    </aside>
+                )}
+
+                {selData && (
+                    <aside className="w-full xl:w-[460px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                        <div className="flex items-start justify-between gap-2">
+                            <input className="input-ctrl font-semibold" value={selData.name} onChange={e => setData(d => { d.name = e.target.value; })} />
+                            <button onClick={() => { if (confirm(`Delete the data object “${selData.name}”?`)) { update(m => { m.dataObjects = m.dataObjects.filter(d => d.id !== selData.id); m.systems.forEach(s => { s.data = s.data.filter(l => l.dataId !== selData.id); }); }); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
+                            <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+                        </div>
+                        <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Data object · data layer</div>
+                        <div className="grid grid-cols-2 gap-2">
+                            <Field label="IT service"><select className="input-ctrl py-1" value={selData.itServiceId || ''} onChange={e => setData(d => { d.itServiceId = e.target.value || null; })}><option value="">— unassigned</option>{model.itServices.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+                            <Field label="On systems"><div className="text-xs py-1.5">{model.systems.filter(s => s.data.some(l => l.dataId === selData.id)).map(s => s.name).join(', ') || <span className="text-amber-600">none yet — link it from a system</span>}</div></Field>
+                        </div>
+                        <Field label="In my words"><textarea className="input-ctrl text-sm" rows={2} value={selData.desc} placeholder="e.g. PAYMENTS schema in the core banking database" onChange={e => setData(d => { d.desc = e.target.value; })} /></Field>
+                        <div>
+                            <div className="lbl mb-1">Realises business information</div>
+                            <div className="space-y-1 mb-1.5">
+                                {selData.realises.map(iid => (
+                                    <div key={iid} className="flex items-center gap-1.5">
+                                        <span className="flex-1 text-sm truncate"><Icon name="book-open" size={12} className="inline mr-1 text-muted-foreground" />{infoName(iid)}</span>
+                                        <CriticalBadge on={crit.info[iid] && crit.info[iid].critical} inherited size="xs" />
+                                        <button className="text-muted-foreground hover:text-red-600" onClick={() => setData(d => { d.realises = d.realises.filter(x => x !== iid); })}><Icon name="x" size={14} /></button>
+                                    </div>
+                                ))}
+                            </div>
+                            <select className="input-ctrl py-1 text-sm" value="" onChange={e => { const v = e.target.value; if (v) setData(d => { if (!d.realises.includes(v)) d.realises.push(v); }); }}>
+                                <option value="">+ add business information…</option>
+                                {model.information.filter(i => !selData.realises.includes(i.id)).map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
+                            </select>
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Inherited classification</div>
+                            <InheritedBlock model={model} codes={dataInh[selData.id].codes} override={selData.override}
+                                            onOverride={(c, next) => setData(d => { if (next) d.override[c] = next; else delete d.override[c]; })} />
+                        </div>
+                    </aside>
+                )}
+
+                {selSys && (
+                    <aside className="w-full xl:w-[460px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                        <div className="flex items-start justify-between gap-2">
+                            <input className="input-ctrl font-semibold" value={selSys.name} onChange={e => setSys(s => { s.name = e.target.value; })} />
+                            <button onClick={() => { if (confirm(`Delete the system “${selSys.name}”?`)) { update(m => { m.systems = m.systems.filter(s => s.id !== selSys.id); m.systems.forEach(s => { s.runsOn = s.runsOn.filter(t => t !== selSys.id); }); }); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
+                            <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+                        </div>
+                        <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">System · system layer</div>
+                        {sysInh[selSys.id].cycle && <div className="text-[11px] rounded-md bg-red-500/10 text-red-700 dark:text-red-300 px-2 py-1.5">This system sits in a runs-on cycle. Inheritance ignores the closing link — fix the chain.</div>}
+                        <div className="grid grid-cols-2 gap-2">
+                            <Field label="IT service"><select className="input-ctrl py-1" value={selSys.itServiceId || ''} onChange={e => setSys(s => { s.itServiceId = e.target.value || null; })}><option value="">— unassigned</option>{model.itServices.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+                            <Field label="Owner"><input className="input-ctrl py-1" value={selSys.owner} onChange={e => setSys(s => { s.owner = e.target.value; })} /></Field>
+                            <Field label="Type"><select className="input-ctrl py-1" value={selSys.type} onChange={e => setSys(s => { s.type = e.target.value; })}>{B.SYSTEM_TYPES.map(t => <option key={t}>{t}</option>)}</select></Field>
+                            <Field label="Operated by"><select className="input-ctrl py-1" value={selSys.sphere} onChange={e => setSys(s => { s.sphere = e.target.value; })}>{B.SPHERES.map(t => <option key={t}>{t}</option>)}</select></Field>
+                        </div>
+                        <Field label="In my words"><textarea className="input-ctrl text-sm" rows={2} value={selSys.desc} onChange={e => setSys(s => { s.desc = e.target.value; })} /></Field>
+                        <div>
+                            <div className="lbl mb-1">Data on this system</div>
+                            <div className="space-y-1 mb-1.5">
+                                {selSys.data.map(l => (
+                                    <div key={l.dataId} className="flex items-center gap-1.5">
+                                        <span className="flex-1 text-sm truncate"><Icon name="database" size={12} className="inline mr-1 text-muted-foreground" />{dataName(l.dataId)}</span>
+                                        <select className="input-ctrl py-0.5 w-28 text-xs" value={l.role} onChange={e => setSys(s => { s.data.find(y => y.dataId === l.dataId).role = e.target.value; })}>{B.INFO_ROLES.map(r => <option key={r}>{r}</option>)}</select>
+                                        <button className="text-muted-foreground hover:text-red-600" onClick={() => setSys(s => { s.data = s.data.filter(y => y.dataId !== l.dataId); })}><Icon name="x" size={14} /></button>
+                                    </div>
+                                ))}
+                            </div>
+                            <select className="input-ctrl py-1 text-sm" value="" onChange={e => { const v = e.target.value; if (v) setSys(s => { s.data.push({ dataId: v, role: 'stores' }); }); }}>
+                                <option value="">+ add data object…</option>
+                                {model.itServices.concat([{ id: '', name: 'Unassigned' }]).map(sv => {
+                                    const opts = model.dataObjects.filter(d => (d.itServiceId || '') === sv.id && !selSys.data.some(l => l.dataId === d.id));
+                                    return opts.length ? <optgroup key={sv.id || 'none'} label={sv.name}>{opts.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup> : null;
+                                })}
+                            </select>
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Runs on</div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {model.systems.filter(s => s.id !== selSys.id).map(s => {
+                                    const on = selSys.runsOn.includes(s.id);
+                                    return <button key={s.id} onClick={() => setSys(z => { z.runsOn = on ? z.runsOn.filter(t => t !== s.id) : [...z.runsOn, s.id]; })}
+                                                   className={`text-xs rounded-md border px-2 py-0.5 ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'}`}>{s.name}</button>;
+                                })}
+                                {model.systems.length < 2 && <span className="text-xs text-muted-foreground italic">Add the platform or infrastructure it runs on as another system.</span>}
+                            </div>
+                            {sysInh[selSys.id].supports.length > 0 && <div className="text-[11px] text-muted-foreground mt-1.5">Carries: {sysInh[selSys.id].supports.map(sysName).join(', ')}</div>}
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Inherited classification</div>
+                            <InheritedBlock model={model} codes={sysInh[selSys.id].codes} override={selSys.override}
+                                            onOverride={(c, next) => setSys(s => { if (next) s.override[c] = next; else delete s.override[c]; })} />
+                        </div>
+                        <div className="rounded-lg border border-dashed border-border p-2.5">
+                            <div className="lbl mb-1.5 flex items-center gap-1"><Icon name="flask-conical" size={12} /> Role attributes — recorded now, used in v2 (cluster applicability)</div>
+                            <div className="grid grid-cols-2 gap-1.5">
+                                {B.SYSTEM_ROLE_ATTRS.map(a => (
+                                    <label key={a.id} className="flex items-start gap-1.5 text-xs" title={a.hint}>
+                                        <input type="checkbox" className="mt-0.5" checked={!!selSys.roles[a.id]} onChange={e => setSys(s => { s.roles[a.id] = e.target.checked; })} />
+                                        <span>{a.label}<span className="block text-[10px] text-muted-foreground">{a.hint}</span></span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                    </aside>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// REPORT TAB
+// ═══════════════════════════════════════════════════════════════════
+
+const REGISTER_COLUMNS = [
+    { key: 'product', label: 'Product / group' }, { key: 'process', label: 'Process' }, { key: 'function', label: 'Function' }, { key: 'critical', label: 'Critical' },
+    { key: 'information', label: 'Information' }, { key: 'code', label: 'DRE code' }, { key: 'event', label: 'Business risk event' },
+    { key: 'cls', label: 'Class' }, { key: 'profile', label: 'Profile 1h·4h·1d·3d·1w' }, { key: 'mtpd', label: 'MTPD' }, { key: 'rto', label: 'RTO' },
+    { key: 'owner', label: 'Owner' }, { key: 'reviewDate', label: 'Review date' }, { key: 'tags', label: 'Impact types' }, { key: 'rationale', label: 'Rationale' },
+];
+
+function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+// What a set of functions depends on, down the layers: information → data → systems (+ what they run on) → IT services
+function footprint(model, fnIds) {
+    const fset = new Set(fnIds);
+    const infos = new Set();
+    for (const f of model.functions) if (fset.has(f.id)) for (const u of f.uses) infos.add(u.infoId);
+    const data = model.dataObjects.filter(d => d.realises.some(i => infos.has(i)));
+    const dset = new Set(data.map(d => d.id));
+    const sys = new Set(model.systems.filter(s => s.data.some(l => dset.has(l.dataId))).map(s => s.id));
+    let grew = true;
+    while (grew) { grew = false; for (const s of model.systems) if (sys.has(s.id)) for (const t of s.runsOn) if (!sys.has(t)) { sys.add(t); grew = true; } }
+    const systems = model.systems.filter(s => sys.has(s.id));
+    const svc = new Set(data.map(d => d.itServiceId).concat(systems.map(s => s.itServiceId)).filter(Boolean));
+    return { infos: model.information.filter(i => infos.has(i.id)), data, systems, services: model.itServices.filter(s => svc.has(s.id)) };
+}
+
+function LayerRows({ title, rows, inh, org, sub }) {
+    if (!rows.length) return <Empty>{`No ${title.toLowerCase()} yet.`}</Empty>;
+    return (
+        <div className="overflow-x-auto"><table className="w-full text-sm">
+            <thead className="border-b border-border"><tr><th className="th">{title}</th>{DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}<th className="th">MTPD</th><th className="th">RTO</th></tr></thead>
+            <tbody>{rows.map(r => { const x = inh[r.id]; const mt = sysMtpd(x, org.threshold); return (
+                <tr key={r.id} className="border-b border-border/60">
+                    <td className="td">{r.name} <CriticalBadge on={r.critical} inherited size="xs" />{sub && <div className="text-[10.5px] text-muted-foreground">{sub(r)}</div>}</td>
+                    {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={x.codes[c]} code={c} org={org} /></td>)}
+                    <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
+                    <td className="td text-xs tabular-nums whitespace-nowrap">{B.rtoLabel(sysRto(x, org.threshold))}</td>
+                </tr>); })}</tbody>
+        </table></div>
+    );
+}
+
+function ReportTab({ model, summaries, infoInh, dataInh, sysInh, svcSum, progressItems, exportJSON }) {
+    const crit = useCrit();
+    const org = model.org;
+    const reg = useMemo(() => B.register(model), [model]);
+    const today = new Date().toISOString().slice(0, 10);
+    const open = progressItems.filter(i => !i.done);
+    const counts = B.CLASSES.map(c => ({ c, n: reg.filter(r => r.cls === c).length }));
+    const procs = model.processes.slice().sort((a, b) => (crit.process[b.id].critical ? 1 : 0) - (crit.process[a.id].critical ? 1 : 0) || B.sev(worstOfProcess(summaries[b.id])) - B.sev(worstOfProcess(summaries[a.id])));
+    const productName = (p) => (model.products.find(x => x.id === p.productId) || {}).name || '';
+    const intolerable = reg.filter(r => B.atLeast(r.cls, org.threshold));
+    const infoWorst = (i) => B.worstOf(B.CODES.map(c => infoInh[i.id].codes[c].cls));
+    const classifiedInfo = model.information.filter(i => infoWorst(i) || crit.info[i.id].critical)
+        .sort((a, b) => (crit.info[b.id].critical ? 1 : 0) - (crit.info[a.id].critical ? 1 : 0) || B.sev(infoWorst(b)) - B.sev(infoWorst(a)) || a.name.localeCompare(b.name));
+    const byWorst = (inh, cm) => (a, b) => (cm[b.id] && cm[b.id].critical ? 1 : 0) - (cm[a.id] && cm[a.id].critical ? 1 : 0) || B.sev(worstOfCodes(inh[b.id])) - B.sev(worstOfCodes(inh[a.id])) || a.name.localeCompare(b.name);
+    const svcName = (id) => id ? ((model.itServices.find(s => s.id === id) || {}).name || '?') : 'unassigned';
+    const critServices = model.products.filter(p => p.critical);
+    const otherCritProcs = model.processes.filter(p => p.critical && !crit.process[p.id].viaService);
+    const otherCritFns = model.functions.filter(f => f.critical && !crit.fn[f.id].viaProcess);
+    const blocks = critServices.map(p => {
+        const ps = model.processes.filter(x => x.productId === p.id);
+        return { key: p.id, title: p.name, note: p.criticalNote, owner: p.owner, processes: ps, fp: footprint(model, model.functions.filter(f => ps.some(x => x.id === f.processId)).map(f => f.id)) };
+    });
+    if (otherCritProcs.length || otherCritFns.length) {
+        const fnIds = model.functions.filter(f => otherCritProcs.some(p => p.id === f.processId)).map(f => f.id).concat(otherCritFns.map(f => f.id));
+        blocks.push({ key: 'other', title: 'Further critical processes and functions', note: 'flagged individually, outside a critical service', processes: otherCritProcs, fns: otherCritFns, fp: footprint(model, fnIds) });
+    }
+    const svcRows = model.itServices.map(s => ({ ...s, critical: crit.itService[s.id].critical })).sort(byWorst(svcSum, crit.itService));
+    return (
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2 no-print">
+                <button className="app-btn app-btn-primary app-btn-sm" onClick={() => window.print()}><Icon name="printer" size={13} /> Print / PDF</button>
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`bia-register-${today}.csv`, '﻿' + B.toCsv(reg, REGISTER_COLUMNS), 'text/csv;charset=utf-8')} disabled={!reg.length}><Icon name="sheet" size={13} /> Register as CSV</button>
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={exportJSON}><Icon name="download" size={13} /> Full model as JSON</button>
+            </div>
+
+            <Section title={`Business Impact Analysis — ${org.name}`} icon="file-text" right={<span className="text-xs text-muted-foreground">{today}</span>}>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm">
+                    <div className="rounded-lg border border-border p-3"><div className="text-2xl font-bold">{model.processes.length}</div><div className="text-xs text-muted-foreground">processes in {model.products.length} products / groups</div></div>
+                    <div className={`rounded-lg border p-3 ${critServices.length ? 'border-rose-400/70' : 'border-border'}`}><div className="text-2xl font-bold">{critServices.length}</div><div className="text-xs text-muted-foreground">critical service(s){org.criticalInfra ? ' — critical-infrastructure organization' : ''}</div></div>
+                    <div className="rounded-lg border border-border p-3"><div className="text-2xl font-bold">{reg.length}</div><div className="text-xs text-muted-foreground">rated business risk events ({(progressItems.find(i => i.id === 'rated') || {}).detail})</div></div>
+                    <div className="rounded-lg border border-border p-3"><div className="text-2xl font-bold">{intolerable.length}</div><div className="text-xs text-muted-foreground">at or above the intolerance threshold (class {org.threshold})</div></div>
+                    <div className="rounded-lg border border-border p-3 flex items-end gap-1.5 h-full">
+                        {counts.map(({ c, n }) => {
+                            const max = Math.max(1, ...counts.map(x => x.n));
+                            return <div key={c} className="flex-1 flex flex-col items-center gap-1" title={`${n} × class ${c}`}>
+                                <span className="text-[10px] text-muted-foreground">{n}</span>
+                                <div className="w-full rounded-t" style={{ height: 6 + 44 * n / max, backgroundColor: CLASS_STYLE[c].bg }} />
+                                <span className="text-[10px] font-semibold">{c}</span>
+                            </div>;
+                        })}
+                    </div>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-3">Scale: {org.scale.map(s => `${s.cls} ${s.label}${org.mature && s.amount != null ? ` (from ${fmtAmount(s.amount, org.currency)})` : ''}`).join(' · ')}. MTPD = first time window whose class reaches {org.threshold}; RTO defaults to the window before it. Inheritance: maximum rule (business → information → data → systems), overrides only raise. Critical = flagged by the Business Architect, or depended on by something flagged.</p>
+            </Section>
+
+            {blocks.length > 0 && (
+                <Section title="Critical services — what they depend on" icon="siren">
+                    <div className="space-y-3">
+                        {blocks.map(b => (
+                            <div key={b.key} className="rounded-lg border border-rose-400/60 p-3">
+                                <div className="flex flex-wrap items-baseline gap-2">
+                                    <span className="font-semibold">{b.title}</span><CriticalBadge on />
+                                    {b.note && <span className="text-xs text-muted-foreground">{b.note}</span>}
+                                    {b.owner && <span className="text-xs text-muted-foreground ml-auto">owner: {b.owner}</span>}
+                                </div>
+                                <div className="grid md:grid-cols-5 gap-3 mt-2 text-xs">
+                                    <div><div className="lbl mb-0.5">Processes{b.fns ? ' / functions' : ''}</div>{b.processes.map(p => <div key={p.id}>· {p.name}</div>)}{(b.fns || []).map(f => <div key={f.id}>· {nameOfFunction(model, f.id)}</div>)}</div>
+                                    <div><div className="lbl mb-0.5">Business information ({b.fp.infos.length})</div>{b.fp.infos.map(i => <div key={i.id}>· {i.name} <span className="inline-flex align-middle gap-0.5">{B.CODES.filter(c => B.atLeast(infoInh[i.id].codes[c].cls, org.threshold)).map(c => <CodeChip key={c} code={c} />)}</span></div>)}</div>
+                                    <div><div className="lbl mb-0.5">Data objects ({b.fp.data.length})</div>{b.fp.data.map(d => <div key={d.id}>· {d.name}</div>)}{!b.fp.data.length && <span className="text-amber-600">none mapped yet</span>}</div>
+                                    <div><div className="lbl mb-0.5">Systems ({b.fp.systems.length})</div>{b.fp.systems.map(s => <div key={s.id}>· {s.name} <span className="text-muted-foreground">({s.sphere})</span></div>)}{!b.fp.systems.length && <span className="text-amber-600">none mapped yet</span>}</div>
+                                    <div><div className="lbl mb-0.5">IT services ({b.fp.services.length})</div>{b.fp.services.map(s => <div key={s.id}>· {s.name}</div>)}{!b.fp.services.length && <span className="text-amber-600">none mapped yet</span>}</div>
+                                </div>
+                                <p className="text-[10.5px] text-muted-foreground mt-2">Codes next to the information reach the intolerance threshold (class {org.threshold}).</p>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
+            )}
+
+            <Section title="Processes — worst class per code, shortest MTPD" icon="workflow">
+                {!procs.length ? <Empty>No processes.</Empty> : (
+                    <div className="overflow-x-auto"><table className="w-full text-sm">
+                        <thead className="border-b border-border"><tr><th className="th">Process</th><th className="th">Owner</th>{DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}<th className="th">MTPD</th><th className="th">Rated</th></tr></thead>
+                        <tbody>{procs.map(p => { const s = summaries[p.id]; return (
+                            <tr key={p.id} className="border-b border-border/60">
+                                <td className="td"><span className="text-[11px] text-muted-foreground">{productName(p)} › </span>{p.name} <CriticalBadge on={crit.process[p.id].critical} inherited={!crit.process[p.id].own} size="xs" /></td>
+                                <td className="td text-xs">{p.owner || <span className="text-amber-600">—</span>}</td>
+                                {B.CODES.map(c => <td key={c} className="td text-center">{B.isProfileCode(c) && s.codes[c].cls !== 'NR' && s.codes[c].profile && Object.keys(s.codes[c].profile).length ? <ProfileBar profile={s.codes[c].profile} org={org} threshold={org.threshold} /> : <ClassPill cls={s.codes[c].cls} org={org} compact />}</td>)}
+                                <td className="td text-xs tabular-nums whitespace-nowrap">{B.mtpdLabel(s.mtpd)}</td>
+                                <td className="td text-xs text-muted-foreground">{s.rated}/{s.total}</td>
+                            </tr>); })}</tbody>
+                    </table></div>
+                )}
+            </Section>
+
+            <Section className="print-break" title="BIA register — rated business risk events" icon="list">
+                {!reg.length ? <Empty icon="gauge">Nothing rated yet.</Empty> : (
+                    <div className="overflow-x-auto"><table className="w-full text-[12.5px]">
+                        <thead className="border-b border-border"><tr>{['Process › function', 'Information', 'Code', 'Business risk event', 'Class', 'MTPD', 'RTO', 'Owner'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
+                        <tbody>{reg.map((r, i) => (
+                            <tr key={i} className="border-b border-border/60">
+                                <td className="td"><span className="text-muted-foreground">{r.process} › </span>{r.function} {r.critical && <CriticalBadge on inherited size="xs" />}</td>
+                                <td className="td">{r.information}</td>
+                                <td className="td"><CodeChip code={r.code} /></td>
+                                <td className="td">{r.event}{r.tags && <div className="text-[10.5px] text-muted-foreground">{r.tags}</div>}</td>
+                                <td className="td"><ClassPill cls={r.cls} org={org} /></td>
+                                <td className="td text-xs tabular-nums whitespace-nowrap">{r.mtpd}</td>
+                                <td className="td text-xs tabular-nums whitespace-nowrap">{r.rto}</td>
+                                <td className="td text-xs">{r.owner}</td>
+                            </tr>))}</tbody>
+                    </table></div>
+                )}
+            </Section>
+
+            <Section className="print-break" title="Information layer — business information" icon="book-open" right={<RoleTag role="information" />}>
+                {!classifiedInfo.length ? <Empty>No business information is classified yet — rate functions on the BIA tab.</Empty> : (
+                    <div className="overflow-x-auto"><table className="w-full text-sm">
+                        <thead className="border-b border-border"><tr><th className="th">Business information</th><th className="th">Owner</th>{DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}<th className="th">MTPD</th><th className="th">Overrides</th></tr></thead>
+                        <tbody>{classifiedInfo.map(i => { const x = infoInh[i.id]; const mt = sysMtpd(x, org.threshold); const ovs = B.CODES.filter(c => x.codes[c].overridden); return (
+                            <tr key={i.id} className="border-b border-border/60">
+                                <td className="td">{i.name} <CriticalBadge on={crit.info[i.id].critical} inherited size="xs" /></td>
+                                <td className="td text-xs">{i.owner || <span className="text-amber-600">—</span>}</td>
+                                {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={x.codes[c]} code={c} org={org} /></td>)}
+                                <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
+                                <td className="td text-[11px] text-muted-foreground">{ovs.map(c => `${c}: ${x.codes[c].reason}`).join('; ')}</td>
+                            </tr>); })}</tbody>
+                    </table></div>
+                )}
+                {model.information.length > classifiedInfo.length && <p className="text-[11px] text-muted-foreground mt-2">{model.information.length - classifiedInfo.length} business information object(s) neither classified nor critical are not listed.</p>}
+            </Section>
+
+            <Section title="IT services" icon="layers" right={<RoleTag role="it" />}>
+                <LayerRows title="IT service" rows={svcRows} inh={svcSum} org={org} sub={s => `${svcSum[s.id].data.length} data objects · ${svcSum[s.id].systems.length} systems${s.owner ? ' · ' + s.owner : ''}`} />
+            </Section>
+
+            <Section title="Data layer — data objects" icon="database" right={<RoleTag role="it" />}>
+                <LayerRows title="Data object" rows={model.dataObjects.map(d => ({ ...d, critical: crit.data[d.id].critical })).sort(byWorst(dataInh, crit.data))} inh={dataInh} org={org}
+                           sub={d => `${svcName(d.itServiceId)} · realises ${d.realises.map(id => (model.information.find(i => i.id === id) || {}).name).join(', ') || '—'}`} />
+            </Section>
+
+            <Section title="System layer — systems" icon="server" right={<RoleTag role="it" />}>
+                <LayerRows title="System" rows={model.systems.map(s => ({ ...s, critical: crit.system[s.id].critical })).sort(byWorst(sysInh, crit.system))} inh={sysInh} org={org}
+                           sub={s => `${svcName(s.itServiceId)} · ${s.type} · ${s.sphere}${s.owner ? ' · ' + s.owner : ''}`} />
+            </Section>
+
+            <Section title="Open items" icon="list-todo">
+                {!open.length ? <div className="text-sm text-emerald-600 flex items-center gap-1.5"><Icon name="check-circle-2" size={15} /> Nothing open.</div> : (
+                    <ul className="text-sm space-y-1">{open.map(i => <li key={i.id} className="flex gap-2 items-start"><Icon name="circle" size={14} className="text-muted-foreground mt-0.5" /><span><span className="mr-1"><RoleTag role={i.role} /></span>{i.label}{i.detail && <span className="text-muted-foreground"> — {i.detail}</span>}</span></li>)}</ul>
+                )}
+            </Section>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════════
+
+function SettingsDrawer({ model, update, onClose }) {
+    const org = model.org;
+    const setOrg = (f) => update(m => f(m.org));
+    return (
+        <div className="fixed inset-0 z-[70] bg-black/40 flex justify-end no-print" onClick={onClose}>
+            <div className="w-full max-w-xl h-full bg-card border-l border-border overflow-y-auto p-5 space-y-4" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between">
+                    <h2 className="font-display font-bold text-lg flex items-center gap-2"><Icon name="settings" size={18} /> Settings</h2>
+                    <button onClick={onClose} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary"><Icon name="x" size={18} /></button>
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                    <div className="col-span-2"><Field label="Organization"><input className="input-ctrl" value={org.name} onChange={e => setOrg(o => { o.name = e.target.value; })} /></Field></div>
+                    <Field label="Currency"><input className="input-ctrl" value={org.currency} onChange={e => setOrg(o => { o.currency = e.target.value; })} /></Field>
+                </div>
+                <Field label="Intolerance threshold" hint="A class at or above it is intolerable: it sets the MTPD in a time profile and counts in the report.">
+                    <select className="input-ctrl py-1" value={org.threshold} onChange={e => setOrg(o => { o.threshold = e.target.value; })}>
+                        {['A', 'B', 'C'].map(c => <option key={c} value={c}>{c} · {scaleLabel(org, c)} and worse</option>)}
+                    </select>
+                </Field>
+                <label className="flex items-start gap-2 text-sm rounded-lg border border-border p-3">
+                    <input type="checkbox" className="mt-1" checked={org.criticalInfra} onChange={e => setOrg(o => { o.criticalInfra = e.target.checked; })} />
+                    <span><strong className="flex items-center gap-1.5">Critical-infrastructure organization <Icon name="siren" size={13} className="text-rose-600" /></strong><span className="block text-xs text-muted-foreground">For operators of essential services or critical / important functions (NIS2, DORA, CER and national equivalents). Adds "critical services flagged" to the checklist. The critical flag itself is always available on services, processes and functions.</span></span>
+                </label>
+                <label className="flex items-start gap-2 text-sm rounded-lg border border-border p-3">
+                    <input type="checkbox" className="mt-1" checked={org.mature} onChange={e => setOrg(o => { o.mature = e.target.checked; })} />
+                    <span><strong>Mature mode — quantitative figures.</strong><span className="block text-xs text-muted-foreground">Adds amount thresholds per class and loss estimates per rating. A figure suggests a class; your class always stands, and a disagreement shows up as an open item.</span></span>
+                </label>
+                <div>
+                    <div className="lbl mb-1.5">Impact scale — the letters are fixed, the words are yours</div>
+                    <div className="space-y-2">
+                        {org.scale.map((s, i) => (
+                            <div key={s.cls} className="rounded-lg border border-border p-2.5 flex gap-2 items-start">
+                                <span className="mt-1"><ClassPill cls={s.cls} org={org} compact /></span>
+                                <div className="flex-1 space-y-1.5">
+                                    <input className="input-ctrl py-1 font-semibold" value={s.label} onChange={e => setOrg(o => { o.scale[i].label = e.target.value; })} />
+                                    <textarea className="input-ctrl py-1 text-xs" rows={2} value={s.desc} onChange={e => setOrg(o => { o.scale[i].desc = e.target.value; })} />
+                                    {org.mature && (
+                                        <div className="flex items-center gap-2 text-xs">
+                                            <span className="text-muted-foreground whitespace-nowrap">from {org.currency}</span>
+                                            <NumInput value={s.amount} placeholder="amount" onChange={v => setOrg(o => { o.scale[i].amount = v; })} />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="rounded-lg bg-secondary/60 p-3 text-[11.5px] text-muted-foreground space-y-1.5 leading-relaxed">
+                    <div className="font-semibold text-foreground text-xs">How this tool decides (tool conventions)</div>
+                    <p>· CIIAA are the five TLCTC Data Risk Event leaf codes. Their names and definitions are quoted from the framework dictionary.</p>
+                    <p>· A rated cell is a <em>business risk event</em> (BRE₁): an event in a process or function. Compliance, legal and contract consequences sit on top of it, never first.</p>
+                    <p>· Inheritance takes the maximum (as in BSI IT-Grundschutz). Business information takes it from the functions that use it; a data object from the business information it realises; a system from its data and from every system running on it; an IT service shows the worst of its data and systems. The critical flag flows the same way. An override only raises.</p>
+                    <p>· MTPD is the first window (1 h · 4 h · 1 d · 3 d · 1 w) whose class reaches the threshold; RTO defaults to the window before it.</p>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// APP
+// ═══════════════════════════════════════════════════════════════════
+
+function App() {
+    const [model, setModel] = useState(loadModel);
+    const [tab, setTabRaw] = useState(() => { const h = window.location.hash.slice(1); return TABS.some(t => t.id === h) ? h : 'start'; });
+    const [selected, setSelected] = useState(null);
+    const [focusProcess, setFocusProcess] = useState(null);
+    const [settings, setSettings] = useState(false);
+    const [mobileMenu, setMobileMenu] = useState(false);
+    const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('tlctc-cm-dark') === 'true'; } catch (e) { return false; } });
+    const fileRef = useRef(null);
+
+    useEffect(() => { saveModel(model); }, [model]);
+    useEffect(() => {
+        document.documentElement.classList.toggle('dark', darkMode);
+        try { localStorage.setItem('tlctc-cm-dark', darkMode); } catch (e) { /* ignore */ }
+    }, [darkMode]);
+    const setTab = (t) => { setTabRaw(t); try { history.replaceState(null, '', '#' + t); } catch (e) { /* ignore */ } window.scrollTo({ top: 0 }); };
+
+    const update = useCallback((f) => setModel(prev => { const m = clone(prev); f(m); return m; }), []);
+    const replaceModel = useCallback((m) => setModel(m), []);
+
+    const summaries = useMemo(() => B.processSummary(model), [model]);
+    const infoInh = useMemo(() => B.inheritInformation(model), [model]);
+    const dataInh = useMemo(() => B.inheritData(model, infoInh), [model, infoInh]);
+    const sysInh = useMemo(() => B.inheritSystems(model, dataInh), [model, dataInh]);
+    const svcSum = useMemo(() => B.itServiceSummary(model, dataInh, sysInh), [model, dataInh, sysInh]);
+    const crit = useMemo(() => B.criticality(model), [model]);
+    const progressItems = useMemo(() => B.progress(model), [model]);
+    const openCount = progressItems.filter(i => !i.done).length;
+
+    const exportJSON = () => download(`tlctc-bia-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify({ ...model, tool: 'TLCTC Business Impact Analysis', exportDate: new Date().toISOString() }, null, 2), 'application/json');
+    const importJSON = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            try {
+                const m = B.normalise(JSON.parse(reader.result));
+                if (model.products.length && !confirm('Importing replaces the current model. Continue?')) return;
+                setModel(m); setSelected(null); setFocusProcess(null);
+            } catch (err) { alert('Import failed: ' + err.message); }
+        };
+        reader.readAsText(f);
+        e.target.value = '';
+    };
+    const reset = () => { if (confirm('Clear all data and start from scratch?')) { setModel(B.emptyModel()); setSelected(null); setFocusProcess(null); setTab('start'); } };
+    const goRate = (processId) => { setFocusProcess(processId); setTab('bia'); };
+
+    return (
+        <CritContext.Provider value={crit}>
+        <div className="flex flex-col min-h-screen">
+            <header className="glass-header px-4 sm:px-6 h-14 flex items-center justify-between flex-shrink-0 no-print">
+                <a href="/index.html" className="flex items-center gap-2 group">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:scale-105 transition-transform">
+                        <img src="/images/logo-small.png" alt="Logo" className="h-full w-full object-contain p-1"
+                             onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'block'; }} />
+                        <span style={{ display: 'none' }}><Icon name="shield" size={20} /></span>
+                    </div>
+                    <div className="flex flex-col">
+                        <span className="font-display font-bold text-lg leading-tight">TLCTC</span>
+                        <span className="text-[10px] text-muted-foreground font-medium hidden sm:block uppercase tracking-wider">Apps</span>
+                    </div>
+                </a>
+                <nav className="hidden lg:flex items-center gap-1">
+                    {NAV_GROUPS.map(g => <NavDropdown key={g.id} group={g} />)}
+                    <a href="/" className="text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 px-2.5 py-1.5 rounded-md hover:bg-secondary transition-colors">TLCTC.net <Icon name="external-link" size={12} /></a>
+                    <a href="https://github.com/Barnes70/TLCTC" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-1 px-2.5 py-1.5 rounded-md hover:bg-secondary transition-colors"><Icon name="github" size={16} /></a>
+                </nav>
+                <div className="flex items-center gap-2">
+                    <button onClick={() => setSettings(true)} className="app-btn app-btn-outline app-btn-sm gap-1" title="Settings: organization, scale, threshold, mature mode"><Icon name="settings" size={14} /> <span className="hidden sm:inline">Settings</span></button>
+                    <button onClick={exportJSON} className="app-btn app-btn-outline app-btn-sm gap-1" title="Export JSON"><Icon name="download" size={14} /> <span className="hidden sm:inline">Export</span></button>
+                    <button onClick={() => fileRef.current && fileRef.current.click()} className="app-btn app-btn-outline app-btn-sm gap-1" title="Import JSON (replaces)"><Icon name="upload" size={14} /> <span className="hidden sm:inline">Import</span></button>
+                    <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={importJSON} />
+                    <button onClick={reset} className="app-btn app-btn-outline app-btn-sm gap-1 !text-red-600 dark:!text-red-400 hover:bg-red-500/10" title="Reset — clear all data"><Icon name="trash-2" size={14} /></button>
+                    <button onClick={() => setDarkMode(d => !d)} className="app-btn h-9 w-9 p-0 rounded-full hover:bg-secondary" title="Toggle theme"><Icon name={darkMode ? 'sun' : 'moon'} size={16} /></button>
+                    <button onClick={() => setMobileMenu(true)} className="lg:hidden app-btn h-9 w-9 p-0 rounded-full hover:bg-secondary" title="Menu"><Icon name="menu" size={18} /></button>
+                </div>
+            </header>
+            <MobileNavMenu open={mobileMenu} onClose={() => setMobileMenu(false)} />
+
+            <div className="border-b border-border bg-card/60 no-print">
+                <div className="px-4 sm:px-6 flex items-end gap-4 overflow-x-auto">
+                    <div className="py-2 pr-2 hidden md:block">
+                        <div className="font-display font-bold leading-tight">Business Impact Analysis</div>
+                        <div className="text-[11px] text-muted-foreground">{model.org.name}</div>
+                    </div>
+                    <nav className="flex">
+                        {TABS.map(t => (
+                            <button key={t.id} className={`tab-btn ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+                                <Icon name={t.icon} size={14} /> {t.label}
+                                {t.role && ROLES[t.role] && <span aria-hidden="true" className="hidden xl:inline-block w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ROLES[t.role].color }} title={ROLES[t.role].label} />}
+                                {t.id === 'start' && openCount > 0 && <span className="ml-0.5 text-[10px] rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5">{openCount}</span>}
+                            </button>
+                        ))}
+                    </nav>
+                </div>
+            </div>
+
+            <main className="flex-1 px-4 sm:px-6 py-5">
+                {tab === 'start' && <StartTab model={model} update={update} replaceModel={replaceModel} setTab={setTab} progressItems={progressItems} />}
+                {tab === 'business' && <BusinessTab model={model} update={update} summaries={summaries} selected={selected} setSelected={setSelected} goRate={goRate} />}
+                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} focusProcess={focusProcess} setFocusProcess={setFocusProcess} />}
+                {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
+                {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}
+                {tab === 'report' && <ReportTab model={model} summaries={summaries} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
+            </main>
+            {settings && <SettingsDrawer model={model} update={update} onClose={() => setSettings(false)} />}
+
+            <footer className="px-4 sm:px-6 py-3 border-t border-border text-center text-xs text-muted-foreground no-print">
+                TLCTC Business Impact Analysis — business → information → <a href="dre-matrix.html" className="underline">data layer</a> → <a href="control-matrix.html" className="underline">system layer</a> — CIIAA = the five Data Risk Event codes — data stored in browser localStorage
+            </footer>
+        </div>
+        </CritContext.Provider>
+    );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+<div id="tlctc-storage-notice" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:hsl(var(--nav-background,222 47% 11%)/0.95);backdrop-filter:blur(8px);border-top:1px solid hsl(var(--nav-border,217 33% 17%));padding:12px 20px;font-size:13px;color:hsl(var(--nav-foreground,210 40% 98%));line-height:1.5;text-align:center;">
+  <span style="margin-right:8px;">&#9432;</span>This is a <strong>demo / proof-of-concept</strong> for the TLCTC framework. All data is stored in your <strong>browser's local storage</strong> only &mdash; nothing is sent to a server. Use the <strong>export function</strong> to save your work if you are using real data.<button onclick="document.getElementById('tlctc-storage-notice').remove();try{localStorage.setItem('tlctc-dismiss-storage-notice','1')}catch(e){}" style="background:none;border:none;cursor:pointer;color:hsl(var(--nav-muted-foreground,215 20% 65%));font-size:18px;margin-left:12px;vertical-align:middle;opacity:0.7;" title="Dismiss">&times;</button>
+</div>
+<script>try{if(localStorage.getItem('tlctc-dismiss-storage-notice')!=='1'){document.getElementById('tlctc-storage-notice').style.display='block';}}catch(e){}</script>
+</body>
+</html>

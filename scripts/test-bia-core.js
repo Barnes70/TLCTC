@@ -1,0 +1,352 @@
+#!/usr/bin/env node
+// Unit tests for tools/lib/bia-core.js — the Business Impact Analysis tool: "in my words" outline,
+// CIIAA ratings with Av/Ac time profiles, MTPD/RTO, and maximum-rule inheritance to the data
+// and system layers.
+// Run: node --test scripts/test-bia-core.js
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const B = require('../tools/lib/bia-core.js');
+
+const OUTLINE = [
+  'Payments',
+  '  Order execution',
+  '    Execute payment: customer payment instruction, account balance',
+  '  Reporting',
+  '    Customer statement: account balance',
+  '// a comment',
+  'Generic: Core processes',
+  '  HR',
+  '    Payroll: employee master data',
+].join('\n');
+
+function built(text = OUTLINE) {
+  const { tree, errors } = B.parseOutline(text);
+  assert.deepEqual(errors, []);
+  return B.mergeOutline(B.emptyModel(), tree).model;
+}
+const fnId = (m, name) => m.functions.find((f) => f.name === name).id;
+const infoId = (m, name) => m.information.find((i) => i.name === name).id;
+function rate(m, fn, info, code, extra) {
+  const f = fnId(m, fn); const i = infoId(m, info);
+  m.ratings[B.ratingKey(f, i, code)] = { functionId: f, infoId: i, code, text: '', textEdited: false, cls: null, profile: {}, rto: null, rationale: '', tags: [], quant: {}, ...extra };
+}
+
+// ─── outline ─────────────────────────────────────────────────────────────────────
+
+test('parseOutline: three levels, generic group, comments, information lists', () => {
+  const { tree, errors } = B.parseOutline(OUTLINE);
+  assert.deepEqual(errors, []);
+  assert.equal(tree.length, 2);
+  assert.equal(tree[0].kind, 'product');
+  assert.equal(tree[1].kind, 'generic');
+  assert.equal(tree[1].name, 'Core processes');
+  assert.deepEqual(tree[0].processes[0].functions[0].info, ['customer payment instruction', 'account balance']);
+});
+
+test('parseOutline: tabs, 4-space indent and bullets parse alike', () => {
+  const a = B.parseOutline('P\n\tQ\n\t\tF: x').tree;
+  const b = B.parseOutline('- P\n    - Q\n        - F: x').tree;
+  assert.equal(a[0].processes[0].functions[0].name, 'F');
+  assert.equal(b[0].processes[0].functions[0].name, 'F');
+  assert.deepEqual(b[0].processes[0].functions[0].info, ['x']);
+});
+
+test('parseOutline: errors carry line numbers', () => {
+  const { errors } = B.parseOutline('P\n  Q\n    F\n      too deep');
+  assert.equal(errors[0].line, 4);
+  assert.match(errors[0].msg, /too deep/);
+  assert.equal(B.parseOutline('P\n  Q: info here').errors[0].line, 2);
+  assert.equal(B.parseOutline('P: x').errors[0].line, 1);
+  assert.equal(B.parseOutline('P\n    Q\n  R').errors[0].line, 3); // dedent to a column no line above used
+});
+
+test('parseOutline: stage marker sets the stage; unknown marker is an error', () => {
+  const { tree } = B.parseOutline('P\n  Daily close [pos]\n  Order execution');
+  assert.equal(tree[0].processes[0].name, 'Daily close');
+  assert.equal(tree[0].processes[0].stage, 'pos');
+  assert.match(B.parseOutline('P\n  X [nope]').errors[0].msg, /unknown marker/);
+});
+
+test('mergeOutline: stage from marker or keywords; information shared by name', () => {
+  const m = built(OUTLINE + '\n  Onboarding\n    Open account: customer payment instruction');
+  assert.equal(m.processes.find((p) => p.name === 'Order execution').stage, 'ord');
+  assert.equal(m.processes.find((p) => p.name === 'Reporting').stage, 'rep');
+  assert.equal(m.processes.find((p) => p.name === 'HR').stage, null); // generic: no lifecycle stage
+  assert.equal(m.information.filter((i) => i.name === 'customer payment instruction').length, 1);
+});
+
+test('mergeOutline: idempotent, never deletes', () => {
+  const m1 = built();
+  const { tree } = B.parseOutline(OUTLINE);
+  const { model: m2, added } = B.mergeOutline(m1, tree);
+  assert.deepEqual(added, { products: 0, processes: 0, functions: 0, information: 0, uses: 0 });
+  assert.equal(m2.functions.length, m1.functions.length);
+  const { model: m3 } = B.mergeOutline(m1, B.parseOutline('Payments').tree);
+  assert.equal(m3.functions.length, m1.functions.length);
+});
+
+test('modelToOutline round-trips, keeping a stage the keywords would not find', () => {
+  const m = built('P\n  Daily close [pos]\n    Close books: ledger');
+  const text = B.modelToOutline(m);
+  assert.match(text, /Daily close \[pos\]/);
+  const again = B.mergeOutline(B.emptyModel(), B.parseOutline(text).tree).model;
+  assert.equal(again.processes[0].stage, 'pos');
+  assert.equal(B.modelToOutline(again), text);
+});
+
+// ─── event text ──────────────────────────────────────────────────────────────────
+
+test('eventText fills the template; lint flags causes and actors, not business terms', () => {
+  assert.equal(B.eventText('Av', 'Execute payment', 'account balance'), 'Account balance unavailable to Execute payment');
+  assert.match(B.eventText('If', 'Execute payment', 'customer payment instruction'), /whose claimed origin is false/);
+  for (const code of B.CODES) assert.deepEqual(B.lintEventText(B.eventText(code, 'f', 'i')), []);
+  assert.deepEqual(B.lintEventText('Hacker deploys ransomware'), ['hacker', 'ransomware']);
+  assert.deepEqual(B.lintEventText('Fraudulent payment instruction executed as the customer\'s'), []);
+});
+
+// ─── profiles, MTPD, RTO ─────────────────────────────────────────────────────────
+
+const P = (s) => Object.fromEntries(B.WINDOWS.map((w, i) => [w, s[i]]));
+
+test('profile: monotonic and complete', () => {
+  assert.ok(B.isMonotonic(P('EDCBA')));
+  assert.ok(!B.isMonotonic(P('EDBCA')));
+  assert.ok(B.profileComplete(P('DDCBA')));
+  assert.ok(!B.profileComplete({ '1h': 'E' }));
+  assert.ok(!B.profileComplete(P('EDBCA')));
+  assert.equal(B.profileWorst(P('EDCBB')), 'B');
+});
+
+test('MTPD: first window reaching the threshold; "> 1 w" when none does', () => {
+  assert.equal(B.mtpdIndex(P('EDCBA'), 'B'), 3);
+  assert.equal(B.mtpdLabel(3), '< 3 d');
+  assert.equal(B.mtpdIndex(P('EDCBA'), 'A'), 4);
+  assert.equal(B.mtpdIndex(P('EDCBA'), 'C'), 2);
+  assert.equal(B.mtpdIndex(P('EEDDC'), 'B'), 5);
+  assert.equal(B.mtpdLabel(5), '> 1 w');
+  assert.equal(B.mtpdIndex({}, 'B'), null);
+});
+
+test('RTO: defaults to the window before the MTPD, must stay below it', () => {
+  assert.equal(B.defaultRto(P('EDCBA'), 'B'), '1d');
+  assert.equal(B.defaultRto(P('BBAAA'), 'B'), '<1h');
+  assert.equal(B.defaultRto(P('EEEEE'), 'B'), null);
+  assert.ok(B.rtoValid('4h', P('EDCBA'), 'B'));
+  assert.ok(!B.rtoValid('3d', P('EDCBA'), 'B'));
+});
+
+test('ratingDone: NR counts as rated; profile needs all five windows', () => {
+  assert.ok(B.ratingDone({ code: 'C', cls: 'B' }));
+  assert.ok(B.ratingDone({ code: 'Av', cls: 'NR', profile: {} }));
+  assert.ok(!B.ratingDone({ code: 'Av', cls: null, profile: { '1h': 'E' } }));
+  assert.ok(!B.ratingDone({ code: 'Ii', cls: null }));
+});
+
+test('suggestClass and quantMismatch (mature mode)', () => {
+  const scale = B.DEFAULT_SCALE.map((s, i) => ({ ...s, amount: [10e6, 1e6, 100e3, 10e3, 0][i] }));
+  assert.equal(B.suggestClass(2e6, scale), 'B');
+  assert.equal(B.suggestClass(500, scale), 'E');
+  assert.equal(B.suggestClass(2e6, B.DEFAULT_SCALE), null);
+  assert.deepEqual(B.quantMismatch({ code: 'C', cls: 'D', quant: { loss: 2e6 } }, scale), [{ window: null, set: 'D', suggested: 'B' }]);
+  assert.equal(B.quantMismatch({ code: 'Av', cls: null, profile: P('EDCBA'), quant: { lossByWindow: { '1d': 150e3 } } }, scale).length, 0);
+});
+
+// ─── inheritance ─────────────────────────────────────────────────────────────────
+
+test('information inherits the maximum per code, with "set by"', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'Ii', { cls: 'B' });
+  rate(m, 'Customer statement', 'account balance', 'Ii', { cls: 'D' });
+  rate(m, 'Customer statement', 'account balance', 'C', { cls: 'NR' });
+  const inh = B.inheritInformation(m)[infoId(m, 'account balance')];
+  assert.equal(inh.codes.Ii.cls, 'B');
+  assert.deepEqual(inh.codes.Ii.setBy, [fnId(m, 'Execute payment')]);
+  assert.equal(inh.codes.C.cls, 'NR');
+  assert.deepEqual(inh.codes.C.setBy, []);
+  assert.equal(inh.codes.If.cls, null);
+  assert.equal(inh.usedBy.length, 2);
+});
+
+test('information inherits Av/Ac per window', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('EEDCB') });
+  rate(m, 'Customer statement', 'account balance', 'Av', { profile: P('DDDDD') });
+  const av = B.inheritInformation(m)[infoId(m, 'account balance')].codes.Av;
+  assert.deepEqual(av.profile, P('DDDCB'));
+  assert.equal(av.cls, 'B');
+  assert.equal(B.mtpdIndex(av.profile, 'B'), 4);
+});
+
+test('override only raises, with its reason kept', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'C' });
+  rate(m, 'Execute payment', 'account balance', 'Ii', { cls: 'B' });
+  const id = infoId(m, 'account balance');
+  m.information.find((i) => i.id === id).override = { C: { cls: 'A', reason: 'bank secrecy' }, Ii: { cls: 'E', reason: 'lower' } };
+  const codes = B.inheritInformation(m)[id].codes;
+  assert.equal(codes.C.cls, 'A');
+  assert.equal(codes.C.inheritedCls, 'C');
+  assert.ok(codes.C.overridden);
+  assert.equal(codes.C.reason, 'bank secrecy');
+  assert.ok(codes.Ii.overrideNoEffect);
+});
+
+test('profile override raises windows and stays monotonic', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('EEEDD') });
+  const id = infoId(m, 'account balance');
+  m.information.find((i) => i.id === id).override = { Av: { profile: { '4h': 'B' }, reason: 'regulatory' } };
+  const av = B.inheritInformation(m)[id].codes.Av;
+  assert.deepEqual(av.profile, P('EBBBB'));
+});
+
+// IT layer: data objects realise business information; systems hold data objects
+const dataObj = (m, id, infos, itServiceId = null) => ({ id, name: id, desc: '', itServiceId, realises: infos.map((n) => infoId(m, n)), override: {} });
+const sysObj = (id, data, runsOn = [], itServiceId = null) => ({ id, name: id, desc: '', type: 'application', owner: '', sphere: '@Org', itServiceId, data: data.map((d) => ({ dataId: d, role: 'stores' })), runsOn, roles: {}, override: {} });
+
+test('data objects inherit the maximum of the business information they realise', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'account balance', 'If', { cls: 'C' });
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('EDCBA') });
+  m.dataObjects = [dataObj(m, 'payments-db', ['customer payment instruction', 'account balance'])];
+  const d = B.inheritData(m)['payments-db'];
+  assert.equal(d.codes.If.cls, 'A');
+  assert.deepEqual(d.codes.If.setBy, ['info:' + infoId(m, 'customer payment instruction')]);
+  assert.deepEqual(d.codes.Av.profile, P('EDCBA'));
+});
+
+test('systems inherit from data and, transitively, from systems running on them', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Payroll', 'employee master data', 'C', { cls: 'B' });
+  m.dataObjects = [dataObj(m, 'pay', ['customer payment instruction']), dataObj(m, 'emp', ['employee master data'])];
+  m.systems = [sysObj('core', ['pay'], ['db']), sysObj('hr', ['emp'], ['vm']), sysObj('db', [], ['vm']), sysObj('vm', [])];
+  const s = B.inheritSystems(m);
+  assert.equal(s.core.codes.If.cls, 'A');
+  assert.equal(s.db.codes.If.cls, 'A');
+  assert.equal(s.vm.codes.If.cls, 'A');
+  assert.equal(s.vm.codes.C.cls, 'B');
+  assert.deepEqual(s.vm.codes.C.setBy, ['sys:hr']);
+  assert.deepEqual(s.vm.supports.sort(), ['db', 'hr']);
+  assert.ok(!s.vm.cycle);
+});
+
+test('itServiceSummary: worst over the service\'s data and systems; unassigned under ""', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Payroll', 'employee master data', 'C', { cls: 'B' });
+  m.itServices = [{ id: 'svc-pay', name: 'Payment processing', desc: '', owner: '' }];
+  m.dataObjects = [dataObj(m, 'pay', ['customer payment instruction'], 'svc-pay'), dataObj(m, 'emp', ['employee master data'])];
+  m.systems = [sysObj('core', ['pay'], [], 'svc-pay')];
+  const dataInh = B.inheritData(m);
+  const sum = B.itServiceSummary(m, dataInh, B.inheritSystems(m, dataInh));
+  assert.equal(sum['svc-pay'].codes.If.cls, 'A');
+  assert.deepEqual(sum['svc-pay'].systems, ['core']);
+  assert.deepEqual(sum[''].data, ['emp']);
+  assert.equal(sum[''].codes.C.cls, 'B');
+});
+
+test('criticality flows service → process → function → information → data → systems → IT service', () => {
+  const m = built();
+  m.products.find((p) => p.name === 'Payments').critical = true;
+  m.processes.find((p) => p.name === 'HR').critical = true;
+  m.itServices = [{ id: 'svc', name: 's', desc: '', owner: '' }, { id: 'other', name: 'o', desc: '', owner: '' }];
+  m.dataObjects = [dataObj(m, 'pay', ['customer payment instruction'], 'svc'), dataObj(m, 'x', [], 'other')];
+  m.systems = [sysObj('core', ['pay'], ['vm']), sysObj('vm', []), sysObj('idle', [], [], 'other')];
+  const c = B.criticality(m);
+  assert.ok(c.process[m.processes.find((p) => p.name === 'Reporting').id].viaService);
+  assert.ok(c.fn[fnId(m, 'Payroll')].critical);                       // own process flag
+  assert.ok(c.info[infoId(m, 'employee master data')].critical);
+  assert.ok(c.data.pay.critical);
+  assert.ok(c.system.core.critical);
+  assert.ok(c.system.vm.critical);                                     // a critical system runs on it
+  assert.ok(!c.system.idle.critical);
+  assert.ok(c.itService.svc.critical);
+  assert.ok(!c.itService.other.critical);
+  assert.deepEqual(c.services, [m.products.find((p) => p.name === 'Payments').id]);
+});
+
+test('outline: [critical] marker on every level; combined with a stage; round trip', () => {
+  const text = 'Payments [critical]\n  Daily close [pos, critical]\n    Close books [critical]: ledger\nGeneric: Core processes [critical]\n  HR';
+  const { tree, errors } = B.parseOutline(text);
+  assert.deepEqual(errors, []);
+  assert.ok(tree[0].critical);
+  assert.equal(tree[0].processes[0].stage, 'pos');
+  assert.ok(tree[0].processes[0].critical);
+  assert.ok(tree[0].processes[0].functions[0].critical);
+  assert.deepEqual(tree[0].processes[0].functions[0].info, ['ledger']);
+  assert.equal(tree[1].name, 'Core processes');
+  assert.ok(tree[1].critical);
+  const m = B.mergeOutline(B.emptyModel(), tree).model;
+  assert.equal(B.modelToOutline(m), text);
+  assert.match(B.parseOutline('P [important]').errors[0].msg, /unknown marker/);
+  assert.match(B.parseOutline('P\n  Q\n    F [pos]: x').errors[0].msg, /unknown marker/); // stage only on processes
+});
+
+test('systems: a runs-on cycle is reported, not looped', () => {
+  const m = built();
+  const sys = (id, runsOn) => ({ id, name: id, desc: '', type: 'platform', owner: '', sphere: '@Org', data: [], runsOn, roles: {}, override: {} });
+  m.systems = [sys('a', ['b']), sys('b', ['a']), sys('c', [])];
+  const s = B.inheritSystems(m);
+  assert.ok(s.a.cycle);
+  assert.ok(s.b.cycle);
+  assert.ok(!s.c.cycle);
+});
+
+test('processSummary: worst per code and the shortest MTPD', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('EDCBA') });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ac', { profile: P('DCBAA') });
+  rate(m, 'Execute payment', 'customer payment instruction', 'C', { cls: 'C' });
+  const proc = m.processes.find((p) => p.name === 'Order execution');
+  const s = B.processSummary(m)[proc.id];
+  assert.equal(s.codes.C.cls, 'C');
+  assert.equal(s.mtpd, 2);
+  assert.equal(s.total, 10);
+  assert.equal(s.rated, 3);
+});
+
+test('progress and register', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('EDCBA') });
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'C' });
+  rate(m, 'Execute payment', 'account balance', 'Ac', { profile: { '1h': 'E' } });
+  const items = Object.fromEntries(B.progress(m).map((i) => [i.id, i]));
+  assert.ok(items.structure.done);
+  assert.equal(items.owners.count, 3);
+  assert.equal(items.profiles.count, 1);
+  assert.equal(items.infoRealised.count, 3);
+  assert.equal(items.infoOwner.count, 3);
+  assert.equal(items.critical, undefined);              // only for critical-infrastructure organizations
+  m.org.criticalInfra = true;
+  assert.equal(B.progress(m).find((i) => i.id === 'critical').done, false);
+  m.products[0].critical = true;
+  const p2 = Object.fromEntries(B.progress(m).map((i) => [i.id, i]));
+  assert.ok(p2.critical.done);
+  assert.equal(p2.ratedCritical.detail, '2 / 15 ratings of critical functions');
+  assert.equal(p2.critRealised.count, 2);
+  const reg = B.register(m);
+  assert.equal(reg[0].critical, 'yes');
+  assert.equal(reg.length, 2);
+  assert.equal(reg[0].cls, 'A');
+  assert.equal(reg[0].mtpd, '< 3 d');
+  assert.equal(reg[0].rto, '1 d');
+  const csv = B.toCsv(reg, [{ key: 'event', label: 'Event' }, { key: 'cls', label: 'Class' }]);
+  assert.equal(csv.split('\r\n').length, 3);
+});
+
+test('normalise: drops dangling references, keeps v2 chains untouched', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'B' });
+  const raw = JSON.parse(JSON.stringify(m));
+  raw.functions.push({ id: 'ghost', processId: 'nope', name: 'x', uses: [] });
+  raw.ratings['ghost|x|C'] = { functionId: 'ghost', infoId: 'x', code: 'C', cls: 'A' };
+  raw.chains = [{ systemId: 's', cluster: '#2' }];
+  const n = B.normalise(raw);
+  assert.equal(n.functions.length, m.functions.length);
+  assert.equal(Object.keys(n.ratings).length, 1);
+  assert.deepEqual(n.chains, raw.chains);
+  assert.throws(() => B.normalise({}), /not a BIA file/);
+});

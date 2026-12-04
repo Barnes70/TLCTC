@@ -1,0 +1,728 @@
+/*
+ * bia-core.js — the Business Impact Analysis tool's logic. No DOM: runs in the browser
+ * (window.TLCTCBia) and in Node, where scripts/test-bia-core.js pins it.
+ *
+ * Layers (LEM consequence chain read from the business end), each with its role:
+ *   business     Business Architect — products/services → processes → functions, with the
+ *                critical-service flag. A rating = function × business information × DRE leaf
+ *                code (C · Ii · If · Av · Ac, "CIIAA") carries a generated business risk event
+ *                (BRE₁, a process/function event) and an impact class A–E; Av and Ac carry a
+ *                time profile (1 h · 4 h · 1 d · 3 d · 1 w)
+ *   information  Information Architect — the catalogue of business information; each object
+ *                inherits, per code, the highest class of every function that uses it
+ *   data         IT Architect, per IT service — data objects realise business information and
+ *                inherit the highest class of what they realise
+ *   system       IT Architect, per IT service — a system inherits the highest class of the data
+ *                it stores, processes or transmits, and of every system that runs on it
+ *   Criticality flows the same way: critical service → processes → functions → information →
+ *   data → systems (and what they run on) → IT services.
+ *
+ * Tool conventions (stated in the UI, not canon):
+ *   - maximum rule for inheritance (as BSI IT-Grundschutz); an override only ever raises
+ *   - MTPD = the first window whose class reaches the intolerance threshold ("restore before")
+ *   - RTO defaults to the window before the MTPD
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TLCTCBia = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const CODES = ['C', 'Ii', 'If', 'Av', 'Ac'];
+  const PROFILE_CODES = ['Av', 'Ac'];
+  const CLASSES = ['A', 'B', 'C', 'D', 'E'];
+  const WINDOWS = ['1h', '4h', '1d', '3d', '1w'];
+  const WINDOW_LABELS = { '1h': '1 h', '4h': '4 h', '1d': '1 d', '3d': '3 d', '1w': '1 w' };
+  const SEV = { A: 5, B: 4, C: 3, D: 2, E: 1, NR: 0 };
+  const STAGES = [
+    { id: 'pm',   label: 'Product management', hint: 'incl. pricing' },
+    { id: 'acq',  label: 'Acquisition',        hint: 'incl. advertising' },
+    { id: 'onb',  label: 'Onboarding',         hint: 'contract' },
+    { id: 'ord',  label: 'Order instruction',  hint: '' },
+    { id: 'exe',  label: 'Execution',          hint: 'fulfilment, processing' },
+    { id: 'bill', label: 'Billing & charging', hint: '' },
+    { id: 'pos',  label: 'Position keeping',   hint: '' },
+    { id: 'rep',  label: 'Reporting',          hint: '' },
+  ];
+  const STAGE_KEYWORDS = [
+    ['pm',   /product\s*manag|pricing|product\s*design|product\s*develop/i],
+    ['acq',  /acqui|advertis|marketing|sales|lead/i],
+    ['onb',  /onboard|contract|account\s*opening|kyc|application/i],
+    ['ord',  /order|instruction/i],
+    ['exe',  /execut|fulfil|processing|settle|disburse/i],
+    ['bill', /billing|charg|fee|invoic|interest\s*calc/i],
+    ['pos',  /position|keeping|ledger|balance|servic/i],
+    ['rep',  /report|statement|disclos/i],
+  ];
+  const TAGS = ['operational', 'financial', 'customer', 'compliance', 'legal / contract', 'reputational'];
+  const USAGES = ['create', 'read', 'update', 'use'];
+  const SYSTEM_TYPES = ['application', 'platform', 'infrastructure', 'service'];
+  const SPHERES = ['@Org', '@Vendor', '@External'];
+  const INFO_ROLES = ['stores', 'processes', 'transmits'];
+  const SYSTEM_ROLE_ATTRS = [
+    { id: 'server', label: 'Server role', hint: 'answers requests from others' },
+    { id: 'client', label: 'Client role', hint: 'consumes content from others' },
+    { id: 'credentials', label: 'Holds credentials', hint: 'stores or verifies secrets, tokens, keys' },
+    { id: 'physical', label: 'Physically exposed', hint: 'hardware or media reachable by hand or signal' },
+    { id: 'external', label: 'Externally supplied', hint: 'code, updates or service from a third party' },
+    { id: 'commPath', label: 'Controls a communication path', hint: 'routes, relays or terminates traffic' },
+  ];
+
+  // Generated BRE₁ text: the record's state and the process consequence, never a mechanism,
+  // an actor or an intent (DRE stopping rule, Axiom III).
+  const EVENT_TEMPLATES = {
+    C:  '{information} disclosed to a party not entitled to it (in {function})',
+    Ii: '{function} works on incorrect or incomplete {information}',
+    If: '{function} acts on {information} whose claimed origin is false',
+    Av: '{information} unavailable to {function}',
+    Ac: '{information} present but unusable for {function}',
+  };
+
+  const DEFAULT_SCALE = [
+    { cls: 'A', label: 'Existence', desc: 'Threatens the existence of the organization or a licence to operate', amount: null },
+    { cls: 'B', label: 'Major',     desc: 'Major damage; board and regulator involved; recovery takes months', amount: null },
+    { cls: 'C', label: 'Medium',    desc: 'Noticeable damage; management involved; recovery within weeks', amount: null },
+    { cls: 'D', label: 'Low',       desc: 'Limited damage, absorbed by the line organization', amount: null },
+    { cls: 'E', label: 'Very low',  desc: 'Hardly noticeable; no escalation', amount: null },
+  ];
+
+  let idCounter = 0;
+  const newId = (prefix) => `${prefix}-${Date.now().toString(36).slice(-4)}${(idCounter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  const isProfileCode = (code) => PROFILE_CODES.includes(code);
+  const sev = (cls) => (cls == null || !(cls in SEV) ? -1 : SEV[cls]);
+  const ratingKey = (functionId, infoId, code) => `${functionId}|${infoId}|${code}`;
+
+  function worstOf(list) {
+    let best = null;
+    for (const c of list) if (sev(c) > sev(best)) best = c;
+    return best;
+  }
+  const atLeast = (cls, threshold) => sev(cls) >= sev(threshold) && sev(cls) > 0;
+
+  // ─── model ──────────────────────────────────────────────────────────────────────
+
+  function emptyModel() {
+    return {
+      schema: 'tlctc-bia/1',
+      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mature: false, criticalInfra: false, scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
+      // Business Architect: products/services, processes, functions (with the critical flag)
+      products: [], processes: [], functions: [],
+      // Information Architect: the catalogue of business information
+      information: [],
+      ratings: {},
+      // IT Architect: IT services, their data objects (data layer) and systems (system layer)
+      itServices: [], dataObjects: [], systems: [],
+    };
+  }
+
+  function detectStage(name) {
+    for (const [id, re] of STAGE_KEYWORDS) if (re.test(name)) return id;
+    return null;
+  }
+
+  const validCls = (c, allowNR) => (CLASSES.includes(c) || (allowNR && c === 'NR') ? c : null);
+  function cleanProfile(p) {
+    const out = {};
+    if (p && typeof p === 'object') for (const w of WINDOWS) { const c = validCls(p[w], true); if (c) out[w] = c; }
+    return out;
+  }
+
+  // Accept anything shaped like an export; unknown fields are dropped, missing ones created.
+  function normalise(data) {
+    if (!data || typeof data !== 'object' || !Array.isArray(data.products)) throw new Error('not a BIA file (no "products" list)');
+    const m = emptyModel();
+    const o = data.org || {};
+    m.org.name = typeof o.name === 'string' ? o.name : m.org.name;
+    m.org.currency = typeof o.currency === 'string' ? o.currency : m.org.currency;
+    m.org.threshold = CLASSES.slice(0, 3).includes(o.threshold) ? o.threshold : 'B';
+    m.org.mature = !!o.mature;
+    m.org.criticalInfra = !!o.criticalInfra;
+    if (Array.isArray(o.scale)) m.org.scale = DEFAULT_SCALE.map((d) => {
+      const s = o.scale.find((x) => x && x.cls === d.cls) || {};
+      return { cls: d.cls, label: typeof s.label === 'string' ? s.label : d.label, desc: typeof s.desc === 'string' ? s.desc : d.desc,
+               amount: typeof s.amount === 'number' && isFinite(s.amount) ? s.amount : null };
+    });
+    const str = (v) => (typeof v === 'string' ? v : '');
+    m.products = data.products.filter((p) => p && p.id && p.name).map((p) => ({
+      id: p.id, name: p.name, kind: p.kind === 'generic' ? 'generic' : 'product', desc: str(p.desc), owner: str(p.owner),
+      critical: !!p.critical, criticalNote: str(p.criticalNote) }));
+    const pid = new Set(m.products.map((p) => p.id));
+    m.processes = (data.processes || []).filter((p) => p && p.id && p.name && pid.has(p.productId)).map((p) => ({
+      id: p.id, productId: p.productId, name: p.name, stage: STAGES.some((s) => s.id === p.stage) ? p.stage : null,
+      desc: str(p.desc), owner: str(p.owner), ratedBy: str(p.ratedBy), reviewDate: str(p.reviewDate), critical: !!p.critical }));
+    const prid = new Set(m.processes.map((p) => p.id));
+    m.information = (data.information || []).filter((i) => i && i.id && i.name).map((i) => ({ id: i.id, name: i.name, desc: str(i.desc), owner: str(i.owner), override: cleanOverride(i.override) }));
+    const iid = new Set(m.information.map((i) => i.id));
+    m.functions = (data.functions || []).filter((f) => f && f.id && f.name && prid.has(f.processId)).map((f) => ({
+      id: f.id, processId: f.processId, name: f.name, desc: str(f.desc), owner: str(f.owner), critical: !!f.critical,
+      uses: (f.uses || []).filter((u) => u && iid.has(u.infoId)).map((u) => ({ infoId: u.infoId, usage: USAGES.includes(u.usage) ? u.usage : 'use' })) }));
+    const fid = new Set(m.functions.map((f) => f.id));
+    for (const [k, r] of Object.entries(data.ratings || {})) {
+      if (!r || !fid.has(r.functionId) || !iid.has(r.infoId) || !CODES.includes(r.code)) continue;
+      m.ratings[ratingKey(r.functionId, r.infoId, r.code)] = {
+        functionId: r.functionId, infoId: r.infoId, code: r.code, text: str(r.text), textEdited: !!r.textEdited,
+        cls: validCls(r.cls, true), profile: cleanProfile(r.profile), rto: WINDOWS.includes(r.rto) || r.rto === '<1h' ? r.rto : null,
+        rationale: str(r.rationale), tags: Array.isArray(r.tags) ? r.tags.filter((t) => TAGS.includes(t)) : [],
+        quant: r.quant && typeof r.quant === 'object' ? cleanQuant(r.quant) : {} };
+    }
+    m.itServices = (data.itServices || []).filter((s) => s && s.id && s.name).map((s) => ({ id: s.id, name: s.name, desc: str(s.desc), owner: str(s.owner) }));
+    const svc = new Set(m.itServices.map((s) => s.id));
+    m.dataObjects = (data.dataObjects || []).filter((d) => d && d.id && d.name).map((d) => ({
+      id: d.id, name: d.name, desc: str(d.desc), itServiceId: svc.has(d.itServiceId) ? d.itServiceId : null,
+      realises: [...new Set((d.realises || []).filter((x) => iid.has(x)))], override: cleanOverride(d.override) }));
+    const did = new Set(m.dataObjects.map((d) => d.id));
+    const sid = new Set((data.systems || []).filter((s) => s && s.id).map((s) => s.id));
+    m.systems = (data.systems || []).filter((s) => s && s.id && s.name).map((s) => ({
+      id: s.id, name: s.name, desc: str(s.desc), type: SYSTEM_TYPES.includes(s.type) ? s.type : 'application', owner: str(s.owner),
+      sphere: SPHERES.includes(s.sphere) ? s.sphere : '@Org', itServiceId: svc.has(s.itServiceId) ? s.itServiceId : null,
+      data: (s.data || []).filter((l) => l && did.has(l.dataId)).map((l) => ({ dataId: l.dataId, role: INFO_ROLES.includes(l.role) ? l.role : 'stores' })),
+      runsOn: (s.runsOn || []).filter((x) => sid.has(x) && x !== s.id),
+      roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, !!(s.roles && s.roles[a.id])])),
+      override: cleanOverride(s.override) }));
+    if (Array.isArray(data.chains)) m.chains = data.chains; // v2 hook: carried, not interpreted
+    return m;
+  }
+
+  function cleanOverride(o) {
+    const out = {};
+    if (!o || typeof o !== 'object') return out;
+    for (const code of CODES) {
+      const v = o[code];
+      if (!v || typeof v !== 'object') continue;
+      const reason = typeof v.reason === 'string' ? v.reason : '';
+      if (isProfileCode(code)) { const p = cleanProfile(v.profile); if (Object.keys(p).length) out[code] = { profile: p, reason }; }
+      else { const c = validCls(v.cls, false); if (c) out[code] = { cls: c, reason }; }
+    }
+    return out;
+  }
+  function cleanQuant(q) {
+    const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+    const out = { loss: num(q.loss), customers: num(q.customers), metric: num(q.metric), metricLabel: typeof q.metricLabel === 'string' ? q.metricLabel : '' };
+    if (q.lossByWindow && typeof q.lossByWindow === 'object') {
+      out.lossByWindow = {};
+      for (const w of WINDOWS) { const v = num(q.lossByWindow[w]); if (v != null) out.lossByWindow[w] = v; }
+    }
+    return out;
+  }
+
+  // ─── "in my words" outline ──────────────────────────────────────────────────────
+
+  function stageFromMarker(t) {
+    const k = norm(t);
+    const s = STAGES.find((x) => x.id === k || norm(x.label) === k);
+    return s ? s.id : null;
+  }
+
+  // Trailing [markers] on a name: "Payments [critical]", "Daily close [pos, critical]". Returns the
+  // bare name, the critical flag, the stage (process lines only) and any unknown marker.
+  const CRITICAL_TOKENS = ['critical', '!', 'crit'];
+  function takeMarkers(name, allowStage) {
+    let n = name;
+    const tokens = [];
+    let mk;
+    while ((mk = /\s*\[([^\]]*)\]\s*$/.exec(n))) { tokens.unshift(...mk[1].split(',').map((t) => t.trim()).filter(Boolean)); n = n.slice(0, mk.index); }
+    const out = { name: n.trim(), critical: false, stage: null, unknown: [] };
+    for (const t of tokens) {
+      if (CRITICAL_TOKENS.includes(norm(t))) out.critical = true;
+      else if (allowStage && stageFromMarker(t)) out.stage = stageFromMarker(t);
+      else out.unknown.push(t);
+    }
+    return out;
+  }
+  const markerHelp = (allowStage) => `use [critical]${allowStage ? ` or a stage (${STAGES.map((s) => s.id).join(', ')})` : ''}`;
+
+  // Levels: 0 product/service (or "Generic: …" group) · 1 process · 2 function [: info, info]
+  function parseOutline(text) {
+    const errors = [];
+    const tree = [];
+    const stack = []; // { indent, level, node, childIndent }
+    String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach((raw, i) => {
+      const line = i + 1;
+      const expanded = raw.replace(/\t/g, '    ');
+      const trimmed = expanded.trim();
+      if (!trimmed || trimmed.startsWith('//')) return;
+      const indent = expanded.length - expanded.trimStart().length;
+      while (stack.length && stack[stack.length - 1].indent > indent) stack.pop();
+      let level;
+      if (!stack.length) level = 0;
+      else {
+        const top = stack[stack.length - 1];
+        if (top.indent === indent) { level = top.level; stack.pop(); }
+        else {
+          if (top.childIndent != null && top.childIndent !== indent) {
+            errors.push({ line, msg: 'indentation does not line up with the lines above it' });
+            return;
+          }
+          level = top.level + 1;
+        }
+      }
+      if (level > 2) { errors.push({ line, msg: 'too deep: the outline has three levels (product › process › function)' }); return; }
+      const body = trimmed.replace(/^[-*•]\s+/, '');
+      const colon = body.indexOf(':');
+      let name = colon >= 0 ? body.slice(0, colon).trim() : body;
+      const after = colon >= 0 ? body.slice(colon + 1) : '';
+      let node;
+      if (level === 0) {
+        const generic = /^generic$/i.test(name);
+        if (colon >= 0 && !generic) { errors.push({ line, msg: 'information belongs on a function line (third level); a product line takes no ":"' }); return; }
+        const mk = takeMarkers(generic ? after : name, false);
+        if (mk.unknown.length) { errors.push({ line, msg: `unknown marker [${mk.unknown.join(', ')}] — ${markerHelp(false)}` }); return; }
+        name = mk.name || (generic ? 'Generic core processes' : '');
+        if (!name) { errors.push({ line, msg: 'empty name' }); return; }
+        const kind = generic ? 'generic' : 'product';
+        node = tree.find((p) => norm(p.name) === norm(name) && p.kind === kind);
+        if (!node) { node = { name, kind, line, critical: false, processes: [] }; tree.push(node); }
+        if (mk.critical) node.critical = true;
+      } else if (level === 1) {
+        if (colon >= 0) { errors.push({ line, msg: 'information belongs on a function line (third level); a process line takes no ":"' }); return; }
+        const mk = takeMarkers(name, true);
+        if (mk.unknown.length) { errors.push({ line, msg: `unknown marker [${mk.unknown.join(', ')}] — ${markerHelp(true)}` }); return; }
+        name = mk.name;
+        if (!name) { errors.push({ line, msg: 'empty process name' }); return; }
+        const parent = stack[stack.length - 1].node;
+        node = parent.processes.find((p) => norm(p.name) === norm(name));
+        if (!node) { node = { name, line, stage: mk.stage, critical: false, functions: [] }; parent.processes.push(node); }
+        else if (mk.stage) node.stage = mk.stage;
+        if (mk.critical) node.critical = true;
+      } else {
+        const mk = takeMarkers(name, false);
+        if (mk.unknown.length) { errors.push({ line, msg: `unknown marker [${mk.unknown.join(', ')}] — ${markerHelp(false)}` }); return; }
+        name = mk.name;
+        if (!name) { errors.push({ line, msg: 'empty function name' }); return; }
+        const parent = stack[stack.length - 1].node;
+        node = parent.functions.find((f) => norm(f.name) === norm(name));
+        if (!node) { node = { name, line, critical: false, info: [] }; parent.functions.push(node); }
+        if (mk.critical) node.critical = true;
+        for (const inf of after.split(/[,;]/).map((s) => s.trim()).filter(Boolean)) {
+          if (!node.info.some((x) => norm(x) === norm(inf))) node.info.push(inf);
+        }
+      }
+      if (stack.length) stack[stack.length - 1].childIndent = indent;
+      stack.push({ indent, level, node, childIndent: null });
+    });
+    return { tree, errors };
+  }
+
+  // Merge a parsed outline into the model by name path. Adds what is missing, never deletes;
+  // merging the same outline twice changes nothing.
+  function mergeOutline(model, tree) {
+    const m = JSON.parse(JSON.stringify(model));
+    const added = { products: 0, processes: 0, functions: 0, information: 0, uses: 0 };
+    for (const p of tree) {
+      let prod = m.products.find((x) => norm(x.name) === norm(p.name) && x.kind === p.kind);
+      if (!prod) { prod = { id: newId('p'), name: p.name, kind: p.kind, desc: '', owner: '', critical: false, criticalNote: '' }; m.products.push(prod); added.products++; }
+      if (p.critical) prod.critical = true; // a marker sets the flag; it never clears one
+      for (const pr of p.processes) {
+        let proc = m.processes.find((x) => x.productId === prod.id && norm(x.name) === norm(pr.name));
+        if (proc && pr.stage && p.kind === 'product') proc.stage = pr.stage;
+        if (!proc) {
+          proc = { id: newId('pr'), productId: prod.id, name: pr.name, stage: p.kind === 'product' ? pr.stage || detectStage(pr.name) : null, desc: '', owner: '', ratedBy: '', reviewDate: '', critical: false };
+          m.processes.push(proc); added.processes++;
+        }
+        if (pr.critical) proc.critical = true;
+        for (const f of pr.functions) {
+          let fn = m.functions.find((x) => x.processId === proc.id && norm(x.name) === norm(f.name));
+          if (!fn) { fn = { id: newId('f'), processId: proc.id, name: f.name, desc: '', owner: '', critical: false, uses: [] }; m.functions.push(fn); added.functions++; }
+          if (f.critical) fn.critical = true;
+          for (const iname of f.info) {
+            let info = m.information.find((x) => norm(x.name) === norm(iname));
+            if (!info) { info = { id: newId('i'), name: iname, desc: '', owner: '', override: {} }; m.information.push(info); added.information++; }
+            if (!fn.uses.some((u) => u.infoId === info.id)) { fn.uses.push({ infoId: info.id, usage: 'use' }); added.uses++; }
+          }
+        }
+      }
+    }
+    return { model: m, added };
+  }
+
+  function modelToOutline(model) {
+    const out = [];
+    const marks = (list) => (list.length ? ` [${list.join(', ')}]` : '');
+    for (const p of model.products) {
+      const pm = marks(p.critical ? ['critical'] : []);
+      out.push(p.kind === 'generic' ? `Generic: ${p.name}${pm}` : `${p.name}${pm}`);
+      for (const pr of model.processes.filter((x) => x.productId === p.id)) {
+        const tok = [];
+        if (p.kind === 'product' && pr.stage && pr.stage !== detectStage(pr.name)) tok.push(pr.stage);
+        if (pr.critical) tok.push('critical');
+        out.push(`  ${pr.name}${marks(tok)}`);
+        for (const f of model.functions.filter((x) => x.processId === pr.id)) {
+          const info = f.uses.map((u) => (model.information.find((i) => i.id === u.infoId) || {}).name).filter(Boolean);
+          out.push(`    ${f.name}${marks(f.critical ? ['critical'] : [])}${info.length ? ': ' + info.join(', ') : ''}`);
+        }
+      }
+    }
+    return out.join('\n');
+  }
+
+  // A soft hint, never a block: a business risk event describes the process-level outcome; the
+  // cause (cluster), the actor and the mechanism belong to the layers below (Axiom III, Axiom IV).
+  const CAUSE_WORDS = ['hacker', 'attacker', 'cyber ?attack', 'malware', 'ransomware', 'phishing', 'exploit', 'virus', 'trojan',
+    'ddos', 'insider', 'criminal', 'stolen credential', 'social engineering', 'man[- ]in[- ]the[- ]middle', 'vulnerabilit'];
+  const CAUSE_RE = new RegExp('\\b(' + CAUSE_WORDS.join('|') + ')', 'gi');
+  function lintEventText(text) {
+    const found = new Set();
+    for (const m of String(text || '').matchAll(CAUSE_RE)) found.add(m[0].toLowerCase());
+    return [...found];
+  }
+
+  // ─── ratings, profiles, MTPD ────────────────────────────────────────────────────
+
+  function eventText(code, functionName, infoName) {
+    const t = EVENT_TEMPLATES[code] || '';
+    const s = t.replace('{function}', functionName || 'the function').replace('{information}', infoName || 'the information');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function isMonotonic(profile) {
+    let prev = -1;
+    for (const w of WINDOWS) {
+      const c = profile && profile[w];
+      if (c == null) continue;
+      if (sev(c) < prev) return false;
+      prev = sev(c);
+    }
+    return true;
+  }
+  const profileComplete = (profile) => !!profile && WINDOWS.every((w) => validCls(profile[w], true)) && isMonotonic(profile);
+  const profileWorst = (profile) => worstOf(WINDOWS.map((w) => profile && profile[w]));
+
+  // index into WINDOWS of the first window reaching the threshold; WINDOWS.length = "> 1 w"; null = no data
+  function mtpdIndex(profile, threshold) {
+    if (!profile || !WINDOWS.some((w) => profile[w])) return null;
+    const i = WINDOWS.findIndex((w) => atLeast(profile[w], threshold));
+    return i < 0 ? WINDOWS.length : i;
+  }
+  const mtpdLabel = (idx) => (idx == null ? '—' : idx >= WINDOWS.length ? '> 1 w' : '< ' + WINDOW_LABELS[WINDOWS[idx]]);
+  // RTO default: the window before the MTPD; '<1h' when the MTPD is already the first window
+  function defaultRto(profile, threshold) {
+    const i = mtpdIndex(profile, threshold);
+    if (i == null || i >= WINDOWS.length) return null;
+    return i === 0 ? '<1h' : WINDOWS[i - 1];
+  }
+  const rtoIndex = (rto) => (rto === '<1h' ? -1 : WINDOWS.indexOf(rto));
+  const rtoLabel = (rto) => (rto == null ? '—' : rto === '<1h' ? '< 1 h' : WINDOW_LABELS[rto]);
+  function rtoValid(rto, profile, threshold) {
+    if (rto == null) return true;
+    const m = mtpdIndex(profile, threshold);
+    if (m == null || m >= WINDOWS.length) return true;
+    return rtoIndex(rto) < m;
+  }
+
+  function ratingWorst(r) {
+    if (!r) return null;
+    if (r.cls === 'NR') return 'NR';
+    return isProfileCode(r.code) ? profileWorst(r.profile) : r.cls || null;
+  }
+  function ratingDone(r) {
+    if (!r) return false;
+    if (r.cls === 'NR') return true;
+    return isProfileCode(r.code) ? profileComplete(r.profile) : CLASSES.includes(r.cls);
+  }
+
+  // Mature mode: amount thresholds read "from this amount on"; the worst class whose threshold is met
+  function suggestClass(amount, scale) {
+    if (typeof amount !== 'number' || !isFinite(amount)) return null;
+    const withAmount = (scale || []).filter((s) => typeof s.amount === 'number');
+    if (!withAmount.length) return null;
+    for (const c of CLASSES) {
+      const s = withAmount.find((x) => x.cls === c);
+      if (s && amount >= s.amount) return c;
+    }
+    return 'E';
+  }
+  // classes the user set that disagree with the figure entered (window → {set, suggested})
+  function quantMismatch(r, scale) {
+    if (!r || !r.quant || r.cls === 'NR') return [];
+    const out = [];
+    if (isProfileCode(r.code)) {
+      for (const w of WINDOWS) {
+        const sug = suggestClass(r.quant.lossByWindow && r.quant.lossByWindow[w], scale);
+        if (sug && r.profile[w] && r.profile[w] !== sug) out.push({ window: w, set: r.profile[w], suggested: sug });
+      }
+    } else {
+      const sug = suggestClass(r.quant.loss, scale);
+      if (sug && r.cls && r.cls !== sug) out.push({ window: null, set: r.cls, suggested: sug });
+    }
+    return out;
+  }
+
+  // ─── inheritance ────────────────────────────────────────────────────────────────
+
+  function fnIndex(model) {
+    const procById = new Map(model.processes.map((p) => [p.id, p]));
+    return new Map(model.functions.map((f) => [f.id, { fn: f, proc: procById.get(f.processId) }]));
+  }
+
+  // one code's value: { cls, profile?, setBy: [sourceId] }
+  function combine(code, entries) {
+    // entries: [{ source, cls, profile }]
+    if (isProfileCode(code)) {
+      const profile = {};
+      for (const w of WINDOWS) {
+        const c = worstOf(entries.map((e) => e.profile && e.profile[w]));
+        if (c) profile[w] = c;
+      }
+      const cls = worstOf(entries.map((e) => e.cls).concat([profileWorst(profile)]));
+      const setBy = entries.filter((e) => sev(cls) > 0 && WINDOWS.some((w) => e.profile && e.profile[w] && e.profile[w] === profile[w] && sev(profile[w]) > 0)).map((e) => e.source);
+      return { cls, profile, setBy };
+    }
+    const cls = worstOf(entries.map((e) => e.cls));
+    return { cls, setBy: sev(cls) > 0 ? entries.filter((e) => e.cls === cls).map((e) => e.source) : [] };
+  }
+
+  function applyOverride(code, inherited, override) {
+    if (!override || !override[code]) return { ...inherited, overridden: false, overrideNoEffect: false };
+    const ov = override[code];
+    if (isProfileCode(code)) {
+      const profile = { ...inherited.profile };
+      let raised = false;
+      for (const w of WINDOWS) {
+        if (ov.profile[w] && sev(ov.profile[w]) > sev(profile[w])) { profile[w] = ov.profile[w]; raised = true; }
+      }
+      // keep the effective profile monotonic: a later window is at least as severe as an earlier one
+      let run = null;
+      for (const w of WINDOWS) { if (sev(profile[w]) < sev(run) && run) profile[w] = run; run = worstOf([run, profile[w]]); }
+      return { cls: profileWorst(profile), profile, setBy: inherited.setBy, inheritedCls: inherited.cls, inheritedProfile: inherited.profile,
+               overridden: raised, overrideNoEffect: !raised, reason: ov.reason };
+    }
+    const raised = sev(ov.cls) > sev(inherited.cls);
+    return { cls: raised ? ov.cls : inherited.cls, setBy: inherited.setBy, inheritedCls: inherited.cls,
+             overridden: raised, overrideNoEffect: !raised, reason: ov.reason };
+  }
+
+  // information id → { codes: { code: { cls, profile?, setBy:[functionId], overridden, … } }, usedBy:[functionId] }
+  function inheritInformation(model) {
+    const out = {};
+    const users = new Map(model.information.map((i) => [i.id, []]));
+    for (const f of model.functions) for (const u of f.uses) if (users.has(u.infoId)) users.get(u.infoId).push(f.id);
+    for (const info of model.information) {
+      const usedBy = users.get(info.id);
+      const codes = {};
+      for (const code of CODES) {
+        const entries = [];
+        for (const fid of usedBy) {
+          const r = model.ratings[ratingKey(fid, info.id, code)];
+          if (!r) continue;
+          if (r.cls === 'NR') entries.push({ source: fid, cls: 'NR', profile: {} });
+          else entries.push({ source: fid, cls: isProfileCode(code) ? null : r.cls, profile: r.profile || {} });
+        }
+        codes[code] = applyOverride(code, combine(code, entries), info.override);
+      }
+      out[info.id] = { codes, usedBy };
+    }
+    return out;
+  }
+
+  // data object id → { codes } — the maximum over the business information it realises
+  function inheritData(model, infoInh) {
+    infoInh = infoInh || inheritInformation(model);
+    const out = {};
+    for (const d of model.dataObjects) {
+      const codes = {};
+      for (const code of CODES) {
+        const entries = d.realises.filter((id) => infoInh[id]).map((id) => ({ source: 'info:' + id, cls: infoInh[id].codes[code].cls, profile: infoInh[id].codes[code].profile }));
+        codes[code] = applyOverride(code, combine(code, entries), d.override);
+      }
+      out[d.id] = { codes };
+    }
+    return out;
+  }
+
+  // system id → { codes, cycle: bool, supports: [systemId] } — the maximum over the data objects
+  // it stores, processes or transmits and, transitively, over every system that runs on it
+  function inheritSystems(model, dataInh) {
+    dataInh = dataInh || inheritData(model);
+    const byId = new Map(model.systems.map((s) => [s.id, s]));
+    const supporters = new Map(model.systems.map((s) => [s.id, []])); // T → [S that run on T]
+    for (const s of model.systems) for (const t of s.runsOn) if (supporters.has(t)) supporters.get(t).push(s.id);
+    const memo = new Map();
+    const visiting = new Set();
+    function resolve(id) {
+      if (memo.has(id)) return memo.get(id);
+      if (visiting.has(id)) return null; // a runs-on cycle: the closing link is ignored
+      visiting.add(id);
+      const sys = byId.get(id);
+      const codes = {};
+      const dependents = supporters.get(id).map((sid) => ({ sid, r: resolve(sid) })).filter((d) => d.r);
+      for (const code of CODES) {
+        const entries = [];
+        for (const l of sys.data) {
+          const dd = dataInh[l.dataId];
+          if (dd) entries.push({ source: 'data:' + l.dataId, cls: dd.codes[code].cls, profile: dd.codes[code].profile });
+        }
+        for (const d of dependents) entries.push({ source: 'sys:' + d.sid, cls: d.r.codes[code].cls, profile: d.r.codes[code].profile });
+        codes[code] = applyOverride(code, combine(code, entries), sys.override);
+      }
+      visiting.delete(id);
+      const res = { codes, supports: supporters.get(id).slice(), cycle: false };
+      memo.set(id, res);
+      return res;
+    }
+    const out = {};
+    for (const s of model.systems) out[s.id] = resolve(s.id);
+    // mark every system whose runs-on chain returns to itself
+    for (const s of model.systems) {
+      const seen = new Set();
+      const walk = (id) => { for (const t of (byId.get(id) || { runsOn: [] }).runsOn) { if (t === s.id) return true; if (!seen.has(t)) { seen.add(t); if (walk(t)) return true; } } return false; };
+      if (walk(s.id)) out[s.id].cycle = true;
+    }
+    return out;
+  }
+
+  // Critical services (critical infrastructure: NIS2 essential services, DORA critical or important
+  // functions …). The Business Architect flags a product/service — or a single process or function;
+  // the flag flows down: service → its processes → their functions → the business information they
+  // use → the data objects realising it → the systems holding them → what those run on → IT services.
+  function criticality(model) {
+    const prod = new Map(model.products.map((p) => [p.id, p]));
+    const process = {}; const fn = {}; const info = {}; const data = {}; const system = {}; const itService = {};
+    for (const p of model.processes) {
+      const viaService = !!(prod.get(p.productId) || {}).critical;
+      process[p.id] = { critical: viaService || p.critical, own: p.critical, viaService };
+    }
+    for (const f of model.functions) {
+      const pc = process[f.processId] || { critical: false };
+      fn[f.id] = { critical: pc.critical || f.critical, own: f.critical, viaProcess: pc.critical };
+    }
+    for (const i of model.information) info[i.id] = { critical: false, functions: [] };
+    for (const f of model.functions) if (fn[f.id].critical) for (const u of f.uses) if (info[u.infoId]) { info[u.infoId].critical = true; info[u.infoId].functions.push(f.id); }
+    for (const d of model.dataObjects) data[d.id] = { critical: d.realises.some((id) => info[id] && info[id].critical) };
+    for (const s of model.systems) system[s.id] = { critical: s.data.some((l) => data[l.dataId] && data[l.dataId].critical) };
+    // a system that a critical system runs on is critical too
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const s of model.systems) if (system[s.id].critical) for (const t of s.runsOn) if (system[t] && !system[t].critical) { system[t].critical = true; changed = true; }
+    }
+    for (const sv of model.itServices) {
+      itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical) };
+    }
+    const services = model.products.filter((p) => p.critical).map((p) => p.id);
+    return { process, fn, info, data, system, itService, services, any: services.length > 0 || model.processes.some((p) => p.critical) || model.functions.some((f) => f.critical) };
+  }
+
+  // IT service id (or '' for unassigned) → { codes, data: [id], systems: [id] }
+  function itServiceSummary(model, dataInh, sysInh) {
+    const out = {};
+    for (const sv of [{ id: '' }].concat(model.itServices)) {
+      const data = model.dataObjects.filter((d) => (d.itServiceId || '') === sv.id).map((d) => d.id);
+      const systems = model.systems.filter((s) => (s.itServiceId || '') === sv.id).map((s) => s.id);
+      const codes = {};
+      for (const code of CODES) {
+        const entries = data.map((id) => ({ source: 'data:' + id, cls: dataInh[id].codes[code].cls, profile: dataInh[id].codes[code].profile }))
+          .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })));
+        codes[code] = combine(code, entries);
+      }
+      out[sv.id] = { codes, data, systems };
+    }
+    return out;
+  }
+
+  // process id → { codes: { code: { cls, profile? } }, mtpd, rated, total }
+  function processSummary(model) {
+    const out = {};
+    for (const p of model.processes) {
+      const fns = model.functions.filter((f) => f.processId === p.id);
+      const codes = {};
+      let rated = 0; let total = 0;
+      for (const code of CODES) {
+        const entries = [];
+        for (const f of fns) for (const u of f.uses) {
+          total++;
+          const r = model.ratings[ratingKey(f.id, u.infoId, code)];
+          if (ratingDone(r)) rated++;
+          if (r) entries.push({ source: f.id, cls: isProfileCode(code) ? (r.cls === 'NR' ? 'NR' : null) : r.cls, profile: r.cls === 'NR' ? {} : r.profile || {} });
+        }
+        codes[code] = combine(code, entries);
+      }
+      const idx = PROFILE_CODES.map((c) => mtpdIndex(codes[c].profile, model.org.threshold)).filter((i) => i != null);
+      out[p.id] = { codes, mtpd: idx.length ? Math.min(...idx) : null, rated, total };
+    }
+    return out;
+  }
+
+  // the Start tab's checklist, grouped by the role that closes each item
+  function progress(model) {
+    const items = [];
+    const crit = criticality(model);
+    const fnNoInfo = model.functions.filter((f) => !f.uses.length);
+    let pairs = 0; let rated = 0; let badProfiles = 0; let mismatches = 0; let critPairs = 0; let critRated = 0;
+    for (const f of model.functions) for (const u of f.uses) for (const code of CODES) {
+      pairs++;
+      const r = model.ratings[ratingKey(f.id, u.infoId, code)];
+      const done = ratingDone(r);
+      if (done) rated++;
+      if (crit.fn[f.id].critical) { critPairs++; if (done) critRated++; }
+      if (r && isProfileCode(code) && r.cls !== 'NR' && Object.keys(r.profile || {}).length && !profileComplete(r.profile)) badProfiles++;
+      if (model.org.mature && quantMismatch(r, model.org.scale).length) mismatches++;
+    }
+    const realised = new Set(model.dataObjects.flatMap((d) => d.realises));
+    const infoNoData = model.information.filter((i) => !realised.has(i.id));
+    const infoNoOwner = model.information.filter((i) => !i.owner.trim());
+    const held = new Set(model.systems.flatMap((s) => s.data.map((l) => l.dataId)));
+    const dataNoSystem = model.dataObjects.filter((d) => !held.has(d.id));
+    const dataNoService = model.dataObjects.filter((d) => !d.itServiceId);
+    const sysNoData = model.systems.filter((s) => !s.data.length && !model.systems.some((o) => o.runsOn.includes(s.id)));
+    const procNoOwner = model.processes.filter((p) => !p.owner.trim());
+    const critInfoNoData = model.information.filter((i) => crit.info[i.id].critical && !realised.has(i.id));
+    const add = (role, it) => items.push({ role, ...it });
+    add('business', { id: 'structure', tab: 'business', label: 'Products, processes and functions described', done: model.functions.length > 0, detail: `${model.products.length} products/groups · ${model.processes.length} processes · ${model.functions.length} functions` });
+    if (model.org.criticalInfra) add('business', { id: 'critical', tab: 'business', label: 'Critical services flagged', done: crit.any, detail: crit.any ? `${crit.services.length} critical service(s)` : 'no service, process or function is flagged critical' });
+    add('business', { id: 'fnInfo', tab: 'business', label: 'Every function names the business information it uses', done: model.functions.length > 0 && !fnNoInfo.length, count: fnNoInfo.length, detail: fnNoInfo.length ? `${fnNoInfo.length} function(s) without information` : '' });
+    add('business', { id: 'owners', tab: 'business', label: 'Every process has an owner', done: model.processes.length > 0 && !procNoOwner.length, count: procNoOwner.length, detail: procNoOwner.length ? `${procNoOwner.length} process(es) without an owner` : '' });
+    if (crit.any) add('business', { id: 'ratedCritical', tab: 'bia', label: 'Critical functions rated first', done: critPairs > 0 && critRated === critPairs, detail: `${critRated} / ${critPairs} ratings of critical functions`, ratio: critPairs ? critRated / critPairs : 0 });
+    add('business', { id: 'rated', tab: 'bia', label: 'Every function × information × code rated', done: pairs > 0 && rated === pairs, detail: `${rated} / ${pairs} ratings`, ratio: pairs ? rated / pairs : 0 });
+    add('business', { id: 'profiles', tab: 'bia', label: 'Av/Ac time profiles complete and never milder later', done: !badProfiles, count: badProfiles, detail: badProfiles ? `${badProfiles} incomplete or non-monotonic profile(s)` : '' });
+    if (model.org.mature) add('business', { id: 'quant', tab: 'bia', label: 'Classes agree with the figures entered', done: !mismatches, count: mismatches, detail: mismatches ? `${mismatches} rating(s) where the class and the figure disagree` : '' });
+    add('information', { id: 'infoOwner', tab: 'information', label: 'Every business information has an owner', done: model.information.length > 0 && !infoNoOwner.length, count: infoNoOwner.length, detail: infoNoOwner.length ? `${infoNoOwner.length} without an owner` : '' });
+    if (crit.any) add('it', { id: 'critRealised', tab: 'it', label: 'Critical business information realised by data in an IT service', done: !critInfoNoData.length, count: critInfoNoData.length, detail: critInfoNoData.length ? `${critInfoNoData.length} critical information object(s) without data` : '' });
+    add('it', { id: 'infoRealised', tab: 'it', label: 'Every business information realised by a data object', done: model.information.length > 0 && !infoNoData.length, count: infoNoData.length, detail: infoNoData.length ? `${infoNoData.length} information object(s) without a data object` : '' });
+    add('it', { id: 'dataService', tab: 'it', label: 'Every data object belongs to an IT service', done: !dataNoService.length, count: dataNoService.length, detail: dataNoService.length ? `${dataNoService.length} data object(s) without an IT service` : '' });
+    add('it', { id: 'dataSystem', tab: 'it', label: 'Every data object sits on a system', done: !dataNoSystem.length, count: dataNoSystem.length, detail: dataNoSystem.length ? `${dataNoSystem.length} data object(s) on no system` : '' });
+    add('it', { id: 'sysData', tab: 'it', label: 'Every system holds data or carries another system', done: !sysNoData.length, count: sysNoData.length, detail: sysNoData.length ? `${sysNoData.length} system(s) linked to nothing` : '' });
+    return items;
+  }
+
+  // ─── register (Report tab, CSV) ─────────────────────────────────────────────────
+
+  function register(model) {
+    const fi = fnIndex(model);
+    const crit = criticality(model);
+    const prodById = new Map(model.products.map((p) => [p.id, p]));
+    const infoById = new Map(model.information.map((i) => [i.id, i]));
+    const rows = [];
+    for (const r of Object.values(model.ratings)) {
+      const x = fi.get(r.functionId); const info = infoById.get(r.infoId);
+      if (!x || !info || !ratingDone(r)) continue;
+      const prof = isProfileCode(r.code) && r.cls !== 'NR';
+      const m = prof ? mtpdIndex(r.profile, model.org.threshold) : null;
+      rows.push({
+        product: (prodById.get(x.proc.productId) || {}).name || '', process: x.proc.name, function: x.fn.name, information: info.name,
+        critical: crit.fn[x.fn.id].critical ? 'yes' : '',
+        code: r.code, event: r.text || eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r),
+        profile: prof ? WINDOWS.map((w) => r.profile[w] || '').join('·') : '',
+        mtpd: prof ? mtpdLabel(m) : '', rto: prof ? rtoLabel(r.rto || defaultRto(r.profile, model.org.threshold)) : '',
+        owner: x.fn.owner || x.proc.owner, reviewDate: x.proc.reviewDate, tags: r.tags.join('; '), rationale: r.rationale,
+      });
+    }
+    rows.sort((a, b) => sev(b.cls) - sev(a.cls) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.product.localeCompare(b.product) || a.process.localeCompare(b.process));
+    return rows;
+  }
+
+  function toCsv(rows, columns) {
+    const esc = (v) => { const s = v == null ? '' : String(v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [columns.map((c) => esc(c.label)).join(',')].concat(rows.map((r) => columns.map((c) => esc(r[c.key])).join(','))).join('\r\n');
+  }
+
+  return {
+    CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
+    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE,
+    newId, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
+    parseOutline, mergeOutline, modelToOutline,
+    eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
+    ratingWorst, ratingDone, suggestClass, quantMismatch,
+    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, progress, register, toCsv,
+  };
+}));
