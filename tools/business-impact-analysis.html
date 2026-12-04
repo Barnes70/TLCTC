@@ -1298,51 +1298,181 @@ function BiaCell({ model, fn, info, code, selected, onOpen, update, links }) {
     );
 }
 
-function BiaTab({ model, update, summaries, focusProcess, setFocusProcess, links, setTab }) {
+// an aggregated (read-only) code cell: the maximum below it; Av/Ac as the per-window maximum
+function AggCell({ v, code, org, title }) {
+    if (!v || !v.cls) return <div className="h-8 flex items-center justify-center text-muted-foreground/50 text-xs">—</div>;
+    const prof = B.isProfileCode(code) && v.cls !== 'NR' && v.profile && Object.keys(v.profile).length;
+    return (
+        <div className="h-8 flex items-center justify-center" title={title}>
+            {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
+        </div>
+    );
+}
+
+const BIA_LEVELS = [
+    { id: 'products', label: 'Products', icon: 'building' },
+    { id: 'processes', label: 'Processes', icon: 'workflow' },
+    { id: 'functions', label: 'Functions', icon: 'list' },
+    { id: 'all', label: 'Information', icon: 'list-tree' },
+];
+
+function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProcess, links, setTab }) {
     const [productId, setProductId] = useState('');
     const [onlyOpen, setOnlyOpen] = useState(false);
     const [onlyCrit, setOnlyCrit] = useState(false);
     const crit = useCrit();
+    const org = model.org;
     const [q, setQ] = useState('');
     const [sel, setSel] = useState(null);
-    const rowsRef = useRef(null);
+    const [collapsed, setCollapsed] = useState(() => new Set());
+    const [level, setLevelState] = useState('all');
+    const fnSum = useMemo(() => B.functionSummary(model), [model]);
 
-    const rows = useMemo(() => {
+    // product → process → function → information, filtered; empty branches drop out
+    const tree = useMemo(() => {
         const out = [];
         const ql = q.trim().toLowerCase();
         for (const p of model.products) {
             if (productId && p.id !== productId) continue;
+            const procs = [];
             for (const pr of model.processes.filter(x => x.productId === p.id)) {
                 if (focusProcess && pr.id !== focusProcess) continue;
+                const fns = [];
                 for (const f of model.functions.filter(x => x.processId === pr.id)) {
+                    if (onlyCrit && !crit.fn[f.id].critical) continue;
+                    const infos = [];
                     for (const u of f.uses) {
                         const info = model.information.find(i => i.id === u.infoId);
                         if (!info) continue;
                         if (ql && ![p.name, pr.name, f.name, info.name].some(s => s.toLowerCase().includes(ql))) continue;
                         if (onlyOpen && B.CODES.every(c => B.ratingDone(model.ratings[B.ratingKey(f.id, info.id, c)]))) continue;
-                        if (onlyCrit && !crit.fn[f.id].critical) continue;
-                        out.push({ p, pr, f, info });
+                        infos.push(info);
                     }
+                    if (infos.length) fns.push({ f, infos });
                 }
+                if (fns.length) procs.push({ pr, fns });
             }
+            if (procs.length) out.push({ p, procs });
         }
         return out;
     }, [model, productId, focusProcess, onlyOpen, onlyCrit, q, crit]);
 
+    const counts = useMemo(() => {
+        let fns = 0; let rows = 0;
+        for (const p of tree) for (const pr of p.procs) { fns += pr.fns.length; for (const f of pr.fns) rows += f.infos.length; }
+        return { fns, rows };
+    }, [tree]);
+
+    // a detail level collapses everything below it; the chevrons then open single branches
+    const setLevel = (lv) => {
+        setLevelState(lv);
+        const next = new Set();
+        // everything below the chosen level closes, so each chevron opens one level further
+        if (lv === 'products') model.products.forEach(p => next.add('p:' + p.id));
+        if (lv === 'products' || lv === 'processes') model.processes.forEach(p => next.add('r:' + p.id));
+        if (lv !== 'all') model.functions.forEach(f => next.add('f:' + f.id));
+        setCollapsed(next);
+    };
+    // a search shows every match, whatever is closed
+    const isClosed = (k) => !q.trim() && collapsed.has(k);
+    const toggle = (k) => setCollapsed(prev => { const n = new Set(prev); n.has(k) ? n.delete(k) : n.add(k); return n; });
+    const reveal = (pid, prid, fid) => setCollapsed(prev => { const n = new Set(prev); n.delete('p:' + pid); n.delete('r:' + prid); n.delete('f:' + fid); return n; });
+
+    const openCell = (p, pr, f, info, code) => { reveal(p.id, pr.id, f.id); setSel({ functionId: f.id, infoId: info.id, code }); };
     const nextOpen = () => {
-        // first open cell after the current one, in reading order; wraps once
+        // first open cell after the current one, in reading order (collapsed branches included); wraps once
         const cells = [];
-        for (const x of rows) for (const c of B.CODES) cells.push({ functionId: x.f.id, infoId: x.info.id, code: c });
-        const start = sel ? cells.findIndex(c => c.functionId === sel.functionId && c.infoId === sel.infoId && c.code === sel.code) : -1;
+        for (const { p, procs } of tree) for (const { pr, fns } of procs) for (const { f, infos } of fns) for (const info of infos) for (const c of B.CODES) cells.push({ p, pr, f, info, c });
+        const start = sel ? cells.findIndex(x => x.f.id === sel.functionId && x.info.id === sel.infoId && x.c === sel.code) : -1;
         for (let i = 1; i <= cells.length; i++) {
-            const c = cells[(start + i) % cells.length];
-            if (!B.ratingDone(model.ratings[B.ratingKey(c.functionId, c.infoId, c.code)])) { setSel(c); return; }
+            const x = cells[(start + i) % cells.length];
+            if (!B.ratingDone(model.ratings[B.ratingKey(x.f.id, x.info.id, x.c)])) { openCell(x.p, x.pr, x.f, x.info, x.c); return; }
         }
         alert('Everything in this view is rated.');
     };
 
-    let lastProc = null; let lastProd = null;
+    const Chevron = ({ k }) => (
+        <button onClick={() => toggle(k)} className="w-5 h-5 inline-flex items-center justify-center rounded hover:bg-accent text-muted-foreground flex-shrink-0" title={isClosed(k) ? 'Open' : 'Close'}>
+            <Icon name={isClosed(k) ? 'chevron-right' : 'chevron-down'} size={14} />
+        </button>
+    );
+    const Progress = ({ s }) => s ? <span className={`text-[10.5px] font-normal tabular-nums ${s.rated === s.total && s.total ? 'text-emerald-600' : 'text-muted-foreground'}`}>{s.rated}/{s.total}</span> : null;
+    const MtpdCell = ({ m }) => <td className="px-2 text-xs tabular-nums whitespace-nowrap text-center">{m == null ? <span className="text-muted-foreground/50">—</span> : B.mtpdLabel(m)}</td>;
+    const aggTitle = (what) => `Highest class over every information of this ${what} (Av/Ac: per window)`;
+
     const focusName = focusProcess && (model.processes.find(p => p.id === focusProcess) || {}).name;
+    const rowsOut = [];
+    for (const { p, procs } of tree) {
+        const kp = 'p:' + p.id;
+        const ps = prodSum && prodSum[p.id];
+        rowsOut.push(
+            <tr key={kp} className="bg-secondary/60 border-t border-border">
+                <td className="px-2 py-1">
+                    <span className="flex items-center gap-1.5"><Chevron k={kp} />
+                        <span className="text-xs font-bold uppercase tracking-wider text-primary">{p.kind === 'generic' ? '◇ ' : ''}{p.name}</span>
+                        <CriticalBadge on={p.critical} size="xs" /><Progress s={ps} /></span>
+                </td>
+                {B.CODES.map(c => <td key={c} className="px-1">{ps && <AggCell v={ps.codes[c]} code={c} org={org} title={aggTitle('product')} />}</td>)}
+                <MtpdCell m={ps && ps.mtpd} />
+            </tr>
+        );
+        if (isClosed(kp)) continue;
+        for (const { pr, fns } of procs) {
+            const kr = 'r:' + pr.id;
+            const s = summaries[pr.id];
+            rowsOut.push(
+                <tr key={kr} className="border-t border-border bg-secondary/25">
+                    <td className="px-2 py-1">
+                        <span className="flex items-center gap-1.5 pl-4"><Chevron k={kr} />
+                            <span className="font-semibold text-[13px]">{pr.name}</span>
+                            {crit.process[pr.id].critical && <CriticalBadge on inherited={!crit.process[pr.id].own} size="xs" />}
+                            {pr.owner ? <span className="text-[11px] text-muted-foreground truncate">· {pr.owner}</span> : <span className="text-[11px] text-amber-600">· no owner</span>}
+                            <Progress s={s} /></span>
+                    </td>
+                    {B.CODES.map(c => <td key={c} className="px-1">{s && <AggCell v={s.codes[c]} code={c} org={org} title={aggTitle('process')} />}</td>)}
+                    <MtpdCell m={s && s.mtpd} />
+                </tr>
+            );
+            if (isClosed(kr)) continue;
+            for (const { f, infos } of fns) {
+                const kf = 'f:' + f.id;
+                const fs = fnSum[f.id];
+                const fnSel = sel && sel.functionId === f.id;
+                rowsOut.push(
+                    <tr key={kf} className={`border-t border-border/60 ${fnSel ? 'sel-row' : ''}`}>
+                        <td className="px-2 py-1">
+                            <span className="flex items-center gap-1.5 pl-9"><Chevron k={kf} />
+                                <span className="text-[13px] font-medium">{f.name}</span>
+                                {f.critical && <CriticalBadge on size="xs" />}
+                                <span className="text-[10.5px] text-muted-foreground">{f.uses.length} info</span>
+                                <Progress s={fs} /></span>
+                        </td>
+                        {B.CODES.map(c => <td key={c} className="px-1"><AggCell v={fs.codes[c]} code={c} org={org} title={aggTitle('function') + (fs.codes[c].setBy.length ? ' — set by ' + fs.codes[c].setBy.map(id => (model.information.find(i => i.id === id) || {}).name).join(', ') : '')} /></td>)}
+                        <MtpdCell m={fs.mtpd} />
+                    </tr>
+                );
+                if (isClosed(kf)) continue;
+                for (const info of infos) {
+                    const isSelRow = sel && sel.functionId === f.id && sel.infoId === info.id;
+                    const rowMtpd = (() => { const idx = B.PROFILE_CODES.map(c => { const r = model.ratings[B.ratingKey(f.id, info.id, c)]; return r && r.cls !== 'NR' ? B.mtpdIndex(r.profile, org.threshold) : null; }).filter(i => i != null); return idx.length ? Math.min(...idx) : null; })();
+                    rowsOut.push(
+                        <tr key={f.id + '|' + info.id} className={`bia-row ${isSelRow ? 'sel-row' : ''}`}>
+                            <td className="px-2 py-0.5"><span className="flex items-center gap-1.5 pl-[4.25rem] text-[13px] text-muted-foreground"><Icon name="file" size={12} className="flex-shrink-0" />{info.name}</span></td>
+                            {B.CODES.map(c => (
+                                <td key={c} className="px-1 py-1">
+                                    <BiaCell model={model} fn={f} info={info} code={c} update={update} links={links}
+                                             selected={isSelRow && sel.code === c}
+                                             onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
+                                </td>
+                            ))}
+                            <MtpdCell m={rowMtpd} />
+                        </tr>
+                    );
+                }
+            }
+        }
+    }
+
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -1357,54 +1487,33 @@ function BiaTab({ model, update, summaries, focusProcess, setFocusProcess, links
                 </div>
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} /> only rows with open ratings</label>
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical functions</label>
-                <button className="app-btn app-btn-primary app-btn-sm ml-auto" onClick={nextOpen} disabled={!rows.length}><Icon name="skip-forward" size={13} /> Next open rating</button>
+                <button className="app-btn app-btn-primary app-btn-sm ml-auto" onClick={nextOpen} disabled={!tree.length}><Icon name="skip-forward" size={13} /> Next open rating</button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-                <span>Classes:</span>{B.CLASSES.map(c => <ClassPill key={c} cls={c} org={model.org} />)}<ClassPill cls="NR" org={model.org} />
-                <span className="ml-2">Av/Ac: five windows <span className="whitespace-nowrap">1 h · 4 h · 1 d · 3 d · 1 w</span>, then the MTPD</span>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                <span className="font-semibold uppercase tracking-wider">Detail</span>
+                <span className="inline-flex rounded-lg border border-border overflow-hidden">
+                    {BIA_LEVELS.map(l => (
+                        <button key={l.id} onClick={() => setLevel(l.id)}
+                                className={`px-2.5 py-1 text-xs flex items-center gap-1 ${level === l.id ? 'bg-primary text-primary-foreground' : 'hover:bg-accent text-foreground'}`}>
+                            <Icon name={l.icon} size={12} /> {l.label}
+                        </button>
+                    ))}
+                </span>
+                <span>{counts.fns} function(s) · {counts.rows} rows. Grey rows show the <strong>highest</strong> class below them (Av/Ac per window) — rate on the information rows.</span>
+                <span className="ml-auto flex flex-wrap items-center gap-1.5">{B.CLASSES.map(c => <ClassPill key={c} cls={c} org={org} compact />)}<ClassPill cls="NR" org={org} compact /><span className="whitespace-nowrap">Av/Ac: 1 h · 4 h · 1 d · 3 d · 1 w</span></span>
             </div>
             <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
-                <div className="card p-0 flex-1 min-w-0 overflow-x-auto" ref={rowsRef}>
-                    {!rows.length ? <div className="p-4"><Empty icon="gauge">{model.functions.length ? 'Nothing matches the filter.' : 'No functions with information yet — start on the Start or Business tab.'}</Empty></div> : (
-                        <table className="w-full text-sm" style={{ minWidth: 760 }}>
-                            <thead className="sticky top-0 bg-card z-10 border-b border-border">
+                <div className="card p-0 flex-1 min-w-0 overflow-auto max-h-[calc(100vh-12rem)] bia-scroll">
+                    {!tree.length ? <div className="p-4"><Empty icon="gauge">{model.functions.length ? 'Nothing matches the filter.' : 'No functions with information yet — start on the Start or Business tab.'}</Empty></div> : (
+                        <table className="w-full text-sm border-separate border-spacing-0" style={{ minWidth: 820 }}>
+                            <thead className="sticky top-0 z-20 bg-card shadow-[0_1px_0_hsl(var(--border))]">
                                 <tr>
-                                    <th className="th">Function</th>
-                                    <th className="th">Information</th>
-                                    {DRE_ROWS.map(d => <th key={d.code} className={`th text-center ${B.isProfileCode(d.code) ? 'w-[120px]' : 'w-[92px]'}`} title={`${d.name}: ${d.definition}`}><CodeChip code={d.code} /><div className="normal-case tracking-normal font-normal text-[10px] mt-0.5">{d.name.replace('Loss of ', '')}</div></th>)}
+                                    <th className="th bg-card">Product › process › function › information</th>
+                                    {DRE_ROWS.map(d => <th key={d.code} className={`th bg-card text-center ${B.isProfileCode(d.code) ? 'w-[120px]' : 'w-[92px]'}`} title={`${d.name}: ${d.definition}`}><CodeChip code={d.code} /><div className="normal-case tracking-normal font-normal text-[10px] leading-tight mt-0.5">{d.name.replace('Loss of ', '')}</div></th>)}
+                                    <th className="th bg-card text-center w-[64px]" title={`First window whose class reaches ${org.threshold}`}>MTPD</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {rows.map(({ p, pr, f, info }) => {
-                                    const out = [];
-                                    if (p.id !== lastProd) { lastProd = p.id; out.push(<tr key={'p' + p.id + f.id + info.id}><td colSpan={7} className="px-2 pt-3 pb-1 text-xs font-bold uppercase tracking-wider text-primary">{p.kind === 'generic' ? '◇ ' : ''}{p.name}</td></tr>); }
-                                    if (pr.id !== lastProc) {
-                                        lastProc = pr.id;
-                                        const s = summaries[pr.id];
-                                        out.push(
-                                            <tr key={'r' + pr.id + f.id + info.id} className="border-t border-border">
-                                                <td colSpan={2} className="px-2 py-1.5 font-semibold text-[13px]">{crit.process[pr.id].critical && <CriticalBadge on inherited={!crit.process[pr.id].own} size="xs" />} {pr.name} {pr.owner ? <span className="text-[11px] font-normal text-muted-foreground">· {pr.owner}</span> : <span className="text-[11px] font-normal text-amber-600">· no owner</span>}</td>
-                                                {B.CODES.map(c => <td key={c} className="text-center px-1">{s && s.codes[c].cls ? <span className="opacity-70"><ClassPill cls={s.codes[c].cls} org={model.org} compact title="Worst class in this process" /></span> : null}</td>)}
-                                            </tr>
-                                        );
-                                    }
-                                    const isSelRow = sel && sel.functionId === f.id && sel.infoId === info.id;
-                                    out.push(
-                                        <tr key={f.id + info.id} className={`bia-row ${isSelRow ? 'sel-row' : ''}`}>
-                                            <td className="td pl-4 text-[13px]">{f.name}{f.critical && <span className="ml-1"><CriticalBadge on size="xs" /></span>}</td>
-                                            <td className="td text-[13px] text-muted-foreground">{info.name}</td>
-                                            {B.CODES.map(c => (
-                                                <td key={c} className="px-1 py-1">
-                                                    <BiaCell model={model} fn={f} info={info} code={c} update={update} links={links}
-                                                             selected={isSelRow && sel.code === c}
-                                                             onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
-                                                </td>
-                                            ))}
-                                        </tr>
-                                    );
-                                    return out;
-                                })}
-                            </tbody>
+                            <tbody>{rowsOut}</tbody>
                         </table>
                     )}
                 </div>
@@ -2599,7 +2708,7 @@ function App() {
             <main className="flex-1 px-4 sm:px-6 py-5">
                 {tab === 'start' && <StartTab model={model} update={update} replaceModel={replaceModel} setTab={setTab} progressItems={progressItems} />}
                 {tab === 'business' && <BusinessTab model={model} update={update} summaries={summaries} selected={selected} setSelected={setSelected} goRate={goRate} />}
-                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} focusProcess={focusProcess} setFocusProcess={setFocusProcess} links={links} setTab={setTab} />}
+                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} prodSum={prodSum} focusProcess={focusProcess} setFocusProcess={setFocusProcess} links={links} setTab={setTab} />}
                 {tab === 'risk' && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} links={links} />}
                 {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
                 {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}

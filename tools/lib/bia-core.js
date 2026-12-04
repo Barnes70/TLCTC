@@ -693,26 +693,36 @@
     return out;
   }
 
-  // process id → { codes: { code: { cls, profile? } }, mtpd, rated, total }
+  // The maximum per code over a set of functions × their information (Av/Ac: per window), the
+  // shortest MTPD and the rating progress. sourceOf(f, u) names what "set by" points at.
+  function aggregateFunctions(model, fns, sourceOf) {
+    const codes = {};
+    let rated = 0; let total = 0;
+    for (const code of CODES) {
+      const entries = [];
+      for (const f of fns) for (const u of f.uses) {
+        total++;
+        const r = model.ratings[ratingKey(f.id, u.infoId, code)];
+        if (ratingDone(r)) rated++;
+        if (r) entries.push({ source: sourceOf(f, u), cls: isProfileCode(code) ? (r.cls === 'NR' ? 'NR' : null) : r.cls, profile: r.cls === 'NR' ? {} : r.profile || {} });
+      }
+      codes[code] = combine(code, entries);
+    }
+    const idx = PROFILE_CODES.map((c) => mtpdIndex(codes[c].profile, model.org.threshold)).filter((i) => i != null);
+    return { codes, mtpd: idx.length ? Math.min(...idx) : null, rated, total };
+  }
+
+  // process id → { codes: { code: { cls, profile?, setBy:[functionId] } }, mtpd, rated, total }
   function processSummary(model) {
     const out = {};
-    for (const p of model.processes) {
-      const fns = model.functions.filter((f) => f.processId === p.id);
-      const codes = {};
-      let rated = 0; let total = 0;
-      for (const code of CODES) {
-        const entries = [];
-        for (const f of fns) for (const u of f.uses) {
-          total++;
-          const r = model.ratings[ratingKey(f.id, u.infoId, code)];
-          if (ratingDone(r)) rated++;
-          if (r) entries.push({ source: f.id, cls: isProfileCode(code) ? (r.cls === 'NR' ? 'NR' : null) : r.cls, profile: r.cls === 'NR' ? {} : r.profile || {} });
-        }
-        codes[code] = combine(code, entries);
-      }
-      const idx = PROFILE_CODES.map((c) => mtpdIndex(codes[c].profile, model.org.threshold)).filter((i) => i != null);
-      out[p.id] = { codes, mtpd: idx.length ? Math.min(...idx) : null, rated, total };
-    }
+    for (const p of model.processes) out[p.id] = aggregateFunctions(model, model.functions.filter((f) => f.processId === p.id), (fn) => fn.id);
+    return out;
+  }
+
+  // function id → the same, over the function's own information (setBy: [infoId])
+  function functionSummary(model) {
+    const out = {};
+    for (const fn of model.functions) out[fn.id] = aggregateFunctions(model, [fn], (x, u) => u.infoId);
     return out;
   }
 
@@ -912,6 +922,6 @@
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, productSummary, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, functionSummary, productSummary, progress, register, obligationRegister, toCsv,
   };
 }));

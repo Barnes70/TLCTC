@@ -472,3 +472,22 @@ test('obligations link to rated BIA events: rule, exclusion, manual inclusion, A
   assert.equal(item.done, false);
   assert.match(item.detail, /1 obligation/);
 });
+
+test('functionSummary: maximum per code over the function\'s information, Av/Ac per window', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'C', { cls: 'D' });
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'B' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: { '1h': 'E', '4h': 'D', '1d': 'C', '3d': 'C', '1w': 'B' } });
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: { '1h': 'D', '4h': 'C', '1d': 'B', '3d': 'A', '1w': 'A' } });
+  const s = B.functionSummary(m)[fnId(m, 'Execute payment')];
+  assert.equal(s.codes.C.cls, 'B');
+  assert.deepEqual(s.codes.C.setBy, [infoId(m, 'account balance')]);
+  assert.deepEqual(s.codes.Av.profile, { '1h': 'D', '4h': 'C', '1d': 'B', '3d': 'A', '1w': 'A' });
+  assert.equal(B.mtpdLabel(s.mtpd), '< 1 d');
+  assert.equal(s.rated, 4);
+  assert.equal(s.total, 10);
+  // the process summary still agrees
+  const p = B.processSummary(m)[m.processes.find((x) => x.name === 'Order execution').id];
+  assert.equal(p.codes.C.cls, 'B');
+  assert.deepEqual(p.codes.C.setBy, [fnId(m, 'Execute payment')]);
+});
