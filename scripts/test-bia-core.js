@@ -350,3 +350,75 @@ test('normalise: drops dangling references, keeps v2 chains untouched', () => {
   assert.deepEqual(n.chains, raw.chains);
   assert.throws(() => B.normalise({}), /not a BIA file/);
 });
+
+// ─── per product/service: risk management and compliance ─────────────────────────
+
+test('products carry business model, risk and obligations; normalise cleans them', () => {
+  const m = built();
+  const pay = m.products.find((p) => p.name === 'Payments');
+  assert.deepEqual(pay.obligations, []);
+  assert.equal(pay.risk.owner, '');
+  assert.equal(pay.businessModel.markets, '');
+  const lib = B.OBLIGATION_LIBRARY.find((o) => o.regime === 'GDPR' && o.ref === 'Art. 33');
+  const o = B.newObligation(lib);
+  assert.equal(o.trigger, 'DRE');
+  assert.equal(o.impact, null);
+  const orderExec = m.processes.find((p) => p.name === 'Order execution').id;
+  const hr = m.processes.find((p) => p.name === 'HR').id;
+  pay.obligations.push({ ...o, impact: 'Z', processIds: [orderExec, hr, 'gone'], trigger: 'nonsense' });
+  pay.risk.kris.push({ name: 'Class A/B events incl. near misses', appetite: '0', tolerance: '1 per year' });
+  const n = B.normalise(JSON.parse(JSON.stringify(m)));
+  const ob = n.products.find((p) => p.name === 'Payments').obligations[0];
+  assert.equal(ob.impact, null, 'invalid impact dropped');
+  assert.equal(ob.trigger, 'activity', 'unknown trigger falls back');
+  assert.deepEqual(ob.processIds, [orderExec], 'only processes of the same product');
+  assert.ok(n.products[0].risk.kris[0].id, 'KRI gets an id');
+  // an old product without the new blocks still loads
+  delete m.products[1].risk; delete m.products[1].obligations; delete m.products[1].businessModel;
+  const n2 = B.normalise(JSON.parse(JSON.stringify(m)));
+  assert.deepEqual(n2.products[1].obligations, []);
+});
+
+test('productSummary rolls the BIA up per product; obligationRegister sorts by impact', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A', tags: ['compliance'] });
+  rate(m, 'Customer statement', 'account balance', 'C', { cls: 'D' });
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: { '1h': 'D', '4h': 'C', '1d': 'B', '3d': 'A', '1w': 'A' } });
+  const pay = m.products.find((p) => p.name === 'Payments');
+  pay.obligations.push({ ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'PSD2')), impact: 'B', owner: 'Compliance' });
+  pay.obligations.push({ ...B.newObligation({ regime: 'Client contract / SLA', trigger: 'BRE1' }), impact: 'D' });
+  const s = B.productSummary(m)[pay.id];
+  assert.equal(s.codes.If.cls, 'A');
+  assert.equal(s.codes.C.cls, 'D');
+  assert.equal(B.mtpdLabel(s.mtpd), '< 1 d');
+  assert.equal(s.intolerable, 2, 'If A and Av profile reaching B');
+  assert.equal(s.complianceTagged, 1);
+  assert.equal(s.worstImpact, 'B');
+  assert.equal(s.intolerableObligations, 1);
+  assert.equal(s.byTrigger.activity, 1);
+  assert.equal(s.byTrigger.BRE1, 1);
+  const reg = B.obligationRegister(m);
+  assert.equal(reg[0].regime, 'PSD2');
+  assert.equal(reg[0].scope, 'all processes');
+  assert.equal(reg[1].trigger, 'Process event (BRE₁)');
+});
+
+test('progress: risk and compliance items per product/service', () => {
+  const m = built();
+  m.org.criticalInfra = true;
+  const pay = m.products.find((p) => p.name === 'Payments');
+  pay.critical = true;
+  const item = (id) => B.progress(m).find((i) => i.id === id);
+  assert.equal(item('riskOwner').role, 'risk');
+  assert.equal(item('riskOwner').done, false);
+  assert.equal(item('obligations').role, 'compliance');
+  assert.equal(item('critReporting').done, false);
+  pay.risk.owner = 'Head of Payments'; pay.risk.appetite = 'No client funds lost';
+  pay.businessModel.markets = 'CH, EU'; pay.businessModel.clients = 'retail';
+  pay.obligations.push({ ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'DORA')), impact: 'B', owner: 'Compliance' });
+  assert.equal(item('riskOwner').done, true);
+  assert.equal(item('businessModel').done, true);
+  assert.equal(item('obligations').done, true, 'generic groups are not asked');
+  assert.equal(item('oblRated').done, true);
+  assert.equal(item('critReporting').done, true);
+});

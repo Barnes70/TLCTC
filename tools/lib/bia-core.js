@@ -17,6 +17,16 @@
  *   Criticality flows the same way: critical service → processes → functions → information →
  *   data → systems (and what they run on) → IT services.
  *
+ * Per product/service, beside the layers:
+ *   business model  markets, clients, channels, licence — the CONDITION that decides which norm
+ *                   regime applies (compliance risk is born in the business model)
+ *   risk            Risk Manager (controlling) — risk owner, appetite statement, KRIs with appetite
+ *                   and tolerance, exposure figures (mature mode); the BIA rolls up per product
+ *   compliance      Compliance Officer — the obligations the product is under, each with the
+ *                   event that meets its condition (doing business, SRE, DRE or BRE₁; a normative
+ *                   edge, never a Δt), a regulatory impact class A–E and a deadline (a separate
+ *                   response process, not a Δt)
+ *
  * Tool conventions (stated in the UI, not canon):
  *   - maximum rule for inheritance (as BSI IT-Grundschutz); an override only ever raises
  *   - MTPD = the first window whose class reaches the intolerance threshold ("restore before")
@@ -68,6 +78,30 @@
     { id: 'commPath', label: 'Controls a communication path', hint: 'routes, relays or terminates traffic' },
   ];
 
+  // ─── per product/service: compliance ───────────────────────────────────────────
+  // Where a duty attaches. The edge from the event to the duty is normative (no Δt).
+  const TRIGGERS = [
+    { id: 'activity', label: 'Doing business', hint: 'The norm applies to the activity itself, set by the business model (markets, clients, product). A breach is a compliance event with no compromise needed.' },
+    { id: 'SRE', label: 'Compromise (SRE)', hint: 'The duty arises when a system is compromised, e.g. a significant cyber incident or cyber attack.' },
+    { id: 'DRE', label: 'Data risk event (DRE)', hint: 'The duty arises when data lose a property, e.g. a personal data breach.' },
+    { id: 'BRE1', label: 'Process event (BRE₁)', hint: 'The duty arises when the service is hit, e.g. a major incident affecting clients or a missed service level.' },
+  ];
+  const OBLIGATION_KINDS = ['regulatory', 'contract', 'internal policy'];
+  // Starting points, not legal advice: the legal texts govern; check jurisdiction and entity type.
+  const OBLIGATION_LIBRARY = [
+    { regime: 'GDPR', ref: 'Art. 33', jurisdiction: 'EU', kind: 'regulatory', trigger: 'DRE', codes: ['C', 'Ii', 'If', 'Av', 'Ac'], duty: 'Notify the supervisory authority of a personal data breach', deadline: '72 h after becoming aware' },
+    { regime: 'GDPR', ref: 'Art. 34', jurisdiction: 'EU', kind: 'regulatory', trigger: 'DRE', codes: ['C', 'Ii', 'If', 'Av', 'Ac'], duty: 'Communicate a personal data breach likely to result in a high risk to the data subjects', deadline: 'without undue delay' },
+    { regime: 'revFADP (DSG)', ref: 'Art. 24', jurisdiction: 'CH', kind: 'regulatory', trigger: 'DRE', codes: ['C', 'Ii', 'If', 'Av', 'Ac'], duty: 'Report a data security breach likely to result in a high risk to the FDPIC', deadline: 'as soon as possible' },
+    { regime: 'NIS2', ref: 'Art. 23', jurisdiction: 'EU', kind: 'regulatory', trigger: 'SRE', codes: [], duty: 'Report a significant incident to the CSIRT or competent authority', deadline: '24 h early warning · 72 h notification · 1 month final report' },
+    { regime: 'DORA', ref: 'Art. 19', jurisdiction: 'EU', kind: 'regulatory', trigger: 'BRE1', codes: ['Av', 'Ac', 'C', 'Ii', 'If'], duty: 'Report a major ICT-related incident to the competent authority', deadline: 'initial notification per the RTS (4 h after classification as major, at the latest 24 h after awareness)' },
+    { regime: 'ISG', ref: 'Art. 74a ff.', jurisdiction: 'CH', kind: 'regulatory', trigger: 'SRE', codes: [], duty: 'Report a cyber attack on a critical infrastructure to the NCSC (BACS)', deadline: '24 h after discovery' },
+    { regime: 'FINMA Guidance 05/2020', ref: 'Art. 29 para. 2 FINMASA', jurisdiction: 'CH', kind: 'regulatory', trigger: 'SRE', codes: [], duty: 'Report a cyber attack on critical functions to FINMA', deadline: '24 h initial notification · 72 h report' },
+    { regime: 'PSD2', ref: 'Art. 97', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['If'], duty: 'Apply strong customer authentication when the payer initiates an electronic payment', deadline: '' },
+    { regime: 'AMLA (GwG)', ref: 'Art. 3–4', jurisdiction: 'CH', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'If'], duty: 'Verify the contracting party and establish the beneficial owner', deadline: '' },
+    { regime: 'CCA (KKG)', ref: 'Art. 28', jurisdiction: 'CH', kind: 'regulatory', trigger: 'activity', codes: ['Ii'], duty: "Assess the consumer's creditworthiness before granting credit", deadline: '' },
+    { regime: 'Client contract / SLA', ref: '', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Av', 'Ac'], duty: 'Deliver the service within the agreed service level', deadline: 'as agreed' },
+  ];
+
   // Generated BRE₁ text: the record's state and the process consequence, never a mechanism,
   // an actor or an intent (DRE stopping rule, Axiom III).
   const EVENT_TEMPLATES = {
@@ -116,6 +150,22 @@
     };
   }
 
+  function newProduct(name, kind) {
+    return {
+      id: newId('p'), name, kind: kind === 'generic' ? 'generic' : 'product', desc: '', owner: '', critical: false, criticalNote: '',
+      businessModel: { markets: '', clients: '', channels: '', licence: '' },
+      risk: { owner: '', appetite: '', reviewDate: '', revenue: null, customers: null, kris: [] },
+      obligations: [],
+    };
+  }
+
+  function newObligation(from) {
+    const o = from || {};
+    return { id: newId('ob'), regime: o.regime || '', ref: o.ref || '', duty: o.duty || '', kind: OBLIGATION_KINDS.includes(o.kind) ? o.kind : 'regulatory',
+             trigger: TRIGGERS.some((t) => t.id === o.trigger) ? o.trigger : 'activity', codes: (o.codes || []).filter((c) => CODES.includes(c)),
+             impact: null, deadline: o.deadline || '', owner: '', processIds: [], note: '' };
+  }
+
   function detectStage(name) {
     for (const [id, re] of STAGE_KEYWORDS) if (re.test(name)) return id;
     return null;
@@ -144,14 +194,27 @@
                amount: typeof s.amount === 'number' && isFinite(s.amount) ? s.amount : null };
     });
     const str = (v) => (typeof v === 'string' ? v : '');
-    m.products = data.products.filter((p) => p && p.id && p.name).map((p) => ({
-      id: p.id, name: p.name, kind: p.kind === 'generic' ? 'generic' : 'product', desc: str(p.desc), owner: str(p.owner),
-      critical: !!p.critical, criticalNote: str(p.criticalNote) }));
+    const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+    m.products = data.products.filter((p) => p && p.id && p.name).map((p) => {
+      const bm = p.businessModel || {}; const rk = p.risk || {};
+      return {
+        id: p.id, name: p.name, kind: p.kind === 'generic' ? 'generic' : 'product', desc: str(p.desc), owner: str(p.owner),
+        critical: !!p.critical, criticalNote: str(p.criticalNote),
+        businessModel: { markets: str(bm.markets), clients: str(bm.clients), channels: str(bm.channels), licence: str(bm.licence) },
+        risk: { owner: str(rk.owner), appetite: str(rk.appetite), reviewDate: str(rk.reviewDate), revenue: num(rk.revenue), customers: num(rk.customers),
+                kris: (Array.isArray(rk.kris) ? rk.kris : []).filter((k) => k && typeof k === 'object').map((k) => ({
+                  id: str(k.id) || newId('k'), name: str(k.name), appetite: str(k.appetite), tolerance: str(k.tolerance), value: str(k.value) })) },
+        obligations: (Array.isArray(p.obligations) ? p.obligations : []).filter((o) => o && typeof o === 'object').map((o) => ({
+          ...newObligation(o), id: str(o.id) || newId('ob'), impact: validCls(o.impact, false), owner: str(o.owner), note: str(o.note),
+          processIds: Array.isArray(o.processIds) ? o.processIds.filter((x) => typeof x === 'string') : [] })),
+      };
+    });
     const pid = new Set(m.products.map((p) => p.id));
     m.processes = (data.processes || []).filter((p) => p && p.id && p.name && pid.has(p.productId)).map((p) => ({
       id: p.id, productId: p.productId, name: p.name, stage: STAGES.some((s) => s.id === p.stage) ? p.stage : null,
       desc: str(p.desc), owner: str(p.owner), ratedBy: str(p.ratedBy), reviewDate: str(p.reviewDate), critical: !!p.critical }));
     const prid = new Set(m.processes.map((p) => p.id));
+    for (const p of m.products) for (const o of p.obligations) o.processIds = [...new Set(o.processIds)].filter((id) => m.processes.some((x) => x.id === id && x.productId === p.id));
     m.information = (data.information || []).filter((i) => i && i.id && i.name).map((i) => ({ id: i.id, name: i.name, desc: str(i.desc), owner: str(i.owner), override: cleanOverride(i.override) }));
     const iid = new Set(m.information.map((i) => i.id));
     m.functions = (data.functions || []).filter((f) => f && f.id && f.name && prid.has(f.processId)).map((f) => ({
@@ -311,7 +374,7 @@
     const added = { products: 0, processes: 0, functions: 0, information: 0, uses: 0 };
     for (const p of tree) {
       let prod = m.products.find((x) => norm(x.name) === norm(p.name) && x.kind === p.kind);
-      if (!prod) { prod = { id: newId('p'), name: p.name, kind: p.kind, desc: '', owner: '', critical: false, criticalNote: '' }; m.products.push(prod); added.products++; }
+      if (!prod) { prod = newProduct(p.name, p.kind); m.products.push(prod); added.products++; }
       if (p.critical) prod.critical = true; // a marker sets the flag; it never clears one
       for (const pr of p.processes) {
         let proc = m.processes.find((x) => x.productId === prod.id && norm(x.name) === norm(pr.name));
@@ -643,6 +706,48 @@
     return out;
   }
 
+  // product id → the BIA rolled up per product/service, plus its compliance figures
+  function productSummary(model, procSum) {
+    const ps = procSum || processSummary(model);
+    const fi = fnIndex(model);
+    const out = {};
+    for (const p of model.products) {
+      const procs = model.processes.filter((x) => x.productId === p.id);
+      const pset = new Set(procs.map((x) => x.id));
+      const codes = {};
+      for (const code of CODES) codes[code] = combine(code, procs.map((x) => ({ source: x.id, cls: ps[x.id].codes[code].cls, profile: ps[x.id].codes[code].profile || {} })));
+      const idx = PROFILE_CODES.map((c) => mtpdIndex(codes[c].profile, model.org.threshold)).filter((i) => i != null);
+      let rated = 0; let total = 0;
+      for (const x of procs) { rated += ps[x.id].rated; total += ps[x.id].total; }
+      let intolerable = 0; let complianceTagged = 0;
+      for (const r of Object.values(model.ratings)) {
+        const x = fi.get(r.functionId);
+        if (!x || !x.proc || !pset.has(x.proc.id) || !ratingDone(r)) continue;
+        if (atLeast(ratingWorst(r), model.org.threshold)) intolerable++;
+        if (r.tags.includes('compliance') || r.tags.includes('legal / contract')) complianceTagged++;
+      }
+      out[p.id] = {
+        processes: procs.map((x) => x.id), codes, mtpd: idx.length ? Math.min(...idx) : null, rated, total, intolerable, complianceTagged,
+        obligations: p.obligations.length, worstImpact: worstOf(p.obligations.map((o) => o.impact)),
+        intolerableObligations: p.obligations.filter((o) => atLeast(o.impact, model.org.threshold)).length,
+        byTrigger: Object.fromEntries(TRIGGERS.map((t) => [t.id, p.obligations.filter((o) => o.trigger === t.id).length])),
+      };
+    }
+    return out;
+  }
+
+  function obligationRegister(model) {
+    const procName = new Map(model.processes.map((x) => [x.id, x.name]));
+    const rows = [];
+    for (const p of model.products) for (const o of p.obligations) rows.push({
+      product: p.name, critical: p.critical ? 'yes' : '', regime: o.regime, ref: o.ref, duty: o.duty, kind: o.kind,
+      trigger: (TRIGGERS.find((t) => t.id === o.trigger) || {}).label || o.trigger, codes: o.codes.join(' '), impact: o.impact || '',
+      deadline: o.deadline, owner: o.owner, scope: o.processIds.length ? o.processIds.map((id) => procName.get(id)).join('; ') : 'all processes', note: o.note,
+    });
+    rows.sort((a, b) => sev(b.impact) - sev(a.impact) || a.product.localeCompare(b.product) || a.regime.localeCompare(b.regime));
+    return rows;
+  }
+
   // the Start tab's checklist, grouped by the role that closes each item
   function progress(model) {
     const items = [];
@@ -682,6 +787,22 @@
     add('it', { id: 'dataService', tab: 'it', label: 'Every data object belongs to an IT service', done: !dataNoService.length, count: dataNoService.length, detail: dataNoService.length ? `${dataNoService.length} data object(s) without an IT service` : '' });
     add('it', { id: 'dataSystem', tab: 'it', label: 'Every data object sits on a system', done: !dataNoSystem.length, count: dataNoSystem.length, detail: dataNoSystem.length ? `${dataNoSystem.length} data object(s) on no system` : '' });
     add('it', { id: 'sysData', tab: 'it', label: 'Every system holds data or carries another system', done: !sysNoData.length, count: sysNoData.length, detail: sysNoData.length ? `${sysNoData.length} system(s) linked to nothing` : '' });
+    const prods = model.products.filter((p) => p.kind === 'product');
+    if (prods.length) {
+      const noRisk = prods.filter((p) => !p.risk.owner.trim() || !p.risk.appetite.trim());
+      const noKri = prods.filter((p) => !p.risk.kris.some((k) => k.name.trim() && k.tolerance.trim()));
+      const noBm = prods.filter((p) => !p.businessModel.markets.trim() || !p.businessModel.clients.trim());
+      const noObl = prods.filter((p) => !p.obligations.length);
+      const obls = model.products.flatMap((p) => p.obligations);
+      const oblOpen = obls.filter((o) => !o.impact || !o.owner.trim());
+      const critNoReport = crit.services.map((id) => model.products.find((p) => p.id === id)).filter((p) => p && !p.obligations.some((o) => o.trigger !== 'activity'));
+      add('risk', { id: 'riskOwner', tab: 'risk', label: 'Every product/service has a risk owner and a risk appetite statement', done: !noRisk.length, count: noRisk.length, detail: noRisk.length ? `${noRisk.length} of ${prods.length} without` : '' });
+      add('risk', { id: 'kri', tab: 'risk', label: 'KRIs with appetite and tolerance per product/service', done: !noKri.length, count: noKri.length, detail: noKri.length ? `${noKri.length} of ${prods.length} without a KRI and tolerance` : '' });
+      add('compliance', { id: 'businessModel', tab: 'risk', label: 'Business model described (markets, clients) — it decides the norm regime', done: !noBm.length, count: noBm.length, detail: noBm.length ? `${noBm.length} of ${prods.length} not described` : '' });
+      add('compliance', { id: 'obligations', tab: 'risk', label: 'Obligations recorded per product/service', done: !noObl.length, count: noObl.length, detail: noObl.length ? `${noObl.length} of ${prods.length} without obligations` : `${obls.length} obligation(s)` });
+      add('compliance', { id: 'oblRated', tab: 'risk', label: 'Every obligation has a regulatory impact class and an owner', done: obls.length > 0 && !oblOpen.length, count: oblOpen.length, detail: oblOpen.length ? `${oblOpen.length} of ${obls.length} open` : '' });
+      if (model.org.criticalInfra && crit.services.length) add('compliance', { id: 'critReporting', tab: 'risk', label: 'Critical services carry their incident duties (SRE, DRE or BRE₁ trigger)', done: !critNoReport.length, count: critNoReport.length, detail: critNoReport.length ? critNoReport.map((p) => p.name).join(', ') : '' });
+    }
     return items;
   }
 
@@ -718,11 +839,11 @@
 
   return {
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
-    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE,
-    newId, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
+    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
+    newId, newProduct, newObligation, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, progress, register, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, productSummary, progress, register, obligationRegister, toCsv,
   };
 }));
