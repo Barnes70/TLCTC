@@ -202,6 +202,7 @@ const TABS = [
     { id: 'risk',        label: 'Risk & compliance', icon: 'scale', role: 'risk' },
     { id: 'information', label: 'Information', icon: 'book-open', role: 'information' },
     { id: 'it',          label: 'IT services', icon: 'server',    role: 'it' },
+    { id: 'register',    label: 'Risk events', icon: 'waypoints', role: 'risk' },
     { id: 'report',      label: 'Report',      icon: 'file-text' },
 ];
 
@@ -2270,7 +2271,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                                             onOverride={(c, next) => setSys(s => { if (next) s.override[c] = next; else delete s.override[c]; })} />
                         </div>
                         <div className="rounded-lg border border-dashed border-border p-2.5">
-                            <div className="lbl mb-1.5 flex items-center gap-1"><Icon name="flask-conical" size={12} /> Role attributes — recorded now, used in v2 (cluster applicability)</div>
+                            <div className="lbl mb-1.5 flex items-center gap-1"><Icon name="crosshair" size={12} /> Attributes — they decide which clusters can reach this system's compromise</div>
                             <div className="grid grid-cols-2 gap-1.5">
                                 {B.SYSTEM_ROLE_ATTRS.map(a => (
                                     <label key={a.id} className="flex items-start gap-1.5 text-xs" title={a.hint}>
@@ -2279,6 +2280,19 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                                     </label>
                                 ))}
                             </div>
+                            <div className="mt-2.5 pt-2.5 border-t border-border">
+                                <div className="text-[11px] font-semibold mb-1">Cause side of "{selSys.name} compromised" — click to switch a row</div>
+                                <div className="flex flex-wrap gap-1">
+                                    {B.systemClusters(selSys).map(c => (
+                                        <button key={c.id} title={c.why + (c.overridden ? ' — switched by hand' : '')}
+                                                onClick={() => setSys(s => { const cur = B.systemClusters(s).find(x => x.id === c.id); s.clusters = { ...(s.clusters || {}) }; if (!cur.on === cur.byRule) delete s.clusters[c.id]; else s.clusters[c.id] = !cur.on; })}
+                                                className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'bg-primary/10 border-primary/60 text-foreground' : 'border-border text-muted-foreground/70'} ${c.overridden ? 'border-dashed' : ''}`}>
+                                            {c.id} {c.name}
+                                        </button>
+                                    ))}
+                                </div>
+                                <p className="text-[10px] text-muted-foreground mt-1">Dashed = switched by hand. #9 is never proposed: it is about the people who operate or use the system.</p>
+                            </div>
                         </div>
                     </aside>
                 )}
@@ -2286,6 +2300,207 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
         </div>
     );
 }
+
+// ═══════════════════════════════════════════════════════════════════
+// RISK EVENTS TAB — the register: SRE → DRE → BRE₁ → duty BREs, with every event's chain
+// ═══════════════════════════════════════════════════════════════════
+
+const LAYERS = [
+    { id: 'SRE',  label: 'SRE',          long: 'System risk events',   icon: 'server',   color: '#475569', hint: 'Per system: System Compromise (reached through the cluster rows) and System Failure (operational risk, no cluster).' },
+    { id: 'DRE',  label: 'DRE',          long: 'Data risk events',     icon: 'database', color: '#0891b2', hint: 'Per data object × code with a class: the record loses a property. Business information not yet realised by data stands in.' },
+    { id: 'BRE1', label: 'BRE₁',         long: 'Process events',       icon: 'gauge',    color: '#2563eb', hint: 'The rated business risk events of the BIA: what happens to the function.' },
+    { id: 'DUTY', label: 'BRE · duties', long: 'Duty business events', icon: 'landmark', color: '#b45309', hint: 'Obligations: a duty arises or a norm is violated — normative edges, no Δt.' },
+];
+const layerOf = (id) => LAYERS.find(l => l.id === id);
+
+function EventBadge({ e }) {
+    const l = layerOf(e.layer);
+    return <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10.5px] font-bold whitespace-nowrap" style={{ color: l.color, backgroundColor: l.color + '18' }}>{e.ref}</span>;
+}
+
+function EventClass({ e, org }) {
+    if (e.layer === 'DUTY') return e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-[10px] text-amber-600">impact?</span>;
+    if (e.profile && Object.keys(e.profile).length && e.cls !== 'NR') return <ProfileBar profile={e.profile} org={org} threshold={org.threshold} />;
+    return e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-muted-foreground">—</span>;
+}
+
+function EventTitle({ e, model, compact }) {
+    if (compact) return <span className="whitespace-nowrap">{e.code && <span className="mr-1 align-middle"><CodeChip code={e.code} /></span>}{e.name}</span>;
+    if (e.layer === 'SRE') return <span>{e.name} <span className="text-[10.5px] text-muted-foreground">· {e.kind === 'compromise' ? 'System Compromise' : 'System Failure'} · {e.sphere}</span></span>;
+    if (e.layer === 'DRE') return <span className="inline-flex flex-wrap items-center gap-1"><CodeChip code={e.code} /> {e.name}{!e.mapped && <span className="text-[10px] text-amber-600">business information — no data object yet</span>}</span>;
+    if (e.layer === 'BRE1') return <span className="inline-flex flex-wrap items-center gap-1"><CodeChip code={e.code} /> {e.name}</span>;
+    return <span>{e.name} <span className="text-[10.5px] text-muted-foreground">· {e.product}</span></span>;
+}
+
+function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
+    const org = model.org;
+    const e = reg.byKey[ekey];
+    if (!e) return null;
+    const ch = B.chainOf(reg, ekey);
+    const kindOf = (from, to) => (reg.edges.find(x => x.from === from && x.to === to) || {});
+    const Group = ({ list, title, dir }) => {
+        if (!list.length) return null;
+        return (
+            <div>
+                <div className="lbl mb-1">{title}</div>
+                {LAYERS.map(l => {
+                    const its = list.filter(x => x.layer === l.id);
+                    if (!its.length) return null;
+                    return (
+                        <div key={l.id} className="mb-1.5">
+                            <div className="text-[10.5px] font-semibold mb-0.5" style={{ color: l.color }}>{l.long} ({its.length})</div>
+                            <ul className="space-y-0.5">
+                                {its.slice(0, 25).map(x => {
+                                    const direct = dir === 'up' ? e.from.includes(x.key) : e.to.includes(x.key);
+                                    const ed = direct ? (dir === 'up' ? kindOf(x.key, e.key) : kindOf(e.key, x.key)) : {};
+                                    return (
+                                        <li key={x.key}>
+                                            <button className="w-full text-left flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent text-xs" onClick={() => onSelect(x.key)}>
+                                                <EventBadge e={x} />
+                                                <span className="flex-1 min-w-0 truncate"><EventTitle e={x} model={model} compact /></span>
+                                                {direct && <span className={`text-[9.5px] rounded px-1 ${ed.kind === 'normative' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-red-500/10 text-red-700 dark:text-red-300'}`}>{ed.kind === 'normative' ? '§ normative' : 'causal'}{ed.note ? ' · ' + ed.note : ''}</span>}
+                                                <EventClass e={x} org={org} />
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                                {its.length > 25 && <li className="text-[10.5px] text-muted-foreground pl-1">+ {its.length - 25} more</li>}
+                            </ul>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    };
+    const clusters = e.layer === 'SRE' && e.kind === 'compromise' ? model.systems.find(s => s.id === e.systemId) : null;
+    return (
+        <aside className="w-full xl:w-[480px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <div className="flex items-center gap-2"><EventBadge e={e} /><span className="text-[11px] text-muted-foreground">{layerOf(e.layer).long}</span><CriticalBadge on={e.critical} inherited size="xs" /></div>
+                    <div className="text-sm font-semibold mt-1"><EventTitle e={e} model={model} /></div>
+                </div>
+                <button onClick={onClose} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="inline-flex items-center gap-1">{e.layer === 'DUTY' ? 'Regulatory impact' : e.layer === 'BRE1' ? 'Class' : 'Worst reachable consequence'} <EventClass e={e} org={org} /></span>
+                {e.mtpd != null && <span>MTPD <strong>{B.mtpdLabel(e.mtpd)}</strong></span>}
+                {e.owner && <span className="text-muted-foreground">owner: {e.owner}</span>}
+                {e.deadline && <span className="text-muted-foreground">deadline: {e.deadline}</span>}
+            </div>
+            {e.layer === 'SRE' && e.kind === 'compromise' && (
+                <div className="rounded-lg border border-border p-2.5">
+                    <div className="lbl mb-1 flex items-center gap-1"><Icon name="crosshair" size={12} /> Cause side — clusters that can reach this compromise</div>
+                    <div className="flex flex-wrap gap-1">
+                        {B.systemClusters(clusters).map(c => <span key={c.id} title={c.why} className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'border-primary/50 text-foreground' : 'border-border text-muted-foreground/60 line-through'}`}>{c.id} {c.name}</span>)}
+                    </div>
+                    <p className="text-[10.5px] text-muted-foreground mt-1.5">Proposed from the system's attributes; switch rows on the system in <button className="text-primary underline" onClick={() => setTab('it')}>IT services</button>. Every successful cluster step records this SRE.</p>
+                </div>
+            )}
+            {e.layer === 'SRE' && e.kind === 'failure' && <p className="text-[11px] text-muted-foreground">System Failure serves no attacker's objective: operational risk, no cluster. It passes the same gate into the data layer — only if data is affected.</p>}
+            {e.layer === 'DRE' && <p className="text-[11px] text-muted-foreground">Also reachable without any SRE: <strong>Abuse of Rights</strong> (an entitled party acting within its grant — the chain starts here, R-SCOPE) and <strong>Error in Use</strong>.</p>}
+            {e.layer === 'DUTY' && <p className="text-[11px] text-muted-foreground">The duty branches off by a normative edge at the {(B.TRIGGERS.find(t => t.id === e.trigger) || {}).label}; {e.linked} rated BIA event(s) meet its condition. A deadline bounds the response process, it is not a Δt.</p>}
+            <Group list={ch.up} title="Reached from — upstream" dir="up" />
+            {!ch.up.length && e.layer !== 'SRE' && <p className="text-[11px] text-amber-700 dark:text-amber-300">Nothing upstream yet{e.layer === 'DRE' ? ' — put the data object on a system (IT services).' : e.layer === 'BRE1' ? '.' : ' — link rated BIA events to the obligation.'}</p>}
+            <Group list={ch.down} title="Leads to — downstream" dir="down" />
+            {!ch.down.length && e.layer !== 'DUTY' && <p className="text-[11px] text-muted-foreground">Nothing downstream{e.layer === 'SRE' ? ' — the system holds no classified data yet.' : '.'}</p>}
+        </aside>
+    );
+}
+
+function RegisterTab({ model, reg, setTab }) {
+    const org = model.org;
+    const crit = useCrit();
+    const [layer, setLayer] = useState('');
+    const [onlyHigh, setOnlyHigh] = useState(false);
+    const [onlyCrit, setOnlyCrit] = useState(false);
+    const [q, setQ] = useState('');
+    const [sel, setSel] = useState(null);
+    const lists = { SRE: reg.sre, DRE: reg.dre, BRE1: reg.bre, DUTY: reg.duty };
+    const ql = q.trim().toLowerCase();
+    const rows = LAYERS.filter(l => !layer || l.id === layer).flatMap(l => lists[l.id])
+        .filter(e => !onlyHigh || B.atLeast(e.cls, org.threshold))
+        .filter(e => !onlyCrit || e.critical)
+        .filter(e => !ql || [e.ref, e.name, e.code, e.product, e.system].some(x => x && String(x).toLowerCase().includes(ql)));
+    const today = new Date().toISOString().slice(0, 10);
+    const ref = (k) => (reg.byKey[k] || {}).ref || '';
+    const Refs = ({ keys }) => keys.length ? (
+        <span className="inline-flex flex-wrap gap-1">
+            {keys.slice(0, 3).map(k => reg.byKey[k] && <EventBadge key={k} e={reg.byKey[k]} />)}
+            {keys.length > 3 && <span className="text-[10.5px] text-muted-foreground">+{keys.length - 3}</span>}
+        </span>
+    ) : <span className="text-muted-foreground/50">—</span>;
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="risk" /> The risk event register: every event of the consequence chain, derived from what the three architects mapped and the BIA rated.</div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                {LAYERS.map((l, i) => {
+                    const list = lists[l.id];
+                    const worst = B.worstOf(list.map(e => e.cls));
+                    const high = list.filter(e => B.atLeast(e.cls, org.threshold)).length;
+                    return (
+                        <button key={l.id} onClick={() => setLayer(layer === l.id ? '' : l.id)} title={l.hint}
+                                className={`relative rounded-lg border p-3 text-left ${layer === l.id ? 'ring-1 ring-primary border-primary' : 'border-border hover:border-primary'}`}>
+                            <div className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: l.color }}><Icon name={l.icon} size={15} /> {l.label}</div>
+                            <div className="text-[11px] text-muted-foreground">{l.long}</div>
+                            <div className="flex items-end gap-2 mt-1.5"><span className="text-2xl font-bold">{list.length}</span>{worst && <ClassPill cls={worst} org={org} compact />}<span className="text-[10.5px] text-muted-foreground mb-1">{high} ≥ {org.threshold}</span></div>
+                            {i < 3 && <span className="hidden lg:flex absolute -right-[13px] top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-card border border-border items-center justify-center text-muted-foreground" title={i < 2 ? 'causal' : 'normative'}><Icon name="arrow-right" size={11} /></span>}
+                        </button>
+                    );
+                })}
+            </div>
+            <div className="card p-3 text-[12px] text-muted-foreground flex gap-2 items-start">
+                <span className="text-primary mt-0.5"><Icon name="waypoints" size={15} /></span>
+                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ (and from a system to what runs on it); <strong className="text-foreground">normative</strong> edges branch a duty off the event that meets its condition — the SRE, the DRE or the BRE₁, as the obligation says. No Δt is recorded yet. Entry points without a cluster: System Failure (SRE), Abuse of Rights (at the DRE), Error in Use (any), a norm that newly applies (BRE). Classes on SRE and DRE are the worst consequence they can reach; the BRE₁ class is the rating; a duty carries its regulatory impact.</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground"><Icon name="search" size={13} /></span>
+                    <input className="input-ctrl py-1 pl-7 w-56" placeholder="Search the register" value={q} onChange={e => setQ(e.target.value)} />
+                </div>
+                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyHigh} onChange={e => setOnlyHigh(e.target.checked)} /> only class {org.threshold} or worse</label>
+                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical</label>
+                {layer && <button className="text-xs text-primary underline" onClick={() => setLayer('')}>all layers</button>}
+                <span className="ml-auto flex gap-2">
+                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-register-${today}.csv`, '﻿' + B.toCsv(B.riskRegisterRows(model, reg), RISK_REGISTER_COLUMNS), 'text/csv;charset=utf-8')}><Icon name="sheet" size={13} /> Register as CSV</button>
+                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-edges-${today}.csv`, '﻿' + B.toCsv(reg.edges.map(x => ({ from: ref(x.from), to: ref(x.to), kind: x.kind, note: x.note })), [{ key: 'from', label: 'From' }, { key: 'to', label: 'To' }, { key: 'kind', label: 'Edge' }, { key: 'note', label: 'Note' }]), 'text/csv;charset=utf-8')}><Icon name="git-fork" size={13} /> Edges as CSV</button>
+                </span>
+            </div>
+            <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
+                <div className="card p-0 flex-1 min-w-0 overflow-auto max-h-[calc(100vh-12rem)]">
+                    {!rows.length ? <div className="p-4"><Empty icon="waypoints">{reg.bre.length || reg.sre.length ? 'Nothing matches the filter.' : 'No events yet — rate the BIA, map information to data objects and systems, and the register fills itself.'}</Empty></div> : (
+                        <table className="w-full text-sm border-separate border-spacing-0" style={{ minWidth: 860 }}>
+                            <thead className="sticky top-0 z-20 bg-card shadow-[0_1px_0_hsl(var(--border))]">
+                                <tr>{['Ref', 'Risk event', 'Class', 'MTPD', 'Reached from', 'Leads to', 'Owner'].map(h => <th key={h} className="th bg-card">{h}</th>)}</tr>
+                            </thead>
+                            <tbody>
+                                {rows.map(e => (
+                                    <tr key={e.key} className={`bia-row cursor-pointer ${sel === e.key ? 'sel-row' : ''}`} onClick={() => setSel(e.key)}>
+                                        <td className="td border-b border-border/60"><EventBadge e={e} /></td>
+                                        <td className="td border-b border-border/60 text-[13px]"><span className="inline-flex items-center gap-1.5"><EventTitle e={e} model={model} /><CriticalBadge on={e.critical} inherited size="xs" /></span>
+                                            {e.layer === 'SRE' && e.kind === 'compromise' && <div className="text-[10px] text-muted-foreground">{e.clusters.join(' ')}</div>}</td>
+                                        <td className="td border-b border-border/60"><EventClass e={e} org={org} /></td>
+                                        <td className="td border-b border-border/60 text-xs tabular-nums whitespace-nowrap">{e.mtpd != null ? B.mtpdLabel(e.mtpd) : '—'}</td>
+                                        <td className="td border-b border-border/60"><Refs keys={e.from} /></td>
+                                        <td className="td border-b border-border/60"><Refs keys={e.to} /></td>
+                                        <td className="td border-b border-border/60 text-xs">{e.owner || <span className="text-muted-foreground/50">—</span>}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+                {sel && <ChainPanel model={model} reg={reg} ekey={sel} onSelect={setSel} onClose={() => setSel(null)} setTab={setTab} />}
+            </div>
+        </div>
+    );
+}
+
+const RISK_REGISTER_COLUMNS = [
+    { key: 'ref', label: 'Ref' }, { key: 'layer', label: 'Layer' }, { key: 'type', label: 'Type / code' }, { key: 'event', label: 'Risk event' },
+    { key: 'cls', label: 'Class' }, { key: 'mtpd', label: 'MTPD' }, { key: 'critical', label: 'Critical' }, { key: 'clusters', label: 'Clusters (cause side)' },
+    { key: 'itService', label: 'IT service' }, { key: 'owner', label: 'Owner' }, { key: 'from', label: 'Reached from' }, { key: 'to', label: 'Leads to' }, { key: 'key', label: 'Key' },
+];
 
 // ═══════════════════════════════════════════════════════════════════
 // REPORT TAB
@@ -2343,7 +2558,7 @@ const OBLIGATION_COLUMNS = [
     { key: 'impact', label: 'Regulatory impact' }, { key: 'deadline', label: 'Deadline' }, { key: 'owner', label: 'Owner' }, { key: 'scope', label: 'Scope' }, { key: 'condition', label: 'Condition' }, { key: 'events', label: 'Linked BIA events' }, { key: 'worstEvent', label: 'Worst linked event' }, { key: 'note', label: 'Note' },
 ];
 
-function ReportTab({ model, summaries, prodSum, links, infoInh, dataInh, sysInh, svcSum, progressItems, exportJSON }) {
+function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, sysInh, svcSum, progressItems, exportJSON }) {
     const oblReg = useMemo(() => B.obligationRegister(model, links), [model, links]);
     const crit = useCrit();
     const org = model.org;
@@ -2423,6 +2638,28 @@ function ReportTab({ model, summaries, prodSum, links, infoInh, dataInh, sysInh,
                     </div>
                 </Section>
             )}
+
+            <Section title="Risk event register — SRE → DRE → BRE₁ → duties" icon="waypoints" right={<button className="app-btn app-btn-outline app-btn-sm no-print" onClick={() => download(`risk-event-register-${today}.csv`, '\ufeff' + B.toCsv(B.riskRegisterRows(model, rreg), RISK_REGISTER_COLUMNS), 'text/csv;charset=utf-8')}><Icon name="sheet" size={13} /> CSV</button>}>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                    {LAYERS.map(l => { const list = { SRE: rreg.sre, DRE: rreg.dre, BRE1: rreg.bre, DUTY: rreg.duty }[l.id]; const w = B.worstOf(list.map(e => e.cls)); return (
+                        <div key={l.id} className="rounded-lg border border-border p-2.5"><div className="text-xs font-semibold" style={{ color: l.color }}>{l.label} · {l.long}</div><div className="flex items-center gap-2 mt-1"><span className="text-xl font-bold">{list.length}</span>{w && <ClassPill cls={w} org={org} compact />}<span className="text-[10.5px] text-muted-foreground">{list.filter(e => B.atLeast(e.cls, org.threshold)).length} ≥ {org.threshold}</span></div></div>
+                    ); })}
+                </div>
+                {(() => { const top = rreg.sre.concat(rreg.dre, rreg.bre, rreg.duty).filter(e => B.atLeast(e.cls, org.threshold)); return !top.length ? <p className="text-xs text-muted-foreground">No event reaches class {org.threshold} yet.</p> : (
+                    <div className="overflow-x-auto"><table className="w-full text-[12.5px]">
+                        <thead className="border-b border-border"><tr>{['Ref', 'Risk event', 'Class', 'MTPD', 'Reached from', 'Leads to'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
+                        <tbody>{top.map(e => (
+                            <tr key={e.key} className="border-b border-border/60">
+                                <td className="td"><EventBadge e={e} /></td>
+                                <td className="td"><EventTitle e={e} model={model} />{e.layer === 'SRE' && e.kind === 'compromise' && <div className="text-[10px] text-muted-foreground">{e.clusters.join(' ')}</div>}</td>
+                                <td className="td"><EventClass e={e} org={org} /></td>
+                                <td className="td text-xs tabular-nums">{e.mtpd != null ? B.mtpdLabel(e.mtpd) : '—'}</td>
+                                <td className="td text-[11px] text-muted-foreground">{e.from.map(k => (rreg.byKey[k] || {}).ref).join(' ')}</td>
+                                <td className="td text-[11px] text-muted-foreground">{e.to.map(k => (rreg.byKey[k] || {}).ref).join(' ')}</td>
+                            </tr>))}</tbody>
+                    </table><p className="text-[11px] text-muted-foreground mt-2">Events at class {org.threshold} or worse; the full register with every edge is in the CSV and on the Risk events tab.</p></div>
+                ); })()}
+            </Section>
 
             <Section title="Products / services — risk and compliance" icon="scale" right={<span className="flex gap-1"><RoleTag role="risk" /><RoleTag role="compliance" /></span>}>
                 <div className="overflow-x-auto"><table className="w-full text-sm">
@@ -2632,6 +2869,7 @@ function App() {
     const dataInh = useMemo(() => B.inheritData(model, infoInh), [model, infoInh]);
     const sysInh = useMemo(() => B.inheritSystems(model, dataInh), [model, dataInh]);
     const svcSum = useMemo(() => B.itServiceSummary(model, dataInh, sysInh), [model, dataInh, sysInh]);
+    const reg = useMemo(() => B.riskEventRegister(model, { infoInh, dataInh, sysInh, links }), [model, infoInh, dataInh, sysInh, links]);
     const crit = useMemo(() => B.criticality(model), [model]);
     const progressItems = useMemo(() => B.progress(model), [model]);
     const openCount = progressItems.filter(i => !i.done).length;
@@ -2712,7 +2950,8 @@ function App() {
                 {tab === 'risk' && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} links={links} />}
                 {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
                 {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}
-                {tab === 'report' && <ReportTab model={model} summaries={summaries} prodSum={prodSum} links={links} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
+                {tab === 'register' && <RegisterTab model={model} reg={reg} setTab={setTab} />}
+                {tab === 'report' && <ReportTab model={model} rreg={reg} summaries={summaries} prodSum={prodSum} links={links} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
             </main>
             {settings && <SettingsDrawer model={model} update={update} onClose={() => setSettings(false)} />}
 

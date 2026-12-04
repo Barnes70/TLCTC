@@ -102,6 +102,38 @@
     { regime: 'Client contract / SLA', ref: '', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Av', 'Ac'], duty: 'Deliver the service within the agreed service level', deadline: 'as agreed' },
   ];
 
+  // ─── the cause side, per system: which clusters can reach its System Compromise ──
+  // Names and generic vulnerabilities as in tlctc-framework.v2.7.json; "rule" is this tool's
+  // default reading of the system attributes (R-ROLE for #2/#3); every system can switch any row.
+  const CLUSTERS = [
+    { id: '#1', name: 'Abuse of Functions', rule: 'always', why: 'every system has designed functions and configuration' },
+    { id: '#2', name: 'Exploiting Server', rule: 'server', why: 'server role (R-ROLE)' },
+    { id: '#3', name: 'Exploiting Client', rule: 'client', why: 'client role (R-ROLE)' },
+    { id: '#4', name: 'Identity Theft', rule: 'credentials', why: 'authenticates: a credential is presented here' },
+    { id: '#5', name: 'Man in the Middle', rule: 'communicates', why: 'communicates over a path (server, client or path role)' },
+    { id: '#6', name: 'Flooding Attack', rule: 'always', why: 'finite capacity in any system component' },
+    { id: '#7', name: 'Malware', rule: 'always', why: 'the software environment executes code' },
+    { id: '#8', name: 'Physical Attack', rule: 'physical', why: 'physically exposed' },
+    { id: '#9', name: 'Social Engineering', rule: 'hand', why: 'people who operate or use it can be influenced — set by hand' },
+    { id: '#10', name: 'Supply Chain Attack', rule: 'external', why: 'externally supplied code, updates or service' },
+  ];
+  function clusterRule(c, sys) {
+    const r = sys.roles || {};
+    if (c.rule === 'always') return true;
+    if (c.rule === 'hand') return false;
+    if (c.rule === 'communicates') return !!(r.server || r.client || r.commPath);
+    return !!r[c.rule];
+  }
+  // [{ id, name, on, byRule, overridden, why }]
+  function systemClusters(sys) {
+    const ov = sys.clusters || {};
+    return CLUSTERS.map((c) => {
+      const byRule = clusterRule(c, sys);
+      const has = Object.prototype.hasOwnProperty.call(ov, c.id);
+      return { id: c.id, name: c.name, why: c.why, byRule, on: has ? !!ov[c.id] : byRule, overridden: has && !!ov[c.id] !== byRule };
+    });
+  }
+
   // Generated BRE₁ text: the record's state and the process consequence, never a mechanism,
   // an actor or an intent (DRE stopping rule, Axiom III).
   const EVENT_TEMPLATES = {
@@ -247,6 +279,7 @@
       data: (s.data || []).filter((l) => l && did.has(l.dataId)).map((l) => ({ dataId: l.dataId, role: INFO_ROLES.includes(l.role) ? l.role : 'stores' })),
       runsOn: (s.runsOn || []).filter((x) => sid.has(x) && x !== s.id),
       roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, !!(s.roles && s.roles[a.id])])),
+      clusters: Object.fromEntries(CLUSTERS.filter((c) => s.clusters && typeof s.clusters[c.id] === 'boolean').map((c) => [c.id, s.clusters[c.id]])),
       override: cleanOverride(s.override) }));
     for (const p of m.products) for (const o of p.obligations) {
       o.infoIds = [...new Set(o.infoIds)].filter((x) => iid.has(x));
@@ -819,6 +852,135 @@
     return rows;
   }
 
+  // ─── the risk event register: SRE → DRE → BRE₁ → duty BREs ─────────────────────
+  // Every node is a risk event; edges are causal (SRE → DRE → BRE₁, and a chained SRE from a
+  // system to what runs on it) or normative (a duty branches off the event that meets its
+  // condition: the SRE, the DRE or the BRE₁, as the obligation's trigger says). v1 records no Δt.
+  // Returns { sre, dre, bre, duty, edges, byKey }. Keys:
+  //   SRE|C|systemId  SRE|F|systemId  DRE|d:dataId|code  DRE|i:infoId|code (information not yet
+  //   realised by data)  BRE1|ratingKey  DUTY|obligationId
+  function riskEventRegister(model, pre) {
+    const p = pre || {};
+    const infoInh = p.infoInh || inheritInformation(model);
+    const dataInh = p.dataInh || inheritData(model, infoInh);
+    const sysInh = p.sysInh || inheritSystems(model, dataInh);
+    const lk = p.links || obligationLinks(model);
+    const crit = criticality(model);
+    const fi = fnIndex(model);
+    const th = model.org.threshold;
+    const worstCodes = (x) => worstOf(CODES.map((c) => x.codes[c].cls));
+    const mtpdOf = (x) => { const idx = PROFILE_CODES.map((c) => mtpdIndex(x.codes[c].profile, th)).filter((i) => i != null); return idx.length ? Math.min(...idx) : null; };
+    const edges = []; const seen = new Set();
+    const edge = (from, to, kind, note) => { const k = from + '>' + to; if (seen.has(k)) return; seen.add(k); edges.push({ from, to, kind, note: note || '' }); };
+
+    // SRE: per system, Compromise (cluster rows) and Failure (operational risk, no cluster)
+    const sre = [];
+    for (const sys of model.systems) {
+      const x = sysInh[sys.id];
+      const base = { systemId: sys.id, system: sys.name, cls: worstCodes(x), mtpd: mtpdOf(x), critical: crit.system[sys.id].critical, owner: sys.owner, sphere: sys.sphere, itServiceId: sys.itServiceId };
+      sre.push({ ...base, key: 'SRE|C|' + sys.id, layer: 'SRE', kind: 'compromise', name: sys.name + ' compromised', clusters: systemClusters(sys).filter((c) => c.on).map((c) => c.id) });
+      sre.push({ ...base, key: 'SRE|F|' + sys.id, layer: 'SRE', kind: 'failure', name: sys.name + ' fails', clusters: [] });
+    }
+    // a compromise or failure of what a system runs on reaches the system itself (chained SRE)
+    for (const sys of model.systems) for (const t of sys.runsOn) {
+      edge('SRE|C|' + t, 'SRE|C|' + sys.id, 'causal', 'runs on');
+      edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'runs on');
+    }
+
+    // DRE: per data object × code with a class; information not realised by data stands in
+    const dre = [];
+    const realisedBy = {};
+    for (const d of model.dataObjects) for (const iid of d.realises) (realisedBy[iid] = realisedBy[iid] || []).push(d.id);
+    for (const d of model.dataObjects) for (const code of CODES) {
+      const v = dataInh[d.id].codes[code];
+      if (sev(v.cls) <= 0) continue;
+      const key = 'DRE|d:' + d.id + '|' + code;
+      dre.push({ key, layer: 'DRE', dataId: d.id, infoIds: d.realises.slice(), code, name: d.name, cls: v.cls, profile: v.profile || null,
+                 mtpd: isProfileCode(code) ? mtpdIndex(v.profile, th) : null, critical: crit.data[d.id].critical, itServiceId: d.itServiceId, mapped: true });
+      for (const sys of model.systems) if (sys.data.some((l) => l.dataId === d.id)) {
+        const role = sys.data.find((l) => l.dataId === d.id).role;
+        edge('SRE|C|' + sys.id, key, 'causal', role);
+        edge('SRE|F|' + sys.id, key, 'causal', role);
+      }
+    }
+    for (const i of model.information) {
+      if (realisedBy[i.id]) continue;
+      for (const code of CODES) {
+        const v = infoInh[i.id].codes[code];
+        if (sev(v.cls) <= 0) continue;
+        dre.push({ key: 'DRE|i:' + i.id + '|' + code, layer: 'DRE', dataId: null, infoIds: [i.id], code, name: i.name, cls: v.cls, profile: v.profile || null,
+                   mtpd: isProfileCode(code) ? mtpdIndex(v.profile, th) : null, critical: crit.info[i.id].critical, itServiceId: null, mapped: false });
+      }
+    }
+    const dreKeysFor = (infoId, code) => (realisedBy[infoId] ? realisedBy[infoId].map((d) => 'DRE|d:' + d + '|' + code) : ['DRE|i:' + infoId + '|' + code]);
+
+    // BRE₁: every rated business risk event (a class, not "not relevant")
+    const bre = [];
+    for (const [rk, r] of Object.entries(model.ratings)) {
+      const x = fi.get(r.functionId); const info = model.information.find((i) => i.id === r.infoId);
+      if (!x || !x.proc || !info || sev(ratingWorst(r)) <= 0) continue;
+      const key = 'BRE1|' + rk;
+      bre.push({ key, layer: 'BRE1', ratingKey: rk, functionId: r.functionId, processId: x.proc.id, productId: x.proc.productId, infoId: r.infoId, code: r.code,
+                 name: r.textEdited && r.text ? r.text : eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r), profile: isProfileCode(r.code) ? r.profile : null,
+                 mtpd: isProfileCode(r.code) ? mtpdIndex(r.profile, th) : null, critical: crit.fn[r.functionId].critical, owner: x.fn.owner || x.proc.owner });
+      for (const dk of dreKeysFor(r.infoId, r.code)) edge(dk, key, 'causal', '');
+    }
+    const breKeys = new Set(bre.map((b) => b.key));
+    const into = (key) => edges.filter((e) => e.to === key).map((e) => e.from);
+
+    // duty BREs: each obligation, branching off by a normative edge at its trigger's layer
+    const duty = [];
+    for (const prod of model.products) for (const o of prod.obligations) {
+      const key = 'DUTY|' + o.id;
+      const linked = lk.byObligation[o.id].filter((l) => l.linked).map((l) => 'BRE1|' + l.key).filter((k) => breKeys.has(k));
+      duty.push({ key, layer: 'DUTY', obligationId: o.id, productId: prod.id, product: prod.name, trigger: o.trigger, name: [o.regime, o.ref].filter(Boolean).join(' ') + ': ' + o.duty,
+                  cls: o.impact, deadline: o.deadline, owner: o.owner, critical: !!prod.critical, linked: linked.length });
+      for (const bk of linked) {
+        if (o.trigger === 'BRE1' || o.trigger === 'activity') { edge(bk, key, 'normative', o.trigger === 'activity' ? 'breach of the norm' : ''); continue; }
+        const dres = into(bk).filter((k) => k.startsWith('DRE|'));
+        if (o.trigger === 'DRE') { for (const dk of dres) edge(dk, key, 'normative', ''); continue; }
+        // SRE: the compromises upstream of the linked events (the attack row: compromise only)
+        let sres = [];
+        for (const dk of dres) sres = sres.concat(into(dk).filter((k) => k.startsWith('SRE|C|')));
+        for (const sk of new Set(sres)) edge(sk, key, 'normative', '');
+      }
+    }
+
+    const all = sre.concat(dre, bre, duty);
+    const byKey = Object.fromEntries(all.map((e) => [e.key, e]));
+    const bySev = (a, b) => sev(b.cls) - sev(a.cls) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || String(a.name).localeCompare(String(b.name));
+    for (const list of [sre, dre, bre, duty]) list.sort(bySev);
+    const tag = (list, prefix) => list.forEach((e, i) => { e.ref = prefix + '-' + String(i + 1).padStart(2, '0'); });
+    tag(sre.filter((e) => e.kind === 'compromise'), 'SRE-C'); tag(sre.filter((e) => e.kind === 'failure'), 'SRE-F');
+    tag(dre, 'DRE'); tag(bre, 'BRE1'); tag(duty, 'DUTY');
+    for (const e of all) { e.from = edges.filter((x) => x.to === e.key).map((x) => x.from); e.to = edges.filter((x) => x.from === e.key).map((x) => x.to); }
+    return { sre, dre, bre, duty, edges, byKey };
+  }
+
+  // upstream (causes and conditions) and downstream (consequences, duties) of one event
+  function chainOf(reg, key) {
+    const walk = (start, dir) => {
+      const out = new Set(); const stack = [start];
+      while (stack.length) { const k = stack.pop(); for (const n of (reg.byKey[k] || {})[dir] || []) if (!out.has(n) && n !== start) { out.add(n); stack.push(n); } }
+      return [...out].map((k) => reg.byKey[k]).filter(Boolean);
+    };
+    return { up: walk(key, 'from'), down: walk(key, 'to') };
+  }
+
+  function riskRegisterRows(model, reg) {
+    const r = reg || riskEventRegister(model);
+    const ref = (k) => (r.byKey[k] || {}).ref || k;
+    const svc = (id) => (model.itServices.find((x) => x.id === id) || {}).name || '';
+    return r.sre.concat(r.dre, r.bre, r.duty).map((e) => ({
+      ref: e.ref, layer: e.layer === 'DUTY' ? 'BRE (duty)' : e.layer === 'BRE1' ? 'BRE₁' : e.layer,
+      type: e.layer === 'SRE' ? (e.kind === 'compromise' ? 'System Compromise' : 'System Failure') : e.layer === 'DRE' ? e.code : e.layer === 'BRE1' ? e.code : (TRIGGERS.find((t) => t.id === e.trigger) || {}).label,
+      event: e.layer === 'DRE' ? e.name + ' — ' + e.code + (e.mapped ? '' : ' (information, no data object yet)') : e.name,
+      cls: e.cls || '', mtpd: e.mtpd != null ? mtpdLabel(e.mtpd) : '', critical: e.critical ? 'yes' : '',
+      clusters: (e.clusters || []).join(' '), itService: svc(e.itServiceId), owner: e.owner || '',
+      from: e.from.map(ref).join(' '), to: e.to.map(ref).join(' '), key: e.key,
+    }));
+  }
+
   // the Start tab's checklist, grouped by the role that closes each item
   function progress(model) {
     const items = [];
@@ -917,11 +1079,11 @@
 
   return {
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
-    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
+    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
     newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, functionSummary, productSummary, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, riskEventRegister, chainOf, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));

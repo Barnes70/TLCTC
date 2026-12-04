@@ -491,3 +491,68 @@ test('functionSummary: maximum per code over the function\'s information, Av/Ac 
   assert.equal(p.codes.C.cls, 'B');
   assert.deepEqual(p.codes.C.setBy, [fnId(m, 'Execute payment')]);
 });
+
+// ─── risk event register: SRE → DRE → BRE₁ → duty BREs ───────────────────────────
+
+test('systemClusters: rule from the attributes, every row switchable', () => {
+  const s = { ...sysObj('app', []), roles: { server: true, credentials: true } };
+  const on = (x) => B.systemClusters(x).filter((c) => c.on).map((c) => c.id);
+  assert.deepEqual(on(s), ['#1', '#2', '#4', '#5', '#6', '#7']);
+  s.clusters = { '#9': true, '#6': false };
+  assert.deepEqual(on(s), ['#1', '#2', '#4', '#5', '#7', '#9']);
+  assert.equal(B.systemClusters(s).find((c) => c.id === '#9').overridden, true);
+  const n = B.normalise({ products: [], systems: [{ ...s, clusters: { '#9': true, '#99': true, '#2': 'yes' } }] });
+  assert.deepEqual(n.systems[0].clusters, { '#9': true });
+});
+
+test('riskEventRegister: SRE → DRE → BRE₁ causal, duties normative at their trigger layer', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'B' });
+  rate(m, 'Customer statement', 'account balance', 'Av', { profile: { '1h': 'D', '4h': 'C', '1d': 'B', '3d': 'A', '1w': 'A' } });
+  rate(m, 'Execute payment', 'account balance', 'Ii', { cls: 'NR' });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction', 'account balance']));
+  m.systems.push(sysObj('core', ['PAY'], ['db']), sysObj('db', []));
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const gdpr = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'GDPR' && o.ref === 'Art. 33')), impact: 'C', infoIds: [infoId(m, 'account balance')] };
+  const nis2 = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'NIS2')), impact: 'B', minClass: 'A' };
+  const dora = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'DORA')), impact: 'B', minClass: 'B' };
+  pay.obligations.push(gdpr, nis2, dora);
+  const reg = B.riskEventRegister(m);
+  // SRE: compromise + failure per system
+  assert.equal(reg.sre.length, 4);
+  const core = reg.byKey['SRE|C|core'];
+  assert.equal(core.cls, 'A');
+  assert.deepEqual(core.clusters, ['#1', '#6', '#7']);
+  assert.ok(reg.byKey['SRE|C|db'].to.includes('SRE|C|core'), 'chained SRE: what it runs on');
+  assert.ok(reg.byKey['SRE|F|db'].to.includes('SRE|F|core'));
+  // DRE per data object × classified code; the NR code makes none
+  const dreKeys = reg.dre.map((d) => d.key).sort();
+  assert.deepEqual(dreKeys, ['DRE|d:PAY|Av', 'DRE|d:PAY|C', 'DRE|d:PAY|If']);
+  assert.ok(reg.byKey['DRE|d:PAY|If'].from.includes('SRE|C|core'));
+  assert.ok(reg.byKey['DRE|d:PAY|If'].from.includes('SRE|F|core'));
+  // information without a data object stands in at the DRE layer
+  rate(m, 'Payroll', 'employee master data', 'C', { cls: 'C' });
+  const reg2 = B.riskEventRegister(m);
+  assert.equal(reg2.byKey['DRE|i:' + infoId(m, 'employee master data') + '|C'].mapped, false);
+  // BRE₁ from its DRE, causal; NR excluded
+  const kIf = 'BRE1|' + B.ratingKey(fnId(m, 'Execute payment'), infoId(m, 'customer payment instruction'), 'If');
+  assert.deepEqual(reg.byKey[kIf].from, ['DRE|d:PAY|If']);
+  assert.equal(reg.bre.length, 3);
+  // duties: DORA (BRE₁) off the events; GDPR (DRE) off the DRE; NIS2 (SRE) off the compromise only
+  const e = (from, to) => reg.edges.find((x) => x.from === from && x.to === to);
+  assert.equal(e(kIf, 'DUTY|' + dora.id).kind, 'normative');
+  assert.ok(e('DRE|d:PAY|C', 'DUTY|' + gdpr.id));
+  assert.ok(!reg.edges.some((x) => x.to === 'DUTY|' + gdpr.id && x.from.startsWith('BRE1|')));
+  assert.ok(e('SRE|C|core', 'DUTY|' + nis2.id), 'NIS2 from the compromise behind the class-A event');
+  assert.ok(!e('SRE|F|core', 'DUTY|' + nis2.id), 'a failure is no compromise');
+  assert.equal(e('DRE|d:PAY|If', kIf).kind, 'causal');
+  // chain and rows
+  const ch = B.chainOf(reg, 'DRE|d:PAY|C');
+  assert.ok(ch.up.some((x) => x.key === 'SRE|C|db'), 'transitively up to what core runs on');
+  assert.ok(ch.down.some((x) => x.key === 'DUTY|' + gdpr.id));
+  const rows = B.riskRegisterRows(m, reg);
+  assert.equal(rows.length, reg.sre.length + reg.dre.length + reg.bre.length + reg.duty.length);
+  assert.equal(rows[0].ref, 'SRE-C-01');
+  assert.match(rows.find((r) => r.key === 'DRE|d:PAY|If').from, /SRE-C-\d\d/);
+});
