@@ -422,3 +422,53 @@ test('progress: risk and compliance items per product/service', () => {
   assert.equal(item('oblRated').done, true);
   assert.equal(item('critReporting').done, true);
 });
+
+test('obligations link to rated BIA events: rule, exclusion, manual inclusion, Av/Ac from-window', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'D' });
+  rate(m, 'Execute payment', 'account balance', 'Ii', { cls: 'NR' });
+  rate(m, 'Customer statement', 'account balance', 'Av', { profile: { '1h': 'E', '4h': 'D', '1d': 'C', '3d': 'B', '1w': 'A' } });
+  rate(m, 'Payroll', 'employee master data', 'C', { cls: 'B' });
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const dora = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'DORA')), impact: 'B', minClass: 'B' };
+  const gdpr = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.ref === 'Art. 33' && o.regime === 'GDPR')), impact: 'C', infoIds: [infoId(m, 'account balance')] };
+  pay.obligations.push(dora, gdpr);
+  const keyOf = (fn, info, code) => B.ratingKey(fnId(m, fn), infoId(m, info), code);
+  let lk = B.obligationLinks(m);
+  const linked = (o) => lk.byObligation[o.id].filter((l) => l.linked).map((l) => l.key).sort();
+  // DORA from class B: If A and the Av profile (reaches B at 3 d); not C=D; not the NR; not payroll (other product)
+  assert.deepEqual(linked(dora), [keyOf('Customer statement', 'account balance', 'Av'), keyOf('Execute payment', 'customer payment instruction', 'If')].sort());
+  assert.equal(lk.byObligation[dora.id].find((l) => l.key === keyOf('Customer statement', 'account balance', 'Av')).from, '3d');
+  // GDPR on account balance only, any class
+  assert.deepEqual(linked(gdpr), [keyOf('Customer statement', 'account balance', 'Av'), keyOf('Execute payment', 'account balance', 'C')].sort());
+  // exclude a rule match, include one by hand
+  B.toggleObligationLink(gdpr, keyOf('Customer statement', 'account balance', 'Av'), true);
+  B.toggleObligationLink(dora, keyOf('Execute payment', 'account balance', 'C'), false);
+  lk = B.obligationLinks(m);
+  assert.deepEqual(linked(gdpr), [keyOf('Execute payment', 'account balance', 'C')]);
+  assert.equal(lk.byObligation[gdpr.id].length, 2, 'the excluded match stays listed, unlinked');
+  assert.ok(linked(dora).includes(keyOf('Execute payment', 'account balance', 'C')));
+  assert.equal(lk.byRating[keyOf('Execute payment', 'account balance', 'C')].length, 2);
+  // register and obligation register carry the links
+  const reg = B.register(m, lk);
+  const row = reg.find((r) => r.key === keyOf('Execute payment', 'account balance', 'C'));
+  assert.equal(row.obligations, 'DORA Art. 19; GDPR Art. 33');
+  assert.equal(row.regImpact, 'B');
+  const oreg = B.obligationRegister(m, lk);
+  assert.equal(oreg.find((r) => r.regime === 'DORA').events, 3);
+  assert.equal(oreg.find((r) => r.regime === 'DORA').worstEvent, 'A');
+  assert.equal(oreg.find((r) => r.regime === 'DORA').condition, 'from class B');
+  // normalise keeps links to existing ratings only
+  const n = B.normalise(JSON.parse(JSON.stringify(m)));
+  assert.deepEqual(n.products.find((p) => p.name === 'Payments').obligations[1].excluded, [keyOf('Customer statement', 'account balance', 'Av')]);
+  delete m.ratings[keyOf('Execute payment', 'account balance', 'C')];
+  const n2 = B.normalise(JSON.parse(JSON.stringify(m)));
+  assert.deepEqual(n2.products.find((p) => p.name === 'Payments').obligations[0].included, []);
+  // summary and checklist
+  const s = B.productSummary(m)[pay.id];
+  assert.equal(s.unlinkedObligations, 1, 'GDPR lost its only linked event with the deleted rating');
+  const item = B.progress(m).find((i) => i.id === 'oblLinked');
+  assert.equal(item.done, false);
+  assert.match(item.detail, /1 obligation/);
+});

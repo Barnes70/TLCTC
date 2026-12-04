@@ -163,7 +163,9 @@
     const o = from || {};
     return { id: newId('ob'), regime: o.regime || '', ref: o.ref || '', duty: o.duty || '', kind: OBLIGATION_KINDS.includes(o.kind) ? o.kind : 'regulatory',
              trigger: TRIGGERS.some((t) => t.id === o.trigger) ? o.trigger : 'activity', codes: (o.codes || []).filter((c) => CODES.includes(c)),
-             impact: null, deadline: o.deadline || '', owner: '', processIds: [], note: '' };
+             impact: null, deadline: o.deadline || '', owner: '', processIds: [], note: '',
+             // the link to rated BIA events: which information, from which class; rule matches can be excluded, others included by hand
+             infoIds: [], minClass: null, excluded: [], included: [] };
   }
 
   function detectStage(name) {
@@ -206,7 +208,10 @@
                   id: str(k.id) || newId('k'), name: str(k.name), appetite: str(k.appetite), tolerance: str(k.tolerance), value: str(k.value) })) },
         obligations: (Array.isArray(p.obligations) ? p.obligations : []).filter((o) => o && typeof o === 'object').map((o) => ({
           ...newObligation(o), id: str(o.id) || newId('ob'), impact: validCls(o.impact, false), owner: str(o.owner), note: str(o.note),
-          processIds: Array.isArray(o.processIds) ? o.processIds.filter((x) => typeof x === 'string') : [] })),
+          processIds: Array.isArray(o.processIds) ? o.processIds.filter((x) => typeof x === 'string') : [],
+          infoIds: Array.isArray(o.infoIds) ? o.infoIds.filter((x) => typeof x === 'string') : [], minClass: validCls(o.minClass, false),
+          excluded: Array.isArray(o.excluded) ? o.excluded.filter((x) => typeof x === 'string') : [],
+          included: Array.isArray(o.included) ? o.included.filter((x) => typeof x === 'string') : [] })),
       };
     });
     const pid = new Set(m.products.map((p) => p.id));
@@ -243,6 +248,11 @@
       runsOn: (s.runsOn || []).filter((x) => sid.has(x) && x !== s.id),
       roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, !!(s.roles && s.roles[a.id])])),
       override: cleanOverride(s.override) }));
+    for (const p of m.products) for (const o of p.obligations) {
+      o.infoIds = [...new Set(o.infoIds)].filter((x) => iid.has(x));
+      o.excluded = [...new Set(o.excluded)].filter((k) => m.ratings[k]);
+      o.included = [...new Set(o.included)].filter((k) => m.ratings[k]);
+    }
     if (Array.isArray(data.chains)) m.chains = data.chains; // v2 hook: carried, not interpreted
     return m;
   }
@@ -706,9 +716,54 @@
     return out;
   }
 
+  // ─── obligations ↔ rated BIA events (normative edges) ───────────────────────────
+  // Does a rated event of the obligation's product meet the obligation's condition?
+  function obligationMatches(o, r, proc) {
+    if (o.processIds.length && !o.processIds.includes(proc.id)) return false;
+    if (o.codes.length && !o.codes.includes(r.code)) return false;
+    if (o.infoIds.length && !o.infoIds.includes(r.infoId)) return false;
+    if (o.minClass && !atLeast(ratingWorst(r), o.minClass)) return false;
+    return true;
+  }
+  // Av/Ac: the first window in which the event reaches the obligation's class — the duty arises from then on
+  function obligationFrom(o, r) {
+    if (!isProfileCode(r.code) || !o.minClass || r.cls === 'NR') return null;
+    return WINDOWS.find((w) => atLeast(r.profile && r.profile[w], o.minClass)) || null;
+  }
+  // { byObligation: { id: [{ key, rule, linked, from }] }, byRating: { key: [{ productId, obligationId }] } }
+  // Only rated events (a class, not "not relevant") of the obligation's own product take part.
+  function obligationLinks(model) {
+    const fi = fnIndex(model);
+    const byObligation = {}; const byRating = {};
+    const rated = Object.entries(model.ratings).map(([key, r]) => ({ key, r, x: fi.get(r.functionId) }))
+      .filter((e) => e.x && e.x.proc && sev(ratingWorst(e.r)) > 0);
+    for (const p of model.products) for (const o of p.obligations) {
+      const ex = new Set(o.excluded); const inc = new Set(o.included);
+      const list = [];
+      for (const { key, r, x } of rated) {
+        if (x.proc.productId !== p.id) continue;
+        const rule = obligationMatches(o, r, x.proc);
+        if (!rule && !inc.has(key)) continue;
+        const linked = rule ? !ex.has(key) : true;
+        list.push({ key, rule, linked, from: obligationFrom(o, r) });
+        if (linked) (byRating[key] = byRating[key] || []).push({ productId: p.id, obligationId: o.id });
+      }
+      list.sort((a, b) => sev(ratingWorst(model.ratings[b.key])) - sev(ratingWorst(model.ratings[a.key])));
+      byObligation[o.id] = list;
+    }
+    return { byObligation, byRating };
+  }
+  // Toggle one event's link to an obligation (mutates the obligation): a rule match is excluded or
+  // restored; anything else is included by hand or dropped again.
+  function toggleObligationLink(o, key, rule) {
+    if (rule) o.excluded = o.excluded.includes(key) ? o.excluded.filter((k) => k !== key) : [...o.excluded, key];
+    else o.included = o.included.includes(key) ? o.included.filter((k) => k !== key) : [...o.included, key];
+  }
+
   // product id → the BIA rolled up per product/service, plus its compliance figures
-  function productSummary(model, procSum) {
+  function productSummary(model, procSum, links) {
     const ps = procSum || processSummary(model);
+    const lk = links || obligationLinks(model);
     const fi = fnIndex(model);
     const out = {};
     for (const p of model.products) {
@@ -731,18 +786,24 @@
         obligations: p.obligations.length, worstImpact: worstOf(p.obligations.map((o) => o.impact)),
         intolerableObligations: p.obligations.filter((o) => atLeast(o.impact, model.org.threshold)).length,
         byTrigger: Object.fromEntries(TRIGGERS.map((t) => [t.id, p.obligations.filter((o) => o.trigger === t.id).length])),
+        linkedEvents: new Set(p.obligations.flatMap((o) => lk.byObligation[o.id].filter((l) => l.linked).map((l) => l.key))).size,
+        unlinkedObligations: p.obligations.filter((o) => !lk.byObligation[o.id].some((l) => l.linked)).length,
       };
     }
     return out;
   }
 
-  function obligationRegister(model) {
+  function obligationRegister(model, links) {
+    const lk = links || obligationLinks(model);
     const procName = new Map(model.processes.map((x) => [x.id, x.name]));
     const rows = [];
     for (const p of model.products) for (const o of p.obligations) rows.push({
       product: p.name, critical: p.critical ? 'yes' : '', regime: o.regime, ref: o.ref, duty: o.duty, kind: o.kind,
       trigger: (TRIGGERS.find((t) => t.id === o.trigger) || {}).label || o.trigger, codes: o.codes.join(' '), impact: o.impact || '',
       deadline: o.deadline, owner: o.owner, scope: o.processIds.length ? o.processIds.map((id) => procName.get(id)).join('; ') : 'all processes', note: o.note,
+      condition: [o.infoIds.length ? o.infoIds.map((id) => (model.information.find((i) => i.id === id) || {}).name).join(', ') : '', o.minClass ? 'from class ' + o.minClass : ''].filter(Boolean).join(' · '),
+      events: lk.byObligation[o.id].filter((l) => l.linked).length,
+      worstEvent: worstOf(lk.byObligation[o.id].filter((l) => l.linked).map((l) => ratingWorst(model.ratings[l.key]))) || '',
     });
     rows.sort((a, b) => sev(b.impact) - sev(a.impact) || a.product.localeCompare(b.product) || a.regime.localeCompare(b.regime));
     return rows;
@@ -801,6 +862,9 @@
       add('compliance', { id: 'businessModel', tab: 'risk', label: 'Business model described (markets, clients) — it decides the norm regime', done: !noBm.length, count: noBm.length, detail: noBm.length ? `${noBm.length} of ${prods.length} not described` : '' });
       add('compliance', { id: 'obligations', tab: 'risk', label: 'Obligations recorded per product/service', done: !noObl.length, count: noObl.length, detail: noObl.length ? `${noObl.length} of ${prods.length} without obligations` : `${obls.length} obligation(s)` });
       add('compliance', { id: 'oblRated', tab: 'risk', label: 'Every obligation has a regulatory impact class and an owner', done: obls.length > 0 && !oblOpen.length, count: oblOpen.length, detail: oblOpen.length ? `${oblOpen.length} of ${obls.length} open` : '' });
+      const lk = obligationLinks(model);
+      const noLink = obls.filter((o) => o.trigger !== 'activity' && !lk.byObligation[o.id].some((l) => l.linked));
+      if (obls.length) add('compliance', { id: 'oblLinked', tab: 'risk', label: 'Every incident duty (SRE, DRE, BRE₁) linked to rated BIA events', done: !noLink.length, count: noLink.length, detail: noLink.length ? `${noLink.length} obligation(s) meet no rated event yet` : '' });
       if (model.org.criticalInfra && crit.services.length) add('compliance', { id: 'critReporting', tab: 'risk', label: 'Critical services carry their incident duties (SRE, DRE or BRE₁ trigger)', done: !critNoReport.length, count: critNoReport.length, detail: critNoReport.length ? critNoReport.map((p) => p.name).join(', ') : '' });
     }
     return items;
@@ -808,15 +872,18 @@
 
   // ─── register (Report tab, CSV) ─────────────────────────────────────────────────
 
-  function register(model) {
+  function register(model, links) {
+    const lk = links || obligationLinks(model);
+    const oblById = new Map(model.products.flatMap((p) => p.obligations.map((o) => [o.id, o])));
     const fi = fnIndex(model);
     const crit = criticality(model);
     const prodById = new Map(model.products.map((p) => [p.id, p]));
     const infoById = new Map(model.information.map((i) => [i.id, i]));
     const rows = [];
-    for (const r of Object.values(model.ratings)) {
+    for (const [key, r] of Object.entries(model.ratings)) {
       const x = fi.get(r.functionId); const info = infoById.get(r.infoId);
       if (!x || !info || !ratingDone(r)) continue;
+      const obls = (lk.byRating[key] || []).map((l) => oblById.get(l.obligationId)).filter(Boolean);
       const prof = isProfileCode(r.code) && r.cls !== 'NR';
       const m = prof ? mtpdIndex(r.profile, model.org.threshold) : null;
       rows.push({
@@ -826,6 +893,7 @@
         profile: prof ? WINDOWS.map((w) => r.profile[w] || '').join('·') : '',
         mtpd: prof ? mtpdLabel(m) : '', rto: prof ? rtoLabel(r.rto || defaultRto(r.profile, model.org.threshold)) : '',
         owner: x.fn.owner || x.proc.owner, reviewDate: x.proc.reviewDate, tags: r.tags.join('; '), rationale: r.rationale,
+        key, obligations: obls.map((o) => [o.regime, o.ref].filter(Boolean).join(' ')).join('; '), regImpact: worstOf(obls.map((o) => o.impact)) || '',
       });
     }
     rows.sort((a, b) => sev(b.cls) - sev(a.cls) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.product.localeCompare(b.product) || a.process.localeCompare(b.process));
@@ -840,7 +908,7 @@
   return {
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
     SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
-    newId, newProduct, newObligation, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
+    newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,

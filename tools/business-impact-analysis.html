@@ -1083,7 +1083,7 @@ function NumInput({ value, onChange, placeholder }) {
                   onChange={e => onChange(e.target.value === '' ? null : Number(e.target.value))} />;
 }
 
-function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext }) {
+function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext, links, setTab }) {
     const fn = model.functions.find(f => f.id === sel.functionId);
     const info = model.information.find(i => i.id === sel.infoId);
     if (!fn || !info) return null;
@@ -1198,6 +1198,41 @@ function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext }) {
                 {code === 'C' && <p className="text-[10.5px] text-muted-foreground mt-1.5 leading-snug"><Icon name="scale" size={11} className="inline mr-0.5" /> Disclosure usually reaches compliance, legal and contract consequences (data protection, secrecy, NDAs). Those are normative events that sit <em>on top of</em> this process event — tag them here; the process event stays the first one.</p>}
             </div>
 
+            {(() => {
+                const prod = model.products.find(p => p.id === proc.productId);
+                const obls = prod ? prod.obligations : [];
+                const isRated = B.sev(B.ratingWorst(r)) > 0;
+                return (
+                    <div className="rounded-lg border border-amber-500/40 p-2.5 space-y-1.5">
+                        <div className="lbl flex items-center gap-1"><Icon name="landmark" size={12} /> Obligations — normative edges from this event</div>
+                        {!obls.length ? <p className="text-[11px] text-muted-foreground">No obligations recorded for {prod ? prod.name : 'this product'}. <button className="text-primary underline" onClick={() => setTab && setTab('risk')}>Risk & compliance →</button></p> : (
+                            <>
+                                {!isRated && <p className="text-[11px] text-muted-foreground">Rate the event first — only rated events carry duties.</p>}
+                                <ul className="space-y-1">
+                                    {obls.map(o => {
+                                        const l = (links && links.byObligation[o.id] || []).find(x => x.key === key);
+                                        const linked = !!(l && l.linked);
+                                        const rule = !!(l && l.rule) || (isRated && B.obligationMatches(o, { ...r, functionId: fn.id, infoId: info.id, code }, proc));
+                                        return (
+                                            <li key={o.id} className={`flex items-start gap-2 text-xs ${linked ? '' : 'opacity-60'}`}>
+                                                <input type="checkbox" className="mt-0.5" disabled={!isRated} checked={linked}
+                                                       onChange={() => update(m => B.toggleObligationLink(m.products.find(p => p.id === prod.id).obligations.find(x => x.id === o.id), key, rule))} />
+                                                <span className="flex-1 min-w-0">
+                                                    <span className="font-semibold">{o.regime}</span> <span className="text-muted-foreground">{o.ref}</span> — {o.duty}
+                                                    <span className="block text-[10.5px] text-muted-foreground">§ {(B.TRIGGERS.find(t => t.id === o.trigger) || {}).label}: {EDGE_FROM_EVENT[o.trigger]}{l && l.from ? ` · from ${B.WINDOW_LABELS[l.from]}` : ''}{o.deadline ? ` · deadline ${o.deadline}` : ''}{linked && !rule ? ' · linked by hand' : ''}{!linked && rule && isRated ? ' · excluded' : ''}</span>
+                                                </span>
+                                                {o.impact ? <ClassPill cls={o.impact} org={org} compact /> : <span className="text-[10px] text-amber-600">impact?</span>}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                                <p className="text-[10.5px] text-muted-foreground">The regulatory impact sits on top of this event's class, never merged into it.</p>
+                            </>
+                        )}
+                    </div>
+                );
+            })()}
+
             {org.mature && (
                 <div className="rounded-lg border border-border p-2.5 space-y-2 bg-background/50">
                     <div className="lbl flex items-center gap-1"><Icon name="calculator" size={12} /> Quantitative (mature mode)</div>
@@ -1231,8 +1266,10 @@ function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext }) {
     );
 }
 
-function BiaCell({ model, fn, info, code, selected, onOpen, update }) {
+function BiaCell({ model, fn, info, code, selected, onOpen, update, links }) {
     const r = model.ratings[B.ratingKey(fn.id, info.id, code)];
+    const duties = (links && links.byRating[B.ratingKey(fn.id, info.id, code)]) || [];
+    const mark = duties.length > 0 && <span className="absolute -top-1 -right-1 z-10 text-[9px] leading-none font-bold rounded-full bg-amber-500 text-white px-1 py-0.5 pointer-events-none" title={`${duties.length} obligation(s) — normative edge`}>§{duties.length > 1 ? duties.length : ''}</span>;
     const prof = B.isProfileCode(code);
     const w = B.ratingWorst(r);
     const done = B.ratingDone(r);
@@ -1240,7 +1277,8 @@ function BiaCell({ model, fn, info, code, selected, onOpen, update }) {
     const base = `grid-cell h-8 w-full rounded-md border flex items-center justify-center text-[11px] font-semibold ${selected ? 'ring-2 ring-primary' : ''}`;
     if (prof) {
         return (
-            <button className={`${base} ${done ? 'border-transparent' : 'border-dashed border-border'} px-1`} onClick={onOpen} title={r && r.textEdited ? r.text : ''}>
+            <button className={`${base} relative ${done ? 'border-transparent' : 'border-dashed border-border'} px-1`} onClick={onOpen} title={r && r.textEdited ? r.text : ''}>
+                {mark}
                 {r && r.cls === 'NR' ? <ClassPill cls="NR" org={model.org} compact /> : (r && Object.keys(r.profile || {}).length) ? <ProfileBar profile={r.profile} org={model.org} threshold={model.org.threshold} /> : <span className="text-muted-foreground">+</span>}
             </button>
         );
@@ -1255,11 +1293,12 @@ function BiaCell({ model, fn, info, code, selected, onOpen, update }) {
                 {B.CLASSES.map(c => <option key={c} value={c}>{c} · {scaleLabel(model.org, c)}</option>)}
                 <option value="NR">n/r</option>
             </select>
+            {mark}
         </div>
     );
 }
 
-function BiaTab({ model, update, summaries, focusProcess, setFocusProcess }) {
+function BiaTab({ model, update, summaries, focusProcess, setFocusProcess, links, setTab }) {
     const [productId, setProductId] = useState('');
     const [onlyOpen, setOnlyOpen] = useState(false);
     const [onlyCrit, setOnlyCrit] = useState(false);
@@ -1356,7 +1395,7 @@ function BiaTab({ model, update, summaries, focusProcess, setFocusProcess }) {
                                             <td className="td text-[13px] text-muted-foreground">{info.name}</td>
                                             {B.CODES.map(c => (
                                                 <td key={c} className="px-1 py-1">
-                                                    <BiaCell model={model} fn={f} info={info} code={c} update={update}
+                                                    <BiaCell model={model} fn={f} info={info} code={c} update={update} links={links}
                                                              selected={isSelRow && sel.code === c}
                                                              onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
                                                 </td>
@@ -1369,7 +1408,7 @@ function BiaTab({ model, update, summaries, focusProcess, setFocusProcess }) {
                         </table>
                     )}
                 </div>
-                {sel && <RatingEditor model={model} sel={sel} update={update} onClose={() => setSel(null)} onSelectCode={(c) => setSel({ ...sel, code: c })} onNext={nextOpen} />}
+                {sel && <RatingEditor model={model} sel={sel} update={update} links={links} setTab={setTab} onClose={() => setSel(null)} onSelectCode={(c) => setSel({ ...sel, code: c })} onNext={nextOpen} />}
             </div>
         </div>
     );
@@ -1378,6 +1417,28 @@ function BiaTab({ model, update, summaries, focusProcess, setFocusProcess }) {
 // ═══════════════════════════════════════════════════════════════════
 // RISK & COMPLIANCE TAB — per product/service: business model, risk management (controlling), obligations
 // ═══════════════════════════════════════════════════════════════════
+
+const EDGE_FROM_EVENT = {
+    activity: 'the event breaches the norm itself',
+    SRE: 'from the compromise behind the event',
+    DRE: 'from the data risk event under it (information · code)',
+    BRE1: 'from the process event itself',
+};
+
+// one rated BIA event as a compact line
+function EventLine({ model, rkey, org, from }) {
+    const r = model.ratings[rkey];
+    if (!r) return null;
+    const info = model.information.find(i => i.id === r.infoId);
+    return (
+        <span className="flex items-center gap-1.5 min-w-0">
+            <CodeChip code={r.code} />
+            <ClassPill cls={B.ratingWorst(r)} org={org} compact />
+            <span className="truncate text-xs">{nameOfFunction(model, r.functionId)} · <span className="text-muted-foreground">{info ? info.name : '?'}</span></span>
+            {from && <span className="text-[10px] text-muted-foreground whitespace-nowrap">from {B.WINDOW_LABELS[from]}</span>}
+        </span>
+    );
+}
 
 function SumCodes({ codes, org }) {
     return (
@@ -1394,7 +1455,11 @@ function SumCodes({ codes, org }) {
     );
 }
 
-function ObligationCard({ o, product, model, org, onChange, onDelete }) {
+function ObligationCard({ o, product, model, org, onChange, onDelete, links }) {
+    const lk = links || [];
+    const nLinked = lk.filter(l => l.linked).length;
+    const scopeProcs = o.processIds.length ? o.processIds : model.processes.filter(p => p.productId === product.id).map(p => p.id);
+    const infoCandidates = model.information.filter(i => model.functions.some(fn => scopeProcs.includes(fn.processId) && fn.uses.some(u => u.infoId === i.id)) || o.infoIds.includes(i.id));
     const [open, setOpen] = useState(!o.regime && !o.duty);
     const trig = B.TRIGGERS.find(t => t.id === o.trigger) || B.TRIGGERS[0];
     const procs = model.processes.filter(p => p.productId === product.id);
@@ -1411,6 +1476,7 @@ function ObligationCard({ o, product, model, org, onChange, onDelete }) {
                         {o.codes.map(c => <CodeChip key={c} code={c} />)}
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5">{o.duty}{o.deadline ? ` · ${o.deadline}` : ''}</div>
+                    <div className={`text-[10.5px] mt-0.5 ${nLinked ? 'text-primary' : 'text-muted-foreground'}`}>→ {nLinked} rated BIA event{nLinked === 1 ? '' : 's'}{o.minClass ? ` from class ${o.minClass}` : ''}{o.infoIds.length ? ` on ${o.infoIds.length} information object(s)` : ''}</div>
                 </button>
                 <span className="flex-shrink-0">{o.impact ? <ClassPill cls={o.impact} org={org} /> : <span className="text-[11px] text-amber-600">impact?</span>}</span>
                 <button className="text-muted-foreground hover:text-foreground mt-0.5" onClick={() => setOpen(!open)} title={open ? 'Collapse' : 'Edit'}><Icon name={open ? 'chevron-up' : 'pencil'} size={14} /></button>
@@ -1456,6 +1522,40 @@ function ObligationCard({ o, product, model, org, onChange, onDelete }) {
                             })}
                         </div>
                     </div>
+                    <div className="rounded-lg border border-border p-2.5 space-y-2 bg-secondary/30">
+                        <div className="lbl flex items-center gap-1"><Icon name="link" size={12} /> Linked BIA events — which rated events meet this duty's condition</div>
+                        <p className="text-[10.5px] text-muted-foreground leading-snug">A rule proposes the links: the scope and codes above, plus the information and the class below. Untick an event that does not meet the condition; in the BIA editor you can also link an event the rule misses. The edge is normative — {EDGE_FROM_EVENT[o.trigger]}.</p>
+                        <div className="grid sm:grid-cols-2 gap-2">
+                            <Field label="Duty arises from class">
+                                <ClassSelect value={o.minClass} org={org} allowNR={false} emptyLabel="— any rated event" onChange={v => set(x => { x.minClass = v; })} />
+                                <span className="block text-[10.5px] text-muted-foreground mt-1">e.g. B for a "major" or "significant" incident. Av/Ac: the duty arises from the window that reaches it.</span>
+                            </Field>
+                            <div>
+                                <span className="lbl">Concerns business information</span>
+                                <div className="flex flex-wrap gap-1 mt-1 max-h-28 overflow-y-auto">
+                                    <button onClick={() => set(x => { x.infoIds = []; })} className={`text-[11px] rounded-md border px-1.5 py-0.5 ${!o.infoIds.length ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'}`}>any</button>
+                                    {infoCandidates.map(i => {
+                                        const on = o.infoIds.includes(i.id);
+                                        return <button key={i.id} onClick={() => set(x => { x.infoIds = on ? x.infoIds.filter(y => y !== i.id) : [...x.infoIds, i.id]; })}
+                                                       className={`text-[11px] rounded-md border px-1.5 py-0.5 ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'}`}>{i.name}</button>;
+                                    })}
+                                </div>
+                                {o.trigger === 'DRE' && !o.infoIds.length && <span className="block text-[10.5px] text-amber-700 dark:text-amber-300 mt-1">A data duty usually concerns certain information only — e.g. the personal data for GDPR.</span>}
+                            </div>
+                        </div>
+                        {!lk.length ? <p className="text-[11px] text-muted-foreground italic">No rated event of {product.name} meets the condition yet — rate the BIA first, or widen the condition.</p> : (
+                            <ul className="max-h-64 overflow-y-auto space-y-0.5 pr-1">
+                                {lk.map(l => (
+                                    <li key={l.key} className={`flex items-center gap-2 rounded px-1 py-0.5 ${l.linked ? '' : 'opacity-50'}`}>
+                                        <input type="checkbox" checked={l.linked} onChange={() => set(x => B.toggleObligationLink(x, l.key, l.rule))} title={l.linked ? 'Unlink this event' : 'Link this event'} />
+                                        <span className="flex-1 min-w-0"><EventLine model={model} rkey={l.key} org={org} from={l.from} /></span>
+                                        {!l.rule && <span className="text-[10px] text-muted-foreground whitespace-nowrap">by hand</span>}
+                                        {l.rule && !l.linked && <span className="text-[10px] text-muted-foreground whitespace-nowrap">excluded</span>}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
                     <Field label="Note"><input className="input-ctrl py-1" value={o.note} onChange={e => set(x => { x.note = e.target.value; })} /></Field>
                     <div className="flex justify-end"><button onClick={onDelete} className="app-btn app-btn-outline app-btn-sm !text-red-600"><Icon name="trash-2" size={12} /> Remove</button></div>
                 </div>
@@ -1464,7 +1564,7 @@ function ObligationCard({ o, product, model, org, onChange, onDelete }) {
     );
 }
 
-function RiskTab({ model, update, prodSum, setTab }) {
+function RiskTab({ model, update, prodSum, setTab, links }) {
     const crit = useCrit();
     const org = model.org;
     const products = model.products.filter(p => p.kind === 'product');
@@ -1556,6 +1656,7 @@ function RiskTab({ model, update, prodSum, setTab }) {
                                     <div><div className="text-muted-foreground text-[10.5px]">Rated</div><strong>{sum.rated} / {sum.total}</strong></div>
                                     <div><div className="text-muted-foreground text-[10.5px]">Events ≥ class {org.threshold}</div><strong className={sum.intolerable ? 'text-red-600' : ''}>{sum.intolerable}</strong></div>
                                     <div><div className="text-muted-foreground text-[10.5px]">Tagged compliance / legal</div><strong>{sum.complianceTagged}</strong></div>
+                                    <div><div className="text-muted-foreground text-[10.5px]">Events with a duty</div><strong>{sum.linkedEvents}</strong></div>
                                 </div>
                             </div>
                         </Section>
@@ -1577,7 +1678,7 @@ function RiskTab({ model, update, prodSum, setTab }) {
                         {!p.obligations.length ? <Empty icon="landmark">No obligations recorded for {p.name}.</Empty> : (
                             <div className="space-y-2">
                                 {p.obligations.map(o => (
-                                    <ObligationCard key={o.id} o={o} product={p} model={model} org={org} onChange={setObl(o.id)}
+                                    <ObligationCard key={o.id} o={o} product={p} model={model} org={org} onChange={setObl(o.id)} links={links.byObligation[o.id]}
                                                     onDelete={() => setP(x => { x.obligations = x.obligations.filter(y => y.id !== o.id); })} />
                                 ))}
                             </div>
@@ -2086,6 +2187,7 @@ const REGISTER_COLUMNS = [
     { key: 'information', label: 'Information' }, { key: 'code', label: 'DRE code' }, { key: 'event', label: 'Business risk event' },
     { key: 'cls', label: 'Class' }, { key: 'profile', label: 'Profile 1h·4h·1d·3d·1w' }, { key: 'mtpd', label: 'MTPD' }, { key: 'rto', label: 'RTO' },
     { key: 'owner', label: 'Owner' }, { key: 'reviewDate', label: 'Review date' }, { key: 'tags', label: 'Impact types' }, { key: 'rationale', label: 'Rationale' },
+    { key: 'obligations', label: 'Obligations (normative)' }, { key: 'regImpact', label: 'Worst regulatory impact' },
 ];
 
 function download(name, text, type) {
@@ -2129,14 +2231,14 @@ function LayerRows({ title, rows, inh, org, sub }) {
 const OBLIGATION_COLUMNS = [
     { key: 'product', label: 'Product / service' }, { key: 'critical', label: 'Critical' }, { key: 'regime', label: 'Regime' }, { key: 'ref', label: 'Reference' },
     { key: 'duty', label: 'Duty' }, { key: 'kind', label: 'Kind' }, { key: 'trigger', label: 'Applies at' }, { key: 'codes', label: 'DRE codes' },
-    { key: 'impact', label: 'Regulatory impact' }, { key: 'deadline', label: 'Deadline' }, { key: 'owner', label: 'Owner' }, { key: 'scope', label: 'Scope' }, { key: 'note', label: 'Note' },
+    { key: 'impact', label: 'Regulatory impact' }, { key: 'deadline', label: 'Deadline' }, { key: 'owner', label: 'Owner' }, { key: 'scope', label: 'Scope' }, { key: 'condition', label: 'Condition' }, { key: 'events', label: 'Linked BIA events' }, { key: 'worstEvent', label: 'Worst linked event' }, { key: 'note', label: 'Note' },
 ];
 
-function ReportTab({ model, summaries, prodSum, infoInh, dataInh, sysInh, svcSum, progressItems, exportJSON }) {
-    const oblReg = useMemo(() => B.obligationRegister(model), [model]);
+function ReportTab({ model, summaries, prodSum, links, infoInh, dataInh, sysInh, svcSum, progressItems, exportJSON }) {
+    const oblReg = useMemo(() => B.obligationRegister(model, links), [model, links]);
     const crit = useCrit();
     const org = model.org;
-    const reg = useMemo(() => B.register(model), [model]);
+    const reg = useMemo(() => B.register(model, links), [model, links]);
     const today = new Date().toISOString().slice(0, 10);
     const open = progressItems.filter(i => !i.done);
     const counts = B.CLASSES.map(c => ({ c, n: reg.filter(r => r.cls === c).length }));
@@ -2233,7 +2335,7 @@ function ReportTab({ model, summaries, prodSum, infoInh, dataInh, sysInh, svcSum
             {oblReg.length > 0 && (
                 <Section title="Obligation register" icon="landmark" right={<RoleTag role="compliance" />}>
                     <div className="overflow-x-auto"><table className="w-full text-[12.5px]">
-                        <thead className="border-b border-border"><tr>{['Product', 'Regime · reference', 'Duty', 'Applies at', 'Codes', 'Impact', 'Deadline', 'Owner'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
+                        <thead className="border-b border-border"><tr>{['Product', 'Regime · reference', 'Duty', 'Applies at', 'Codes', 'Impact', 'Linked events', 'Deadline', 'Owner'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
                         <tbody>{oblReg.map((r, i) => (
                             <tr key={i} className="border-b border-border/60">
                                 <td className="td">{r.product} {r.critical && <CriticalBadge on size="xs" />}</td>
@@ -2242,6 +2344,7 @@ function ReportTab({ model, summaries, prodSum, infoInh, dataInh, sysInh, svcSum
                                 <td className="td text-xs whitespace-nowrap">§ {r.trigger}</td>
                                 <td className="td">{r.codes && r.codes.split(' ').map(c => <CodeChip key={c} code={c} />)}</td>
                                 <td className="td">{r.impact ? <ClassPill cls={r.impact} org={org} /> : <span className="text-amber-600 text-xs">—</span>}</td>
+                                <td className="td text-xs whitespace-nowrap">{r.events ? <span className="inline-flex items-center gap-1">{r.events} <span className="text-muted-foreground">worst</span> <ClassPill cls={r.worstEvent} org={org} compact /></span> : <span className="text-amber-600">none</span>}{r.condition && <div className="text-[10.5px] text-muted-foreground">{r.condition}</div>}</td>
                                 <td className="td text-xs">{r.deadline}</td>
                                 <td className="td text-xs">{r.owner || <span className="text-amber-600">—</span>}</td>
                             </tr>))}</tbody>
@@ -2269,7 +2372,7 @@ function ReportTab({ model, summaries, prodSum, infoInh, dataInh, sysInh, svcSum
             <Section className="print-break" title="BIA register — rated business risk events" icon="list">
                 {!reg.length ? <Empty icon="gauge">Nothing rated yet.</Empty> : (
                     <div className="overflow-x-auto"><table className="w-full text-[12.5px]">
-                        <thead className="border-b border-border"><tr>{['Process › function', 'Information', 'Code', 'Business risk event', 'Class', 'MTPD', 'RTO', 'Owner'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
+                        <thead className="border-b border-border"><tr>{['Process › function', 'Information', 'Code', 'Business risk event', 'Class', 'MTPD', 'RTO', 'Obligations', 'Owner'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
                         <tbody>{reg.map((r, i) => (
                             <tr key={i} className="border-b border-border/60">
                                 <td className="td"><span className="text-muted-foreground">{r.process} › </span>{r.function} {r.critical && <CriticalBadge on inherited size="xs" />}</td>
@@ -2279,6 +2382,7 @@ function ReportTab({ model, summaries, prodSum, infoInh, dataInh, sysInh, svcSum
                                 <td className="td"><ClassPill cls={r.cls} org={org} /></td>
                                 <td className="td text-xs tabular-nums whitespace-nowrap">{r.mtpd}</td>
                                 <td className="td text-xs tabular-nums whitespace-nowrap">{r.rto}</td>
+                                <td className="td text-xs">{r.obligations ? <span className="inline-flex flex-wrap items-center gap-1">§ {r.obligations} {r.regImpact && <ClassPill cls={r.regImpact} org={org} compact />}</span> : <span className="text-muted-foreground">—</span>}</td>
                                 <td className="td text-xs">{r.owner}</td>
                             </tr>))}</tbody>
                     </table></div>
@@ -2413,7 +2517,8 @@ function App() {
     const replaceModel = useCallback((m) => setModel(m), []);
 
     const summaries = useMemo(() => B.processSummary(model), [model]);
-    const prodSum = useMemo(() => B.productSummary(model, summaries), [model, summaries]);
+    const links = useMemo(() => B.obligationLinks(model), [model]);
+    const prodSum = useMemo(() => B.productSummary(model, summaries, links), [model, summaries, links]);
     const infoInh = useMemo(() => B.inheritInformation(model), [model]);
     const dataInh = useMemo(() => B.inheritData(model, infoInh), [model, infoInh]);
     const sysInh = useMemo(() => B.inheritSystems(model, dataInh), [model, dataInh]);
@@ -2494,11 +2599,11 @@ function App() {
             <main className="flex-1 px-4 sm:px-6 py-5">
                 {tab === 'start' && <StartTab model={model} update={update} replaceModel={replaceModel} setTab={setTab} progressItems={progressItems} />}
                 {tab === 'business' && <BusinessTab model={model} update={update} summaries={summaries} selected={selected} setSelected={setSelected} goRate={goRate} />}
-                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} focusProcess={focusProcess} setFocusProcess={setFocusProcess} />}
-                {tab === 'risk' && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} />}
+                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} focusProcess={focusProcess} setFocusProcess={setFocusProcess} links={links} setTab={setTab} />}
+                {tab === 'risk' && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} links={links} />}
                 {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
                 {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}
-                {tab === 'report' && <ReportTab model={model} summaries={summaries} prodSum={prodSum} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
+                {tab === 'report' && <ReportTab model={model} summaries={summaries} prodSum={prodSum} links={links} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
             </main>
             {settings && <SettingsDrawer model={model} update={update} onClose={() => setSettings(false)} />}
 
