@@ -185,7 +185,7 @@
   function emptyModel() {
     return {
       schema: 'tlctc-bia/1',
-      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mature: false, criticalInfra: false, itView: 'CIA', scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
+      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mature: false, criticalInfra: false, itView: 'CIA', availabilityRef: '1w', scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
       // Business Architect: products/services, processes, functions (with the critical flag)
       products: [], processes: [], functions: [],
       // Information Architect: the catalogue of business information
@@ -237,6 +237,7 @@
     m.org.mature = !!o.mature;
     m.org.criticalInfra = !!o.criticalInfra;
     m.org.itView = o.itView === 'CIIAA' ? 'CIIAA' : 'CIA';
+    m.org.availabilityRef = WINDOWS.includes(o.availabilityRef) ? o.availabilityRef : '1w';
     if (Array.isArray(o.scale)) m.org.scale = DEFAULT_SCALE.map((d) => {
       const s = o.scale.find((x) => x && x.cls === d.cls) || {};
       return { cls: d.cls, label: typeof s.label === 'string' ? s.label : d.label, desc: typeof s.desc === 'string' ? s.desc : d.desc,
@@ -507,7 +508,11 @@
     return true;
   }
   const profileComplete = (profile) => !!profile && WINDOWS.every((w) => validCls(profile[w], true)) && isMonotonic(profile);
-  const profileWorst = (profile) => worstOf(WINDOWS.map((w) => profile && profile[w]));
+  // The class of a time profile: the worst class up to and including the reference window
+  // (org.availabilityRef; without one, over the whole profile — on a complete, monotonic profile
+  // that is the 1 w class).
+  const refWindows = (ref) => (ref && WINDOWS.includes(ref) ? WINDOWS.slice(0, WINDOWS.indexOf(ref) + 1) : WINDOWS);
+  const profileWorst = (profile, ref) => worstOf(refWindows(ref).map((w) => profile && profile[w]));
 
   // index into WINDOWS of the first window reaching the threshold; WINDOWS.length = "> 1 w"; null = no data
   function mtpdIndex(profile, threshold) {
@@ -531,10 +536,11 @@
     return rtoIndex(rto) < m;
   }
 
-  function ratingWorst(r) {
+  // the class of a rated event; Av / Ac at the reference window (ref = org.availabilityRef)
+  function ratingWorst(r, ref) {
     if (!r) return null;
     if (r.cls === 'NR') return 'NR';
-    return isProfileCode(r.code) ? profileWorst(r.profile) : r.cls || null;
+    return isProfileCode(r.code) ? profileWorst(r.profile, ref) : r.cls || null;
   }
   function ratingDone(r) {
     if (!r) return false;
@@ -577,7 +583,7 @@
   }
 
   // one code's value: { cls, profile?, setBy: [sourceId] }
-  function combine(code, entries) {
+  function combine(code, entries, ref) {
     // entries: [{ source, cls, profile }]
     if (isProfileCode(code)) {
       const profile = {};
@@ -585,7 +591,7 @@
         const c = worstOf(entries.map((e) => e.profile && e.profile[w]));
         if (c) profile[w] = c;
       }
-      const cls = worstOf(entries.map((e) => e.cls).concat([profileWorst(profile)]));
+      const cls = worstOf(entries.map((e) => e.cls).concat([profileWorst(profile, ref)]));
       const setBy = entries.filter((e) => sev(cls) > 0 && WINDOWS.some((w) => e.profile && e.profile[w] && e.profile[w] === profile[w] && sev(profile[w]) > 0)).map((e) => e.source);
       return { cls, profile, setBy };
     }
@@ -593,7 +599,7 @@
     return { cls, setBy: sev(cls) > 0 ? entries.filter((e) => e.cls === cls).map((e) => e.source) : [] };
   }
 
-  function applyOverride(code, inherited, override) {
+  function applyOverride(code, inherited, override, ref) {
     if (!override || !override[code]) return { ...inherited, overridden: false, overrideNoEffect: false };
     const ov = override[code];
     if (isProfileCode(code)) {
@@ -605,7 +611,7 @@
       // keep the effective profile monotonic: a later window is at least as severe as an earlier one
       let run = null;
       for (const w of WINDOWS) { if (sev(profile[w]) < sev(run) && run) profile[w] = run; run = worstOf([run, profile[w]]); }
-      return { cls: profileWorst(profile), profile, setBy: inherited.setBy, inheritedCls: inherited.cls, inheritedProfile: inherited.profile,
+      return { cls: profileWorst(profile, ref), profile, setBy: inherited.setBy, inheritedCls: inherited.cls, inheritedProfile: inherited.profile,
                overridden: raised, overrideNoEffect: !raised, reason: ov.reason };
     }
     const raised = sev(ov.cls) > sev(inherited.cls);
@@ -629,7 +635,7 @@
           if (r.cls === 'NR') entries.push({ source: fid, cls: 'NR', profile: {} });
           else entries.push({ source: fid, cls: isProfileCode(code) ? null : r.cls, profile: r.profile || {} });
         }
-        codes[code] = applyOverride(code, combine(code, entries), info.override);
+        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), info.override, model.org.availabilityRef);
       }
       out[info.id] = { codes, usedBy };
     }
@@ -644,7 +650,7 @@
       const codes = {};
       for (const code of CODES) {
         const entries = d.realises.filter((id) => infoInh[id]).map((id) => ({ source: 'info:' + id, cls: infoInh[id].codes[code].cls, profile: infoInh[id].codes[code].profile }));
-        codes[code] = applyOverride(code, combine(code, entries), d.override);
+        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), d.override, model.org.availabilityRef);
       }
       out[d.id] = { codes };
     }
@@ -674,7 +680,7 @@
           if (dd) entries.push({ source: 'data:' + l.dataId, cls: dd.codes[code].cls, profile: dd.codes[code].profile });
         }
         for (const d of dependents) entries.push({ source: 'sys:' + d.sid, cls: d.r.codes[code].cls, profile: d.r.codes[code].profile });
-        codes[code] = applyOverride(code, combine(code, entries), sys.override);
+        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), sys.override, model.org.availabilityRef);
       }
       visiting.delete(id);
       const res = { codes, supports: supporters.get(id).slice(), cycle: false };
@@ -734,12 +740,13 @@
   ];
   // codes: { C, Ii, If, Av, Ac } as the inheritance gives them →
   // { C, I, A }: { cls, profile? (A), setBy, via: [refined codes that reach the value], parts: { code: value }, overridden }
-  function rollupCIA(codes) {
+  function rollupCIA(codes, ref) {
     const out = {};
     for (const p of CIA) {
       const parts = Object.fromEntries(p.parts.map((c) => [c, codes[c] || { cls: null, setBy: [] }]));
-      const comb = combine(p.parts[0], p.parts.map((c) => ({ source: c, cls: parts[c].cls, profile: parts[c].profile })));
-      const via = sev(comb.cls) > 0 ? comb.setBy : [];
+      const comb = combine(p.parts[0], p.parts.map((c) => ({ source: c, cls: parts[c].cls, profile: parts[c].profile })), ref);
+      // via: the refinements whose own class (at the reference, for Av/Ac) is the rolled-up class
+      const via = sev(comb.cls) > 0 ? p.parts.filter((c) => parts[c].cls === comb.cls) : [];
       const setBy = [...new Set(via.flatMap((c) => parts[c].setBy || []))];
       out[p.code] = { cls: comb.cls, ...(comb.profile ? { profile: comb.profile } : {}), setBy, via, parts, overridden: p.parts.some((c) => parts[c].overridden) };
     }
@@ -755,7 +762,7 @@
       for (const code of CODES) {
         const entries = data.map((id) => ({ source: 'data:' + id, cls: dataInh[id].codes[code].cls, profile: dataInh[id].codes[code].profile }))
           .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })));
-        codes[code] = combine(code, entries);
+        codes[code] = combine(code, entries, model.org.availabilityRef);
       }
       out[sv.id] = { codes, data, systems };
     }
@@ -775,7 +782,7 @@
         if (ratingDone(r)) rated++;
         if (r) entries.push({ source: sourceOf(f, u), cls: isProfileCode(code) ? (r.cls === 'NR' ? 'NR' : null) : r.cls, profile: r.cls === 'NR' ? {} : r.profile || {} });
       }
-      codes[code] = combine(code, entries);
+      codes[code] = combine(code, entries, model.org.availabilityRef);
     }
     const idx = PROFILE_CODES.map((c) => mtpdIndex(codes[c].profile, model.org.threshold)).filter((i) => i != null);
     return { codes, mtpd: idx.length ? Math.min(...idx) : null, rated, total };
@@ -815,7 +822,7 @@
     const fi = fnIndex(model);
     const byObligation = {}; const byRating = {};
     const rated = Object.entries(model.ratings).map(([key, r]) => ({ key, r, x: fi.get(r.functionId) }))
-      .filter((e) => e.x && e.x.proc && sev(ratingWorst(e.r)) > 0);
+      .filter((e) => e.x && e.x.proc && sev(ratingWorst(e.r, model.org.availabilityRef)) > 0);
     for (const p of model.products) for (const o of p.obligations) {
       const ex = new Set(o.excluded); const inc = new Set(o.included);
       const list = [];
@@ -827,7 +834,7 @@
         list.push({ key, rule, linked, from: obligationFrom(o, r) });
         if (linked) (byRating[key] = byRating[key] || []).push({ productId: p.id, obligationId: o.id });
       }
-      list.sort((a, b) => sev(ratingWorst(model.ratings[b.key])) - sev(ratingWorst(model.ratings[a.key])));
+      list.sort((a, b) => sev(ratingWorst(model.ratings[b.key], model.org.availabilityRef)) - sev(ratingWorst(model.ratings[a.key], model.org.availabilityRef)));
       byObligation[o.id] = list;
     }
     return { byObligation, byRating };
@@ -849,7 +856,7 @@
       const procs = model.processes.filter((x) => x.productId === p.id);
       const pset = new Set(procs.map((x) => x.id));
       const codes = {};
-      for (const code of CODES) codes[code] = combine(code, procs.map((x) => ({ source: x.id, cls: ps[x.id].codes[code].cls, profile: ps[x.id].codes[code].profile || {} })));
+      for (const code of CODES) codes[code] = combine(code, procs.map((x) => ({ source: x.id, cls: ps[x.id].codes[code].cls, profile: ps[x.id].codes[code].profile || {} })), model.org.availabilityRef);
       const idx = PROFILE_CODES.map((c) => mtpdIndex(codes[c].profile, model.org.threshold)).filter((i) => i != null);
       let rated = 0; let total = 0;
       for (const x of procs) { rated += ps[x.id].rated; total += ps[x.id].total; }
@@ -857,7 +864,7 @@
       for (const r of Object.values(model.ratings)) {
         const x = fi.get(r.functionId);
         if (!x || !x.proc || !pset.has(x.proc.id) || !ratingDone(r)) continue;
-        if (atLeast(ratingWorst(r), model.org.threshold)) intolerable++;
+        if (atLeast(ratingWorst(r, model.org.availabilityRef), model.org.threshold)) intolerable++;
         if (r.tags.includes('compliance') || r.tags.includes('legal / contract')) complianceTagged++;
       }
       out[p.id] = {
@@ -882,7 +889,7 @@
       deadline: o.deadline, owner: o.owner, scope: o.processIds.length ? o.processIds.map((id) => procName.get(id)).join('; ') : 'all processes', note: o.note,
       condition: [o.infoIds.length ? o.infoIds.map((id) => (model.information.find((i) => i.id === id) || {}).name).join(', ') : '', o.minClass ? 'from class ' + o.minClass : ''].filter(Boolean).join(' · '),
       events: lk.byObligation[o.id].filter((l) => l.linked).length,
-      worstEvent: worstOf(lk.byObligation[o.id].filter((l) => l.linked).map((l) => ratingWorst(model.ratings[l.key]))) || '',
+      worstEvent: worstOf(lk.byObligation[o.id].filter((l) => l.linked).map((l) => ratingWorst(model.ratings[l.key], model.org.availabilityRef))) || '',
     });
     rows.sort((a, b) => sev(b.impact) - sev(a.impact) || a.product.localeCompare(b.product) || a.regime.localeCompare(b.regime));
     return rows;
@@ -929,7 +936,7 @@
     const rolled = (p.view || model.org.itView) !== 'CIIAA';
     const codeOf = (code) => (rolled ? (code === 'Ii' || code === 'If' ? 'I' : code === 'Av' || code === 'Ac' ? 'A' : code) : code);
     const dreCodes = (codes) => (rolled
-      ? CIA.map((x) => { const v = rollupCIA(codes)[x.code]; return { code: x.code, v, via: x.parts.length > 1 ? v.via : [] }; })
+      ? CIA.map((x) => { const v = rollupCIA(codes, model.org.availabilityRef)[x.code]; return { code: x.code, v, via: x.parts.length > 1 ? v.via : [] }; })
       : CODES.map((c) => ({ code: c, v: codes[c], via: [] })));
     const isProf = (code) => isProfileCode(code) || code === 'A';
     const dre = [];
@@ -961,10 +968,10 @@
     const bre = [];
     for (const [rk, r] of Object.entries(model.ratings)) {
       const x = fi.get(r.functionId); const info = model.information.find((i) => i.id === r.infoId);
-      if (!x || !x.proc || !info || sev(ratingWorst(r)) <= 0) continue;
+      if (!x || !x.proc || !info || sev(ratingWorst(r, model.org.availabilityRef)) <= 0) continue;
       const key = 'BRE1|' + rk;
       bre.push({ key, layer: 'BRE1', ratingKey: rk, functionId: r.functionId, processId: x.proc.id, productId: x.proc.productId, infoId: r.infoId, code: r.code,
-                 name: r.textEdited && r.text ? r.text : eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r), profile: isProfileCode(r.code) ? r.profile : null,
+                 name: r.textEdited && r.text ? r.text : eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r, model.org.availabilityRef), profile: isProfileCode(r.code) ? r.profile : null,
                  mtpd: isProfileCode(r.code) ? mtpdIndex(r.profile, th) : null, critical: crit.fn[r.functionId].critical, owner: x.fn.owner || x.proc.owner });
       for (const dk of dreKeysFor(r.infoId, r.code)) edge(dk, key, 'causal', '');
     }
@@ -1104,7 +1111,7 @@
       rows.push({
         product: (prodById.get(x.proc.productId) || {}).name || '', process: x.proc.name, function: x.fn.name, information: info.name,
         critical: crit.fn[x.fn.id].critical ? 'yes' : '',
-        code: r.code, event: r.text || eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r),
+        code: r.code, event: r.text || eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r, model.org.availabilityRef),
         profile: prof ? WINDOWS.map((w) => r.profile[w] || '').join('·') : '',
         mtpd: prof ? mtpdLabel(m) : '', rto: prof ? rtoLabel(r.rto || defaultRto(r.profile, model.org.threshold)) : '',
         owner: x.fn.owner || x.proc.owner, reviewDate: x.proc.reviewDate, tags: r.tags.join('; '), rationale: r.rationale,

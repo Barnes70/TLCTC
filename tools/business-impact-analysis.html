@@ -184,7 +184,7 @@ const DRE = Object.fromEntries(DRE_ROWS.map(r => [r.code, r]));
 DRE.I = { code: 'I', parent: null, name: 'Loss of Integrity', property: 'Ii or If, not told apart', color: '#f59e0b',
           note: 'The worse of Ii (incorrect state) and If (misattributed state). Drill down to tell them apart.' };
 DRE.A = { code: 'A', parent: null, name: 'Loss of Availability', property: 'Av or Ac, not told apart', color: '#3b82f6',
-          note: 'The worse of Av (unavailable) and Ac (inaccessible), window by window. Drill down to tell them apart.' };
+          note: 'The worse of Av (unavailable) and Ac (inaccessible) at the availability reference set in Settings; the profile is their worse window by window. Drill down to tell them apart.' };
 
 // Impact classes: A (worst) … E. Colour ramp only — labels come from the organization's scale.
 const CLASS_STYLE = {
@@ -785,12 +785,16 @@ function ClassSelect({ value, onChange, org, allowNR = true, allowEmpty = true, 
 // five tiny squares, one per window
 function ProfileBar({ profile, org, threshold }) {
     const m = B.mtpdIndex(profile, threshold);
+    const ref = org.availabilityRef || '1w';
+    const refCls = B.profileWorst(profile, ref);
+    const title = B.WINDOWS.map(w => `${B.WINDOW_LABELS[w]}: ${profile && profile[w] ? profile[w] + ' · ' + scaleLabel(org, profile[w]) : '—'}${w === ref ? '   ← reference' : ''}`).join('\n')
+        + `\nClassification (after ${B.WINDOW_LABELS[ref]}): ${refCls || '—'}`;
     return (
-        <span className="inline-flex items-center gap-1" title={B.WINDOWS.map(w => `${B.WINDOW_LABELS[w]}: ${profile && profile[w] ? profile[w] + ' · ' + scaleLabel(org, profile[w]) : '—'}`).join('\n')}>
+        <span className="inline-flex items-center gap-1" title={title}>
             <span className="inline-flex gap-[2px]">
                 {B.WINDOWS.map(w => {
                     const c = profile && profile[w];
-                    return <span key={w} className="inline-block w-[9px] h-[14px] rounded-[2px]" style={{ backgroundColor: c ? CLASS_STYLE[c].bg : 'hsl(var(--border))' }} />;
+                    return <span key={w} className={`inline-block w-[9px] h-[14px] rounded-[2px] ${w === ref && ref !== '1w' ? 'outline outline-2 outline-offset-1 outline-foreground/70' : ''}`} style={{ backgroundColor: c ? CLASS_STYLE[c].bg : 'hsl(var(--border))' }} />;
                 })}
             </span>
             {m != null && <span className="text-[10px] whitespace-nowrap text-muted-foreground">{B.mtpdLabel(m)}</span>}
@@ -1782,7 +1786,7 @@ function EventLine({ model, rkey, org, from }) {
     return (
         <span className="flex items-center gap-1.5 min-w-0">
             <CodeChip code={r.code} />
-            <ClassPill cls={B.ratingWorst(r)} org={org} compact />
+            <ClassPill cls={B.ratingWorst(r, org.availabilityRef)} org={org} compact />
             <span className="truncate text-xs">{nameOfFunction(model, r.functionId)} · <span className="text-muted-foreground">{info ? info.name : '?'}</span></span>
             {from && <span className="text-[10px] text-muted-foreground whitespace-nowrap">from {B.WINDOW_LABELS[from]}</span>}
         </span>
@@ -2046,12 +2050,13 @@ function RiskTab({ model, update, prodSum, setTab, links }) {
 // columns of an IT-layer table: [{ code, get(x) → value }]
 function itColumns(org) {
     if (org.itView === 'CIIAA') return B.CODES.map(c => ({ code: c, get: (x) => x.codes[c] }));
-    return B.CIA.map(p => ({ code: p.code, get: (x) => B.rollupCIA(x.codes)[p.code] }));
+    return B.CIA.map(p => ({ code: p.code, get: (x) => B.rollupCIA(x.codes, org.availabilityRef)[p.code] }));
 }
 
 function InheritedCell({ v, code, org }) {
     if (!v || !v.cls) return <span className="text-muted-foreground text-xs">—</span>;
     const prof = (B.isProfileCode(code) || code === 'A') && v.cls !== 'NR';
+    const ProfileBar = prof ? ProfileWithClass : ProfileBarPlain;
     if (v.parts && v.via && Object.keys(v.parts).length > 1) {
         const title = Object.entries(v.parts).map(([c, x]) => `${c}: ${x && x.cls ? x.cls : '—'}`).join(' · ');
         return (
@@ -2070,6 +2075,13 @@ function InheritedCell({ v, code, org }) {
             {v.overridden && <span className="text-[10px] text-primary" title={`Raised from ${v.inheritedCls || '—'}: ${v.reason}`}><Icon name="arrow-up" size={11} /></span>}
         </span>
     );
+}
+
+const ProfileBarPlain = (p) => <ProfileBar {...p} />;
+// the availability classification (at the reference) in front of the time profile
+function ProfileWithClass({ profile, org, threshold }) {
+    const c = B.profileWorst(profile, org.availabilityRef || '1w');
+    return <span className="inline-flex items-center gap-1">{c && <ClassPill cls={c} org={org} compact />}<ProfileBar profile={profile} org={org} threshold={threshold} /></span>;
 }
 
 function OverrideEditor({ code, inherited, override, org, onChange }) {
@@ -2253,7 +2265,7 @@ const worstOfCodes = (x) => B.worstOf(B.CODES.map(c => x.codes[c].cls));
 function InheritedBlock({ model, codes, override, onOverride }) {
     const org = model.org;
     if (org.itView !== 'CIIAA') {
-        const roll = B.rollupCIA(codes);
+        const roll = B.rollupCIA(codes, org.availabilityRef);
         return (
             <div className="space-y-2">
                 {B.CIA.map(p => {
@@ -2422,7 +2434,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                 <span className="text-primary mt-0.5"><Icon name="server" size={16} /></span>
                 <span>Per <strong className="text-foreground">IT service</strong>: the <strong className="text-foreground">data objects</strong> that realise business information (data layer) inherit its classes; the <strong className="text-foreground">systems</strong> that store, process or transmit them (system layer) inherit from the data — and from every system that <em>runs on</em> them, across services. Criticality follows the same path. The attributes on a system decide which clusters can reach its compromise (see Risk events).</span>
             </div>
-            <ItViewSwitch org={org} update={update} note={'I = the worse of Ii and If, A = the worse of Av and Ac in every window; the small "via" tells which refinement sets it.'} />
+            <ItViewSwitch org={org} update={update} note={'I = the worse of Ii and If, A = the worse of Av and Ac at the availability reference (Settings); the small "via" tells which refinement sets it.'} />
 
             <div className="flex flex-wrap gap-2 items-stretch">
                 {model.itServices.map(s => <ServiceChip key={s.id} id={s.id} name={s.name} count={`${svcSum[s.id].data.length} data · ${svcSum[s.id].systems.length} sys`} />)}
@@ -3101,6 +3113,11 @@ function SettingsDrawer({ model, update, onClose }) {
                 <Field label="Intolerance threshold" hint="A class at or above it is intolerable: it sets the MTPD in a time profile and counts in the report.">
                     <select className="input-ctrl py-1" value={org.threshold} onChange={e => setOrg(o => { o.threshold = e.target.value; })}>
                         {['A', 'B', 'C'].map(c => <option key={c} value={c}>{c} · {scaleLabel(org, c)} and worse</option>)}
+                    </select>
+                </Field>
+                <Field label="Availability reference" hint="The outage duration whose class is the availability classification: Av, Ac — and A, the worse of the two. The time profile, MTPD and RTO stay as rated; duties with a class condition still arise in the window the outage reaches it.">
+                    <select className="input-ctrl py-1" value={org.availabilityRef || '1w'} onChange={e => setOrg(o => { o.availabilityRef = e.target.value; })}>
+                        {B.WINDOWS.map(w => <option key={w} value={w}>class after {B.WINDOW_LABELS[w]} of outage{w === '1w' ? ' (the whole profile)' : ''}</option>)}
                     </select>
                 </Field>
                 <label className="flex items-start gap-2 text-sm rounded-lg border border-border p-3">

@@ -571,7 +571,7 @@ test('rollupCIA: I = worse of Ii/If, A = per-window worse of Av/Ac, with the ref
   assert.deepEqual(r.I.via, ['If']);
   assert.deepEqual(r.A.profile, P('DDCCB'));
   assert.equal(r.A.cls, 'B');
-  assert.deepEqual(r.A.via.sort(), ['Ac', 'Av']);
+  assert.deepEqual(r.A.via, ['Av']);   // the class B comes from Av (Ac stays C)
   assert.deepEqual(r.I.setBy, ['info:' + infoId(m, 'customer payment instruction')]);
   assert.equal(r.C.cls, null);
   // MTPD of the roll-up = the stricter of the two refinements
@@ -632,4 +632,36 @@ test('shipped templates parse, and every example names a function × information
       for (const re of [/^Custody/, /^Asset management/, /^Private banking/, /^Wealth management/, /^Investment banking/, /^Corporate finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
     }
   }
+});
+
+test('availability reference: Av/Ac/A classified at the reference window, MTPD and obligation windows unchanged', () => {
+  const m = built();
+  assert.equal(m.org.availabilityRef, '1w');
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('EDDCB') });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ac', { profile: P('DCCCC') });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
+  const at = (ref) => {
+    m.org.availabilityRef = ref;
+    const d = B.inheritData(m, B.inheritInformation(m)).PAY.codes;
+    const A = B.rollupCIA(d, ref).A;
+    return { Av: d.Av.cls, Ac: d.Ac.cls, A: A.cls + ' via ' + A.via.join('+'), mtpd: B.mtpdIndex(d.Av.profile, 'C') };
+  };
+  assert.deepEqual(at('1w'), { Av: 'B', Ac: 'C', A: 'B via Av', mtpd: 3 });   // as before: the whole profile
+  assert.deepEqual(at('1d'), { Av: 'D', Ac: 'C', A: 'C via Ac', mtpd: 3 });   // the worse of Av and Ac at 1 d
+  assert.deepEqual(at('1h'), { Av: 'E', Ac: 'D', A: 'D via Ac', mtpd: 3 });
+  const r = m.ratings[B.ratingKey(fnId(m, 'Execute payment'), infoId(m, 'customer payment instruction'), 'Av')];
+  assert.equal(B.ratingWorst(r, '1d'), 'D');
+  assert.equal(B.ratingWorst(r), 'B');
+  // the register and the BIA register follow the reference
+  m.org.availabilityRef = '1d';
+  assert.equal(B.riskEventRegister(m).byKey['BRE1|' + B.ratingKey(fnId(m, 'Execute payment'), infoId(m, 'customer payment instruction'), 'Av')].cls, 'D');
+  assert.equal(B.register(m).find((x) => x.code === 'Av').cls, 'D');
+  // a duty with a class condition still arises when the outage reaches it, whatever the reference
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const dora = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'DORA')), minClass: 'B' };
+  pay.obligations.push(dora);
+  const l = B.obligationLinks(m).byObligation[dora.id].find((x) => x.key === r.functionId + '|' + r.infoId + '|Av');
+  assert.ok(l && l.linked && l.from === '1w');
+  assert.equal(B.normalise({ org: { availabilityRef: '2d' }, products: [] }).org.availabilityRef, '1w');
+  assert.equal(B.normalise({ org: { availabilityRef: '4h' }, products: [] }).org.availabilityRef, '4h');
 });
