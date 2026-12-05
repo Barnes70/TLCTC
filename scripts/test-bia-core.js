@@ -630,7 +630,7 @@ test('shipped templates parse, and every example names a function × information
       for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
       assert.equal(m.products.filter((p) => p.kind === 'product').length, 17);
       assert.ok(m.products.some((p) => p.kind === 'generic' && /ALM/.test(p.name)));
-      for (const re of [/^Mortgages/, /^Cards/, /^Leasing/, /(SLB)/, /^Repo/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      for (const re of [/^Mortgages/, /^Cards/, /^Leasing/, /SLB, incl. agency lending/, /^Repo/]) assert.ok(names.some((n) => re.test(n)), String(re));
       for (const re of [/^Custody/, /^Asset management/, /^Private banking/, /^Wealth management/, /^Investment banking/, /^Corporate finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
       // the IT layer: every name resolves, every information object is realised, every system is reached
       const src = html.slice(html.indexOf('const PC = '), html.indexOf('const TEMPLATES = ['));

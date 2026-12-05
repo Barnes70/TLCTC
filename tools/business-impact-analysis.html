@@ -523,20 +523,22 @@ const BANK_IT = {
               ['Leasing', 'Product management'], ['Leasing', 'Acquisition'], ['Leasing', 'Onboarding', ['Conclude the lease contract']], ['Leasing', 'Order instruction'],
               ['Leasing', 'Fulfilment'], ['Leasing', 'Position keeping'],
           ] },
-        { name: 'Securities financing', desc: 'Securities lending and borrowing, repo and collateral management',
+        { name: 'Securities financing', desc: 'Securities lending and borrowing (incl. agency lending disclosure), repo and collateral management',
           data: [
               ['Securities loans', ['lendable inventory', 'SLB fee schedule', 'SLB programme terms', 'securities lending agreement', 'borrow request', 'recall notice', 'loan allocation', 'SLB loan record', 'lender statement']],
+              ['Agency lending disclosure', ['agency lending agreement', 'lending principal data', 'borrower approval list', 'ALD file']],
               ['Repo trades', ['repo terms', 'haircut schedule', 'master repurchase agreement', 'repo trade', 'repo position']],
               ['Collateral and limits', ['collateral schedule', 'collateral position', 'margin call', 'counterparty limits']],
           ],
           systems: [
-              { name: 'Securities lending and repo system', type: 'application', roles: ['server'], stores: ['Securities loans', 'Repo trades'], runsOn: [PC], calls: ['Collateral management system', 'Securities settlement and custody system', 'Market data platform'] },
+              { name: 'Securities lending and repo system', type: 'application', roles: ['server'], stores: ['Securities loans', 'Repo trades', 'Agency lending disclosure'], runsOn: [PC], calls: ['Collateral management system', 'Securities settlement and custody system', 'Market data platform'] },
               { name: 'Collateral management system', type: 'application', stores: ['Collateral and limits'], runsOn: [PC], calls: ['Triparty agent', 'Market data platform'] },
               { name: 'Triparty agent', type: 'service', sphere: '@External', roles: ['server'], processes: ['Collateral and limits', 'Repo trades'] },
+              { name: 'ALD file transmission to borrowers', type: 'application', roles: ['commPath'], transmits: ['Agency lending disclosure'], runsOn: [PC], calls: ['Securities lending and repo system'] },
           ],
           supports: [
               ['Securities lending', 'Product management'], ['Securities lending', 'Onboarding'], ['Securities lending', 'Order instruction'], ['Securities lending', 'Fulfilment'],
-              ['Securities lending', 'Position keeping'], ['Securities lending', 'Reporting', ['Report lending income']],
+              ['Securities lending', 'Position keeping'], ['Securities lending', 'Reporting', ['Report lending income', 'Send the daily agency lending disclosure']],
               ['Repo', 'Product management'], ['Repo', 'Onboarding'], ['Repo', 'Order instruction'], ['Repo', 'Fulfilment'], ['Repo', 'Position keeping'],
           ] },
         { name: 'Infrastructure and hosting', desc: 'Data centre, mainframe, private cloud and identity and access management',
@@ -552,7 +554,7 @@ const BANK_IT = {
 const TEMPLATES = [
     {
         id: 'bank', label: 'Bank — seventeen products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, securities lending and borrowing (SLB), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 20 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Pick the products your bank offers before adding.',
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 20 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -765,17 +767,19 @@ Custody (safekeeping and asset servicing)
   Reporting
     Send custody statements and tax reports: customer statement, securities position
     Report custody holdings to the regulator: regulatory report, securities position
-Securities lending and borrowing (SLB)
+Securities lending and borrowing (SLB, incl. agency lending)
   Product management (incl. pricing)
     Define lendable assets, fees and collateral schedules: lendable inventory, SLB fee schedule, collateral schedule
   Acquisition (incl. advertising)
     Offer the lending programme to custody clients and borrowers: SLB programme terms, prospect list
   Onboarding (contract)
     Conclude the securities lending agreement (GMSLA): securities lending agreement, customer master data
+    Conclude the agency lending authorisation with lending clients: agency lending agreement, lending principal data
+    Disclose principals to borrowers and record their approvals (ALD): lending principal data, borrower approval list
     Set counterparty limits and eligible collateral: counterparty limits, collateral schedule
   Order instruction
     Receive borrow requests and recalls: borrow request, recall notice
-    Allocate loans fairly across lenders: loan allocation, lendable inventory
+    Allocate loans fairly across lenders and only to approved principals: loan allocation, lendable inventory, borrower approval list
   Fulfilment / execution (incl. processing)
     Settle loans and returns: settlement instruction, SLB loan record
     Receive and manage collateral (margining): collateral position, margin call
@@ -788,6 +792,7 @@ Securities lending and borrowing (SLB)
   Reporting
     Report securities financing transactions (SFTR): SFT report
     Report lending income and positions to lenders: lender statement
+    Send the daily agency lending disclosure files to borrowers (ALD): ALD file, lending principal data, loan allocation
 Repo and securities financing
   Product management (incl. pricing)
     Define repo products, tenors and haircuts: repo terms, haircut schedule
@@ -945,6 +950,8 @@ Generic: Treasury and asset-liability management (ALM)
             ['Authorise card transactions', 'card data', 'C', 'Card numbers and security codes disclosed: cards must be blocked and reissued, fraud follows'],
             ['Authorise card transactions', 'card authorisation', 'Av', 'Card payments cannot be authorised: customers cannot pay at shops or online'],
             ['Assess affordability and value the property', 'property valuation', 'Ii', 'Mortgage granted on a wrong property value: the loan-to-value is understated'],
+            ['Send the daily agency lending disclosure files to borrowers (ALD)', 'lending principal data', 'C', 'Identities and positions of our lending clients disclosed to a borrower that is not entitled to them'],
+            ['Send the daily agency lending disclosure files to borrowers (ALD)', 'ALD file', 'Ii', 'ALD file allocates loans to the wrong principals: borrowers measure their counterparty exposure wrongly'],
             ['Receive and manage collateral (margining)', 'collateral position', 'Ii', 'Collateral recorded wrongly: loans are under-collateralised without anyone noticing'],
             ['Forecast cash flows and steer intraday liquidity', 'liquidity forecast', 'Av', 'No liquidity forecast: the bank cannot steer its intraday liquidity and may miss payments'],
             ['Execute payment', 'customer payment instruction', 'Ii', 'Payment executed with the wrong amount or to the wrong beneficiary'],
