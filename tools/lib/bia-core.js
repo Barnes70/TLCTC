@@ -492,6 +492,85 @@
     return { model: m, added };
   }
 
+  // Merge an IT layer (a template's `it`) into the model by name. Adds what is missing, never
+  // deletes; merging twice changes nothing. Names are matched exactly, or by a unique prefix
+  // (products, processes, functions). spec: { services: [{ name, desc,
+  //   data: [[name, [information names]]],
+  //   systems: [{ name, type, sphere, desc, roles: [attr ids], stores|processes|transmits: [data names], runsOn: [system names], calls: [system names] }],
+  //   supports: [[product, process, [functions]?]] }] }
+  // → { model, added, missing: [unresolved names] }
+  function mergeIT(model, spec) {
+    const m = JSON.parse(JSON.stringify(model));
+    const added = { itServices: 0, dataObjects: 0, systems: 0, links: 0 };
+    const missing = [];
+    const pick = (list, key) => {
+      const k = norm(key);
+      const exact = list.filter((x) => norm(x.name) === k);
+      if (exact.length === 1) return exact[0];
+      const pre = list.filter((x) => norm(x.name).startsWith(k));
+      return pre.length === 1 ? pre[0] : null;
+    };
+    const byName = (list, name) => list.find((x) => norm(x.name) === norm(name));
+    const services = (spec && spec.services) || [];
+    // pass 1: services, data objects, systems
+    for (const sv of services) {
+      let svc = byName(m.itServices, sv.name);
+      if (!svc) { svc = { id: newId('svc'), name: sv.name, desc: sv.desc || '', owner: sv.owner || '' }; m.itServices.push(svc); added.itServices++; }
+      for (const [dname, infos] of sv.data || []) {
+        let d = byName(m.dataObjects, dname);
+        if (!d) { d = { id: newId('d'), name: dname, desc: '', itServiceId: svc.id, realises: [], override: {} }; m.dataObjects.push(d); added.dataObjects++; }
+        for (const iname of infos || []) {
+          const info = byName(m.information, iname);
+          if (!info) { missing.push('information: ' + iname); continue; }
+          if (!d.realises.includes(info.id)) d.realises.push(info.id);
+        }
+      }
+      for (const x of sv.systems || []) {
+        if (byName(m.systems, x.name)) continue;
+        m.systems.push({ id: newId('s'), name: x.name, desc: x.desc || '', type: SYSTEM_TYPES.includes(x.type) ? x.type : 'application', owner: '',
+          sphere: SPHERES.includes(x.sphere) ? x.sphere : '@Org', itServiceId: svc.id, data: [], runsOn: [], calls: [], failureCauses: {}, clusters: {},
+          roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, (x.roles || []).includes(a.id)])), override: {} });
+        added.systems++;
+      }
+    }
+    // pass 2: data links, runs on, calls, process links (names may point forward)
+    for (const sv of services) {
+      const svc = byName(m.itServices, sv.name);
+      for (const x of sv.systems || []) {
+        const sys = byName(m.systems, x.name);
+        for (const role of INFO_ROLES) for (const dname of x[role] || []) {
+          const d = byName(m.dataObjects, dname);
+          if (!d) { missing.push('data object: ' + dname); continue; }
+          if (!sys.data.some((l) => l.dataId === d.id)) sys.data.push({ dataId: d.id, role });
+        }
+        for (const [field, list] of [['runsOn', x.runsOn], ['calls', x.calls]]) for (const tname of list || []) {
+          const t = byName(m.systems, tname);
+          if (!t || t.id === sys.id) { missing.push('system: ' + tname); continue; }
+          sys[field] = sys[field] || [];
+          if (!sys[field].includes(t.id)) sys[field].push(t.id);
+        }
+      }
+      for (const [pname, prname, fnames] of sv.supports || []) {
+        const prod = pick(m.products, pname);
+        const proc = prod && pick(m.processes.filter((x) => x.productId === prod.id), prname);
+        if (!proc) { missing.push('process: ' + pname + ' › ' + prname); continue; }
+        const own = m.functions.filter((x) => x.processId === proc.id);
+        const fids = [];
+        for (const fname of fnames || []) {
+          const fx = pick(own, fname);
+          if (!fx) { missing.push('function: ' + proc.name + ' › ' + fname); continue; }
+          fids.push(fx.id);
+        }
+        if (fnames && fnames.length && !fids.length) continue;   // never widen to all functions by mistake
+        proc.services = proc.services || [];
+        const link = proc.services.find((l) => l.serviceId === svc.id);
+        if (!link) { proc.services.push({ serviceId: svc.id, functionIds: fids }); added.links++; }
+        else if (link.functionIds.length) link.functionIds = fids.length ? [...new Set(link.functionIds.concat(fids))] : [];
+      }
+    }
+    return { model: m, added, missing };
+  }
+
   function modelToOutline(model) {
     const out = [];
     const marks = (list) => (list.length ? ` [${list.join(', ')}]` : '');
@@ -1241,7 +1320,7 @@
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
     SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, FAILURE_CAUSES, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
     newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
-    parseOutline, mergeOutline, modelToOutline,
+    parseOutline, mergeOutline, mergeIT, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
     inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,

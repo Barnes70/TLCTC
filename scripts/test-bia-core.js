@@ -630,6 +630,24 @@ test('shipped templates parse, and every example names a function × information
       for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
       assert.equal(m.products.length, 12);
       for (const re of [/^Custody/, /^Asset management/, /^Private banking/, /^Wealth management/, /^Investment banking/, /^Corporate finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      // the IT layer: every name resolves, every information object is realised, every system is reached
+      const src = html.slice(html.indexOf('const PC = '), html.indexOf('const TEMPLATES = ['));
+      const spec = new Function(src + '; return BANK_IT;')();
+      const r = B.mergeIT(m, spec);
+      assert.deepEqual(r.missing, []);
+      assert.ok(r.added.itServices >= 15 && r.added.systems >= 35, JSON.stringify(r.added));
+      const n = B.normalise(r.model);
+      const realised = new Set(n.dataObjects.flatMap((d) => d.realises));
+      assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
+      // every process of a product is supported by some IT service
+      const linked = n.processes.filter((p) => !(p.services || []).length).map((p) => p.name);
+      assert.deepEqual(linked, []);
+      // idempotent
+      const again = B.mergeIT(r.model, spec);
+      assert.deepEqual(again.added, { itServices: 0, dataObjects: 0, systems: 0, links: 0 });
+      // inheritance, register and criticality run on it
+      const reg = B.riskEventRegister(n);
+      assert.equal(reg.sre.length, 2 * n.systems.length);
     }
   }
 });

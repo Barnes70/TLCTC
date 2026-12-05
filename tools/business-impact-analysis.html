@@ -240,10 +240,259 @@ function RoleTag({ role }) {
 
 // ─── templates: outlines in the same "in my words" syntax, shipped UNRATED ────────
 // A preset class would be a fake answer — the organization rates its own processes.
+// The bank template's IT layer: IT services with their data objects (data layer), systems
+// (system layer) and the processes each service supports (business → application layer).
+// Systems run on the shared hosting; vendor and market infrastructure are @Vendor / @External.
+const PC = 'Private cloud (virtualisation)';
+const BANK_IT = {
+    services: [
+        { name: 'Core banking', desc: 'Customers, accounts, balances, loans, the product catalogue and statements',
+          data: [
+              ['Customer master', ['customer master data', 'account master data', 'account contract']],
+              ['Product and price catalogue', ['product terms', 'price list', 'interest rate table']],
+              ['Accounts and balances', ['deposit instruction', 'account balance', 'fee record']],
+              ['Loans and collateral', ['loan contract', 'drawdown request', 'collateral register', 'repayment schedule', 'loan position', 'Lombard loan contract']],
+              ['Customer statements', ['customer statement']],
+          ],
+          systems: [
+              { name: 'Core banking system', type: 'application', roles: ['server'], stores: ['Customer master', 'Product and price catalogue', 'Accounts and balances', 'Loans and collateral'], runsOn: ['Mainframe'], calls: ['General ledger'] },
+              { name: 'Statement and output management', type: 'application', stores: ['Customer statements'], processes: ['Accounts and balances'], runsOn: [PC], calls: ['Core banking system'] },
+          ],
+          supports: [
+              ['Deposit', 'Product management'], ['Deposit', 'Onboarding', ['Conclude account contract', 'Open account']], ['Deposit', 'Order instruction'],
+              ['Deposit', 'Fulfilment'], ['Deposit', 'Billing'], ['Deposit', 'Position keeping'], ['Deposit', 'Reporting', ['Produce customer statements']],
+              ['Lending', 'Order instruction'], ['Lending', 'Fulfilment'], ['Lending', 'Billing'], ['Lending', 'Position keeping'],
+              ['Payments', 'Billing'], ['FX trading', 'Billing'], ['Securities trading', 'Billing'], ['Trade finance', 'Billing'], ['Custody', 'Billing'],
+              ['Asset management', 'Billing'], ['Private banking', 'Billing'], ['Wealth management', 'Billing'], ['Investment banking', 'Billing'], ['Corporate finance', 'Billing'],
+              ['Private banking', 'Fulfilment', ['Grant and manage Lombard loans']], ['Private banking', 'Position keeping', ['Monitor Lombard loan coverage']],
+          ] },
+        { name: 'Payments', desc: 'Payment processing, the SWIFT connection and clearing',
+          data: [
+              ['Payment orders', ['customer payment instruction', 'payment mandate']],
+              ['Payment messages and settlement', ['payment message', 'settlement position']],
+          ],
+          systems: [
+              { name: 'Payment hub', type: 'application', roles: ['server'], stores: ['Payment orders', 'Payment messages and settlement'], runsOn: [PC], calls: ['Core banking system', 'Sanctions and PEP screening', 'SWIFT gateway', 'Clearing and settlement systems (SIC, SEPA, CLS)'] },
+              { name: 'SWIFT gateway', type: 'application', roles: ['commPath', 'external'], transmits: ['Payment messages and settlement', 'Trade messages', 'Settlement instructions'], runsOn: [PC] },
+              { name: 'Clearing and settlement systems (SIC, SEPA, CLS)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Payment messages and settlement'] },
+          ],
+          supports: [
+              ['Payments', 'Product management'], ['Payments', 'Onboarding'], ['Payments', 'Order instruction'], ['Payments', 'Fulfilment'], ['Payments', 'Position keeping'],
+              ['Payments', 'Reporting', ['Confirm execution to the customer']], ['FX trading', 'Fulfilment', ['Settle FX trades']],
+          ] },
+        { name: 'Digital channels', desc: 'E-banking and mobile banking for customers',
+          data: [['E-banking credentials', ['e-banking access data']]],
+          systems: [
+              { name: 'E-banking and mobile banking', type: 'application', roles: ['server', 'credentials'], stores: ['E-banking credentials'], processes: ['Payment orders', 'Accounts and balances'], runsOn: [PC], calls: ['Payment hub', 'Core banking system', 'Identity and access management'] },
+          ],
+          supports: [
+              ['Payments', 'Onboarding', ['Set up payment mandate and channel access']], ['Payments', 'Order instruction', ['Receive payment instructions']],
+              ['Deposit', 'Order instruction'], ['Deposit', 'Reporting', ['Produce customer statements']],
+          ] },
+        { name: 'Financial crime compliance', desc: 'KYC, sanctions and PEP screening, transaction monitoring',
+          data: [
+              ['KYC and due diligence files', ['KYC file', 'source of wealth file', 'PEP screening result', 'issuer KYC file']],
+              ['Sanctions and screening lists', ['sanctions list']],
+              ['AML alerts and reports', ['transaction monitoring alert', 'suspicious activity report']],
+              ['Compliance rulebooks', ['cross-border rulebook']],
+          ],
+          systems: [
+              { name: 'Client lifecycle management (KYC)', type: 'application', roles: ['server'], stores: ['KYC and due diligence files', 'Compliance rulebooks'], processes: ['Customer master'], runsOn: [PC], calls: ['Sanctions and PEP screening'] },
+              { name: 'Sanctions and PEP screening', type: 'application', roles: ['server', 'external'], stores: ['Sanctions and screening lists'], processes: ['Payment orders', 'KYC and due diligence files'], runsOn: [PC], calls: ['Screening list provider'] },
+              { name: 'Screening list provider', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Sanctions and screening lists'] },
+              { name: 'Transaction monitoring (AML)', type: 'application', stores: ['AML alerts and reports'], processes: ['Accounts and balances', 'Payment orders'], runsOn: [PC], calls: ['Core banking system'] },
+          ],
+          supports: [
+              ['Deposit', 'Onboarding', ['Identify and verify customer']],
+              ['Payments', 'Order instruction', ['Check instructions']], ['Payments', 'Reporting', ['Report suspicious transactions']],
+              ['FX trading', 'Order instruction', ['Check orders against limits and sanctions']],
+              ['Securities trading', 'Order instruction', ['Check orders']],
+              ['Trade finance', 'Onboarding', ['Assess the client']], ['Trade finance', 'Order instruction', ['Check the underlying trade']], ['Trade finance', 'Reporting', ['Report suspicious trade transactions']],
+              ['Private banking', 'Onboarding', ['Establish source of wealth', 'Screen for politically exposed persons', 'Apply the cross-border rules']],
+              ['Private banking', 'Position keeping', ['Monitor relationships for unusual transactions']], ['Private banking', 'Reporting', ['Report suspicious relationships']],
+          ] },
+        { name: 'Credit', desc: 'Loan origination, rating and risk pricing',
+          data: [
+              ['Credit files', ['loan application', 'credit rating', 'credit decision']],
+              ['Credit pricing models', ['credit pricing model']],
+          ],
+          systems: [
+              { name: 'Loan origination system', type: 'application', roles: ['server'], stores: ['Credit files'], runsOn: [PC], calls: ['Credit rating engine', 'Core banking system'] },
+              { name: 'Credit rating engine', type: 'application', stores: ['Credit pricing models'], processes: ['Credit files'], runsOn: [PC] },
+          ],
+          supports: [['Lending', 'Product management'], ['Lending', 'Onboarding'], ['Lending', 'Reporting']] },
+        { name: 'Treasury and FX trading', desc: 'FX dealing, limits, confirmations and positions',
+          data: [
+              ['FX deals and positions', ['FX order', 'FX trade record', 'FX position']],
+              ['FX confirmations', ['trade confirmation']],
+              ['FX limits and agreements', ['FX spread table', 'trading limits', 'FX credit line', 'FX master agreement']],
+          ],
+          systems: [
+              { name: 'FX trading platform', type: 'application', roles: ['server'], stores: ['FX deals and positions', 'FX limits and agreements'], runsOn: [PC], calls: ['Market data platform', 'Confirmation matching service', 'Payment hub'] },
+              { name: 'Confirmation matching service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['FX confirmations'] },
+          ],
+          supports: [
+              ['FX trading', 'Product management'], ['FX trading', 'Onboarding'], ['FX trading', 'Order instruction'],
+              ['FX trading', 'Fulfilment', ['Execute FX deals', 'Confirm and match FX trades']], ['FX trading', 'Position keeping'],
+          ] },
+        { name: 'Market data', desc: 'Prices, rates, instrument master data and research',
+          data: [
+              ['Market data', ['FX rates', 'securities prices', 'market data']],
+              ['Instrument master', ['instrument master data']],
+              ['Research', ['investment research']],
+          ],
+          systems: [
+              { name: 'Market data platform', type: 'platform', roles: ['client'], stores: ['Market data', 'Instrument master', 'Research'], runsOn: [PC], calls: ['Market data vendor feed'] },
+              { name: 'Market data vendor feed', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Market data'] },
+          ],
+          supports: [['Securities trading', 'Product management'], ['Securities trading', 'Acquisition']] },
+        { name: 'Securities trading', desc: 'Order management and market access',
+          data: [
+              ['Securities orders and trades', ['securities order', 'securities trade record', 'trading book position']],
+              ['Settlement instructions', ['settlement instruction']],
+          ],
+          systems: [
+              { name: 'Order management system', type: 'application', roles: ['server'], stores: ['Securities orders and trades'], runsOn: [PC], calls: ['Market data platform', 'Exchange and venue gateway', 'Securities settlement and custody system'] },
+              { name: 'Exchange and venue gateway', type: 'application', roles: ['commPath', 'external'], transmits: ['Securities orders and trades'], runsOn: [PC], calls: ['Trading venues (exchanges, MTFs)'] },
+              { name: 'Trading venues (exchanges, MTFs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Securities orders and trades'] },
+          ],
+          supports: [
+              ['Securities trading', 'Onboarding', ['Link the trading account']], ['Securities trading', 'Order instruction'],
+              ['Securities trading', 'Fulfilment', ['Route and execute orders', 'Confirm trades to clients']], ['Securities trading', 'Position keeping', ['Keep the trading book']],
+          ] },
+        { name: 'Custody and settlement', desc: 'Safekeeping, settlement, corporate actions and the custody network',
+          data: [
+              ['Custody accounts and positions', ['custody account', 'securities position']],
+              ['Corporate actions and tax', ['corporate action notice', 'corporate action election', 'tax reclaim file']],
+              ['Custody network', ['custody network', 'sub-custodian agreement', 'custodian statement']],
+          ],
+          systems: [
+              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Corporate actions and tax', 'Custody network', 'Settlement instructions'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
+              { name: 'Central securities depositories (CSDs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Settlement instructions', 'Custody accounts and positions'] },
+          ],
+          supports: [
+              ['Custody', 'Product management'], ['Custody', 'Onboarding'], ['Custody', 'Order instruction'], ['Custody', 'Fulfilment'], ['Custody', 'Position keeping'], ['Custody', 'Reporting', ['Send custody statements']],
+              ['Securities trading', 'Fulfilment', ['Settle trades delivery versus payment']], ['Securities trading', 'Position keeping', ['Monitor open trades']],
+              ['Investment banking', 'Fulfilment', ['Settle and close the issue']],
+          ] },
+        { name: 'Trade finance', desc: 'Letters of credit, collections and guarantees',
+          data: [
+              ['Trade finance transactions', ['LC application', 'letter of credit', 'trade transaction data', 'trade documents', 'trade finance position', 'trade credit line']],
+              ['Trade messages', ['trade message']],
+          ],
+          systems: [
+              { name: 'Trade finance system', type: 'application', roles: ['server'], stores: ['Trade finance transactions', 'Trade messages'], runsOn: [PC], calls: ['SWIFT gateway', 'Payment hub', 'Sanctions and PEP screening'] },
+          ],
+          supports: [
+              ['Trade finance', 'Product management'], ['Trade finance', 'Onboarding', ['Set trade credit lines']], ['Trade finance', 'Order instruction', ['Receive applications']],
+              ['Trade finance', 'Fulfilment'], ['Trade finance', 'Position keeping'],
+          ] },
+        { name: 'Portfolio and wealth management', desc: 'Portfolios, mandates, advice, planning and the relationship manager workplace',
+          data: [
+              ['Portfolios and mandates', ['portfolio holdings', 'portfolio valuation', 'model portfolio', 'investment guidelines', 'asset management mandate', 'consolidated client position']],
+              ['Performance and cost reporting', ['performance report', 'costs and charges report']],
+              ['Investor profiles and advice', ['investor profile', 'investment proposal', 'advice record', 'advisory mandate', 'investment policy']],
+              ['Financial plans', ['client financial plan', 'tax data', 'estate plan']],
+              ['Client instructions', ['client instruction', 'call-back record']],
+          ],
+          systems: [
+              { name: 'Portfolio management system', type: 'application', roles: ['server'], stores: ['Portfolios and mandates', 'Performance and cost reporting'], runsOn: [PC], calls: ['Order management system', 'Market data platform', 'Fund administration platform'] },
+              { name: 'Advisory and suitability tool', type: 'application', stores: ['Investor profiles and advice', 'Financial plans'], runsOn: [PC], calls: ['Portfolio management system', 'Market data platform'] },
+              { name: 'Relationship manager workplace', type: 'application', roles: ['client'], stores: ['Client instructions'], processes: ['Investor profiles and advice', 'Customer master'], runsOn: [PC], calls: ['Core banking system', 'Payment hub', 'Portfolio management system', 'CRM'] },
+          ],
+          supports: [
+              ['Asset management', 'Product management'], ['Asset management', 'Onboarding'], ['Asset management', 'Order instruction'],
+              ['Asset management', 'Fulfilment', ['Rebalance portfolios', 'Allocate executed trades']], ['Asset management', 'Position keeping'], ['Asset management', 'Reporting', ['Report portfolio performance']],
+              ['Wealth management', 'Product management'], ['Wealth management', 'Onboarding'], ['Wealth management', 'Order instruction'], ['Wealth management', 'Fulfilment'],
+              ['Wealth management', 'Position keeping'], ['Wealth management', 'Reporting'],
+              ['Private banking', 'Onboarding', ['Conclude the private banking relationship']], ['Private banking', 'Order instruction'],
+              ['Private banking', 'Fulfilment', ['Execute client instructions']], ['Private banking', 'Position keeping', ['Keep the consolidated client view']], ['Private banking', 'Reporting', ['Send consolidated wealth statements']],
+              ['Securities trading', 'Onboarding', ['Classify the client']],
+          ] },
+        { name: 'Fund administration', desc: 'Fund accounting and NAV, outsourced',
+          data: [['Fund accounting', ['fund NAV', 'fund documentation']]],
+          systems: [
+              { name: 'Fund administration platform', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Fund accounting'], processes: ['Portfolios and mandates'] },
+          ],
+          supports: [['Asset management', 'Fulfilment', ['Calculate the fund net asset value']], ['Asset management', 'Reporting', ['Publish the fund NAV']]] },
+        { name: 'Investment banking and corporate finance', desc: 'Deals, mandates, bookbuilding and the virtual data room',
+          data: [
+              ['Deal pipeline and mandates', ['deal pipeline', 'mandate brief', 'pitch book', 'engagement letter', 'NDA register', 'deal report', 'underwriting agreement', 'underwriting limits']],
+              ['Deal analysis and documentation', ['valuation model', 'company financials', 'bid record', 'fairness opinion', 'financing term sheet', 'due diligence file', 'issuer data', 'prospectus']],
+              ['Bookbuilding and issues', ['order book', 'investor list', 'allocation record', 'stabilisation record', 'issue settlement data', 'underwriting position']],
+              ['Virtual data room', ['deal data room']],
+          ],
+          systems: [
+              { name: 'Deal management system', type: 'application', stores: ['Deal pipeline and mandates', 'Deal analysis and documentation'], runsOn: [PC], calls: ['Control room system'] },
+              { name: 'Bookbuilding system', type: 'application', roles: ['server'], stores: ['Bookbuilding and issues'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
+              { name: 'Virtual data room service', type: 'service', sphere: '@Vendor', roles: ['server', 'credentials', 'external'], stores: ['Virtual data room'] },
+          ],
+          supports: [
+              ['Investment banking', 'Product management'], ['Investment banking', 'Acquisition'], ['Investment banking', 'Onboarding', ['Conclude the mandate']],
+              ['Investment banking', 'Order instruction', ['Take investor orders']], ['Investment banking', 'Fulfilment'], ['Investment banking', 'Position keeping', ['Keep underwriting commitments']],
+              ['Investment banking', 'Reporting', ['Report to the issuer']],
+              ['Corporate finance', 'Product management'], ['Corporate finance', 'Acquisition'], ['Corporate finance', 'Onboarding', ['Conclude the engagement letter']],
+              ['Corporate finance', 'Order instruction'], ['Corporate finance', 'Fulfilment'], ['Corporate finance', 'Position keeping', ['Keep financing commitments']],
+              ['Corporate finance', 'Reporting', ['Report deal status']],
+          ] },
+        { name: 'Compliance control room', desc: 'Conflicts, insider and watch lists, market abuse surveillance',
+          data: [['Insider and watch lists', ['insider list', 'watch list', 'conflict register', 'market sounding record']]],
+          systems: [
+              { name: 'Control room system', type: 'application', stores: ['Insider and watch lists'], runsOn: [PC] },
+              { name: 'Trade surveillance', type: 'application', processes: ['Securities orders and trades', 'Insider and watch lists'], stores: ['AML alerts and reports'], runsOn: [PC], calls: ['Order management system'] },
+          ],
+          supports: [
+              ['Investment banking', 'Onboarding', ['Check conflicts and wall-cross']], ['Investment banking', 'Order instruction', ['Sound out investors']], ['Investment banking', 'Position keeping', ['Keep insider and watch lists']],
+              ['Corporate finance', 'Onboarding', ['Check conflicts before taking the mandate']], ['Corporate finance', 'Position keeping', ['Keep the deal pipeline']],
+              ['Securities trading', 'Reporting', ['Monitor trading for market abuse']],
+          ] },
+        { name: 'Regulatory and financial reporting', desc: 'General ledger, regulatory and transaction reporting',
+          data: [
+              ['General ledger', ['ledger position']],
+              ['Regulatory reports', ['regulatory report']],
+              ['Transaction reports', ['transaction report']],
+          ],
+          systems: [
+              { name: 'General ledger', type: 'application', stores: ['General ledger'], runsOn: [PC] },
+              { name: 'Regulatory reporting platform', type: 'application', stores: ['Regulatory reports'], processes: ['General ledger'], runsOn: [PC], calls: ['General ledger'] },
+              { name: 'Transaction reporting hub', type: 'application', roles: ['commPath'], stores: ['Transaction reports'], processes: ['Securities orders and trades', 'FX deals and positions'], runsOn: [PC], calls: ['Approved reporting mechanism and trade repository'] },
+              { name: 'Approved reporting mechanism and trade repository', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Transaction reports'] },
+          ],
+          supports: [
+              ['Deposit', 'Reporting', ['Report to the regulator']], ['Lending', 'Reporting'], ['FX trading', 'Reporting'],
+              ['Securities trading', 'Reporting', ['Report transactions to the regulator']], ['Trade finance', 'Reporting', ['Report trade finance exposures']],
+              ['Custody', 'Reporting', ['Report custody holdings']], ['Asset management', 'Reporting', ['Report fund and mandate figures']],
+              ['Investment banking', 'Reporting', ['Report stabilisation']], ['Corporate finance', 'Reporting', ['Make takeover and holding disclosures']],
+              ['Payments', 'Position keeping'],
+          ] },
+        { name: 'CRM and marketing', desc: 'Prospects, campaigns and client relationships',
+          data: [
+              ['Prospects and campaigns', ['prospect list', 'campaign material']],
+              ['Client relationships', ['client relationship notes', 'service model', 'introducer agreement']],
+          ],
+          systems: [
+              { name: 'CRM', type: 'application', roles: ['server'], stores: ['Prospects and campaigns', 'Client relationships'], runsOn: [PC] },
+              { name: 'Marketing automation', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], processes: ['Prospects and campaigns'] },
+          ],
+          supports: [
+              ['Deposit', 'Acquisition'], ['Payments', 'Acquisition'], ['Lending', 'Acquisition'], ['FX trading', 'Acquisition'], ['Securities trading', 'Acquisition'],
+              ['Trade finance', 'Acquisition'], ['Custody', 'Acquisition'], ['Asset management', 'Acquisition'], ['Private banking', 'Acquisition'], ['Wealth management', 'Acquisition'],
+              ['Private banking', 'Product management'],
+          ] },
+        { name: 'Infrastructure and hosting', desc: 'Data centre, mainframe, private cloud and identity and access management',
+          systems: [
+              { name: 'Data centre', type: 'infrastructure', roles: ['physical'] },
+              { name: 'Mainframe', type: 'infrastructure', runsOn: ['Data centre'] },
+              { name: PC, type: 'platform', runsOn: ['Data centre'] },
+              { name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [PC] },
+          ] },
+    ],
+};
+
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — twelve products, from retail to investment banking', icon: 'landmark',
-        desc: 'Deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
+        id: 'bank', label: 'Bank — twelve products, from retail to investment banking', icon: 'landmark', it: BANK_IT,
+        desc: 'Deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 17 IT services, 43 data objects and 41 systems (core banking, payments, digital channels, financial crime, trading, custody, wealth, investment banking, reporting, hosting), each service linked to the processes it supports.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -927,7 +1176,9 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
     const loadTemplate = (t) => {
         const { tree, errors } = B.parseOutline(t.outline);
         if (errors.length) { alert('Template error: ' + errors[0].msg); return; }
-        const { model: m, added } = B.mergeOutline(model, tree);
+        const { model: m0, added } = B.mergeOutline(model, tree);
+        const itRes = t.it ? B.mergeIT(m0, t.it) : null;
+        const m = itRes ? itRes.model : m0;
         for (const [fn, inf, code, txt] of t.examples) {
             const f = m.functions.find(x => x.name === fn);
             const i = m.information.find(x => x.name === inf);
@@ -936,7 +1187,7 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
             if (!r.textEdited) { r.text = txt; r.textEdited = true; }
         }
         replaceModel(m);
-        setFlash(`${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s). Ratings are empty — your organization rates its own processes.`);
+        setFlash(`${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s)${itRes ? `; IT layer: ${itRes.added.itServices} IT service(s), ${itRes.added.dataObjects} data object(s), ${itRes.added.systems} system(s), ${itRes.added.links} process link(s)` : ''}. Ratings are empty — your organization rates its own processes.`);
     };
     const done = progressItems.filter(i => i.done).length;
     const rated = progressItems.find(i => i.id === 'rated');
