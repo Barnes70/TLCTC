@@ -628,7 +628,9 @@ test('shipped templates parse, and every example names a function × information
     if (id === 'bank') {
       const names = m.products.map((p) => p.name);
       for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
-      assert.equal(m.products.length, 12);
+      assert.equal(m.products.filter((p) => p.kind === 'product').length, 17);
+      assert.ok(m.products.some((p) => p.kind === 'generic' && /ALM/.test(p.name)));
+      for (const re of [/^Mortgages/, /^Cards/, /^Leasing/, /(SLB)/, /^Repo/]) assert.ok(names.some((n) => re.test(n)), String(re));
       for (const re of [/^Custody/, /^Asset management/, /^Private banking/, /^Wealth management/, /^Investment banking/, /^Corporate finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
       // the IT layer: every name resolves, every information object is realised, every system is reached
       const src = html.slice(html.indexOf('const PC = '), html.indexOf('const TEMPLATES = ['));
@@ -648,6 +650,13 @@ test('shipped templates parse, and every example names a function × information
       // inheritance, register and criticality run on it
       const reg = B.riskEventRegister(n);
       assert.equal(reg.sre.length, 2 * n.systems.length);
+      // a partial load: leaving out trade finance skips its IT service, reports nothing missing
+      const part = B.mergeOutline(B.emptyModel(), tree.filter((p) => !/^Trade finance/.test(p.name))).model;
+      const rp = B.mergeIT(part, spec, { onlySupported: true });
+      assert.deepEqual(rp.missing, []);
+      assert.ok(!rp.model.itServices.some((x) => x.name === 'Trade finance') && !rp.model.systems.some((x) => x.name === 'Trade finance system'));
+      assert.ok(!rp.model.dataObjects.some((x) => x.name === 'Trade messages'));
+      assert.ok(rp.model.systems.some((x) => x.name === 'SWIFT gateway'));
     }
   }
 });

@@ -251,7 +251,7 @@ const BANK_IT = {
               ['Customer master', ['customer master data', 'account master data', 'account contract']],
               ['Product and price catalogue', ['product terms', 'price list', 'interest rate table']],
               ['Accounts and balances', ['deposit instruction', 'account balance', 'fee record']],
-              ['Loans and collateral', ['loan contract', 'drawdown request', 'collateral register', 'repayment schedule', 'loan position', 'Lombard loan contract']],
+              ['Loans and collateral', ['loan contract', 'drawdown request', 'collateral register', 'repayment schedule', 'loan position', 'Lombard loan contract', 'mortgage contract']],
               ['Customer statements', ['customer statement']],
           ],
           systems: [
@@ -265,6 +265,8 @@ const BANK_IT = {
               ['Payments', 'Billing'], ['FX trading', 'Billing'], ['Securities trading', 'Billing'], ['Trade finance', 'Billing'], ['Custody', 'Billing'],
               ['Asset management', 'Billing'], ['Private banking', 'Billing'], ['Wealth management', 'Billing'], ['Investment banking', 'Billing'], ['Corporate finance', 'Billing'],
               ['Private banking', 'Fulfilment', ['Grant and manage Lombard loans']], ['Private banking', 'Position keeping', ['Monitor Lombard loan coverage']],
+              ['Mortgages', 'Product management'], ['Mortgages', 'Order instruction'], ['Mortgages', 'Fulfilment'], ['Mortgages', 'Billing'], ['Mortgages', 'Position keeping'],
+              ['Leasing', 'Billing'], ['Securities lending', 'Billing'], ['Repo', 'Billing'],
           ] },
         { name: 'Payments', desc: 'Payment processing, the SWIFT connection and clearing',
           data: [
@@ -313,27 +315,34 @@ const BANK_IT = {
           ] },
         { name: 'Credit', desc: 'Loan origination, rating and risk pricing',
           data: [
-              ['Credit files', ['loan application', 'credit rating', 'credit decision']],
+              ['Credit files', ['loan application', 'credit rating', 'credit decision', 'affordability calculation', 'property valuation']],
+              ['Land register extracts', ['land register extract']],
               ['Credit pricing models', ['credit pricing model']],
           ],
           systems: [
-              { name: 'Loan origination system', type: 'application', roles: ['server'], stores: ['Credit files'], runsOn: [PC], calls: ['Credit rating engine', 'Core banking system'] },
+              { name: 'Loan origination system', type: 'application', roles: ['server'], stores: ['Credit files', 'Land register extracts'], runsOn: [PC], calls: ['Credit rating engine', 'Core banking system', 'Land register access'] },
               { name: 'Credit rating engine', type: 'application', stores: ['Credit pricing models'], processes: ['Credit files'], runsOn: [PC] },
+              { name: 'Land register access', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Land register extracts'] },
           ],
-          supports: [['Lending', 'Product management'], ['Lending', 'Onboarding'], ['Lending', 'Reporting']] },
-        { name: 'Treasury and FX trading', desc: 'FX dealing, limits, confirmations and positions',
+          supports: [['Lending', 'Product management'], ['Lending', 'Onboarding'], ['Lending', 'Reporting'], ['Mortgages', 'Onboarding'], ['Leasing', 'Onboarding', ["Assess the lessee"]]] },
+        { name: 'Treasury and FX trading', desc: 'FX dealing, limits, confirmations and positions; liquidity, funding and asset-liability management',
           data: [
               ['FX deals and positions', ['FX order', 'FX trade record', 'FX position']],
               ['FX confirmations', ['trade confirmation']],
               ['FX limits and agreements', ['FX spread table', 'trading limits', 'FX credit line', 'FX master agreement']],
+              ['Liquidity and funding', ['liquidity forecast', 'liquidity ratios', 'funding plan', 'issuance record']],
+              ['ALM and capital', ['ALM position', 'interest rate scenarios', 'hedge record', 'transfer price curve', 'capital plan', 'stress test results']],
           ],
           systems: [
               { name: 'FX trading platform', type: 'application', roles: ['server'], stores: ['FX deals and positions', 'FX limits and agreements'], runsOn: [PC], calls: ['Market data platform', 'Confirmation matching service', 'Payment hub'] },
               { name: 'Confirmation matching service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['FX confirmations'] },
+              { name: 'ALM and liquidity system', type: 'application', stores: ['Liquidity and funding', 'ALM and capital'], processes: ['Accounts and balances', 'Loans and collateral', 'General ledger'], runsOn: [PC], calls: ['Core banking system', 'General ledger', 'Market data platform'] },
           ],
           supports: [
               ['FX trading', 'Product management'], ['FX trading', 'Onboarding'], ['FX trading', 'Order instruction'],
               ['FX trading', 'Fulfilment', ['Execute FX deals', 'Confirm and match FX trades']], ['FX trading', 'Position keeping'],
+              ['Treasury and asset-liability', 'Liquidity management'], ['Treasury and asset-liability', 'Funding'], ['Treasury and asset-liability', 'Interest rate risk'],
+              ['Treasury and asset-liability', 'Funds transfer pricing'], ['Treasury and asset-liability', 'Capital management'],
           ] },
         { name: 'Market data', desc: 'Prices, rates, instrument master data and research',
           data: [
@@ -374,6 +383,7 @@ const BANK_IT = {
               ['Custody', 'Product management'], ['Custody', 'Onboarding'], ['Custody', 'Order instruction'], ['Custody', 'Fulfilment'], ['Custody', 'Position keeping'], ['Custody', 'Reporting', ['Send custody statements']],
               ['Securities trading', 'Fulfilment', ['Settle trades delivery versus payment']], ['Securities trading', 'Position keeping', ['Monitor open trades']],
               ['Investment banking', 'Fulfilment', ['Settle and close the issue']],
+              ['Securities lending', 'Fulfilment', ['Settle loans and returns', 'Pass on manufactured dividends']], ['Repo', 'Fulfilment', ['Settle the opening and closing legs']],
           ] },
         { name: 'Trade finance', desc: 'Letters of credit, collections and guarantees',
           data: [
@@ -450,7 +460,7 @@ const BANK_IT = {
           data: [
               ['General ledger', ['ledger position']],
               ['Regulatory reports', ['regulatory report']],
-              ['Transaction reports', ['transaction report']],
+              ['Transaction reports', ['transaction report', 'SFT report']],
           ],
           systems: [
               { name: 'General ledger', type: 'application', stores: ['General ledger'], runsOn: [PC] },
@@ -464,6 +474,9 @@ const BANK_IT = {
               ['Custody', 'Reporting', ['Report custody holdings']], ['Asset management', 'Reporting', ['Report fund and mandate figures']],
               ['Investment banking', 'Reporting', ['Report stabilisation']], ['Corporate finance', 'Reporting', ['Make takeover and holding disclosures']],
               ['Payments', 'Position keeping'],
+              ['Mortgages', 'Reporting'], ['Cards', 'Reporting'], ['Leasing', 'Reporting'],
+              ['Securities lending', 'Reporting', ['Report securities financing transactions']], ['Repo', 'Reporting'],
+              ['Treasury and asset-liability', 'Liquidity management', ['Calculate and report the liquidity ratios']], ['Treasury and asset-liability', 'Capital management'],
           ] },
         { name: 'CRM and marketing', desc: 'Prospects, campaigns and client relationships',
           data: [
@@ -478,6 +491,53 @@ const BANK_IT = {
               ['Deposit', 'Acquisition'], ['Payments', 'Acquisition'], ['Lending', 'Acquisition'], ['FX trading', 'Acquisition'], ['Securities trading', 'Acquisition'],
               ['Trade finance', 'Acquisition'], ['Custody', 'Acquisition'], ['Asset management', 'Acquisition'], ['Private banking', 'Acquisition'], ['Wealth management', 'Acquisition'],
               ['Private banking', 'Product management'],
+              ['Mortgages', 'Acquisition'], ['Cards', 'Acquisition'], ['Leasing', 'Acquisition'], ['Securities lending', 'Acquisition'], ['Repo', 'Acquisition'],
+          ] },
+        { name: 'Cards', desc: 'Card issuing, authorisation, clearing with the schemes and fraud detection',
+          data: [
+              ['Card accounts and statements', ['card account', 'card statement']],
+              ['Card data and PINs', ['card data', 'PIN data']],
+              ['Card transactions', ['card authorisation', 'card clearing file', 'dispute case']],
+              ['Card fraud alerts', ['fraud alert']],
+          ],
+          systems: [
+              { name: 'Card management system', type: 'application', roles: ['server'], stores: ['Card accounts and statements', 'Card transactions'], processes: ['Card data and PINs'], runsOn: [PC], calls: ['Card processor', 'Core banking system'] },
+              { name: 'Card processor', type: 'service', sphere: '@Vendor', roles: ['server', 'credentials', 'external'], stores: ['Card data and PINs'], processes: ['Card transactions'], calls: ['Card schemes (Visa, Mastercard)'] },
+              { name: 'Card schemes (Visa, Mastercard)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Card transactions'] },
+              { name: 'Card fraud detection', type: 'application', stores: ['Card fraud alerts'], processes: ['Card transactions'], runsOn: [PC], calls: ['Card processor'] },
+          ],
+          supports: [
+              ['Cards', 'Product management'], ['Cards', 'Onboarding'], ['Cards', 'Order instruction'], ['Cards', 'Fulfilment'], ['Cards', 'Billing'], ['Cards', 'Position keeping'],
+          ] },
+        { name: 'Leasing', desc: 'Lease contracts, assets, dealers and remarketing',
+          data: [
+              ['Lease contracts and schedules', ['lease terms', 'residual value table', 'lease contract', 'lease schedule', 'lease position']],
+              ['Leased assets', ['asset order', 'asset register', 'insurance record', 'remarketing record']],
+              ['Dealer agreements', ['dealer agreement']],
+          ],
+          systems: [
+              { name: 'Leasing system', type: 'application', roles: ['server'], stores: ['Lease contracts and schedules', 'Leased assets', 'Dealer agreements'], runsOn: [PC], calls: ['Loan origination system', 'Core banking system'] },
+              { name: 'Dealer portal', type: 'application', roles: ['server', 'credentials'], processes: ['Lease contracts and schedules', 'Leased assets'], runsOn: [PC], calls: ['Leasing system', 'Identity and access management'] },
+          ],
+          supports: [
+              ['Leasing', 'Product management'], ['Leasing', 'Acquisition'], ['Leasing', 'Onboarding', ['Conclude the lease contract']], ['Leasing', 'Order instruction'],
+              ['Leasing', 'Fulfilment'], ['Leasing', 'Position keeping'],
+          ] },
+        { name: 'Securities financing', desc: 'Securities lending and borrowing, repo and collateral management',
+          data: [
+              ['Securities loans', ['lendable inventory', 'SLB fee schedule', 'SLB programme terms', 'securities lending agreement', 'borrow request', 'recall notice', 'loan allocation', 'SLB loan record', 'lender statement']],
+              ['Repo trades', ['repo terms', 'haircut schedule', 'master repurchase agreement', 'repo trade', 'repo position']],
+              ['Collateral and limits', ['collateral schedule', 'collateral position', 'margin call', 'counterparty limits']],
+          ],
+          systems: [
+              { name: 'Securities lending and repo system', type: 'application', roles: ['server'], stores: ['Securities loans', 'Repo trades'], runsOn: [PC], calls: ['Collateral management system', 'Securities settlement and custody system', 'Market data platform'] },
+              { name: 'Collateral management system', type: 'application', stores: ['Collateral and limits'], runsOn: [PC], calls: ['Triparty agent', 'Market data platform'] },
+              { name: 'Triparty agent', type: 'service', sphere: '@External', roles: ['server'], processes: ['Collateral and limits', 'Repo trades'] },
+          ],
+          supports: [
+              ['Securities lending', 'Product management'], ['Securities lending', 'Onboarding'], ['Securities lending', 'Order instruction'], ['Securities lending', 'Fulfilment'],
+              ['Securities lending', 'Position keeping'], ['Securities lending', 'Reporting', ['Report lending income']],
+              ['Repo', 'Product management'], ['Repo', 'Onboarding'], ['Repo', 'Order instruction'], ['Repo', 'Fulfilment'], ['Repo', 'Position keeping'],
           ] },
         { name: 'Infrastructure and hosting', desc: 'Data centre, mainframe, private cloud and identity and access management',
           systems: [
@@ -491,8 +551,8 @@ const BANK_IT = {
 
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — twelve products, from retail to investment banking', icon: 'landmark', it: BANK_IT,
-        desc: 'Deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 17 IT services, 43 data objects and 41 systems (core banking, payments, digital channels, financial crime, trading, custody, wealth, investment banking, reporting, hosting), each service linked to the processes it supports.',
+        id: 'bank', label: 'Bank — seventeen products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT,
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, securities lending and borrowing (SLB), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 20 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -555,6 +615,64 @@ Lending
     Keep loan positions and monitor arrears: loan position, ledger position
   Reporting
     Report credit risk internally and to the regulator: regulatory report, loan position
+Mortgages (residential and commercial real estate)
+  Product management (incl. pricing)
+    Define mortgage products, rates and lending criteria: product terms, interest rate table
+  Acquisition (incl. advertising)
+    Advise on home and property financing: prospect list, affordability calculation
+  Onboarding (contract)
+    Assess affordability and value the property: affordability calculation, property valuation, credit rating
+    Conclude the mortgage contract and register the lien: mortgage contract, land register extract
+  Order instruction
+    Receive drawdown and rate-fixing requests: drawdown request, interest rate table
+  Fulfilment / execution (incl. processing)
+    Disburse the mortgage: mortgage contract, account balance
+  Billing & charging
+    Collect interest and amortisation: repayment schedule, account balance
+  Position keeping
+    Keep mortgage positions and monitor loan-to-value: loan position, property valuation
+  Reporting
+    Report mortgage lending and real estate exposures to the regulator: regulatory report, loan position
+Cards (debit and credit cards)
+  Product management (incl. pricing)
+    Define card products, limits and fees: product terms, price list
+  Acquisition (incl. advertising)
+    Market cards to customers: campaign material, prospect list
+  Onboarding (contract)
+    Issue cards and set limits: card account, card data, customer master data
+    Deliver cards and PINs: card data, PIN data
+  Order instruction
+    Authorise card transactions: card authorisation, card data, card account
+  Fulfilment / execution (incl. processing)
+    Clear and settle with the card schemes: card clearing file, settlement position
+    Handle disputes and chargebacks: dispute case, card authorisation
+  Billing & charging
+    Bill card statements, interest and fees: card statement, card account, fee record
+  Position keeping
+    Keep card balances and limits: card account
+    Detect and block card fraud: fraud alert, card authorisation
+  Reporting
+    Report card fraud and payment statistics: regulatory report, fraud alert
+Leasing (vehicles and equipment)
+  Product management (incl. pricing)
+    Define lease products, residual values and pricing: lease terms, residual value table
+  Acquisition (incl. advertising)
+    Sell leases through dealers and brokers: dealer agreement, prospect list, lease terms
+  Onboarding (contract)
+    Assess the lessee's creditworthiness: loan application, credit rating
+    Conclude the lease contract: lease contract, customer master data
+  Order instruction
+    Order the asset from the dealer: asset order, dealer agreement
+  Fulfilment / execution (incl. processing)
+    Deliver and register the asset: asset register, asset order
+    Insure and service the asset: insurance record, asset register
+  Billing & charging
+    Invoice lease instalments: lease schedule, fee record
+  Position keeping
+    Keep lease receivables and residual values: lease position, residual value table
+    Take back and remarket returned assets: asset register, remarketing record
+  Reporting
+    Report the lease portfolio and its credit risk: regulatory report, lease position
 FX trading (spot, forwards, swaps)
   Product management (incl. pricing)
     Define FX products, spreads and trading limits: product terms, FX spread table, trading limits
@@ -647,6 +765,48 @@ Custody (safekeeping and asset servicing)
   Reporting
     Send custody statements and tax reports: customer statement, securities position
     Report custody holdings to the regulator: regulatory report, securities position
+Securities lending and borrowing (SLB)
+  Product management (incl. pricing)
+    Define lendable assets, fees and collateral schedules: lendable inventory, SLB fee schedule, collateral schedule
+  Acquisition (incl. advertising)
+    Offer the lending programme to custody clients and borrowers: SLB programme terms, prospect list
+  Onboarding (contract)
+    Conclude the securities lending agreement (GMSLA): securities lending agreement, customer master data
+    Set counterparty limits and eligible collateral: counterparty limits, collateral schedule
+  Order instruction
+    Receive borrow requests and recalls: borrow request, recall notice
+    Allocate loans fairly across lenders: loan allocation, lendable inventory
+  Fulfilment / execution (incl. processing)
+    Settle loans and returns: settlement instruction, SLB loan record
+    Receive and manage collateral (margining): collateral position, margin call
+    Pass on manufactured dividends and corporate actions: corporate action notice, SLB loan record
+  Billing & charging
+    Calculate and split lending fees: SLB fee schedule, SLB loan record, fee record
+  Position keeping
+    Keep open loans and collateral positions: SLB loan record, collateral position
+    Mark to market and monitor collateral coverage: securities prices, collateral position, counterparty limits
+  Reporting
+    Report securities financing transactions (SFTR): SFT report
+    Report lending income and positions to lenders: lender statement
+Repo and securities financing
+  Product management (incl. pricing)
+    Define repo products, tenors and haircuts: repo terms, haircut schedule
+  Acquisition (incl. advertising)
+    Offer repo and reverse repo to counterparties: repo terms, prospect list
+  Onboarding (contract)
+    Conclude the master repurchase agreement (GMRA): master repurchase agreement, customer master data
+    Set counterparty limits for repo: counterparty limits
+  Order instruction
+    Receive and agree repo trades: repo trade, counterparty limits
+  Fulfilment / execution (incl. processing)
+    Settle the opening and closing legs: settlement instruction, repo trade
+    Exchange margin and substitute collateral: collateral position, margin call, haircut schedule
+  Billing & charging
+    Calculate repo interest: repo trade, fee record
+  Position keeping
+    Keep repo positions and exposures: repo position, collateral position
+  Reporting
+    Report securities financing transactions (SFTR): SFT report, repo trade
 Asset management (mandates and funds)
   Product management (incl. pricing)
     Define mandates, model portfolios, funds and fees: product terms, model portfolio, price list
@@ -765,10 +925,28 @@ Corporate finance (M&A advisory, valuations, structured finance)
     Keep financing commitments: financing term sheet, loan position
   Reporting
     Report deal status to the client: deal report, bid record
-    Make takeover and holding disclosures to the regulator: regulatory report, deal report`,
+    Make takeover and holding disclosures to the regulator: regulatory report, deal report
+Generic: Treasury and asset-liability management (ALM)
+  Liquidity management
+    Forecast cash flows and steer intraday liquidity: liquidity forecast, settlement position
+    Calculate and report the liquidity ratios (LCR, NSFR): liquidity ratios, regulatory report
+  Funding
+    Plan and raise funding (bonds, interbank, central bank): funding plan, issuance record
+  Interest rate risk in the banking book
+    Measure interest rate risk (EVE, NII): ALM position, interest rate scenarios
+    Hedge the balance sheet: hedge record, ALM position
+  Funds transfer pricing
+    Set the internal transfer prices: transfer price curve, ALM position
+  Capital management
+    Plan capital and run stress tests: capital plan, stress test results, regulatory report`,
         // owner-style rewrites of generated events: [function, information, code, text]
         examples: [
             ['Execute payment', 'customer payment instruction', 'If', "Fraudulent payment instruction executed as the customer's — the instruction did not come from the customer"],
+            ['Authorise card transactions', 'card data', 'C', 'Card numbers and security codes disclosed: cards must be blocked and reissued, fraud follows'],
+            ['Authorise card transactions', 'card authorisation', 'Av', 'Card payments cannot be authorised: customers cannot pay at shops or online'],
+            ['Assess affordability and value the property', 'property valuation', 'Ii', 'Mortgage granted on a wrong property value: the loan-to-value is understated'],
+            ['Receive and manage collateral (margining)', 'collateral position', 'Ii', 'Collateral recorded wrongly: loans are under-collateralised without anyone noticing'],
+            ['Forecast cash flows and steer intraday liquidity', 'liquidity forecast', 'Av', 'No liquidity forecast: the bank cannot steer its intraday liquidity and may miss payments'],
             ['Execute payment', 'customer payment instruction', 'Ii', 'Payment executed with the wrong amount or to the wrong beneficiary'],
             ['Execute payment', 'account balance', 'Av', 'Payments cannot be executed: account balances cannot be reached'],
             ['Keep account balances', 'account balance', 'Ac', 'Account balances exist but cannot be used: no booking, no balance enquiry'],
@@ -868,6 +1046,19 @@ function dropFunctions(m, ids) {
     const set = new Set(ids);
     m.functions = m.functions.filter(f => !set.has(f.id));
     for (const k of Object.keys(m.ratings)) if (set.has(m.ratings[k].functionId)) delete m.ratings[k];
+}
+// drop functions and the information objects only they used (data objects keep their other links)
+function dropFunctionsWithOrphans(m, ids) {
+    const set = new Set(ids);
+    const infos = new Set(m.functions.filter(f => set.has(f.id)).flatMap(f => f.uses.map(u => u.infoId)));
+    dropFunctions(m, ids);
+    for (const id of infos) if (!m.functions.some(f => f.uses.some(u => u.infoId === id))) dropInformation(m, id);
+}
+function deleteProduct(m, id) {
+    const prIds = m.processes.filter(p => p.productId === id).map(p => p.id);
+    dropFunctionsWithOrphans(m, m.functions.filter(f => prIds.includes(f.processId)).map(f => f.id));
+    m.processes = m.processes.filter(p => p.productId !== id);
+    m.products = m.products.filter(p => p.id !== id);
 }
 function dropInformation(m, id) {
     m.information = m.information.filter(i => i.id !== id);
@@ -1173,11 +1364,18 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
         replaceModel(m);
         setFlash(`Added ${preview.products} product(s)/group(s), ${preview.processes} process(es), ${preview.functions} function(s), ${preview.information} information object(s).`);
     };
+    // the products a template offers; the ones left out are not loaded (nor their IT services)
+    const tplTrees = useMemo(() => Object.fromEntries(TEMPLATES.map(t => [t.id, B.parseOutline(t.outline).tree])), []);
+    const [leaveOut, setLeaveOut] = useState({});
+    const toggleOut = (tid, name) => setLeaveOut(o => { const cur = new Set(o[tid] || []); if (cur.has(name)) cur.delete(name); else cur.add(name); return { ...o, [tid]: [...cur] }; });
     const loadTemplate = (t) => {
-        const { tree, errors } = B.parseOutline(t.outline);
+        const { tree: full, errors } = B.parseOutline(t.outline);
         if (errors.length) { alert('Template error: ' + errors[0].msg); return; }
+        const out = new Set(leaveOut[t.id] || []);
+        const tree = full.filter(p => !out.has(p.name));
+        if (!tree.length) { alert('Pick at least one product or group.'); return; }
         const { model: m0, added } = B.mergeOutline(model, tree);
-        const itRes = t.it ? B.mergeIT(m0, t.it) : null;
+        const itRes = t.it ? B.mergeIT(m0, t.it, { onlySupported: true }) : null;
         const m = itRes ? itRes.model : m0;
         for (const [fn, inf, code, txt] of t.examples) {
             const f = m.functions.find(x => x.name === fn);
@@ -1241,6 +1439,28 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
                                     <div className="flex-1 min-w-0">
                                         <div className="text-sm font-semibold">{t.label}</div>
                                         <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">{t.desc}</p>
+                                        {tplTrees[t.id].length > 1 && (() => {
+                                            const out = new Set(leaveOut[t.id] || []);
+                                            const n = tplTrees[t.id].length;
+                                            return (
+                                                <details className="mt-1.5">
+                                                    <summary className="text-[11px] text-primary cursor-pointer">Choose products — {n - out.size} of {n}</summary>
+                                                    <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5">
+                                                        {tplTrees[t.id].map(p => (
+                                                            <label key={p.name} className="flex items-start gap-1.5 text-[11px]">
+                                                                <input type="checkbox" className="mt-0.5" checked={!out.has(p.name)} onChange={() => toggleOut(t.id, p.name)} />
+                                                                <span>{p.kind === 'generic' ? <em>{p.name}</em> : p.name} <span className="text-muted-foreground">· {p.processes.length}</span></span>
+                                                            </label>
+                                                        ))}
+                                                    </div>
+                                                    <div className="flex gap-2 mt-1 text-[11px]">
+                                                        <button className="text-primary hover:underline" onClick={() => setLeaveOut(o => ({ ...o, [t.id]: [] }))}>all</button>
+                                                        <button className="text-primary hover:underline" onClick={() => setLeaveOut(o => ({ ...o, [t.id]: tplTrees[t.id].map(p => p.name) }))}>none</button>
+                                                        <span className="text-muted-foreground">IT services only the left-out products need are not added.</span>
+                                                    </div>
+                                                </details>
+                                            );
+                                        })()}
                                     </div>
                                     <button className="app-btn app-btn-outline app-btn-sm" onClick={() => loadTemplate(t)} title="Merge into the current model"><Icon name="plus" size={13} /> Add</button>
                                 </div>
@@ -1313,7 +1533,13 @@ function ProcessChip({ proc, summary, org, selected, onSelect, model }) {
     );
 }
 
-function ProcessMap({ model, summaries, selected, onSelect }) {
+function ProcessMap({ model, summaries, selected, onSelect, update }) {
+    const delProduct = (p) => {
+        if (!confirm(`Delete “${p.name}” with all its processes, functions and ratings? Information objects no other function uses go too; IT services, data objects and systems stay.`)) return;
+        update(m => deleteProduct(m, p.id));
+        if (selected && (selected.id === p.id || model.processes.some(x => x.productId === p.id && x.id === selected.id))) onSelect(null);
+    };
+    const DelBtn = ({ p }) => update ? <button onClick={() => delProduct(p)} className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-muted-foreground hover:text-red-600 ml-1" title={`Delete ${p.name} — e.g. the organization does not offer it`}><Icon name="trash-2" size={12} /></button> : null;
     const products = model.products.filter(p => p.kind === 'product');
     const generics = model.products.filter(p => p.kind === 'generic');
     if (!model.products.length) return <Empty icon="workflow">No products or processes yet — describe them on the Start tab or load a template.</Empty>;
@@ -1338,8 +1564,8 @@ function ProcessMap({ model, summaries, selected, onSelect }) {
                                 const procs = model.processes.filter(x => x.productId === p.id);
                                 return (
                                     <tr key={p.id}>
-                                        <td className="pr-2 align-top min-w-[11rem]">
-                                            <button onClick={() => onSelect({ type: 'product', id: p.id })} className={`text-left text-sm font-semibold hover:text-primary ${selected && selected.id === p.id ? 'text-primary' : ''}`}>{p.name}</button>
+                                        <td className="pr-2 align-top min-w-[11rem] group">
+                                            <button onClick={() => onSelect({ type: 'product', id: p.id })} className={`text-left text-sm font-semibold hover:text-primary ${selected && selected.id === p.id ? 'text-primary' : ''}`}>{p.name}</button><DelBtn p={p} />
                                             {p.critical && <div className="mt-0.5"><CriticalBadge on title={p.criticalNote || 'Critical service'} /></div>}
                                         </td>
                                         {B.STAGES.map(s => {
@@ -1362,8 +1588,8 @@ function ProcessMap({ model, summaries, selected, onSelect }) {
                 </div>
             )}
             {generics.map(g => (
-                <div key={g.id}>
-                    <button onClick={() => onSelect({ type: 'product', id: g.id })} className="text-sm font-semibold mb-1.5 flex items-center gap-1.5 hover:text-primary"><Icon name="building" size={14} /> {g.name} <CriticalBadge on={g.critical} title={g.criticalNote || 'Critical'} /></button>
+                <div key={g.id} className="group">
+                    <div className="flex items-center mb-1.5"><button onClick={() => onSelect({ type: 'product', id: g.id })} className="text-sm font-semibold flex items-center gap-1.5 hover:text-primary"><Icon name="building" size={14} /> {g.name} <CriticalBadge on={g.critical} title={g.criticalNote || 'Critical'} /></button><DelBtn p={g} /></div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-1.5">
                         {model.processes.filter(x => x.productId === g.id).map(x => <ProcessChip key={x.id} model={model} proc={x} summary={summaries[x.id]} org={model.org} selected={selected && selected.id === x.id} onSelect={onSelect} />)}
                     </div>
@@ -1527,17 +1753,13 @@ function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
     });
     const del = () => {
         const label = type === 'product' ? 'this product/group with all its processes, functions and ratings' : type === 'process' ? 'this process with its functions and ratings' : 'this function and its ratings';
-        if (!confirm(`Delete ${label}?`)) return;
+        if (!confirm(`Delete ${label}? Information objects no other function uses go too; IT services, data objects and systems stay.`)) return;
         update(m => {
-            if (type === 'product') {
-                const prIds = m.processes.filter(p => p.productId === id).map(p => p.id);
-                dropFunctions(m, m.functions.filter(f => prIds.includes(f.processId)).map(f => f.id));
-                m.processes = m.processes.filter(p => p.productId !== id);
-                m.products = m.products.filter(p => p.id !== id);
-            } else if (type === 'process') {
-                dropFunctions(m, m.functions.filter(f => f.processId === id).map(f => f.id));
+            if (type === 'product') deleteProduct(m, id);
+            else if (type === 'process') {
+                dropFunctionsWithOrphans(m, m.functions.filter(f => f.processId === id).map(f => f.id));
                 m.processes = m.processes.filter(p => p.id !== id);
-            } else dropFunctions(m, [id]);
+            } else dropFunctionsWithOrphans(m, [id]);
         });
         onSelect(null);
     };
@@ -1654,8 +1876,8 @@ function BusinessTab({ model, update, summaries, selected, setSelected, goRate }
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="business" /> maintains {ROLES.business.does}.</div>
-            <Section title="Process map" icon="workflow" right={<span className="text-[11px] text-muted-foreground hidden md:block">Lifecycle per product · hatched = no process at that stage · pill = worst class rated · ⛁ n = linked IT services and systems · <span className="text-rose-600">critical</span> filled = flagged, outlined = inherited</span>}>
-                <ProcessMap model={model} summaries={summaries} selected={selected} onSelect={setSelected} />
+            <Section title="Process map" icon="workflow" right={<span className="text-[11px] text-muted-foreground hidden md:block">Lifecycle per product · hover a product to delete it · hatched = no process at that stage · pill = worst class rated · ⛁ n = linked IT services and systems · <span className="text-rose-600">critical</span> filled = flagged, outlined = inherited</span>}>
+                <ProcessMap model={model} summaries={summaries} selected={selected} onSelect={setSelected} update={update} />
             </Section>
             <div className="grid lg:grid-cols-5 gap-4 items-start">
                 <Section className="lg:col-span-2 max-h-[70vh] overflow-y-auto" title="Structure" icon="list-tree">
@@ -2767,13 +2989,14 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
 
     const ServiceChip = ({ id, name, count }) => {
         const sum = svcSum[id];
-        const w = sum ? worstOfCodes(sum) : null;
+        const cols = sum ? itColumns(org).map(col => ({ code: col.code, v: col.get(sum) })) : [];
         const c = id && crit.itService[id] && crit.itService[id].critical;
         return (
             <button onClick={() => { setSvc(id); setSel(id ? { type: 'service', id } : null); }}
                     className={`rounded-lg border px-3 py-2 text-left min-w-[150px] ${svc === id ? 'border-primary ring-1 ring-primary bg-primary/5' : c ? 'border-rose-400/70 hover:border-primary' : 'border-border hover:border-primary'}`}>
                 <div className="flex items-center gap-1.5 text-sm font-semibold">{id ? <Icon name="layers" size={14} className="text-primary" /> : <Icon name="inbox" size={14} className="text-muted-foreground" />}<span className="truncate max-w-[180px]">{name}</span></div>
-                <div className="flex items-center gap-1.5 mt-1 text-[10.5px] text-muted-foreground">{count}{w && <ClassPill cls={w} org={org} compact />}<CriticalBadge on={c} inherited size="xs" /></div>
+                <div className="flex items-center gap-1.5 mt-1 text-[10.5px] text-muted-foreground">{count}<CriticalBadge on={c} inherited size="xs" /></div>
+                {cols.length > 0 && <div className="flex items-center gap-1.5 mt-1" title={`Classification — availability after ${B.WINDOW_LABELS[org.availabilityRef || '1w']} of outage (Settings)`}>{cols.map(x => <span key={x.code} className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-muted-foreground">{x.code}{x.v && x.v.cls ? <ClassPill cls={x.v.cls} org={org} compact /> : <span className="font-normal text-muted-foreground/60 px-0.5">—</span>}</span>)}</div>}
             </button>
         );
     };

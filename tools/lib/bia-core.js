@@ -499,8 +499,12 @@
   //   systems: [{ name, type, sphere, desc, roles: [attr ids], stores|processes|transmits: [data names], runsOn: [system names], calls: [system names] }],
   //   supports: [[product, process, [functions]?]] }] }
   // → { model, added, missing: [unresolved names] }
-  function mergeIT(model, spec) {
+  // opts.onlySupported: skip a service none of whose process links resolves (a template loaded
+  // with fewer products) and a data object none of whose information exists; skipped names are
+  // not reported as missing.
+  function mergeIT(model, spec, opts) {
     const m = JSON.parse(JSON.stringify(model));
+    const only = !!(opts && opts.onlySupported);
     const added = { itServices: 0, dataObjects: 0, systems: 0, links: 0 };
     const missing = [];
     const pick = (list, key) => {
@@ -511,17 +515,24 @@
       return pre.length === 1 ? pre[0] : null;
     };
     const byName = (list, name) => list.find((x) => norm(x.name) === norm(name));
-    const services = (spec && spec.services) || [];
+    const resolves = ([pname, prname]) => { const prod = pick(m.products, pname); return !!(prod && pick(m.processes.filter((x) => x.productId === prod.id), prname)); };
+    const services = ((spec && spec.services) || []).filter((sv) => !only || !(sv.supports || []).length || sv.supports.some(resolves));
+    const skippedData = new Set();
+    const skippedSystems = new Set(only ? ((spec && spec.services) || []).filter((sv) => !services.includes(sv)).flatMap((sv) => (sv.systems || []).map((x) => norm(x.name))) : []);
+    for (const sv of only ? (spec && spec.services) || [] : []) for (const [dname, infos] of sv.data || []) {
+      if (!services.includes(sv) || !(infos || []).some((i) => byName(m.information, i))) skippedData.add(norm(dname));
+    }
     // pass 1: services, data objects, systems
     for (const sv of services) {
       let svc = byName(m.itServices, sv.name);
       if (!svc) { svc = { id: newId('svc'), name: sv.name, desc: sv.desc || '', owner: sv.owner || '' }; m.itServices.push(svc); added.itServices++; }
       for (const [dname, infos] of sv.data || []) {
+        if (skippedData.has(norm(dname))) continue;
         let d = byName(m.dataObjects, dname);
         if (!d) { d = { id: newId('d'), name: dname, desc: '', itServiceId: svc.id, realises: [], override: {} }; m.dataObjects.push(d); added.dataObjects++; }
         for (const iname of infos || []) {
           const info = byName(m.information, iname);
-          if (!info) { missing.push('information: ' + iname); continue; }
+          if (!info) { if (!only) missing.push('information: ' + iname); continue; }
           if (!d.realises.includes(info.id)) d.realises.push(info.id);
         }
       }
@@ -540,12 +551,12 @@
         const sys = byName(m.systems, x.name);
         for (const role of INFO_ROLES) for (const dname of x[role] || []) {
           const d = byName(m.dataObjects, dname);
-          if (!d) { missing.push('data object: ' + dname); continue; }
+          if (!d) { if (!skippedData.has(norm(dname))) missing.push('data object: ' + dname); continue; }
           if (!sys.data.some((l) => l.dataId === d.id)) sys.data.push({ dataId: d.id, role });
         }
         for (const [field, list] of [['runsOn', x.runsOn], ['calls', x.calls]]) for (const tname of list || []) {
           const t = byName(m.systems, tname);
-          if (!t || t.id === sys.id) { missing.push('system: ' + tname); continue; }
+          if (!t || t.id === sys.id) { if (!skippedSystems.has(norm(tname))) missing.push('system: ' + tname); continue; }
           sys[field] = sys[field] || [];
           if (!sys[field].includes(t.id)) sys[field].push(t.id);
         }
@@ -553,7 +564,7 @@
       for (const [pname, prname, fnames] of sv.supports || []) {
         const prod = pick(m.products, pname);
         const proc = prod && pick(m.processes.filter((x) => x.productId === prod.id), prname);
-        if (!proc) { missing.push('process: ' + pname + ' › ' + prname); continue; }
+        if (!proc) { if (!only) missing.push('process: ' + pname + ' › ' + prname); continue; }
         const own = m.functions.filter((x) => x.processId === proc.id);
         const fids = [];
         for (const fname of fnames || []) {
