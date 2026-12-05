@@ -1160,6 +1160,57 @@ function CriticalToggle({ checked, onChange, inheritedFrom, children }) {
     );
 }
 
+// business layer → application layer: the systems that implement a process's functions
+function ProcessSystems({ model, update, proc, fns }) {
+    const links = proc.systems || [];
+    const setLinks = (fn) => update(m => { const p = m.processes.find(x => x.id === proc.id); p.systems = fn((p.systems || []).map(l => ({ ...l, functionIds: [...l.functionIds] }))); });
+    const toggleFn = (sysId, fid) => setLinks(ls => ls.map(l => {
+        if (l.systemId !== sysId) return l;
+        const all = fns.map(x => x.id);
+        let ids = l.functionIds.length ? l.functionIds : all;
+        ids = ids.includes(fid) ? ids.filter(x => x !== fid) : [...ids, fid];
+        if (!ids.length) return l;                       // keep at least one function
+        return { ...l, functionIds: ids.length === all.length ? [] : ids };
+    }));
+    const free = model.systems.filter(x => !links.some(l => l.systemId === x.id));
+    return (
+        <div className="rounded-lg border border-border p-2.5">
+            <div className="lbl mb-1 flex items-center gap-1"><Icon name="server" size={12} /> Implemented by — application layer</div>
+            <p className="text-[10.5px] text-muted-foreground mb-1.5">The systems that implement this process's functions. They inherit the functions' classes, and their compromise or failure reaches the data those functions work with.</p>
+            <div className="space-y-1.5">
+                {links.map(l => {
+                    const x = model.systems.find(y => y.id === l.systemId);
+                    if (!x) return null;
+                    return (
+                        <div key={l.systemId} className="rounded-md border border-border/80 p-1.5">
+                            <div className="flex items-center gap-1.5 text-sm">
+                                <span className="flex-1 font-medium truncate">⛁ {x.name}</span>
+                                <span className="text-[10.5px] text-muted-foreground">{l.functionIds.length ? `${l.functionIds.length} of ${fns.length} functions` : 'all functions'}</span>
+                                <button className="text-muted-foreground hover:text-red-600" title="Remove" onClick={() => setLinks(ls => ls.filter(y => y.systemId !== l.systemId))}><Icon name="x" size={14} /></button>
+                            </div>
+                            {fns.length > 1 && <div className="flex flex-wrap gap-1 mt-1">
+                                {fns.map(fx => { const on = !l.functionIds.length || l.functionIds.includes(fx.id); return (
+                                    <button key={fx.id} onClick={() => toggleFn(l.systemId, fx.id)}
+                                            className={`text-[10.5px] rounded border px-1.5 py-0.5 ${on ? 'bg-primary/10 border-primary/60' : 'border-border text-muted-foreground/70'}`}>{fx.name}</button>
+                                ); })}
+                            </div>}
+                        </div>
+                    );
+                })}
+            </div>
+            {model.systems.length ? (
+                free.length > 0 && <select className="input-ctrl py-1 text-sm mt-1.5" value="" onChange={e => { const v = e.target.value; if (v) setLinks(ls => [...ls, { systemId: v, functionIds: [] }]); }}>
+                    <option value="">+ implemented by system…</option>
+                    {model.itServices.concat([{ id: '', name: 'Unassigned' }]).map(sv => {
+                        const opts = free.filter(x => (x.itServiceId || '') === sv.id);
+                        return opts.length ? <optgroup key={sv.id || 'none'} label={sv.name}>{opts.map(x => <option key={x.id} value={x.id}>{x.name} · {x.type}</option>)}</optgroup> : null;
+                    })}
+                </select>
+            ) : <p className="text-[11px] text-muted-foreground italic">No systems yet — the IT Architect adds them on IT services.</p>}
+        </div>
+    );
+}
+
 function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
     const crit = useCrit();
     if (!selected) return <Empty icon="mouse-pointer-click">Select a product, process or function — in the map or the tree — to edit it.</Empty>;
@@ -1250,6 +1301,7 @@ function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
                         {fns.map(f => <button key={f.id} className="w-full text-left text-sm rounded-md border border-border px-2 py-1 hover:border-primary flex justify-between" onClick={() => onSelect({ type: 'function', id: f.id })}><span>{f.name}</span><span className="text-[11px] text-muted-foreground">{f.uses.length} info</span></button>)}
                     </div>
                 </div>
+                <ProcessSystems model={model} update={update} proc={node} fns={fns} />
                 <button className="app-btn app-btn-primary app-btn-sm" onClick={() => goRate(id)} disabled={!fns.length}><Icon name="gauge" size={13} /> Rate this process</button>
             </div>
         );
@@ -2251,6 +2303,8 @@ function sourceName(model, src) {
     const [kind, id] = src.split(':');
     if (kind === 'info') return (model.information.find(i => i.id === id) || {}).name || '?';
     if (kind === 'data') return '▤ ' + ((model.dataObjects.find(d => d.id === id) || {}).name || '?');
+    if (kind === 'fn') return 'ƒ ' + ((model.functions.find(x => x.id === id) || {}).name || '?') + ' (implements)';
+    if (kind === 'api') return '⇄ ' + ((model.systems.find(x => x.id === id) || {}).name || '?') + ' (calls its API)';
     return '⛁ ' + ((model.systems.find(s => s.id === id) || {}).name || '?');
 }
 const sysMtpd = (x, threshold) => Math.min(...B.PROFILE_CODES.map(c => { const v = B.mtpdIndex(x.codes[c].profile, threshold); return v == null ? 99 : v; }));
@@ -2402,7 +2456,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
         update(m => { for (const i of unrealised) m.dataObjects.push({ id: B.newId('d'), name: i.name, desc: '', itServiceId: svc || null, realises: [i.id], override: {} }); });
     };
     const addSystem = () => {
-        const s = { id: B.newId('s'), name: 'New system', desc: '', type: 'application', owner: '', sphere: '@Org', itServiceId: svc || null, data: [], runsOn: [], roles: Object.fromEntries(B.SYSTEM_ROLE_ATTRS.map(a => [a.id, false])), override: {} };
+        const s = { id: B.newId('s'), name: 'New system', desc: '', type: 'application', owner: '', sphere: '@Org', itServiceId: svc || null, data: [], runsOn: [], calls: [], failureCauses: {}, roles: Object.fromEntries(B.SYSTEM_ROLE_ATTRS.map(a => [a.id, false])), override: {} };
         update(m => { m.systems.push(s); });
         setSel({ type: 'system', id: s.id });
     };
@@ -2452,7 +2506,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                     <LayerTable title={`System layer — ${service ? service.name : 'unassigned'}`} icon="server" rows={sysRows} inh={sysInh} critMap={crit.system}
                                 sel={sel && sel.type === 'system' ? sel.id : null} onSel={(id) => setSel({ type: 'system', id })} org={org}
                                 emptyText="No systems here yet. Add the applications that hold the data, then the platforms and infrastructure they run on."
-                                extra={{ label: 'Type · data · runs on', render: (r, y) => <>{r.type} · {r.sphere}<span className="block">{r.data.length} data{r.runsOn.length ? ` · runs on ${r.runsOn.map(sysName).join(', ')}` : ''}{y.supports.length ? ` · carries ${y.supports.length}` : ''}</span></> }}
+                                extra={{ label: 'Type · data · runs on', render: (r, y) => <>{r.type} · {r.sphere}<span className="block">{r.data.length} data{y.implements.length ? ` · implements ${y.implements.length} ƒ` : ''}{r.runsOn.length ? ` · runs on ${r.runsOn.map(sysName).join(', ')}` : ''}{(r.calls || []).length ? ` · calls ${r.calls.map(sysName).join(', ')}` : ''}{y.supports.length ? ` · carries ${y.supports.length}` : ''}</span></> }}
                                 right={<button className="app-btn app-btn-outline app-btn-sm" onClick={addSystem}><Icon name="plus" size={12} /> System</button>} />
                     {unrealised.length > 0 && (
                         <div className="card p-3">
@@ -2537,7 +2591,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                     <aside className="w-full xl:w-[460px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
                         <div className="flex items-start justify-between gap-2">
                             <input className="input-ctrl font-semibold" value={selSys.name} onChange={e => setSys(s => { s.name = e.target.value; })} />
-                            <button onClick={() => { if (confirm(`Delete the system “${selSys.name}”?`)) { update(m => { m.systems = m.systems.filter(s => s.id !== selSys.id); m.systems.forEach(s => { s.runsOn = s.runsOn.filter(t => t !== selSys.id); }); }); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
+                            <button onClick={() => { if (confirm(`Delete the system “${selSys.name}”?`)) { update(m => { m.systems = m.systems.filter(s => s.id !== selSys.id); m.systems.forEach(s => { s.runsOn = s.runsOn.filter(t => t !== selSys.id); s.calls = (s.calls || []).filter(t => t !== selSys.id); }); m.processes.forEach(p => { p.systems = (p.systems || []).filter(l => l.systemId !== selSys.id); }); }); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
                             <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
                         </div>
                         <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">System · system layer</div>
@@ -2581,6 +2635,36 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                             {sysInh[selSys.id].supports.length > 0 && <div className="text-[11px] text-muted-foreground mt-1.5">Carries: {sysInh[selSys.id].supports.map(sysName).join(', ')}</div>}
                         </div>
                         <div>
+                            <div className="lbl mb-1">Calls the API of</div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {model.systems.filter(s => s.id !== selSys.id).map(s => {
+                                    const on = (selSys.calls || []).includes(s.id);
+                                    return <button key={s.id} onClick={() => setSys(z => { const c = z.calls || []; z.calls = on ? c.filter(t => t !== s.id) : [...c, s.id]; })}
+                                                   className={`text-xs rounded-md border px-2 py-0.5 ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'}`}>{s.name}</button>;
+                                })}
+                            </div>
+                            <div className="text-[11px] text-muted-foreground mt-1">A called system inherits the caller's availability (Av, Ac); its failure makes the caller fail.{sysInh[selSys.id].calledBy.length > 0 && <> Called by: {sysInh[selSys.id].calledBy.map(sysName).join(', ')}.</>}</div>
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Implements — business layer</div>
+                            {sysInh[selSys.id].implements.length ? (
+                                <ul className="text-xs space-y-0.5">
+                                    {model.processes.filter(p => sysInh[selSys.id].implements.some(e => e.processId === p.id)).map(p => (
+                                        <li key={p.id}><span className="font-medium">{p.name}</span> <span className="text-muted-foreground">· {(model.products.find(x => x.id === p.productId) || {}).name}</span>
+                                            <span className="block text-[11px] text-muted-foreground pl-2">ƒ {sysInh[selSys.id].implements.filter(e => e.processId === p.id).map(e => (model.functions.find(x => x.id === e.functionId) || {}).name).join(' · ')}</span></li>
+                                    ))}
+                                </ul>
+                            ) : <div className="text-[11px] text-muted-foreground italic">No process names this system yet.</div>}
+                            <select className="input-ctrl py-1 text-sm mt-1" value="" onChange={e => { const v = e.target.value; if (v) update(m => { const p = m.processes.find(x => x.id === v); p.systems = (p.systems || []).concat([{ systemId: selSys.id, functionIds: [] }]); }); }}>
+                                <option value="">+ implements process…</option>
+                                {model.products.map(pr => {
+                                    const opts = model.processes.filter(p => p.productId === pr.id && !(p.systems || []).some(l => l.systemId === selSys.id));
+                                    return opts.length ? <optgroup key={pr.id} label={pr.name}>{opts.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup> : null;
+                                })}
+                            </select>
+                            <div className="text-[10.5px] text-muted-foreground mt-1">Narrow it to single functions on the process (Business tab).</div>
+                        </div>
+                        <div>
                             <div className="lbl mb-1">Inherited classification</div>
                             <InheritedBlock model={model} codes={sysInh[selSys.id].codes} override={selSys.override}
                                             onOverride={(c, next) => setSys(s => { if (next) s.override[c] = next; else delete s.override[c]; })} />
@@ -2607,6 +2691,18 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                                     ))}
                                 </div>
                                 <p className="text-[10px] text-muted-foreground mt-1">Dashed = switched by hand. #9 is never proposed: it is about the people who operate or use the system.</p>
+                            </div>
+                            <div className="mt-2.5 pt-2.5 border-t border-border">
+                                <div className="text-[11px] font-semibold mb-1">Cause side of "{selSys.name} fails" — operational risk, no cluster</div>
+                                <div className="flex flex-wrap gap-1">
+                                    {B.systemFailureCauses(selSys).map(c => (
+                                        <button key={c.id} title={c.why + (c.overridden ? ' — switched by hand' : '')}
+                                                onClick={() => setSys(s => { const cur = B.systemFailureCauses(s).find(x => x.id === c.id); s.failureCauses = { ...(s.failureCauses || {}) }; if (!cur.on === cur.byRule) delete s.failureCauses[c.id]; else s.failureCauses[c.id] = !cur.on; })}
+                                                className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'bg-slate-500/10 border-slate-500/60 text-foreground' : 'border-border text-muted-foreground/70'} ${c.overridden ? 'border-dashed' : ''}`}>
+                                            {c.name}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </aside>
@@ -2712,7 +2808,15 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
                     <p className="text-[10.5px] text-muted-foreground mt-1.5">Proposed from the system's attributes; switch rows on the system in <button className="text-primary underline" onClick={() => setTab('it')}>IT services</button>. Every successful cluster step records this SRE.</p>
                 </div>
             )}
-            {e.layer === 'SRE' && e.kind === 'failure' && <p className="text-[11px] text-muted-foreground">System Failure serves no attacker's objective: operational risk, no cluster. It passes the same gate into the data layer — only if data is affected.</p>}
+            {e.layer === 'SRE' && e.kind === 'failure' && (
+                <div className="rounded-lg border border-border p-2.5">
+                    <div className="lbl mb-1 flex items-center gap-1"><Icon name="alert-triangle" size={12} /> Cause side — operational risk, no cluster</div>
+                    <div className="flex flex-wrap gap-1">
+                        {B.systemFailureCauses(model.systems.find(s => s.id === e.systemId)).map(c => <span key={c.id} title={c.why} className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'border-slate-500/60 text-foreground' : 'border-border text-muted-foreground/60 line-through'}`}>{c.name}</span>)}
+                    </div>
+                    <p className="text-[10.5px] text-muted-foreground mt-1.5">System Failure serves no attacker's objective. It passes the same gate into the data layer — only if data is affected. Switch causes on the system in <button className="text-primary underline" onClick={() => setTab('it')}>IT services</button>.</p>
+                </div>
+            )}
             {e.layer === 'DRE' && <p className="text-[11px] text-muted-foreground">Also reachable without any SRE: <strong>Abuse of Rights</strong> (an entitled party acting within its grant — the chain starts here, R-SCOPE) and <strong>Error in Use</strong>.</p>}
             {e.layer === 'DUTY' && <p className="text-[11px] text-muted-foreground">The duty branches off by a normative edge at the {(B.TRIGGERS.find(t => t.id === e.trigger) || {}).label}; {e.linked} rated BIA event(s) meet its condition. A deadline bounds the response process, it is not a Δt.</p>}
             <Group list={ch.up} title="Reached from — upstream" dir="up" />
@@ -2766,7 +2870,7 @@ function RegisterTab({ model, reg, setTab, update }) {
             </div>
             <div className="card p-3 text-[12px] text-muted-foreground flex gap-2 items-start">
                 <span className="text-primary mt-0.5"><Icon name="waypoints" size={15} /></span>
-                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ (and from a system to what runs on it); <strong className="text-foreground">normative</strong> edges branch a duty off the event that meets its condition — the SRE, the DRE or the BRE₁, as the obligation says. No Δt is recorded yet. Entry points without a cluster: System Failure (SRE), Abuse of Rights (at the DRE), Error in Use (any), a norm that newly applies (BRE). Classes on SRE and DRE are the worst consequence they can reach; the BRE₁ class is the rating; a duty carries its regulatory impact.</span>
+                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ (a system reaches the data it holds and the data of the functions it implements; compromise and failure pass to what runs on a system; a failure passes to every system calling its API); <strong className="text-foreground">normative</strong> edges branch a duty off the event that meets its condition — the SRE, the DRE or the BRE₁, as the obligation says. No Δt is recorded yet. Entry points without a cluster: System Failure (SRE), Abuse of Rights (at the DRE), Error in Use (any), a norm that newly applies (BRE). Classes on SRE and DRE are the worst consequence they can reach; the BRE₁ class is the rating; a duty carries its regulatory impact.</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
@@ -2795,7 +2899,8 @@ function RegisterTab({ model, reg, setTab, update }) {
                                     <tr key={e.key} className={`bia-row cursor-pointer ${sel === e.key ? 'sel-row' : ''}`} onClick={() => setSel(e.key)}>
                                         <td className="td border-b border-border/60"><EventBadge e={e} /></td>
                                         <td className="td border-b border-border/60 text-[13px]"><span className="inline-flex items-center gap-1.5"><EventTitle e={e} model={model} /><CriticalBadge on={e.critical} inherited size="xs" /></span>
-                                            {e.layer === 'SRE' && e.kind === 'compromise' && <div className="text-[10px] text-muted-foreground">{e.clusters.join(' ')}</div>}</td>
+                                            {e.layer === 'SRE' && e.kind === 'compromise' && <div className="text-[10px] text-muted-foreground">{e.clusters.join(' ')}</div>}
+                                            {e.layer === 'SRE' && e.kind === 'failure' && <div className="text-[10px] text-muted-foreground">{(e.causes || []).map(c => (B.FAILURE_CAUSES.find(x => x.id === c) || {}).name).join(' · ')}</div>}</td>
                                         <td className="td border-b border-border/60"><EventClass e={e} org={org} /></td>
                                         <td className="td border-b border-border/60 text-xs tabular-nums whitespace-nowrap">{e.mtpd != null ? B.mtpdLabel(e.mtpd) : '—'}</td>
                                         <td className="td border-b border-border/60"><Refs keys={e.from} /></td>
@@ -2815,7 +2920,7 @@ function RegisterTab({ model, reg, setTab, update }) {
 
 const RISK_REGISTER_COLUMNS = [
     { key: 'ref', label: 'Ref' }, { key: 'layer', label: 'Layer' }, { key: 'type', label: 'Type / code' }, { key: 'event', label: 'Risk event' },
-    { key: 'cls', label: 'Class' }, { key: 'mtpd', label: 'MTPD' }, { key: 'critical', label: 'Critical' }, { key: 'clusters', label: 'Clusters (cause side)' },
+    { key: 'cls', label: 'Class' }, { key: 'mtpd', label: 'MTPD' }, { key: 'critical', label: 'Critical' }, { key: 'clusters', label: 'Cause side (clusters / failure causes)' },
     { key: 'itService', label: 'IT service' }, { key: 'owner', label: 'Owner' }, { key: 'from', label: 'Reached from' }, { key: 'to', label: 'Leads to' }, { key: 'key', label: 'Key' },
 ];
 

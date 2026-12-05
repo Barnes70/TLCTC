@@ -131,6 +131,23 @@
     { id: '#9', name: 'Social Engineering', rule: 'hand', why: 'people who operate or use it can be influenced — set by hand' },
     { id: '#10', name: 'Supply Chain Attack', rule: 'external', why: 'externally supplied code, updates or service' },
   ];
+  // The cause side of System Failure (operational risk, no cluster): the owner's list. Same
+  // mechanics as the cluster rows — a rule proposes, every system can switch a row.
+  const FAILURE_CAUSES = [
+    { id: 'eiu', name: 'Error in Use (coding / configuration)', rule: 'always', why: 'people code, change and configure it: an unintended act can break it' },
+    { id: 'aor', name: 'Abuse of Rights', rule: 'always', why: 'people hold rights on it (operation, administration) and can act against their purpose' },
+    { id: 'api', name: 'API failure of another system', rule: 'calls', why: 'it calls the API of another system (Calls)' },
+  ];
+  // [{ id, name, on, byRule, overridden, why }]
+  function systemFailureCauses(sys) {
+    const ov = sys.failureCauses || {};
+    return FAILURE_CAUSES.map((c) => {
+      const byRule = c.rule === 'always' ? true : (sys.calls || []).length > 0;
+      const has = Object.prototype.hasOwnProperty.call(ov, c.id);
+      return { id: c.id, name: c.name, why: c.why, byRule, on: has ? !!ov[c.id] : byRule, overridden: has && !!ov[c.id] !== byRule };
+    });
+  }
+
   function clusterRule(c, sys) {
     const r = sys.roles || {};
     if (c.rule === 'always') return true;
@@ -265,7 +282,8 @@
     const pid = new Set(m.products.map((p) => p.id));
     m.processes = (data.processes || []).filter((p) => p && p.id && p.name && pid.has(p.productId)).map((p) => ({
       id: p.id, productId: p.productId, name: p.name, stage: STAGES.some((s) => s.id === p.stage) ? p.stage : null,
-      desc: str(p.desc), owner: str(p.owner), ratedBy: str(p.ratedBy), reviewDate: str(p.reviewDate), critical: !!p.critical }));
+      desc: str(p.desc), owner: str(p.owner), ratedBy: str(p.ratedBy), reviewDate: str(p.reviewDate), critical: !!p.critical,
+      systems: Array.isArray(p.systems) ? p.systems : [] }));
     const prid = new Set(m.processes.map((p) => p.id));
     for (const p of m.products) for (const o of p.obligations) o.processIds = [...new Set(o.processIds)].filter((id) => m.processes.some((x) => x.id === id && x.productId === p.id));
     m.information = (data.information || []).filter((i) => i && i.id && i.name).map((i) => ({ id: i.id, name: i.name, desc: str(i.desc), owner: str(i.owner), override: cleanOverride(i.override) }));
@@ -294,9 +312,19 @@
       sphere: SPHERES.includes(s.sphere) ? s.sphere : '@Org', itServiceId: svc.has(s.itServiceId) ? s.itServiceId : null,
       data: (s.data || []).filter((l) => l && did.has(l.dataId)).map((l) => ({ dataId: l.dataId, role: INFO_ROLES.includes(l.role) ? l.role : 'stores' })),
       runsOn: (s.runsOn || []).filter((x) => sid.has(x) && x !== s.id),
+      calls: [...new Set((s.calls || []).filter((x) => sid.has(x) && x !== s.id))],
+      failureCauses: Object.fromEntries(FAILURE_CAUSES.filter((c) => s.failureCauses && typeof s.failureCauses[c.id] === 'boolean').map((c) => [c.id, s.failureCauses[c.id]])),
       roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, !!(s.roles && s.roles[a.id])])),
       clusters: Object.fromEntries(CLUSTERS.filter((c) => s.clusters && typeof s.clusters[c.id] === 'boolean').map((c) => [c.id, s.clusters[c.id]])),
       override: cleanOverride(s.override) }));
+    // a process names the systems that implement its functions; no function ids = all of them
+    const sysIds = new Set(m.systems.map((x) => x.id));
+    for (const p of m.processes) {
+      const own = new Set(m.functions.filter((x) => x.processId === p.id).map((x) => x.id));
+      const seen = new Set();
+      p.systems = p.systems.filter((l) => l && sysIds.has(l.systemId) && !seen.has(l.systemId) && seen.add(l.systemId))
+        .map((l) => ({ systemId: l.systemId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))] }));
+    }
     for (const p of m.products) for (const o of p.obligations) {
       o.infoIds = [...new Set(o.infoIds)].filter((x) => iid.has(x));
       o.excluded = [...new Set(o.excluded)].filter((k) => m.ratings[k]);
@@ -657,13 +685,31 @@
     return out;
   }
 
-  // system id → { codes, cycle: bool, supports: [systemId] } — the maximum over the data objects
-  // it stores, processes or transmits and, transitively, over every system that runs on it
+  // system id → [{ processId, functionId }]: the functions a system implements (process links;
+  // a link without function ids covers every function of the process)
+  function implementedFunctions(model) {
+    const out = new Map(model.systems.map((x) => [x.id, []]));
+    for (const p of model.processes) for (const l of p.systems || []) {
+      if (!out.has(l.systemId)) continue;
+      const fns = (l.functionIds && l.functionIds.length ? l.functionIds : model.functions.filter((x) => x.processId === p.id).map((x) => x.id));
+      for (const fid of fns) if (!out.get(l.systemId).some((e) => e.functionId === fid)) out.get(l.systemId).push({ processId: p.id, functionId: fid });
+    }
+    return out;
+  }
+
+  // system id → { codes, cycle, supports: [systemId], calledBy: [systemId], implements: [{ processId, functionId }] }
+  // The maximum over the data objects it stores, processes or transmits, over the functions it
+  // implements (process links: business layer → application layer), transitively over every
+  // system that runs on it and — for availability only (Av, Ac) — over every system calling its API.
   function inheritSystems(model, dataInh) {
     dataInh = dataInh || inheritData(model);
     const byId = new Map(model.systems.map((s) => [s.id, s]));
     const supporters = new Map(model.systems.map((s) => [s.id, []])); // T → [S that run on T]
     for (const s of model.systems) for (const t of s.runsOn) if (supporters.has(t)) supporters.get(t).push(s.id);
+    const callers = new Map(model.systems.map((s) => [s.id, []])); // T → [S that call T's API]
+    for (const s of model.systems) for (const t of s.calls || []) if (callers.has(t)) callers.get(t).push(s.id);
+    const impl = implementedFunctions(model);
+    const fnSum = impl.size && [...impl.values()].some((l) => l.length) ? functionSummary(model) : {};
     const memo = new Map();
     const visiting = new Set();
     function resolve(id) {
@@ -673,8 +719,14 @@
       const sys = byId.get(id);
       const codes = {};
       const dependents = supporters.get(id).map((sid) => ({ sid, r: resolve(sid) })).filter((d) => d.r);
+      const apiDependents = callers.get(id).map((sid) => ({ sid, r: resolve(sid) })).filter((d) => d.r);
       for (const code of CODES) {
         const entries = [];
+        for (const e of impl.get(id)) {
+          const v = fnSum[e.functionId] && fnSum[e.functionId].codes[code];
+          if (v) entries.push({ source: 'fn:' + e.functionId, cls: v.cls, profile: v.profile });
+        }
+        if (isProfileCode(code)) for (const d of apiDependents) entries.push({ source: 'api:' + d.sid, cls: d.r.codes[code].cls, profile: d.r.codes[code].profile });
         for (const l of sys.data) {
           const dd = dataInh[l.dataId];
           if (dd) entries.push({ source: 'data:' + l.dataId, cls: dd.codes[code].cls, profile: dd.codes[code].profile });
@@ -683,7 +735,7 @@
         codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), sys.override, model.org.availabilityRef);
       }
       visiting.delete(id);
-      const res = { codes, supports: supporters.get(id).slice(), cycle: false };
+      const res = { codes, supports: supporters.get(id).slice(), calledBy: callers.get(id).slice(), implements: impl.get(id).slice(), cycle: false };
       memo.set(id, res);
       return res;
     }
@@ -716,12 +768,13 @@
     for (const i of model.information) info[i.id] = { critical: false, functions: [] };
     for (const f of model.functions) if (fn[f.id].critical) for (const u of f.uses) if (info[u.infoId]) { info[u.infoId].critical = true; info[u.infoId].functions.push(f.id); }
     for (const d of model.dataObjects) data[d.id] = { critical: d.realises.some((id) => info[id] && info[id].critical) };
-    for (const s of model.systems) system[s.id] = { critical: s.data.some((l) => data[l.dataId] && data[l.dataId].critical) };
-    // a system that a critical system runs on is critical too
+    const impl = implementedFunctions(model);
+    for (const s of model.systems) system[s.id] = { critical: s.data.some((l) => data[l.dataId] && data[l.dataId].critical) || impl.get(s.id).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
+    // a system that a critical system runs on — or whose API it calls — is critical too
     let changed = true;
     while (changed) {
       changed = false;
-      for (const s of model.systems) if (system[s.id].critical) for (const t of s.runsOn) if (system[t] && !system[t].critical) { system[t].critical = true; changed = true; }
+      for (const s of model.systems) if (system[s.id].critical) for (const t of s.runsOn.concat(s.calls || [])) if (system[t] && !system[t].critical) { system[t].critical = true; changed = true; }
     }
     for (const sv of model.itServices) {
       itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical) };
@@ -922,13 +975,15 @@
       const x = sysInh[sys.id];
       const base = { systemId: sys.id, system: sys.name, cls: worstCodes(x), mtpd: mtpdOf(x), critical: crit.system[sys.id].critical, owner: sys.owner, sphere: sys.sphere, itServiceId: sys.itServiceId };
       sre.push({ ...base, key: 'SRE|C|' + sys.id, layer: 'SRE', kind: 'compromise', name: sys.name + ' compromised', clusters: systemClusters(sys).filter((c) => c.on).map((c) => c.id) });
-      sre.push({ ...base, key: 'SRE|F|' + sys.id, layer: 'SRE', kind: 'failure', name: sys.name + ' fails', clusters: [] });
+      sre.push({ ...base, key: 'SRE|F|' + sys.id, layer: 'SRE', kind: 'failure', name: sys.name + ' fails', clusters: [], causes: systemFailureCauses(sys).filter((c) => c.on).map((c) => c.id) });
     }
     // a compromise or failure of what a system runs on reaches the system itself (chained SRE)
     for (const sys of model.systems) for (const t of sys.runsOn) {
       edge('SRE|C|' + t, 'SRE|C|' + sys.id, 'causal', 'runs on');
       edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'runs on');
     }
+    // the failure of a system whose API it calls makes a system fail (failure only: no compromise passes an API call)
+    for (const sys of model.systems) for (const t of sys.calls || []) edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'API');
 
     // DRE: per data object × code with a class; information not realised by data stands in.
     // The codes follow the IT view (org.itView): C · I · A by default — I the worse of Ii/If,
@@ -963,6 +1018,20 @@
     }
     // a BRE₁ on Ii/If is reached from the I event, on Av/Ac from the A event (rolled view)
     const dreKeysFor = (infoId, code) => (realisedBy[infoId] ? realisedBy[infoId].map((d) => 'DRE|d:' + d + '|' + codeOf(code)) : ['DRE|i:' + infoId + '|' + codeOf(code)]);
+    // a system that implements a function reaches the DREs of the information that function works with
+    const dreKeys = new Set(dre.map((d) => d.key));
+    const impl = implementedFunctions(model);
+    for (const sys of model.systems) for (const e of impl.get(sys.id)) {
+      const fnx = model.functions.find((x) => x.id === e.functionId);
+      if (!fnx) continue;
+      for (const u of fnx.uses) for (const code of CODES) {
+        if (!model.ratings[ratingKey(fnx.id, u.infoId, code)]) continue;
+        for (const dk of dreKeysFor(u.infoId, code)) if (dreKeys.has(dk)) {
+          edge('SRE|C|' + sys.id, dk, 'causal', 'implements ' + fnx.name);
+          edge('SRE|F|' + sys.id, dk, 'causal', 'implements ' + fnx.name);
+        }
+      }
+    }
 
     // BRE₁: every rated business risk event (a class, not "not relevant")
     const bre = [];
@@ -1026,7 +1095,7 @@
       type: e.layer === 'SRE' ? (e.kind === 'compromise' ? 'System Compromise' : 'System Failure') : e.layer === 'DRE' ? e.code : e.layer === 'BRE1' ? e.code : (TRIGGERS.find((t) => t.id === e.trigger) || {}).label,
       event: e.layer === 'DRE' ? e.name + ' — ' + e.code + (e.via && e.via.length ? ' (via ' + e.via.join(' + ') + ')' : '') + (e.mapped ? '' : ' (information, no data object yet)') : e.name,
       cls: e.cls || '', mtpd: e.mtpd != null ? mtpdLabel(e.mtpd) : '', critical: e.critical ? 'yes' : '',
-      clusters: (e.clusters || []).join(' '), itService: svc(e.itServiceId), owner: e.owner || '',
+      clusters: e.kind === 'failure' ? (e.causes || []).map((c) => (FAILURE_CAUSES.find((x) => x.id === c) || {}).name).join('; ') : (e.clusters || []).join(' '), itService: svc(e.itServiceId), owner: e.owner || '',
       from: e.from.map(ref).join(' '), to: e.to.map(ref).join(' '), key: e.key,
     }));
   }
@@ -1129,11 +1198,11 @@
 
   return {
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
-    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
+    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, FAILURE_CAUSES, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
     newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, riskEventRegister, chainOf, riskRegisterRows, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, riskEventRegister, chainOf, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));

@@ -665,3 +665,49 @@ test('availability reference: Av/Ac/A classified at the reference window, MTPD a
   assert.equal(B.normalise({ org: { availabilityRef: '2d' }, products: [] }).org.availabilityRef, '1w');
   assert.equal(B.normalise({ org: { availabilityRef: '4h' }, products: [] }).org.availabilityRef, '4h');
 });
+
+test('process → implementing systems: inheritance, criticality, register edges; API calls; failure causes', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('DCBAA') });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
+  // the payment engine holds no data here: it implements one function of the process; it calls the FX service's API
+  m.systems.push(sysObj('engine', []), sysObj('fxsvc', []), sysObj('db', ['PAY']));
+  const proc = m.processes.find((p) => m.functions.some((f) => f.processId === p.id && f.name === 'Execute payment'));
+  proc.systems = [{ systemId: 'engine', functionIds: [fnId(m, 'Execute payment')] }, { systemId: 'ghost', functionIds: [] }];
+  m.systems.find((x) => x.id === 'engine').calls = ['fxsvc', 'engine', 'nope'];
+  const n = B.normalise(m);
+  assert.deepEqual(n.processes.find((p) => p.id === proc.id).systems, [{ systemId: 'engine', functionIds: [fnId(m, 'Execute payment')] }]);
+  assert.deepEqual(n.systems.find((x) => x.id === 'engine').calls, ['fxsvc']);
+  const sys = B.inheritSystems(n);
+  assert.equal(sys.engine.codes.If.cls, 'A');
+  assert.deepEqual(sys.engine.codes.If.setBy, ['fn:' + fnId(m, 'Execute payment')]);
+  assert.deepEqual(sys.engine.implements, [{ processId: proc.id, functionId: fnId(m, 'Execute payment') }]);
+  // the called system inherits availability only
+  assert.deepEqual(sys.fxsvc.codes.Av.profile, P('DCBAA'));
+  assert.equal(sys.fxsvc.codes.If.cls, null);
+  assert.deepEqual(sys.fxsvc.calledBy, ['engine']);
+  // no function ids = every function of the process
+  n.processes.find((p) => p.id === proc.id).systems[0].functionIds = [];
+  assert.equal(B.implementedFunctions(n).get('engine').length, n.functions.filter((f) => f.processId === proc.id).length);
+  // criticality follows the implementation link and the API call
+  n.processes.find((p) => p.id === proc.id).critical = true;
+  const crit = B.criticality(n);
+  assert.ok(crit.system.engine.critical && crit.system.fxsvc.critical);
+  // failure causes: Error in Use and Abuse of Rights always proposed; API failure where it calls another system
+  const causes = (x) => B.systemFailureCauses(x).filter((c) => c.on).map((c) => c.id);
+  assert.deepEqual(causes(n.systems.find((x) => x.id === 'engine')), ['eiu', 'aor', 'api']);
+  assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['eiu', 'aor']);
+  n.systems.find((x) => x.id === 'fxsvc').failureCauses = { aor: false };
+  assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['eiu']);
+  // register: the implementing system reaches the DREs of its function's information; API failure chains failure only
+  n.org.itView = 'CIIAA';
+  const reg = B.riskEventRegister(n);
+  const e = (from, to) => reg.edges.find((x) => x.from === from && x.to === to);
+  assert.match(e('SRE|C|engine', 'DRE|d:PAY|If').note, /^implements Execute payment/);
+  assert.ok(e('SRE|F|engine', 'DRE|d:PAY|Av'));
+  assert.equal(e('SRE|F|fxsvc', 'SRE|F|engine').note, 'API');
+  assert.ok(!e('SRE|C|fxsvc', 'SRE|C|engine'), 'no compromise passes an API call');
+  assert.deepEqual(reg.byKey['SRE|F|engine'].causes, ['eiu', 'aor', 'api']);
+  assert.match(B.riskRegisterRows(n, reg).find((r) => r.key === 'SRE|F|engine').clusters, /Error in Use.*Abuse of Rights.*API failure/);
+});
