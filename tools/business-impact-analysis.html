@@ -861,6 +861,35 @@ function Field({ label, children, hint }) {
 // START TAB
 // ═══════════════════════════════════════════════════════════════════
 
+// What a risk classification is in this tool, and how each layer represents it — live values.
+function ClassificationExplainer({ model }) {
+    const org = model.org;
+    const ref = B.WINDOW_LABELS[org.availabilityRef || '1w'];
+    const rows = [
+        ['Business · process / function', 'BRE₁ — function × information × code', 'Rated by the business: the class of what happens to the function. Av / Ac as a time profile, classified after ' + ref + ' of outage.', 'class pill · profile bar · MTPD / RTO'],
+        ['Business · duties', 'Duty BRE — a norm applies or is violated', 'Set by compliance: the regulatory impact. Reached by a normative edge, never by a duration.', 'pill on the obligation · § on the rated events'],
+        ['Information', '— a catalogue object, no event of its own', 'Derived: the maximum, per code, over the functions that use it.', 'five codes'],
+        ['Data', 'DRE — a record loses a property (C, Ii, If, Av, Ac)', 'Derived: the maximum over the information it realises — the worst consequence the data event can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · DRE in the register'],
+        ['System', 'SRE — compromise (attack) or failure (operational)', 'Derived: the maximum over the data it holds, the functions it implements, what runs on it and (availability) who calls it. The SRE class is the worst over all codes: the worst a compromise or failure can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · SRE in the register'],
+        ['IT service', '— a grouping', 'Derived: the worst of its data and systems.', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
+    ];
+    return (
+        <div className="space-y-2 text-[12.5px]">
+            <p className="text-muted-foreground leading-relaxed max-w-4xl"><strong className="text-foreground">A risk classification is the class of the worst business consequence an event can reach</strong>, on your scale {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={org} compact /></span>)}. Only business events are rated — by the people who run the process. Every event below them takes its class from what it can reach: a data event from the business information it holds, a system event from its data and the functions it implements. That is why the classification of a system answers <em>what an attacker — or a failure — can do to the business here</em>.</p>
+            <div className="overflow-x-auto"><table className="w-full">
+                <thead className="border-b border-border"><tr>{['Layer', 'Event', 'Its classification', 'Represented as'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
+                <tbody>{rows.map(r => <tr key={r[0]} className="border-b border-border/60">{r.map((c, i) => <td key={i} className={`td align-top ${i === 0 ? 'font-medium whitespace-nowrap' : 'text-muted-foreground'}`}>{c}</td>)}</tr>)}</tbody>
+            </table></div>
+            <ul className="text-[11.5px] text-muted-foreground space-y-0.5 list-disc pl-5">
+                <li>Rules: the maximum is inherited; an override only raises, with a reason; class {org.threshold} or worse is intolerable and sets the MTPD in a time profile.</li>
+                <li>Availability is classified after {ref} of outage (Settings) — A is the worse of Av and Ac there; the profile, MTPD and RTO keep the whole time course.</li>
+                <li>The IT layers show {org.itView === 'CIIAA' ? 'all five codes' : 'C · I · A (I = the worse of Ii and If)'} — one switch drills down; nothing is lost, the refinements are stored.</li>
+                <li>Events follow Layered Event Modelling: system → data → business, each a risk event of its own. Causal edges carry the consequence; normative edges attach duties.</li>
+            </ul>
+        </div>
+    );
+}
+
 function LayerStrip() {
     const layers = [
         { icon: 'workflow', role: 'business', title: 'Business layer — BIA', text: 'Services (critical ones flagged), processes, functions. Each function × business information × CIIAA code is a business risk event, rated A–E.' },
@@ -916,11 +945,15 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
         <div className="space-y-4">
             <Section title="Start with the business, end with the systems" icon="layers">
                 <p className="text-sm text-muted-foreground mb-3 leading-relaxed max-w-4xl">
-                    A Business Impact Analysis asks one question per process: <em className="text-foreground">what would it cost us if the information this function works with were disclosed, wrong, of false origin, gone, or there but unusable?</em> Those five outcomes are the TLCTC Data Risk Event codes
+                    A Business Impact Analysis asks one question per process: <em className="text-foreground">what would it cost us if the information this function works with were disclosed, wrong, of false origin, gone, or there but unusable?</em> Those five outcomes are the Data Risk Event codes of Layered Event Modelling
                     {' '}{DRE_ROWS.map(r => <span key={r.code} className="mx-0.5"><CodeChip code={r.code} /></span>)} — <strong className="text-foreground">CIIAA</strong>.
                     You rate each on classes {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={model.org} compact /></span>)} ({B.CLASSES.map(c => `${c} ${scaleLabel(model.org, c)}`).join(', ')}); the data and system layers inherit the result.
                 </p>
                 <LayerStrip />
+                <details className="mt-3 rounded-lg border border-border p-3">
+                    <summary className="cursor-pointer text-sm font-semibold flex items-center gap-1.5"><Icon name="ruler" size={15} className="text-primary" /> Risk classification — what it is here, and how each layer represents it</summary>
+                    <div className="mt-2"><ClassificationExplainer model={model} /></div>
+                </details>
                 <button onClick={() => setTab('risk')} className="mt-3 w-full text-left rounded-lg border border-dashed border-border hover:border-primary p-3 text-sm text-muted-foreground flex flex-wrap items-center gap-2">
                     <Icon name="scale" size={16} className="text-primary" />
                     <span><strong className="text-foreground">Per product / service, beside the layers:</strong> the business model that decides which norms apply, risk management (appetite, KRIs, the BIA rolled up) and compliance (obligations with their regulatory impact).</span>
@@ -1444,7 +1477,7 @@ function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext, links
             {lint.length > 0 && (
                 <div className="text-[11px] rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 px-2 py-1.5 flex gap-1.5">
                     <Icon name="info" size={13} />
-                    <span>“{lint.join('”, “')}” names a cause, an actor or a mechanism. A business risk event describes what happens to the process; the cause belongs to the layers below (TLCTC clusters, Axiom III).</span>
+                    <span>“{lint.join('”, “')}” names a cause, an actor or a mechanism. A business risk event describes what happens to the process; the cause belongs to the layers below — the system and data events and what causes them.</span>
                 </div>
             )}
 
@@ -2799,9 +2832,23 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
                 {e.owner && <span className="text-muted-foreground">owner: {e.owner}</span>}
                 {e.deadline && <span className="text-muted-foreground">deadline: {e.deadline}</span>}
             </div>
+            {e.layer === 'SRE' && (() => {
+                const r = B.eventReach(model, reg, e.key);
+                const names = (ids, list) => ids.map(id => (list.find(x => x.id === id) || {}).name).filter(Boolean);
+                return (
+                    <div className="rounded-lg bg-secondary/60 p-2.5 text-xs space-y-1">
+                        <div className="font-semibold">{e.kind === 'compromise' ? 'What an attacker who compromises it can reach' : 'What its failure reaches'}</div>
+                        {!r.bre ? <div className="text-muted-foreground">No rated business event downstream yet — map its data or the functions it implements.</div> : <>
+                            <div>{r.dre} data event(s) · {r.bre} process event(s) in {r.functions.length} function(s), {r.processes.length} process(es), {r.products.length} product(s): <span className="text-muted-foreground">{names(r.products, model.products).join(', ')}</span></div>
+                            <div className="flex flex-wrap items-center gap-2">{B.CODES.filter(c => r.worst[c]).map(c => <span key={c} className="inline-flex items-center gap-1"><CodeChip code={c} /><ClassPill cls={r.worst[c]} org={model.org} compact /></span>)}</div>
+                            {r.duties.length > 0 && <div className="text-amber-700 dark:text-amber-300">Duties: {r.duties.map(d => d.name.split(':')[0]).join(' · ')}</div>}
+                        </>}
+                    </div>
+                );
+            })()}
             {e.layer === 'SRE' && e.kind === 'compromise' && (
                 <div className="rounded-lg border border-border p-2.5">
-                    <div className="lbl mb-1 flex items-center gap-1"><Icon name="crosshair" size={12} /> Cause side — clusters that can reach this compromise</div>
+                    <div className="lbl mb-1 flex items-center gap-1"><Icon name="crosshair" size={12} /> Cause side — the attack row, classified with the TLCTC clusters</div>
                     <div className="flex flex-wrap gap-1">
                         {B.systemClusters(clusters).map(c => <span key={c.id} title={c.why} className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'border-primary/50 text-foreground' : 'border-border text-muted-foreground/60 line-through'}`}>{c.id} {c.name}</span>)}
                     </div>
@@ -3061,6 +3108,10 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                 </Section>
             )}
 
+            <Section title="Risk classification — method" icon="ruler">
+                <ClassificationExplainer model={model} />
+            </Section>
+
             <Section title="Risk event register — SRE → DRE → BRE₁ → duties" icon="waypoints" right={<button className="app-btn app-btn-outline app-btn-sm no-print" onClick={() => download(`risk-event-register-${today}.csv`, '\ufeff' + B.toCsv(B.riskRegisterRows(model, rreg), RISK_REGISTER_COLUMNS), 'text/csv;charset=utf-8')}><Icon name="sheet" size={13} /> CSV</button>}>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
                     {LAYERS.map(l => { const list = { SRE: rreg.sre, DRE: rreg.dre, BRE1: rreg.bre, DUTY: rreg.duty }[l.id]; const w = B.worstOf(list.map(e => e.cls)); return (
@@ -3255,9 +3306,10 @@ function SettingsDrawer({ model, update, onClose }) {
                 </div>
                 <div className="rounded-lg bg-secondary/60 p-3 text-[11.5px] text-muted-foreground space-y-1.5 leading-relaxed">
                     <div className="font-semibold text-foreground text-xs">How this tool decides (tool conventions)</div>
-                    <p>· CIIAA are the five TLCTC Data Risk Event leaf codes. Their names and definitions are quoted from the framework dictionary.</p>
+                    <p>· CIIAA are the five Data Risk Event leaf codes of Layered Event Modelling (LEM). Their names and definitions are quoted from the TLCTC v2.7 dictionary, LEM's worked instantiation; TLCTC classifies one row of the cause side — the attack — and is not needed for the BIA itself.</p>
                     <p>· A rated cell is a <em>business risk event</em> (BRE₁): an event in a process or function. Compliance, legal and contract consequences sit on top of it, never first.</p>
-                    <p>· Inheritance takes the maximum (as in BSI IT-Grundschutz). Business information takes it from the functions that use it; a data object from the business information it realises; a system from its data and from every system running on it; an IT service shows the worst of its data and systems. The critical flag flows the same way. An override only raises.</p>
+                    <p>· Inheritance takes the maximum (as in BSI IT-Grundschutz). Business information takes it from the functions that use it; a data object from the business information it realises; a system from its data, from the functions it implements, from every system running on it and — availability only — from every system calling its API; an IT service shows the worst of its data and systems. The critical flag flows the same way. An override only raises.</p>
+                    <p>· Availability is classified at the reference duration set above; I and A on the IT layers are the worse of their refinements. See "Risk classification" on the Start tab.</p>
                     <p>· MTPD is the first window (1 h · 4 h · 1 d · 3 d · 1 w) whose class reaches the threshold; RTO defaults to the window before it.</p>
                 </div>
             </div>

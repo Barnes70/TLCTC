@@ -711,3 +711,25 @@ test('process → implementing systems: inheritance, criticality, register edges
   assert.deepEqual(reg.byKey['SRE|F|engine'].causes, ['eiu', 'aor', 'api']);
   assert.match(B.riskRegisterRows(n, reg).find((r) => r.key === 'SRE|F|engine').clusters, /Error in Use.*Abuse of Rights.*API failure/);
 });
+
+test('eventReach: what a system event reaches in the business; generic failure causes are optional', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'C' });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction', 'account balance']));
+  m.systems.push(sysObj('core', ['PAY']), sysObj('db', []));
+  m.systems.find((x) => x.id === 'core').runsOn = ['db'];
+  const reg = B.riskEventRegister(m);
+  const r = B.eventReach(m, reg, 'SRE|C|db');          // through what runs on it
+  assert.equal(r.bre, 2);
+  assert.deepEqual(r.functions, [fnId(m, 'Execute payment')]);
+  assert.equal(r.products.length, 1);
+  assert.deepEqual(r.worst, { C: 'C', If: 'A' });
+  assert.equal(r.cls, 'A');
+  const causes = (x) => B.systemFailureCauses(x).filter((c) => c.on).map((c) => c.id);
+  const core = m.systems.find((x) => x.id === 'core');
+  assert.deepEqual(causes(core), ['eiu', 'aor']);
+  core.failureCauses = { hw: true, ext: true };
+  assert.deepEqual(causes(core), ['eiu', 'aor', 'hw', 'ext']);
+  assert.ok(B.systemFailureCauses(core).find((c) => c.id === 'hw').overridden);
+});

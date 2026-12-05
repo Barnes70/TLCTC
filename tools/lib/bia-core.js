@@ -137,12 +137,15 @@
     { id: 'eiu', name: 'Error in Use (coding / configuration)', rule: 'always', why: 'people code, change and configure it: an unintended act can break it' },
     { id: 'aor', name: 'Abuse of Rights', rule: 'always', why: 'people hold rights on it (operation, administration) and can act against their purpose' },
     { id: 'api', name: 'API failure of another system', rule: 'calls', why: 'it calls the API of another system (Calls)' },
+    { id: 'hw', name: 'Hardware failure', rule: 'hand', why: 'a component breaks — switch on where it matters' },
+    { id: 'cap', name: 'Capacity exhaustion (no attacker)', rule: 'hand', why: 'load beyond capacity without an attacker — switch on where it matters' },
+    { id: 'ext', name: 'External event (power, fire, flood)', rule: 'hand', why: 'an event outside the system — switch on where it matters' },
   ];
   // [{ id, name, on, byRule, overridden, why }]
   function systemFailureCauses(sys) {
     const ov = sys.failureCauses || {};
     return FAILURE_CAUSES.map((c) => {
-      const byRule = c.rule === 'always' ? true : (sys.calls || []).length > 0;
+      const byRule = c.rule === 'always' ? true : c.rule === 'calls' ? (sys.calls || []).length > 0 : false;
       const has = Object.prototype.hasOwnProperty.call(ov, c.id);
       return { id: c.id, name: c.name, why: c.why, byRule, on: has ? !!ov[c.id] : byRule, overridden: has && !!ov[c.id] !== byRule };
     });
@@ -1086,6 +1089,21 @@
     return { up: walk(key, 'from'), down: walk(key, 'to') };
   }
 
+  // What an event reaches downstream: data events, process events and the functions, processes,
+  // products behind them, duties, and the worst class per code over the process events.
+  function eventReach(model, reg, key) {
+    const down = chainOf(reg, key).down;
+    const bre = down.filter((e) => e.layer === 'BRE1');
+    const uniq = (xs) => [...new Set(xs.filter(Boolean))];
+    const worst = {};
+    for (const code of CODES) { const w = worstOf(bre.filter((e) => e.code === code).map((e) => e.cls)); if (w) worst[code] = w; }
+    return {
+      dre: down.filter((e) => e.layer === 'DRE').length, bre: bre.length,
+      functions: uniq(bre.map((e) => e.functionId)), processes: uniq(bre.map((e) => e.processId)), products: uniq(bre.map((e) => e.productId)),
+      duties: down.filter((e) => e.layer === 'DUTY'), worst, cls: worstOf(bre.map((e) => e.cls)),
+    };
+  }
+
   function riskRegisterRows(model, reg) {
     const r = reg || riskEventRegister(model);
     const ref = (k) => (r.byKey[k] || {}).ref || k;
@@ -1203,6 +1221,6 @@
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, riskEventRegister, chainOf, riskRegisterRows, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));
