@@ -628,7 +628,8 @@ test('shipped templates parse, and every example names a function × information
     if (id === 'bank') {
       const names = m.products.map((p) => p.name);
       for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
-      assert.equal(m.products.length, 6);
+      assert.equal(m.products.length, 8);
+      for (const re of [/^Custody/, /^Asset management/]) assert.ok(names.some((n) => re.test(n)), String(re));
     }
   }
 });
