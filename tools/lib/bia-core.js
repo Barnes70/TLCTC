@@ -171,7 +171,7 @@
   function emptyModel() {
     return {
       schema: 'tlctc-bia/1',
-      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mature: false, criticalInfra: false, scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
+      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mature: false, criticalInfra: false, itView: 'CIA', scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
       // Business Architect: products/services, processes, functions (with the critical flag)
       products: [], processes: [], functions: [],
       // Information Architect: the catalogue of business information
@@ -222,6 +222,7 @@
     m.org.threshold = CLASSES.slice(0, 3).includes(o.threshold) ? o.threshold : 'B';
     m.org.mature = !!o.mature;
     m.org.criticalInfra = !!o.criticalInfra;
+    m.org.itView = o.itView === 'CIIAA' ? 'CIIAA' : 'CIA';
     if (Array.isArray(o.scale)) m.org.scale = DEFAULT_SCALE.map((d) => {
       const s = o.scale.find((x) => x && x.cls === d.cls) || {};
       return { cls: d.cls, label: typeof s.label === 'string' ? s.label : d.label, desc: typeof s.desc === 'string' ? s.desc : d.desc,
@@ -710,6 +711,27 @@
   }
 
   // IT service id (or '' for unassigned) → { codes, data: [id], systems: [id] }
+  // The parent codes of the DRE refinement tree, for layers that do not (yet) tell the
+  // refinements apart: I is the worse of Ii and If, A the worse of Av and Ac in every window.
+  const CIA = [
+    { code: 'C', parts: ['C'] },
+    { code: 'I', parts: ['Ii', 'If'] },
+    { code: 'A', parts: ['Av', 'Ac'] },
+  ];
+  // codes: { C, Ii, If, Av, Ac } as the inheritance gives them →
+  // { C, I, A }: { cls, profile? (A), setBy, via: [refined codes that reach the value], parts: { code: value }, overridden }
+  function rollupCIA(codes) {
+    const out = {};
+    for (const p of CIA) {
+      const parts = Object.fromEntries(p.parts.map((c) => [c, codes[c] || { cls: null, setBy: [] }]));
+      const comb = combine(p.parts[0], p.parts.map((c) => ({ source: c, cls: parts[c].cls, profile: parts[c].profile })));
+      const via = sev(comb.cls) > 0 ? comb.setBy : [];
+      const setBy = [...new Set(via.flatMap((c) => parts[c].setBy || []))];
+      out[p.code] = { cls: comb.cls, ...(comb.profile ? { profile: comb.profile } : {}), setBy, via, parts, overridden: p.parts.some((c) => parts[c].overridden) };
+    }
+    return out;
+  }
+
   function itServiceSummary(model, dataInh, sysInh) {
     const out = {};
     for (const sv of [{ id: '' }].concat(model.itServices)) {
@@ -1079,11 +1101,11 @@
 
   return {
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
-    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
+    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
     newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, riskEventRegister, chainOf, riskRegisterRows, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, riskEventRegister, chainOf, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));

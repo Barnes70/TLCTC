@@ -181,6 +181,10 @@ const DRE_ROWS = [
       definition: "Data is present and reachable but cannot be used for its intended purpose by authorised processes (ransomware encryption, corruption of the container, permission lockout)." },
 ];
 const DRE = Object.fromEntries(DRE_ROWS.map(r => [r.code, r]));
+DRE.I = { code: 'I', parent: null, name: 'Loss of Integrity', property: 'Ii or If, not told apart', color: '#f59e0b',
+          note: 'The worse of Ii (incorrect state) and If (misattributed state). Drill down to tell them apart.' };
+DRE.A = { code: 'A', parent: null, name: 'Loss of Availability', property: 'Av or Ac, not told apart', color: '#3b82f6',
+          note: 'The worse of Av (unavailable) and Ac (inaccessible), window by window. Drill down to tell them apart.' };
 
 // Impact classes: A (worst) … E. Colour ramp only — labels come from the organization's scale.
 const CLASS_STYLE = {
@@ -529,7 +533,7 @@ function CodeChip({ code, size = 'sm' }) {
     const r = DRE[code];
     return (
         <span className={`font-mono font-bold normal-case tracking-normal rounded text-white inline-block ${size === 'lg' ? 'text-sm px-2 py-0.5' : 'text-[11px] px-1.5 py-0.5'}`}
-              style={{ backgroundColor: r.color }} title={`${r.code} — ${r.name}: ${r.definition}`}>{r.code}</span>
+              style={{ backgroundColor: r.color }} title={`${r.code} — ${r.name}: ${r.definition || r.note}`}>{r.code}</span>
     );
 }
 
@@ -1804,9 +1808,27 @@ function RiskTab({ model, update, prodSum, setTab, links }) {
 // INFORMATION TAB — the catalogue of business information (Information Architect)
 // ═══════════════════════════════════════════════════════════════════
 
+// columns of an IT-layer table: [{ code, get(x) → value }]
+function itColumns(org) {
+    if (org.itView === 'CIIAA') return B.CODES.map(c => ({ code: c, get: (x) => x.codes[c] }));
+    return B.CIA.map(p => ({ code: p.code, get: (x) => B.rollupCIA(x.codes)[p.code] }));
+}
+
 function InheritedCell({ v, code, org }) {
     if (!v || !v.cls) return <span className="text-muted-foreground text-xs">—</span>;
-    const prof = B.isProfileCode(code) && v.cls !== 'NR';
+    const prof = (B.isProfileCode(code) || code === 'A') && v.cls !== 'NR';
+    if (v.parts && v.via && Object.keys(v.parts).length > 1) {
+        const title = Object.entries(v.parts).map(([c, x]) => `${c}: ${x && x.cls ? x.cls : '—'}`).join(' · ');
+        return (
+            <span className="inline-flex flex-col items-center gap-0.5" title={title}>
+                <span className="inline-flex items-center gap-1">
+                    {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
+                    {v.overridden && <span className="text-[10px] text-primary" title="A refinement is raised by hand"><Icon name="arrow-up" size={11} /></span>}
+                </span>
+                {v.via.length > 0 && <span className="text-[9.5px] leading-none text-muted-foreground">{'via ' + v.via.join(' + ')}</span>}
+            </span>
+        );
+    }
     return (
         <span className="inline-flex items-center gap-1">
             {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
@@ -1995,9 +2017,38 @@ const worstOfCodes = (x) => B.worstOf(B.CODES.map(c => x.codes[c].cls));
 
 function InheritedBlock({ model, codes, override, onOverride }) {
     const org = model.org;
+    if (org.itView !== 'CIIAA') {
+        const roll = B.rollupCIA(codes);
+        return (
+            <div className="space-y-2">
+                {B.CIA.map(p => {
+                    if (p.parts.length === 1) return <InheritedBlockRows key={p.code} model={model} codes={codes} override={override} onOverride={onOverride} only={p.parts} />;
+                    const v = roll[p.code];
+                    return (
+                        <div key={p.code} className="rounded-lg border border-border p-2">
+                            <div className="flex items-center gap-2">
+                                <CodeChip code={p.code} /><span className="text-xs font-semibold">{DRE[p.code].name}</span>
+                                <span className="ml-auto"><InheritedCell v={v} code={p.code} org={org} /></span>
+                            </div>
+                            {v.setBy.length > 0 && <div className="text-[10.5px] text-muted-foreground mt-1">Set by: {v.setBy.map(sv => sourceName(model, sv)).join('; ')}</div>}
+                            <details className="mt-1" open={v.overridden || undefined}>
+                                <summary className="text-[11px] text-primary cursor-pointer">Drill down: {p.parts.join(' / ')} — and raise one…</summary>
+                                <div className="mt-1.5"><InheritedBlockRows model={model} codes={codes} override={override} onOverride={onOverride} only={p.parts} /></div>
+                            </details>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    }
+    return <InheritedBlockRows model={model} codes={codes} override={override} onOverride={onOverride} only={B.CODES} />;
+}
+
+function InheritedBlockRows({ model, codes, override, onOverride, only }) {
+    const org = model.org;
     return (
         <div className="space-y-2">
-            {B.CODES.map(c => {
+            {only.map(c => {
                 const v = codes[c];
                 return (
                     <div key={c} className="rounded-lg border border-border p-2">
@@ -2030,7 +2081,7 @@ function LayerTable({ title, icon, rows, inh, critMap, sel, onSel, org, extra, e
                         <tr>
                             <th className="th">Name</th>
                             <th className="th">{extra.label}</th>
-                            {DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}
+                            {itColumns(org).map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}
                             <th className="th">MTPD</th>
                             <th className="th">RTO</th>
                         </tr>
@@ -2043,7 +2094,7 @@ function LayerTable({ title, icon, rows, inh, critMap, sel, onSel, org, extra, e
                                 <tr key={r.id} className={`bia-row cursor-pointer border-b border-border/60 ${sel === r.id ? 'sel-row' : ''}`} onClick={() => onSel(r.id)}>
                                     <td className="td font-medium"><span className="inline-flex items-center gap-1.5">{r.name} <CriticalBadge on={critMap[r.id] && critMap[r.id].critical} inherited size="xs" />{y.cycle && <span className="text-red-600" title="Runs-on cycle"><Icon name="refresh-cw" size={12} /></span>}</span></td>
                                     <td className="td text-[11px] text-muted-foreground">{extra.render(r, y)}</td>
-                                    {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={y.codes[c]} code={c} org={org} /></td>)}
+                                    {itColumns(org).map(col => <td key={col.code} className="td text-center"><InheritedCell v={col.get(y)} code={col.code} org={org} /></td>)}
                                     <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
                                     <td className="td text-xs tabular-nums whitespace-nowrap">{B.rtoLabel(sysRto(y, org.threshold))}</td>
                                 </tr>
@@ -2118,7 +2169,17 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="it" /> maintains {ROLES.it.does}.</div>
             <div className="card p-3 text-sm text-muted-foreground flex gap-2 items-start">
                 <span className="text-primary mt-0.5"><Icon name="server" size={16} /></span>
-                <span>Per <strong className="text-foreground">IT service</strong>: the <strong className="text-foreground">data objects</strong> that realise business information (data layer) inherit its classes; the <strong className="text-foreground">systems</strong> that store, process or transmit them (system layer) inherit from the data — and from every system that <em>runs on</em> them, across services. Criticality follows the same path. The role attributes on a system are recorded now; in v2 they decide which TLCTC clusters apply, to generate the SRE → DRE → BRE chains.</span>
+                <span>Per <strong className="text-foreground">IT service</strong>: the <strong className="text-foreground">data objects</strong> that realise business information (data layer) inherit its classes; the <strong className="text-foreground">systems</strong> that store, process or transmit them (system layer) inherit from the data — and from every system that <em>runs on</em> them, across services. Criticality follows the same path. The attributes on a system decide which clusters can reach its compromise (see Risk events).</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-muted-foreground">IT layers show</span>
+                <div className="inline-flex rounded-lg border border-border p-0.5" role="group" aria-label="IT layer codes">
+                    {[['CIA', 'C · I · A'], ['CIIAA', 'Drill down: C · Ii · If · Av · Ac']].map(([id, label]) => (
+                        <button key={id} onClick={() => update(m => { m.org.itView = id; })}
+                                className={`px-2.5 py-1 rounded-md ${(org.itView || 'CIA') === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{label}</button>
+                    ))}
+                </div>
+                <span className="text-muted-foreground">{org.itView === 'CIIAA' ? 'every refinement in its own column' : 'I = the worse of Ii and If, A = the worse of Av and Ac in every window; the small "via" tells which refinement sets it.'}</span>
             </div>
 
             <div className="flex flex-wrap gap-2 items-stretch">
@@ -2175,7 +2236,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                         <Field label="In my words"><textarea className="input-ctrl text-sm" rows={3} value={selSvc.desc} placeholder="What the service delivers, to whom" onChange={e => update(m => { m.itServices.find(s => s.id === selSvc.id).desc = e.target.value; })} /></Field>
                         <div>
                             <div className="lbl mb-1">Inherited classification (worst over its data and systems)</div>
-                            <div className="flex flex-wrap gap-2 items-center">{B.CODES.map(c => <span key={c} className="inline-flex items-center gap-1"><CodeChip code={c} /><InheritedCell v={svcSum[selSvc.id].codes[c]} code={c} org={org} /></span>)}</div>
+                            <div className="flex flex-wrap gap-2 items-center">{itColumns(org).map(col => <span key={col.code} className="inline-flex items-center gap-1"><CodeChip code={col.code} /><InheritedCell v={col.get(svcSum[selSvc.id])} code={col.code} org={org} /></span>)}</div>
                             <div className="text-xs mt-1.5">MTPD <strong>{(() => { const mt = sysMtpd(svcSum[selSvc.id], org.threshold); return mt === 99 ? '—' : B.mtpdLabel(mt); })()}</strong> · RTO <strong>{B.rtoLabel(sysRto(svcSum[selSvc.id], org.threshold))}</strong></div>
                         </div>
                     </aside>
@@ -2540,11 +2601,11 @@ function LayerRows({ title, rows, inh, org, sub }) {
     if (!rows.length) return <Empty>{`No ${title.toLowerCase()} yet.`}</Empty>;
     return (
         <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead className="border-b border-border"><tr><th className="th">{title}</th>{DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}<th className="th">MTPD</th><th className="th">RTO</th></tr></thead>
+            <thead className="border-b border-border"><tr><th className="th">{title}</th>{itColumns(org).map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}<th className="th">MTPD</th><th className="th">RTO</th></tr></thead>
             <tbody>{rows.map(r => { const x = inh[r.id]; const mt = sysMtpd(x, org.threshold); return (
                 <tr key={r.id} className="border-b border-border/60">
                     <td className="td">{r.name} <CriticalBadge on={r.critical} inherited size="xs" />{sub && <div className="text-[10.5px] text-muted-foreground">{sub(r)}</div>}</td>
-                    {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={x.codes[c]} code={c} org={org} /></td>)}
+                    {itColumns(org).map(col => <td key={col.code} className="td text-center"><InheritedCell v={col.get(x)} code={col.code} org={org} /></td>)}
                     <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
                     <td className="td text-xs tabular-nums whitespace-nowrap">{B.rtoLabel(sysRto(x, org.threshold))}</td>
                 </tr>); })}</tbody>

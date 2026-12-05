@@ -556,3 +556,26 @@ test('riskEventRegister: SRE → DRE → BRE₁ causal, duties normative at thei
   assert.equal(rows[0].ref, 'SRE-C-01');
   assert.match(rows.find((r) => r.key === 'DRE|d:PAY|If').from, /SRE-C-\d\d/);
 });
+
+test('rollupCIA: I = worse of Ii/If, A = per-window worse of Av/Ac, with the refinement that sets it', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ii', { cls: 'C' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('EDDCB') });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ac', { profile: P('DDCCC') });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
+  const dataInh = B.inheritData(m, B.inheritInformation(m));
+  const r = B.rollupCIA(dataInh.PAY.codes);
+  assert.equal(r.I.cls, 'A');
+  assert.deepEqual(r.I.via, ['If']);
+  assert.deepEqual(r.A.profile, P('DDCCB'));
+  assert.equal(r.A.cls, 'B');
+  assert.deepEqual(r.A.via.sort(), ['Ac', 'Av']);
+  assert.deepEqual(r.I.setBy, ['info:' + infoId(m, 'customer payment instruction')]);
+  assert.equal(r.C.cls, null);
+  // MTPD of the roll-up = the stricter of the two refinements
+  const mi = (p) => B.mtpdIndex(p, 'C');
+  assert.equal(mi(r.A.profile), Math.min(mi(dataInh.PAY.codes.Av.profile), mi(dataInh.PAY.codes.Ac.profile)));
+  assert.equal(B.normalise({ org: { itView: 'CIIAA' }, products: [] }).org.itView, 'CIIAA');
+  assert.equal(B.normalise({ products: [] }).org.itView, 'CIA');
+});
