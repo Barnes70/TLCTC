@@ -909,16 +909,23 @@
       edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'runs on');
     }
 
-    // DRE: per data object × code with a class; information not realised by data stands in
+    // DRE: per data object × code with a class; information not realised by data stands in.
+    // The codes follow the IT view (org.itView): C · I · A by default — I the worse of Ii/If,
+    // A the worse of Av/Ac per window, with "via" naming the refinement — or the five codes.
+    const rolled = (p.view || model.org.itView) !== 'CIIAA';
+    const codeOf = (code) => (rolled ? (code === 'Ii' || code === 'If' ? 'I' : code === 'Av' || code === 'Ac' ? 'A' : code) : code);
+    const dreCodes = (codes) => (rolled
+      ? CIA.map((x) => { const v = rollupCIA(codes)[x.code]; return { code: x.code, v, via: x.parts.length > 1 ? v.via : [] }; })
+      : CODES.map((c) => ({ code: c, v: codes[c], via: [] })));
+    const isProf = (code) => isProfileCode(code) || code === 'A';
     const dre = [];
     const realisedBy = {};
     for (const d of model.dataObjects) for (const iid of d.realises) (realisedBy[iid] = realisedBy[iid] || []).push(d.id);
-    for (const d of model.dataObjects) for (const code of CODES) {
-      const v = dataInh[d.id].codes[code];
+    for (const d of model.dataObjects) for (const { code, v, via } of dreCodes(dataInh[d.id].codes)) {
       if (sev(v.cls) <= 0) continue;
       const key = 'DRE|d:' + d.id + '|' + code;
-      dre.push({ key, layer: 'DRE', dataId: d.id, infoIds: d.realises.slice(), code, name: d.name, cls: v.cls, profile: v.profile || null,
-                 mtpd: isProfileCode(code) ? mtpdIndex(v.profile, th) : null, critical: crit.data[d.id].critical, itServiceId: d.itServiceId, mapped: true });
+      dre.push({ key, layer: 'DRE', dataId: d.id, infoIds: d.realises.slice(), code, via, name: d.name, cls: v.cls, profile: v.profile || null,
+                 mtpd: isProf(code) ? mtpdIndex(v.profile, th) : null, critical: crit.data[d.id].critical, itServiceId: d.itServiceId, mapped: true });
       for (const sys of model.systems) if (sys.data.some((l) => l.dataId === d.id)) {
         const role = sys.data.find((l) => l.dataId === d.id).role;
         edge('SRE|C|' + sys.id, key, 'causal', role);
@@ -927,14 +934,14 @@
     }
     for (const i of model.information) {
       if (realisedBy[i.id]) continue;
-      for (const code of CODES) {
-        const v = infoInh[i.id].codes[code];
+      for (const { code, v, via } of dreCodes(infoInh[i.id].codes)) {
         if (sev(v.cls) <= 0) continue;
-        dre.push({ key: 'DRE|i:' + i.id + '|' + code, layer: 'DRE', dataId: null, infoIds: [i.id], code, name: i.name, cls: v.cls, profile: v.profile || null,
-                   mtpd: isProfileCode(code) ? mtpdIndex(v.profile, th) : null, critical: crit.info[i.id].critical, itServiceId: null, mapped: false });
+        dre.push({ key: 'DRE|i:' + i.id + '|' + code, layer: 'DRE', dataId: null, infoIds: [i.id], code, via, name: i.name, cls: v.cls, profile: v.profile || null,
+                   mtpd: isProf(code) ? mtpdIndex(v.profile, th) : null, critical: crit.info[i.id].critical, itServiceId: null, mapped: false });
       }
     }
-    const dreKeysFor = (infoId, code) => (realisedBy[infoId] ? realisedBy[infoId].map((d) => 'DRE|d:' + d + '|' + code) : ['DRE|i:' + infoId + '|' + code]);
+    // a BRE₁ on Ii/If is reached from the I event, on Av/Ac from the A event (rolled view)
+    const dreKeysFor = (infoId, code) => (realisedBy[infoId] ? realisedBy[infoId].map((d) => 'DRE|d:' + d + '|' + codeOf(code)) : ['DRE|i:' + infoId + '|' + codeOf(code)]);
 
     // BRE₁: every rated business risk event (a class, not "not relevant")
     const bre = [];
@@ -996,7 +1003,7 @@
     return r.sre.concat(r.dre, r.bre, r.duty).map((e) => ({
       ref: e.ref, layer: e.layer === 'DUTY' ? 'BRE (duty)' : e.layer === 'BRE1' ? 'BRE₁' : e.layer,
       type: e.layer === 'SRE' ? (e.kind === 'compromise' ? 'System Compromise' : 'System Failure') : e.layer === 'DRE' ? e.code : e.layer === 'BRE1' ? e.code : (TRIGGERS.find((t) => t.id === e.trigger) || {}).label,
-      event: e.layer === 'DRE' ? e.name + ' — ' + e.code + (e.mapped ? '' : ' (information, no data object yet)') : e.name,
+      event: e.layer === 'DRE' ? e.name + ' — ' + e.code + (e.via && e.via.length ? ' (via ' + e.via.join(' + ') + ')' : '') + (e.mapped ? '' : ' (information, no data object yet)') : e.name,
       cls: e.cls || '', mtpd: e.mtpd != null ? mtpdLabel(e.mtpd) : '', critical: e.critical ? 'yes' : '',
       clusters: (e.clusters || []).join(' '), itService: svc(e.itServiceId), owner: e.owner || '',
       from: e.from.map(ref).join(' '), to: e.to.map(ref).join(' '), key: e.key,

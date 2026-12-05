@@ -505,8 +505,9 @@ test('systemClusters: rule from the attributes, every row switchable', () => {
   assert.deepEqual(n.systems[0].clusters, { '#9': true });
 });
 
-test('riskEventRegister: SRE → DRE → BRE₁ causal, duties normative at their trigger layer', () => {
+test('riskEventRegister (drill-down): SRE → DRE → BRE₁ causal, duties normative at their trigger layer', () => {
   const m = built();
+  m.org.itView = 'CIIAA';
   rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
   rate(m, 'Execute payment', 'account balance', 'C', { cls: 'B' });
   rate(m, 'Customer statement', 'account balance', 'Av', { profile: { '1h': 'D', '4h': 'C', '1d': 'B', '3d': 'A', '1w': 'A' } });
@@ -578,4 +579,33 @@ test('rollupCIA: I = worse of Ii/If, A = per-window worse of Av/Ac, with the ref
   assert.equal(mi(r.A.profile), Math.min(mi(dataInh.PAY.codes.Av.profile), mi(dataInh.PAY.codes.Ac.profile)));
   assert.equal(B.normalise({ org: { itView: 'CIIAA' }, products: [] }).org.itView, 'CIIAA');
   assert.equal(B.normalise({ products: [] }).org.itView, 'CIA');
+});
+
+test('riskEventRegister (default C · I · A): one DRE per parent code, BRE₁ on Ii/If/Av/Ac reached from it', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ii', { cls: 'C' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('EDDCB') });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ac', { profile: P('DDCCC') });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
+  m.systems.push(sysObj('core', ['PAY']));
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const gdpr = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'GDPR' && o.ref === 'Art. 33')), impact: 'C' };
+  pay.obligations.push(gdpr);
+  assert.equal(m.org.itView, 'CIA');
+  const reg = B.riskEventRegister(m);
+  assert.deepEqual(reg.dre.map((d) => d.key).sort(), ['DRE|d:PAY|A', 'DRE|d:PAY|I']);
+  const I = reg.byKey['DRE|d:PAY|I']; const A = reg.byKey['DRE|d:PAY|A'];
+  assert.equal(I.cls, 'A'); assert.deepEqual(I.via, ['If']);
+  assert.equal(A.cls, 'B'); assert.deepEqual(A.profile, P('DDCCB')); assert.equal(A.mtpd, B.mtpdIndex(P('DDCCB'), m.org.threshold));
+  const k = (code) => 'BRE1|' + B.ratingKey(fnId(m, 'Execute payment'), infoId(m, 'customer payment instruction'), code);
+  assert.deepEqual(reg.byKey[k('Ii')].from, ['DRE|d:PAY|I']);
+  assert.deepEqual(reg.byKey[k('If')].from, ['DRE|d:PAY|I']);
+  assert.deepEqual(reg.byKey[k('Ac')].from, ['DRE|d:PAY|A']);
+  assert.ok(reg.byKey['DRE|d:PAY|I'].from.includes('SRE|C|core'));
+  // a DRE-triggered duty branches off the rolled DREs of its linked events
+  assert.ok(reg.edges.some((e) => e.to === 'DUTY|' + gdpr.id && e.from.startsWith('DRE|d:PAY|')) || !B.obligationLinks(m).byObligation[gdpr.id].some((l) => l.linked));
+  assert.match(B.riskRegisterRows(m, reg).find((r) => r.key === 'DRE|d:PAY|I').event, /— I \(via If\)/);
+  // the explicit view wins over the org setting
+  assert.equal(B.riskEventRegister(m, { view: 'CIIAA' }).dre.length, 4);
 });

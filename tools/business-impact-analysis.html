@@ -2107,6 +2107,22 @@ function LayerTable({ title, icon, rows, inh, critMap, sel, onSel, org, extra, e
     );
 }
 
+// one switch for every IT-layer view: the IT tables, the report and the DREs of the register
+function ItViewSwitch({ org, update, note }) {
+    return (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-muted-foreground">IT layers show</span>
+            <div className="inline-flex rounded-lg border border-border p-0.5" role="group" aria-label="IT layer codes">
+                {[['CIA', 'C · I · A'], ['CIIAA', 'Drill down: C · Ii · If · Av · Ac']].map(([id, label]) => (
+                    <button key={id} onClick={() => update(m => { m.org.itView = id; })}
+                            className={`px-2.5 py-1 rounded-md ${(org.itView || 'CIA') === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{label}</button>
+                ))}
+            </div>
+            <span className="text-muted-foreground">{org.itView === 'CIIAA' ? 'every refinement in its own column' : note}</span>
+        </div>
+    );
+}
+
 function ItTab({ model, update, dataInh, sysInh, svcSum }) {
     const crit = useCrit();
     const org = model.org;
@@ -2171,16 +2187,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                 <span className="text-primary mt-0.5"><Icon name="server" size={16} /></span>
                 <span>Per <strong className="text-foreground">IT service</strong>: the <strong className="text-foreground">data objects</strong> that realise business information (data layer) inherit its classes; the <strong className="text-foreground">systems</strong> that store, process or transmit them (system layer) inherit from the data — and from every system that <em>runs on</em> them, across services. Criticality follows the same path. The attributes on a system decide which clusters can reach its compromise (see Risk events).</span>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="text-muted-foreground">IT layers show</span>
-                <div className="inline-flex rounded-lg border border-border p-0.5" role="group" aria-label="IT layer codes">
-                    {[['CIA', 'C · I · A'], ['CIIAA', 'Drill down: C · Ii · If · Av · Ac']].map(([id, label]) => (
-                        <button key={id} onClick={() => update(m => { m.org.itView = id; })}
-                                className={`px-2.5 py-1 rounded-md ${(org.itView || 'CIA') === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{label}</button>
-                    ))}
-                </div>
-                <span className="text-muted-foreground">{org.itView === 'CIIAA' ? 'every refinement in its own column' : 'I = the worse of Ii and If, A = the worse of Av and Ac in every window; the small "via" tells which refinement sets it.'}</span>
-            </div>
+            <ItViewSwitch org={org} update={update} note={'I = the worse of Ii and If, A = the worse of Av and Ac in every window; the small "via" tells which refinement sets it.'} />
 
             <div className="flex flex-wrap gap-2 items-stretch">
                 {model.itServices.map(s => <ServiceChip key={s.id} id={s.id} name={s.name} count={`${svcSum[s.id].data.length} data · ${svcSum[s.id].systems.length} sys`} />)}
@@ -2388,7 +2395,7 @@ function EventClass({ e, org }) {
 function EventTitle({ e, model, compact }) {
     if (compact) return <span className="whitespace-nowrap">{e.code && <span className="mr-1 align-middle"><CodeChip code={e.code} /></span>}{e.name}</span>;
     if (e.layer === 'SRE') return <span>{e.name} <span className="text-[10.5px] text-muted-foreground">· {e.kind === 'compromise' ? 'System Compromise' : 'System Failure'} · {e.sphere}</span></span>;
-    if (e.layer === 'DRE') return <span className="inline-flex flex-wrap items-center gap-1"><CodeChip code={e.code} /> {e.name}{!e.mapped && <span className="text-[10px] text-amber-600">business information — no data object yet</span>}</span>;
+    if (e.layer === 'DRE') return <span className="inline-flex flex-wrap items-center gap-1"><CodeChip code={e.code} /> {e.name}{e.via && e.via.length > 0 && <span className="text-[10px] text-muted-foreground">via {e.via.join(' + ')}</span>}{!e.mapped && <span className="text-[10px] text-amber-600">business information — no data object yet</span>}</span>;
     if (e.layer === 'BRE1') return <span className="inline-flex flex-wrap items-center gap-1"><CodeChip code={e.code} /> {e.name}</span>;
     return <span>{e.name} <span className="text-[10.5px] text-muted-foreground">· {e.product}</span></span>;
 }
@@ -2469,7 +2476,7 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
     );
 }
 
-function RegisterTab({ model, reg, setTab }) {
+function RegisterTab({ model, reg, setTab, update }) {
     const org = model.org;
     const crit = useCrit();
     const [layer, setLayer] = useState('');
@@ -2522,6 +2529,8 @@ function RegisterTab({ model, reg, setTab }) {
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyHigh} onChange={e => setOnlyHigh(e.target.checked)} /> only class {org.threshold} or worse</label>
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical</label>
                 {layer && <button className="text-xs text-primary underline" onClick={() => setLayer('')}>all layers</button>}
+                <span className="w-px h-5 bg-border mx-1" />
+                <ItViewSwitch org={org} update={update} note="DREs per C · I · A" />
                 <span className="ml-auto flex gap-2">
                     <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-register-${today}.csv`, '﻿' + B.toCsv(B.riskRegisterRows(model, reg), RISK_REGISTER_COLUMNS), 'text/csv;charset=utf-8')}><Icon name="sheet" size={13} /> Register as CSV</button>
                     <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-edges-${today}.csv`, '﻿' + B.toCsv(reg.edges.map(x => ({ from: ref(x.from), to: ref(x.to), kind: x.kind, note: x.note })), [{ key: 'from', label: 'From' }, { key: 'to', label: 'To' }, { key: 'kind', label: 'Edge' }, { key: 'note', label: 'Note' }]), 'text/csv;charset=utf-8')}><Icon name="git-fork" size={13} /> Edges as CSV</button>
@@ -3011,7 +3020,7 @@ function App() {
                 {tab === 'risk' && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} links={links} />}
                 {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
                 {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}
-                {tab === 'register' && <RegisterTab model={model} reg={reg} setTab={setTab} />}
+                {tab === 'register' && <RegisterTab model={model} reg={reg} setTab={setTab} update={update} />}
                 {tab === 'report' && <ReportTab model={model} rreg={reg} summaries={summaries} prodSum={prodSum} links={links} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
             </main>
             {settings && <SettingsDrawer model={model} update={update} onClose={() => setSettings(false)} />}
