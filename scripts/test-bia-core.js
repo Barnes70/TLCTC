@@ -733,3 +733,40 @@ test('eventReach: what a system event reaches in the business; generic failure c
   assert.deepEqual(causes(core), ['eiu', 'aor', 'hw', 'ext']);
   assert.ok(B.systemFailureCauses(core).find((c) => c.id === 'hw').overridden);
 });
+
+test('process → IT services: the service and its systems inherit the supported functions; criticality; register', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
+  m.itServices.push({ id: 'svcPay', name: 'Payment processing', desc: '', owner: '' }, { id: 'svcEmpty', name: 'Archive', desc: '', owner: '' });
+  m.systems.push(sysObj('engine', [], [], 'svcPay'), sysObj('db', ['PAY']), sysObj('lone', []));
+  const proc = m.processes.find((p) => m.functions.some((f) => f.processId === p.id && f.name === 'Execute payment'));
+  proc.services = [{ serviceId: 'svcPay', functionIds: [fnId(m, 'Execute payment')] }, { serviceId: 'svcEmpty', functionIds: [] }, { serviceId: 'ghost', functionIds: [] }];
+  const n = B.normalise(m);
+  const np = n.processes.find((p) => p.id === proc.id);
+  assert.deepEqual(np.services.map((l) => l.serviceId), ['svcPay', 'svcEmpty']);
+  // the system in the service implements the function, through the service
+  assert.deepEqual(B.implementedFunctions(n).get('engine'), [{ processId: proc.id, functionId: fnId(m, 'Execute payment'), serviceId: 'svcPay' }]);
+  assert.deepEqual(B.implementedFunctions(n).get('lone'), []);
+  const sys = B.inheritSystems(n);
+  assert.equal(sys.engine.codes.If.cls, 'A');
+  // a service without systems still inherits from the functions it supports
+  const sum = B.itServiceSummary(n, B.inheritData(n), sys);
+  assert.equal(sum.svcEmpty.codes.If.cls, 'A');      // no function ids = every function of the process
+  assert.deepEqual(sum.svcEmpty.codes.If.setBy, ['fn:' + fnId(m, 'Execute payment')]);
+  assert.deepEqual(sum.svcEmpty.systems, []);
+  assert.equal(sum.svcPay.codes.If.cls, 'A');
+  assert.deepEqual(sum.svcPay.supports, [{ processId: proc.id, functionId: fnId(m, 'Execute payment') }]);
+  // a direct system link wins over the service link
+  np.systems = [{ systemId: 'engine', functionIds: [] }];
+  assert.equal(B.implementedFunctions(n).get('engine').find((e) => e.functionId === fnId(m, 'Execute payment')).serviceId, undefined);
+  np.systems = [];
+  // criticality: a service supporting a critical process is critical
+  np.critical = true;
+  const crit = B.criticality(n);
+  assert.ok(crit.itService.svcEmpty.critical && crit.itService.svcPay.critical && crit.system.engine.critical);
+  assert.ok(!crit.system.lone.critical);
+  // register: the implementation edge names the service
+  const reg = B.riskEventRegister(n);
+  assert.ok(reg.edges.some((e) => e.from === 'SRE|C|engine' && e.kind === 'causal' && /IT service Payment processing/.test(e.note)));
+});

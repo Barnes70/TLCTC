@@ -286,7 +286,7 @@
     m.processes = (data.processes || []).filter((p) => p && p.id && p.name && pid.has(p.productId)).map((p) => ({
       id: p.id, productId: p.productId, name: p.name, stage: STAGES.some((s) => s.id === p.stage) ? p.stage : null,
       desc: str(p.desc), owner: str(p.owner), ratedBy: str(p.ratedBy), reviewDate: str(p.reviewDate), critical: !!p.critical,
-      systems: Array.isArray(p.systems) ? p.systems : [] }));
+      systems: Array.isArray(p.systems) ? p.systems : [], services: Array.isArray(p.services) ? p.services : [] }));
     const prid = new Set(m.processes.map((p) => p.id));
     for (const p of m.products) for (const o of p.obligations) o.processIds = [...new Set(o.processIds)].filter((id) => m.processes.some((x) => x.id === id && x.productId === p.id));
     m.information = (data.information || []).filter((i) => i && i.id && i.name).map((i) => ({ id: i.id, name: i.name, desc: str(i.desc), owner: str(i.owner), override: cleanOverride(i.override) }));
@@ -327,6 +327,9 @@
       const seen = new Set();
       p.systems = p.systems.filter((l) => l && sysIds.has(l.systemId) && !seen.has(l.systemId) && seen.add(l.systemId))
         .map((l) => ({ systemId: l.systemId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))] }));
+      const seenSvc = new Set();
+      p.services = p.services.filter((l) => l && svc.has(l.serviceId) && !seenSvc.has(l.serviceId) && seenSvc.add(l.serviceId))
+        .map((l) => ({ serviceId: l.serviceId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))] }));
     }
     for (const p of m.products) for (const o of p.obligations) {
       o.infoIds = [...new Set(o.infoIds)].filter((x) => iid.has(x));
@@ -690,12 +693,24 @@
 
   // system id → [{ processId, functionId }]: the functions a system implements (process links;
   // a link without function ids covers every function of the process)
+  // A system in an IT service that a process names implements the service's functions too
+  // ({ processId, functionId, serviceId }); a direct system link wins over the service link.
+  const linkedFns = (model, p, l) => (l.functionIds && l.functionIds.length ? l.functionIds : model.functions.filter((x) => x.processId === p.id).map((x) => x.id));
   function implementedFunctions(model) {
     const out = new Map(model.systems.map((x) => [x.id, []]));
-    for (const p of model.processes) for (const l of p.systems || []) {
-      if (!out.has(l.systemId)) continue;
-      const fns = (l.functionIds && l.functionIds.length ? l.functionIds : model.functions.filter((x) => x.processId === p.id).map((x) => x.id));
-      for (const fid of fns) if (!out.get(l.systemId).some((e) => e.functionId === fid)) out.get(l.systemId).push({ processId: p.id, functionId: fid });
+    const add = (sid, e) => { if (out.has(sid) && !out.get(sid).some((x) => x.functionId === e.functionId)) out.get(sid).push(e); };
+    for (const p of model.processes) for (const l of p.systems || []) for (const fid of linkedFns(model, p, l)) add(l.systemId, { processId: p.id, functionId: fid });
+    const bySvc = serviceFunctions(model);
+    for (const x of model.systems) for (const e of (x.itServiceId && bySvc.get(x.itServiceId)) || []) add(x.id, { ...e, serviceId: x.itServiceId });
+    return out;
+  }
+
+  // IT service id → [{ processId, functionId }]: the functions an IT service supports (process links)
+  function serviceFunctions(model) {
+    const out = new Map((model.itServices || []).map((x) => [x.id, []]));
+    for (const p of model.processes) for (const l of p.services || []) {
+      if (!out.has(l.serviceId)) continue;
+      for (const fid of linkedFns(model, p, l)) if (!out.get(l.serviceId).some((e) => e.functionId === fid)) out.get(l.serviceId).push({ processId: p.id, functionId: fid });
     }
     return out;
   }
@@ -779,8 +794,10 @@
       changed = false;
       for (const s of model.systems) if (system[s.id].critical) for (const t of s.runsOn.concat(s.calls || [])) if (system[t] && !system[t].critical) { system[t].critical = true; changed = true; }
     }
+    const svcFns = serviceFunctions(model);
     for (const sv of model.itServices) {
-      itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical) };
+      itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical)
+        || (svcFns.get(sv.id) || []).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
     }
     const services = model.products.filter((p) => p.critical).map((p) => p.id);
     return { process, fn, info, data, system, itService, services, any: services.length > 0 || model.processes.some((p) => p.critical) || model.functions.some((f) => f.critical) };
@@ -811,16 +828,21 @@
 
   function itServiceSummary(model, dataInh, sysInh) {
     const out = {};
+    const svcFns = serviceFunctions(model);
+    const fnSum = [...svcFns.values()].some((l) => l.length) ? functionSummary(model) : {};
     for (const sv of [{ id: '' }].concat(model.itServices)) {
+      const supports = svcFns.get(sv.id) || [];
       const data = model.dataObjects.filter((d) => (d.itServiceId || '') === sv.id).map((d) => d.id);
       const systems = model.systems.filter((s) => (s.itServiceId || '') === sv.id).map((s) => s.id);
       const codes = {};
       for (const code of CODES) {
         const entries = data.map((id) => ({ source: 'data:' + id, cls: dataInh[id].codes[code].cls, profile: dataInh[id].codes[code].profile }))
-          .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })));
+          .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })))
+          .concat(supports.filter((e) => fnSum[e.functionId] && fnSum[e.functionId].codes[code].cls)
+            .map((e) => ({ source: 'fn:' + e.functionId, cls: fnSum[e.functionId].codes[code].cls, profile: fnSum[e.functionId].codes[code].profile })));
         codes[code] = combine(code, entries, model.org.availabilityRef);
       }
-      out[sv.id] = { codes, data, systems };
+      out[sv.id] = { codes, data, systems, supports };
     }
     return out;
   }
@@ -1030,8 +1052,9 @@
       for (const u of fnx.uses) for (const code of CODES) {
         if (!model.ratings[ratingKey(fnx.id, u.infoId, code)]) continue;
         for (const dk of dreKeysFor(u.infoId, code)) if (dreKeys.has(dk)) {
-          edge('SRE|C|' + sys.id, dk, 'causal', 'implements ' + fnx.name);
-          edge('SRE|F|' + sys.id, dk, 'causal', 'implements ' + fnx.name);
+          const note = 'implements ' + fnx.name + (e.serviceId ? ' (IT service ' + ((model.itServices.find((x) => x.id === e.serviceId) || {}).name || '?') + ')' : '');
+          edge('SRE|C|' + sys.id, dk, 'causal', note);
+          edge('SRE|F|' + sys.id, dk, 'causal', note);
         }
       }
     }
@@ -1221,6 +1244,6 @@
     parseOutline, mergeOutline, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));
