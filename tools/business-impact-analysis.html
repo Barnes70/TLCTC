@@ -242,8 +242,8 @@ function RoleTag({ role }) {
 // A preset class would be a fake answer — the organization rates its own processes.
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — deposit, payments, lending, trading, trade finance, custody, asset management', icon: 'landmark',
-        desc: 'Eight products — deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
+        id: 'bank', label: 'Bank — retail, trading, trade finance, custody, asset and wealth management, private banking', icon: 'landmark',
+        desc: 'Ten products — deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management, private banking, wealth management — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -421,7 +421,53 @@ Asset management (mandates and funds)
   Reporting
     Report portfolio performance to clients: performance report, portfolio valuation
     Publish the fund NAV and investor reports: fund NAV, fund documentation
-    Report fund and mandate figures to the regulator: regulatory report, portfolio holdings`,
+    Report fund and mandate figures to the regulator: regulatory report, portfolio holdings
+Private banking (relationship banking for wealthy clients)
+  Product management (incl. pricing)
+    Define the private banking offering, service packages and fees: product terms, price list, service model
+  Acquisition (incl. advertising)
+    Acquire clients through relationship managers and introducers: prospect list, introducer agreement, client relationship notes
+  Onboarding (contract)
+    Establish source of wealth and source of funds: source of wealth file, KYC file, customer master data
+    Screen for politically exposed persons and adverse media: PEP screening result, customer master data, sanctions list
+    Apply the cross-border rules of the client's domicile: cross-border rulebook, customer master data
+    Conclude the private banking relationship: account contract, client relationship notes
+  Order instruction
+    Receive client instructions through the relationship manager: client instruction, client relationship notes
+    Verify instructions by call-back: client instruction, call-back record
+  Fulfilment / execution (incl. processing)
+    Execute client instructions across products: client instruction, account balance
+    Grant and manage Lombard loans: Lombard loan contract, collateral register, portfolio valuation
+  Billing & charging
+    Charge relationship and all-in fees: fee record, price list
+  Position keeping
+    Keep the consolidated client view: consolidated client position, account balance, securities position
+    Monitor Lombard loan coverage and margin calls: Lombard loan contract, portfolio valuation, collateral register
+    Monitor relationships for unusual transactions (enhanced due diligence): transaction monitoring alert, source of wealth file
+  Reporting
+    Send consolidated wealth statements: customer statement, consolidated client position
+    Report suspicious relationships: suspicious activity report, transaction monitoring alert
+Wealth management (advice and planning)
+  Product management (incl. pricing)
+    Define advisory mandates, planning services and fees: product terms, price list, investment policy
+  Acquisition (incl. advertising)
+    Present wealth planning to prospects: campaign material, prospect list
+  Onboarding (contract)
+    Capture the client's financial situation and goals: client financial plan, investor profile, customer master data
+    Conclude the advisory mandate: advisory mandate, investor profile
+  Order instruction
+    Prepare investment proposals: investment proposal, investment research, portfolio holdings, investor profile
+    Check proposals for suitability and document the advice: investment proposal, investor profile, advice record
+  Fulfilment / execution (incl. processing)
+    Pass accepted proposals on as orders: investment proposal, securities order
+    Plan tax, pension, estate and succession: client financial plan, tax data, estate plan
+  Billing & charging
+    Charge advisory and planning fees: fee record, price list
+  Position keeping
+    Monitor advisory portfolios against the investor profile: portfolio holdings, investor profile, portfolio valuation
+  Reporting
+    Report advice, costs and suitability to clients: advice record, costs and charges report, portfolio valuation
+    Review the financial plan with the client: client financial plan, performance report`,
         // owner-style rewrites of generated events: [function, information, code, text]
         examples: [
             ['Execute payment', 'customer payment instruction', 'If', "Fraudulent payment instruction executed as the customer's — the instruction did not come from the customer"],
@@ -440,6 +486,12 @@ Asset management (mandates and funds)
             ['Calculate the fund net asset value (NAV)', 'fund NAV', 'Ii', 'Fund NAV wrong: investors subscribe and redeem at a wrong price'],
             ['Check orders against investment guidelines (pre-trade compliance)', 'investment guidelines', 'Ii', "Orders placed that breach the client's investment guidelines"],
             ['Keep portfolio holdings and valuations', 'portfolio holdings', 'C', 'Client portfolios disclosed to parties not entitled to them'],
+            ['Verify instructions by call-back', 'client instruction', 'If', 'Client instruction executed that the client never gave'],
+            ['Keep the consolidated client view', 'consolidated client position', 'C', 'Wealth of private banking clients disclosed (banking secrecy)'],
+            ['Establish source of wealth and source of funds', 'source of wealth file', 'Ii', 'Relationship accepted on an incomplete or wrong source-of-wealth record'],
+            ['Monitor Lombard loan coverage and margin calls', 'portfolio valuation', 'Av', 'Lombard coverage cannot be monitored: margin calls come too late'],
+            ['Check proposals for suitability and document the advice', 'advice record', 'Ii', 'Advice given without a correct suitability record'],
+            ['Plan tax, pension, estate and succession', 'tax data', 'C', "Clients' tax and estate data disclosed"],
             ['Examine shipping documents against the letter of credit', 'trade documents', 'If', 'Payment made against shipping documents that were not issued by the party they name'],
             ['Check the underlying trade (goods, parties, vessels, prices)', 'trade transaction data', 'Ii', 'Sanctioned goods or parties financed: the trade data is incomplete'],
         ],
