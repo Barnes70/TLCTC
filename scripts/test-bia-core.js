@@ -650,6 +650,23 @@ test('shipped templates parse, and every example names a function × information
       // inheritance, register and criticality run on it
       const reg = B.riskEventRegister(n);
       assert.equal(reg.sre.length, 2 * n.systems.length);
+      // obligations: every one resolves to a library duty, its processes and information; idempotent
+      const osrc = html.slice(html.indexOf('const BANK_OBLIGATIONS = '), html.indexOf('const TEMPLATES = ['));
+      const obls = new Function(osrc + '; return BANK_OBLIGATIONS;')();
+      const ro = B.mergeObligations(r.model, obls);
+      assert.deepEqual(ro.missing, []);
+      assert.equal(ro.added, obls.length);
+      const slb = ro.model.products.find((p) => /^Securities lending/.test(p.name));
+      assert.ok(slb.obligations.some((o) => o.regime === 'SFTR' && o.ref === 'Art. 4' && o.processIds.length === 1 && o.infoIds.length === 1));
+      assert.equal(B.mergeObligations(ro.model, obls).added, 0);
+      // a rated SFT report reaches the SFTR duty in the register
+      const no = B.normalise(ro.model);
+      const fx = no.functions.find((f) => f.name === 'Report securities financing transactions (SFTR)' && no.processes.find((p) => p.id === f.processId).productId === slb.id);
+      const sft = no.information.find((i) => i.name === 'SFT report');
+      no.ratings[B.ratingKey(fx.id, sft.id, 'Ii')] = { functionId: fx.id, infoId: sft.id, code: 'Ii', text: '', textEdited: false, cls: 'B', profile: {}, rto: null, rationale: '', tags: [], quant: {} };
+      const links = B.obligationLinks(no);
+      const ob = no.products.find((p) => p.id === slb.id).obligations.find((o) => o.regime === 'SFTR' && o.ref === 'Art. 4');
+      assert.equal(links.byObligation[ob.id].filter((x) => x.linked).length, 1);
       // a partial load: leaving out trade finance skips its IT service, reports nothing missing
       const part = B.mergeOutline(B.emptyModel(), tree.filter((p) => !/^Trade finance/.test(p.name))).model;
       const rp = B.mergeIT(part, spec, { onlySupported: true });

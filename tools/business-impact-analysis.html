@@ -551,10 +551,27 @@ const BANK_IT = {
     ],
 };
 
+// The bank template's obligations: library duties per product, linked to the processes and
+// information they concern. Compliance sets the regulatory impact; starting points, not legal advice.
+const BANK_OBLIGATIONS = [
+    // securities lending and borrowing (incl. agency lending)
+    { product: 'Securities lending', regime: 'SFTR', ref: 'Art. 4', processes: ['Reporting'], infos: ['SFT report'] },
+    { product: 'Securities lending', regime: 'SFTR', ref: 'Art. 15', processes: ['Fulfilment'], infos: ['collateral position'] },
+    { product: 'Securities lending', regime: 'MiFID II Delegated Directive (EU) 2017/593', ref: 'Art. 5', processes: ['Onboarding'], infos: ['agency lending agreement'] },
+    { product: 'Securities lending', regime: 'CSDR', ref: 'Art. 7', processes: ['Fulfilment'], infos: ['settlement instruction'] },
+    { product: 'Securities lending', regime: 'Agency Lending Disclosure (RMA market practice)', ref: 'ALD', processes: ['Onboarding', 'Order instruction', 'Reporting'], infos: ['lending principal data', 'borrower approval list', 'ALD file'] },
+    { product: 'Securities lending', regime: 'GMSLA (ISLA master agreement)', ref: 'collateral and redelivery', processes: ['Order instruction', 'Fulfilment'], infos: ['collateral position', 'margin call', 'recall notice'] },
+    // repo and securities financing
+    { product: 'Repo', regime: 'SFTR', ref: 'Art. 4', processes: ['Reporting'], infos: ['SFT report', 'repo trade'] },
+    { product: 'Repo', regime: 'SFTR', ref: 'Art. 15', processes: ['Fulfilment'], infos: ['collateral position'] },
+    { product: 'Repo', regime: 'CSDR', ref: 'Art. 7', processes: ['Fulfilment'], infos: ['settlement instruction'] },
+    { product: 'Repo', regime: 'GMRA (ICMA master agreement)', ref: 'margin and repurchase', processes: ['Fulfilment'], infos: ['margin call', 'collateral position', 'repo trade'] },
+];
+
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — seventeen products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 20 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Pick the products your bank offers before adding.',
+        id: 'bank', label: 'Bank — seventeen products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS,
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 20 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA). Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -1383,7 +1400,8 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
         if (!tree.length) { alert('Pick at least one product or group.'); return; }
         const { model: m0, added } = B.mergeOutline(model, tree);
         const itRes = t.it ? B.mergeIT(m0, t.it, { onlySupported: true }) : null;
-        const m = itRes ? itRes.model : m0;
+        const obRes = t.obligations ? B.mergeObligations(itRes ? itRes.model : m0, t.obligations, { onlySupported: true }) : null;
+        const m = obRes ? obRes.model : itRes ? itRes.model : m0;
         for (const [fn, inf, code, txt] of t.examples) {
             const f = m.functions.find(x => x.name === fn);
             const i = m.information.find(x => x.name === inf);
@@ -1392,7 +1410,7 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
             if (!r.textEdited) { r.text = txt; r.textEdited = true; }
         }
         replaceModel(m);
-        setFlash(`${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s)${itRes ? `; IT layer: ${itRes.added.itServices} IT service(s), ${itRes.added.dataObjects} data object(s), ${itRes.added.systems} system(s), ${itRes.added.links} process link(s)` : ''}. Ratings are empty — your organization rates its own processes.`);
+        setFlash(`${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s)${itRes ? `; IT layer: ${itRes.added.itServices} IT service(s), ${itRes.added.dataObjects} data object(s), ${itRes.added.systems} system(s), ${itRes.added.links} process link(s)` : ''}${obRes && obRes.added ? `; ${obRes.added} obligation(s) — compliance sets their regulatory impact` : ''}. Ratings are empty — your organization rates its own processes.`);
     };
     const done = progressItems.filter(i => i.done).length;
     const rated = progressItems.find(i => i.id === 'rated');

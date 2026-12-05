@@ -113,6 +113,10 @@
     { regime: 'MiFID II', ref: 'Art. 23', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['C', 'Ii'], duty: 'Identify, prevent or manage conflicts of interest (information barriers)', deadline: '' },
     { regime: 'CSDR', ref: 'Art. 7', jurisdiction: 'EU', kind: 'regulatory', trigger: 'BRE1', codes: ['Av', 'Ac', 'Ii'], duty: 'Settlement discipline: settlement fails are reported and incur cash penalties', deadline: 'on the intended settlement date' },
     { regime: 'SFTR', ref: 'Art. 4', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'Av'], duty: 'Report the details of securities financing transactions (conclusion, modification, termination) to a trade repository', deadline: 'no later than the working day following the event' },
+    { regime: 'SFTR', ref: 'Art. 15', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'If'], duty: 'Reuse financial instruments received as collateral only after informing the provider in writing of the risks and with its prior express consent', deadline: 'before any reuse' },
+    { regime: 'MiFID II Delegated Directive (EU) 2017/593', ref: 'Art. 5', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'If'], duty: "Enter into securities financing transactions with clients' financial instruments only with the client's express prior consent on specified terms, evidenced in writing", deadline: 'before the first transaction' },
+    { regime: 'GMSLA (ISLA master agreement)', ref: 'collateral and redelivery', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Ii', 'Av'], duty: 'Deliver and maintain collateral as the securities lending agreement requires, and redeliver equivalent securities on recall or termination', deadline: 'as the agreement sets' },
+    { regime: 'GMRA (ICMA master agreement)', ref: 'margin and repurchase', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Ii', 'Av'], duty: 'Maintain margin on the repo transactions and deliver the purchased securities back on the repurchase date', deadline: 'as the agreement sets' },
     { regime: 'Agency Lending Disclosure (RMA market practice)', ref: 'ALD', jurisdiction: '', kind: 'contract', trigger: 'activity', codes: ['C', 'Ii', 'Av'], duty: 'As agent lender, disclose the principal lenders to each borrower loan by loan, so the borrower can approve them and measure its counterparty credit exposure', deadline: 'daily disclosure files, as agreed with the borrowers' },
     { regime: 'UCP 600 (ICC)', ref: 'Art. 14(b)', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Ii', 'If', 'Av'], duty: 'Examine a presentation under a letter of credit and determine whether it complies', deadline: 'max. five banking days following the day of presentation' },
     { regime: 'Client contract / SLA', ref: '', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Av', 'Ac'], duty: 'Deliver the service within the agreed service level', deadline: 'as agreed' },
@@ -580,6 +584,45 @@
         if (!link) { proc.services.push({ serviceId: svc.id, functionIds: fids }); added.links++; }
         else if (link.functionIds.length) link.functionIds = fids.length ? [...new Set(link.functionIds.concat(fids))] : [];
       }
+    }
+    return { model: m, added, missing };
+  }
+
+  // Merge a template's obligations: [{ product, regime, ref, processes: [names], infos: [names] }].
+  // Each points at a library duty (regime + ref) and is attached to the product, linked to the
+  // named processes and information. Idempotent: a product never gets the same duty twice.
+  // opts.onlySupported: products not in the model are skipped silently.
+  function mergeObligations(model, list, opts) {
+    const m = JSON.parse(JSON.stringify(model));
+    const only = !!(opts && opts.onlySupported);
+    const missing = [];
+    let added = 0;
+    const pick = (xs, key) => {
+      const k = norm(key);
+      const exact = xs.filter((x) => norm(x.name) === k);
+      if (exact.length === 1) return exact[0];
+      const pre = xs.filter((x) => norm(x.name).startsWith(k));
+      return pre.length === 1 ? pre[0] : null;
+    };
+    for (const t of list || []) {
+      const prod = pick(m.products, t.product);
+      if (!prod) { if (!only) missing.push('product: ' + t.product); continue; }
+      const libo = OBLIGATION_LIBRARY.find((o) => o.regime === t.regime && o.ref === t.ref);
+      if (!libo) { missing.push('library: ' + t.regime + ' ' + t.ref); continue; }
+      if (prod.obligations.some((o) => o.regime === libo.regime && o.ref === libo.ref && o.duty === libo.duty)) continue;
+      const o = newObligation(libo);
+      for (const pn of t.processes || []) {
+        const pr = pick(m.processes.filter((x) => x.productId === prod.id), pn);
+        if (!pr) { missing.push('process: ' + prod.name + ' › ' + pn); continue; }
+        if (!o.processIds.includes(pr.id)) o.processIds.push(pr.id);
+      }
+      for (const iname of t.infos || []) {
+        const info = m.information.find((x) => norm(x.name) === norm(iname));
+        if (!info) { missing.push('information: ' + iname); continue; }
+        if (!o.infoIds.includes(info.id)) o.infoIds.push(info.id);
+      }
+      prod.obligations.push(o);
+      added++;
     }
     return { model: m, added, missing };
   }
@@ -1333,7 +1376,7 @@
     CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
     SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, FAILURE_CAUSES, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
     newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
-    parseOutline, mergeOutline, mergeIT, modelToOutline,
+    parseOutline, mergeOutline, mergeIT, mergeObligations, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
     inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
