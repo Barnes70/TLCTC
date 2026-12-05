@@ -1879,7 +1879,7 @@ function BiaCell({ model, fn, info, code, selected, onOpen, update, links }) {
         return (
             <button className={`${base} relative ${done ? 'border-transparent' : 'border-dashed border-border'} px-1`} onClick={onOpen} title={r && r.textEdited ? r.text : ''}>
                 {mark}
-                {r && r.cls === 'NR' ? <ClassPill cls="NR" org={model.org} compact /> : (r && Object.keys(r.profile || {}).length) ? <ProfileBar profile={r.profile} org={model.org} threshold={model.org.threshold} /> : <span className="text-muted-foreground">+</span>}
+                {r && r.cls === 'NR' ? <ClassPill cls="NR" org={model.org} compact /> : (r && Object.keys(r.profile || {}).length) ? <ProfileWithClass profile={r.profile} org={model.org} threshold={model.org.threshold} /> : <span className="text-muted-foreground">+</span>}
             </button>
         );
     }
@@ -1904,7 +1904,7 @@ function AggCell({ v, code, org, title }) {
     const prof = B.isProfileCode(code) && v.cls !== 'NR' && v.profile && Object.keys(v.profile).length;
     return (
         <div className="h-8 flex items-center justify-center" title={title}>
-            {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
+            {prof ? <ProfileWithClass profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
         </div>
     );
 }
@@ -2156,7 +2156,7 @@ function SumCodes({ codes, org }) {
                 <span key={c} className="inline-flex items-center gap-1">
                     <CodeChip code={c} />
                     {B.isProfileCode(c) && codes[c].cls !== 'NR' && codes[c].profile && Object.keys(codes[c].profile).length
-                        ? <ProfileBar profile={codes[c].profile} org={org} threshold={org.threshold} />
+                        ? <ProfileWithClass profile={codes[c].profile} org={org} threshold={org.threshold} />
                         : <ClassPill cls={codes[c].cls} org={org} compact />}
                 </span>
             ))}
@@ -3054,7 +3054,7 @@ function EventBadge({ e }) {
 
 function EventClass({ e, org }) {
     if (e.layer === 'DUTY') return e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-[10px] text-amber-600">impact?</span>;
-    if (e.profile && Object.keys(e.profile).length && e.cls !== 'NR') return <ProfileBar profile={e.profile} org={org} threshold={org.threshold} />;
+    if (e.profile && Object.keys(e.profile).length && e.cls !== 'NR') return <ProfileWithClass profile={e.profile} org={org} threshold={org.threshold} />;
     return e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-muted-foreground">—</span>;
 }
 
@@ -3470,7 +3470,7 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                             <tr key={p.id} className="border-b border-border/60">
                                 <td className="td"><span className="text-[11px] text-muted-foreground">{productName(p)} › </span>{p.name} <CriticalBadge on={crit.process[p.id].critical} inherited={!crit.process[p.id].own} size="xs" /></td>
                                 <td className="td text-xs">{p.owner || <span className="text-amber-600">—</span>}</td>
-                                {B.CODES.map(c => <td key={c} className="td text-center">{B.isProfileCode(c) && s.codes[c].cls !== 'NR' && s.codes[c].profile && Object.keys(s.codes[c].profile).length ? <ProfileBar profile={s.codes[c].profile} org={org} threshold={org.threshold} /> : <ClassPill cls={s.codes[c].cls} org={org} compact />}</td>)}
+                                {B.CODES.map(c => <td key={c} className="td text-center">{B.isProfileCode(c) && s.codes[c].cls !== 'NR' && s.codes[c].profile && Object.keys(s.codes[c].profile).length ? <ProfileWithClass profile={s.codes[c].profile} org={org} threshold={org.threshold} /> : <ClassPill cls={s.codes[c].cls} org={org} compact />}</td>)}
                                 <td className="td text-xs tabular-nums whitespace-nowrap">{B.mtpdLabel(s.mtpd)}</td>
                                 <td className="td text-xs text-muted-foreground">{s.rated}/{s.total}</td>
                             </tr>); })}</tbody>
