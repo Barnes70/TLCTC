@@ -242,8 +242,8 @@ function RoleTag({ role }) {
 // A preset class would be a fake answer — the organization rates its own processes.
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — retail, trading, trade finance, custody, asset and wealth management, private banking', icon: 'landmark',
-        desc: 'Ten products — deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management, private banking, wealth management — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
+        id: 'bank', label: 'Bank — twelve products, from retail to investment banking', icon: 'landmark',
+        desc: 'Deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance, custody, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -467,7 +467,56 @@ Wealth management (advice and planning)
     Monitor advisory portfolios against the investor profile: portfolio holdings, investor profile, portfolio valuation
   Reporting
     Report advice, costs and suitability to clients: advice record, costs and charges report, portfolio valuation
-    Review the financial plan with the client: client financial plan, performance report`,
+    Review the financial plan with the client: client financial plan, performance report
+Investment banking (equity and debt capital markets)
+  Product management (incl. pricing)
+    Define capital markets services, fee structures and underwriting limits: product terms, price list, underwriting limits
+  Acquisition (incl. advertising)
+    Pitch issuance mandates to corporates and public issuers: pitch book, prospect list, market data
+  Onboarding (contract)
+    Check conflicts and wall-cross the deal team: conflict register, insider list, customer master data
+    Conclude the mandate and the underwriting agreement: underwriting agreement, issuer KYC file
+  Order instruction
+    Sound out investors before the launch (market soundings): market sounding record, investor list
+    Take investor orders in the bookbuilding: order book, investor list
+  Fulfilment / execution (incl. processing)
+    Conduct due diligence on the issuer: due diligence file, issuer data
+    Draft the prospectus or offering memorandum: prospectus, due diligence file
+    Price and allocate the issue: order book, allocation record, market data
+    Stabilise the issue after the launch: stabilisation record, securities trade record
+    Settle and close the issue: issue settlement data, allocation record, payment message
+  Billing & charging
+    Charge underwriting and placement fees: fee record, underwriting agreement
+  Position keeping
+    Keep underwriting commitments and unsold positions: underwriting position, underwriting limits, ledger position
+    Keep insider and watch lists: insider list, watch list
+  Reporting
+    Report stabilisation and the issue to the regulator: stabilisation record, regulatory report
+    Report to the issuer on the transaction: allocation record, deal report
+Corporate finance (M&A advisory, valuations, structured finance)
+  Product management (incl. pricing)
+    Define advisory services and fee models: product terms, price list
+  Acquisition (incl. advertising)
+    Originate deals and pitch to corporates and investors: pitch book, deal pipeline, prospect list
+  Onboarding (contract)
+    Check conflicts before taking the mandate: conflict register, deal pipeline, customer master data
+    Conclude the engagement letter and non-disclosure agreements: engagement letter, NDA register
+  Order instruction
+    Receive the mandate brief and target criteria: mandate brief, deal pipeline
+  Fulfilment / execution (incl. processing)
+    Build valuation models: valuation model, company financials, market data
+    Run the virtual data room: deal data room, NDA register
+    Manage bidders and negotiate the deal: bid record, deal data room
+    Issue fairness opinions: fairness opinion, valuation model
+    Arrange acquisition and leveraged finance: financing term sheet, credit decision, company financials
+  Billing & charging
+    Charge retainers and success fees: fee record, engagement letter
+  Position keeping
+    Keep the deal pipeline and an insider list per deal: deal pipeline, insider list
+    Keep financing commitments: financing term sheet, loan position
+  Reporting
+    Report deal status to the client: deal report, bid record
+    Make takeover and holding disclosures to the regulator: regulatory report, deal report`,
         // owner-style rewrites of generated events: [function, information, code, text]
         examples: [
             ['Execute payment', 'customer payment instruction', 'If', "Fraudulent payment instruction executed as the customer's — the instruction did not come from the customer"],
@@ -492,6 +541,13 @@ Wealth management (advice and planning)
             ['Monitor Lombard loan coverage and margin calls', 'portfolio valuation', 'Av', 'Lombard coverage cannot be monitored: margin calls come too late'],
             ['Check proposals for suitability and document the advice', 'advice record', 'Ii', 'Advice given without a correct suitability record'],
             ['Plan tax, pension, estate and succession', 'tax data', 'C', "Clients' tax and estate data disclosed"],
+            ['Draft the prospectus or offering memorandum', 'prospectus', 'Ii', 'Prospectus published with wrong or missing information (prospectus liability)'],
+            ['Price and allocate the issue', 'order book', 'Ii', 'Issue priced and allocated on a wrong order book'],
+            ['Keep insider and watch lists', 'insider list', 'Ii', 'Insider list incomplete when the regulator asks for it'],
+            ['Settle and close the issue', 'issue settlement data', 'Av', 'Issue cannot settle on the closing date'],
+            ['Run the virtual data room', 'deal data room', 'C', 'Confidential deal information disclosed before the announcement (inside information)'],
+            ['Build valuation models', 'valuation model', 'Ii', 'Client advised on a wrong valuation'],
+            ['Manage bidders and negotiate the deal', 'bid record', 'If', 'Bid taken as binding that the named bidder never made'],
             ['Examine shipping documents against the letter of credit', 'trade documents', 'If', 'Payment made against shipping documents that were not issued by the party they name'],
             ['Check the underlying trade (goods, parties, vessels, prices)', 'trade transaction data', 'Ii', 'Sanctioned goods or parties financed: the trade data is incomplete'],
         ],
