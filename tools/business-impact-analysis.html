@@ -242,8 +242,8 @@ function RoleTag({ role }) {
 // A preset class would be a fake answer — the organization rates its own processes.
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — deposit, payments, lending', icon: 'landmark',
-        desc: 'Three products, each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
+        id: 'bank', label: 'Bank — deposit, payments, lending, trading, trade finance', icon: 'landmark',
+        desc: 'Six products — deposit, payments, lending, FX trading, securities trading (shares and other instruments), trade finance — each through the 8-stage product lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -305,7 +305,76 @@ Lending
   Position keeping
     Keep loan positions and monitor arrears: loan position, ledger position
   Reporting
-    Report credit risk internally and to the regulator: regulatory report, loan position`,
+    Report credit risk internally and to the regulator: regulatory report, loan position
+FX trading (spot, forwards, swaps)
+  Product management (incl. pricing)
+    Define FX products, spreads and trading limits: product terms, FX spread table, trading limits
+  Acquisition (incl. advertising)
+    Offer FX services to clients: campaign material, prospect list
+  Onboarding (contract)
+    Assess the client and set FX credit lines: customer master data, KYC file, FX credit line
+    Conclude the FX master agreement: FX master agreement
+  Order instruction
+    Quote prices and receive FX orders: FX rates, FX order
+    Check orders against limits and sanctions: FX order, FX credit line, trading limits, sanctions list
+  Fulfilment / execution (incl. processing)
+    Execute FX deals: FX order, FX rates, FX trade record
+    Confirm and match FX trades with counterparties: FX trade record, trade confirmation
+    Settle FX trades (incl. CLS): FX trade record, payment message, settlement position
+  Billing & charging
+    Charge spreads and fees: FX spread table, fee record
+  Position keeping
+    Keep FX positions and revalue them: FX position, FX rates, ledger position
+    Monitor market and counterparty limits: FX position, trading limits, FX credit line
+  Reporting
+    Report FX derivatives to the trade repository: FX trade record, transaction report
+    Report FX positions and P&L internally and to the regulator: regulatory report, FX position
+Securities trading (shares and other instruments)
+  Product management (incl. pricing)
+    Define tradable instruments, venues and fees: product terms, instrument master data, price list
+  Acquisition (incl. advertising)
+    Advertise brokerage and advise investors: campaign material, prospect list, investment research
+  Onboarding (contract)
+    Classify the client and assess suitability: customer master data, KYC file, investor profile
+    Open the custody account: custody account, customer master data
+  Order instruction
+    Receive securities orders: securities order
+    Check orders (suitability, limits, sanctions): securities order, investor profile, trading limits, sanctions list
+  Fulfilment / execution (incl. processing)
+    Route and execute orders on trading venues (best execution): securities order, securities prices, securities trade record
+    Confirm trades to clients: securities trade record, trade confirmation
+    Settle trades delivery versus payment: securities trade record, settlement instruction, account balance
+  Billing & charging
+    Charge brokerage, custody fees and taxes: fee record, price list, custody account
+  Position keeping
+    Keep custody positions and process corporate actions: securities position, corporate action notice
+    Reconcile with custodians and central securities depositories: securities position, custodian statement
+  Reporting
+    Report transactions to the regulator: transaction report, securities trade record
+    Monitor trading for market abuse and report suspicious orders: securities trade record, suspicious activity report
+    Send client statements and tax reports: customer statement, securities position
+Trade finance (letters of credit, collections, guarantees)
+  Product management (incl. pricing)
+    Define trade finance products and pricing: product terms, price list
+  Acquisition (incl. advertising)
+    Advise importers and exporters: campaign material, prospect list
+  Onboarding (contract)
+    Assess the client (KYC, sanctions): customer master data, KYC file, sanctions list
+    Set trade credit lines: credit decision, trade credit line
+  Order instruction
+    Receive applications for letters of credit and guarantees: LC application
+    Check the underlying trade (goods, parties, vessels, prices): trade transaction data, sanctions list
+  Fulfilment / execution (incl. processing)
+    Issue letters of credit and guarantees: LC application, letter of credit, trade message
+    Examine shipping documents against the letter of credit: trade documents, letter of credit
+    Pay or accept under the letter of credit: letter of credit, trade documents, payment message, account balance
+  Billing & charging
+    Charge commissions and fees: fee record, price list
+  Position keeping
+    Keep contingent liabilities and trade limits: trade finance position, trade credit line, ledger position
+  Reporting
+    Report trade finance exposures to the regulator: regulatory report, trade finance position
+    Report suspicious trade transactions: trade transaction data, suspicious activity report`,
         // owner-style rewrites of generated events: [function, information, code, text]
         examples: [
             ['Execute payment', 'customer payment instruction', 'If', "Fraudulent payment instruction executed as the customer's — the instruction did not come from the customer"],
@@ -315,6 +384,12 @@ Lending
             ['Identify and verify customer (KYC)', 'KYC file', 'C', 'KYC documents of customers disclosed to unauthorised parties (bank-client secrecy)'],
             ['Assess creditworthiness', 'credit rating', 'Ii', 'Credit decisions taken on wrong credit ratings'],
             ['Report to the regulator', 'regulatory report', 'Ii', 'Regulatory report filed with incorrect or incomplete figures'],
+            ['Execute FX deals', 'FX rates', 'Ii', 'FX deals executed at wrong rates: the rate feed is stale or wrong'],
+            ['Settle FX trades (incl. CLS)', 'FX trade record', 'Av', 'FX trades cannot be settled in time: the CLS cut-off is missed'],
+            ['Route and execute orders on trading venues (best execution)', 'securities order', 'If', 'Order executed for a client who never gave it'],
+            ['Keep custody positions and process corporate actions', 'securities position', 'Ii', 'Client holdings or entitlements misstated in custody'],
+            ['Examine shipping documents against the letter of credit', 'trade documents', 'If', 'Payment made against shipping documents that were not issued by the party they name'],
+            ['Check the underlying trade (goods, parties, vessels, prices)', 'trade transaction data', 'Ii', 'Sanctioned goods or parties financed: the trade data is incomplete'],
         ],
     },
     {

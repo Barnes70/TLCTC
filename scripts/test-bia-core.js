@@ -609,3 +609,26 @@ test('riskEventRegister (default C · I · A): one DRE per parent code, BRE₁ o
   // the explicit view wins over the org setting
   assert.equal(B.riskEventRegister(m, { view: 'CIIAA' }).dre.length, 4);
 });
+
+test('shipped templates parse, and every example names a function × information the outline has', () => {
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'business-impact-analysis.html'), 'utf8');
+  const start = html.indexOf('const TEMPLATES = [');
+  const blocks = html.slice(start, html.indexOf('const OUTLINE_PLACEHOLDER', start)).split(/\n    \{\n        id: '/).slice(1);
+  assert.ok(blocks.length >= 2);
+  for (const b of blocks) {
+    const id = b.slice(0, b.indexOf("'"));
+    const text = b.slice(b.indexOf('outline: `') + 10, b.indexOf('`,', b.indexOf('outline: `')));
+    const { tree, errors } = B.parseOutline(text);
+    assert.deepEqual(errors, [], id);
+    const m = B.mergeOutline(B.emptyModel(), tree).model;
+    for (const [, fn, info] of b.matchAll(/\['([^']+)', '([^']+)', '(?:C|Ii|If|Av|Ac)'/g)) {
+      const f = m.functions.find((x) => x.name === fn); const i = m.information.find((x) => x.name === info);
+      assert.ok(f && i && f.uses.some((u) => u.infoId === i.id), `${id}: ${fn} / ${info}`);
+    }
+    if (id === 'bank') {
+      const names = m.products.map((p) => p.name);
+      for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      assert.equal(m.products.length, 6);
+    }
+  }
+});

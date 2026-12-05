@@ -99,6 +99,11 @@
     { regime: 'PSD2', ref: 'Art. 97', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['If'], duty: 'Apply strong customer authentication when the payer initiates an electronic payment', deadline: '' },
     { regime: 'AMLA (GwG)', ref: 'Art. 3–4', jurisdiction: 'CH', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'If'], duty: 'Verify the contracting party and establish the beneficial owner', deadline: '' },
     { regime: 'CCA (KKG)', ref: 'Art. 28', jurisdiction: 'CH', kind: 'regulatory', trigger: 'activity', codes: ['Ii'], duty: "Assess the consumer's creditworthiness before granting credit", deadline: '' },
+    { regime: 'MiFIR', ref: 'Art. 26', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'Av'], duty: 'Report complete and accurate details of transactions in financial instruments to the competent authority', deadline: 'as quickly as possible, at the latest by the close of the following working day' },
+    { regime: 'EMIR', ref: 'Art. 9', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'Av'], duty: 'Report the details of derivative contracts (incl. FX forwards and swaps) to a trade repository', deadline: 'at the latest the working day following conclusion, modification or termination' },
+    { regime: 'FMIA (FinfraG)', ref: 'Art. 104', jurisdiction: 'CH', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'Av'], duty: 'Report derivatives transactions to an authorised or recognised trade repository', deadline: 'as set by the FMIO (FinfraV)' },
+    { regime: 'MAR', ref: 'Art. 16', jurisdiction: 'EU', kind: 'regulatory', trigger: 'activity', codes: ['Ii', 'Av'], duty: 'Detect and report suspicious orders and transactions (STOR) to the competent authority', deadline: 'without delay' },
+    { regime: 'UCP 600 (ICC)', ref: 'Art. 14(b)', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Ii', 'If', 'Av'], duty: 'Examine a presentation under a letter of credit and determine whether it complies', deadline: 'max. five banking days following the day of presentation' },
     { regime: 'Client contract / SLA', ref: '', jurisdiction: '', kind: 'contract', trigger: 'BRE1', codes: ['Av', 'Ac'], duty: 'Deliver the service within the agreed service level', deadline: 'as agreed' },
   ];
 
