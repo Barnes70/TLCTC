@@ -178,18 +178,78 @@ test('information inherits Av/Ac per window', () => {
   assert.equal(B.mtpdIndex(av.profile, 'B'), 4);
 });
 
-test('override only raises, with its reason kept', () => {
+test('override raises; it lowers only with a reason and against the current inherited value', () => {
   const m = built();
   rate(m, 'Execute payment', 'account balance', 'C', { cls: 'C' });
   rate(m, 'Execute payment', 'account balance', 'Ii', { cls: 'B' });
   const id = infoId(m, 'account balance');
-  m.information.find((i) => i.id === id).override = { C: { cls: 'A', reason: 'bank secrecy' }, Ii: { cls: 'E', reason: 'lower' } };
-  const codes = B.inheritInformation(m)[id].codes;
+  const info = m.information.find((i) => i.id === id);
+  // raise (cumulation): kept, with or without a stamp
+  info.override = { C: { cls: 'A', reason: 'bank secrecy' }, Ii: { cls: 'E', reason: 'holds only the balance date' } };
+  let codes = B.inheritInformation(m)[id].codes;
   assert.equal(codes.C.cls, 'A');
   assert.equal(codes.C.inheritedCls, 'C');
-  assert.ok(codes.C.overridden);
+  assert.ok(codes.C.overridden && codes.C.raised && !codes.C.stale);
   assert.equal(codes.C.reason, 'bank secrecy');
-  assert.ok(codes.Ii.overrideNoEffect);
+  // lower without a stamp (an old file): held until confirmed, the maximum holds
+  assert.equal(codes.Ii.cls, 'B');
+  assert.equal(codes.Ii.lowerHeld, 'stale');
+  assert.ok(codes.Ii.stale && !codes.Ii.overridden && !codes.Ii.overrideNoEffect);
+  // confirmed against the inherited value (distribution): applied
+  info.override.Ii.from = B.overrideFrom('Ii', codes.Ii);
+  assert.deepEqual(info.override.Ii.from, { cls: 'B' });
+  codes = B.inheritInformation(m)[id].codes;
+  assert.equal(codes.Ii.cls, 'E');
+  assert.ok(codes.Ii.lowered && codes.Ii.overridden && !codes.Ii.raised && codes.Ii.lowerHeld === null);
+  assert.equal(codes.Ii.inheritedCls, 'B');
+  // no reason: held
+  info.override.Ii.reason = '  ';
+  assert.equal(B.inheritInformation(m)[id].codes.Ii.lowerHeld, 'reason');
+  assert.equal(B.inheritInformation(m)[id].codes.Ii.cls, 'B');
+  info.override.Ii.reason = 'holds only the balance date';
+  // the inherited value rises: the lowering is suspended for review, the new maximum holds
+  rate(m, 'Customer statement', 'account balance', 'Ii', { cls: 'A' });
+  codes = B.inheritInformation(m)[id].codes;
+  assert.equal(codes.Ii.cls, 'A');
+  assert.ok(codes.Ii.stale && codes.Ii.lowerHeld === 'stale');
+  // the same class as inherited: no effect
+  info.override.Ii = { cls: 'A', reason: 'x', from: { cls: 'A' } };
+  assert.ok(B.inheritInformation(m)[id].codes.Ii.overrideNoEffect);
+  // a lowered data object passes the lower value on: the system inherits it
+  info.override.Ii = { cls: 'D', reason: 'scope', from: { cls: 'A' } };
+  m.dataObjects.push({ id: 'BAL', name: 'BAL', desc: '', itServiceId: null, realises: [id], override: {} });
+  m.systems.push({ id: 'core', name: 'core', desc: '', type: 'application', owner: '', sphere: '@Org', itServiceId: null, data: [{ dataId: 'BAL', role: 'stores' }], runsOn: [], roles: {}, override: {} });
+  assert.equal(B.inheritSystems(m).core.codes.Ii.cls, 'D');
+  // normalise keeps the stamp; the register lists every override with its state
+  const n = B.normalise(m);
+  assert.deepEqual(n.information.find((i) => i.id === id).override.Ii, { cls: 'D', reason: 'scope', from: { cls: 'A' } });
+  const rows = B.overrideRegister(n);
+  assert.deepEqual(rows.map((r) => [r.layer, r.code, r.direction, r.state]), [['information', 'C', 'raise', 'applied'], ['information', 'Ii', 'lower', 'applied']]);
+  assert.equal(rows[1].inheritedCls, 'A');
+  assert.equal(rows[1].cls, 'D');
+});
+
+test('profile override lowers windows only when confirmed, and stays monotonic', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('EEDCB') });
+  const id = infoId(m, 'account balance');
+  const info = m.information.find((i) => i.id === id);
+  info.override = { Av: { profile: { '1d': 'E', '3d': 'D', '1w': 'C' }, reason: 'a copy is kept in the branch system' } };
+  let av = B.inheritInformation(m)[id].codes.Av;
+  assert.deepEqual(av.profile, P('EEDCB'));                // unstamped: held
+  assert.equal(av.lowerHeld, 'stale');
+  info.override.Av.from = B.overrideFrom('Av', av);
+  assert.deepEqual(info.override.Av.from, { profile: P('EEDCB') });
+  av = B.inheritInformation(m)[id].codes.Av;
+  assert.deepEqual(av.profile, P('EEEDC'));
+  assert.equal(av.cls, 'C');
+  assert.ok(av.lowered && !av.raised);
+  assert.deepEqual(av.inheritedProfile, P('EEDCB'));
+  // a mixed override: lowering one window below an earlier one is lifted back to monotonic
+  info.override.Av = { profile: { '4h': 'C', '1d': 'E' }, reason: 'x', from: { profile: P('EEDCB') } };
+  av = B.inheritInformation(m)[id].codes.Av;
+  assert.deepEqual(av.profile, P('ECCCB'));
+  assert.ok(av.raised && !av.lowered);
 });
 
 test('profile override raises windows and stays monotonic', () => {
@@ -724,8 +784,12 @@ test('process → implementing systems: inheritance, criticality, register edges
   assert.deepEqual(n.processes.find((p) => p.id === proc.id).systems, [{ systemId: 'engine', functionIds: [fnId(m, 'Execute payment')] }]);
   assert.deepEqual(n.systems.find((x) => x.id === 'engine').calls, ['fxsvc']);
   const sys = B.inheritSystems(n);
-  assert.equal(sys.engine.codes.If.cls, 'A');
-  assert.deepEqual(sys.engine.codes.If.setBy, ['fn:' + fnId(m, 'Execute payment')]);
+  // implementing a function carries availability only: down = the function stops
+  assert.deepEqual(sys.engine.codes.Av.profile, P('DCBAA'));
+  assert.deepEqual(sys.engine.codes.Av.setBy, ['fn:' + fnId(m, 'Execute payment')]);
+  // integrity and confidentiality only through the data it handles: the engine holds none
+  assert.equal(sys.engine.codes.If.cls, null);
+  assert.equal(sys.db.codes.If.cls, 'A');
   assert.deepEqual(sys.engine.implements, [{ processId: proc.id, functionId: fnId(m, 'Execute payment') }]);
   // the called system inherits availability only
   assert.deepEqual(sys.fxsvc.codes.Av.profile, P('DCBAA'));
@@ -744,12 +808,13 @@ test('process → implementing systems: inheritance, criticality, register edges
   assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['eiu', 'aor']);
   n.systems.find((x) => x.id === 'fxsvc').failureCauses = { aor: false };
   assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['eiu']);
-  // register: the implementing system reaches the DREs of its function's information; API failure chains failure only
+  // register: the implementing system reaches the availability DREs of its function's information only; API failure chains failure only
   n.org.itView = 'CIIAA';
   const reg = B.riskEventRegister(n);
   const e = (from, to) => reg.edges.find((x) => x.from === from && x.to === to);
-  assert.match(e('SRE|C|engine', 'DRE|d:PAY|If').note, /^implements Execute payment/);
+  assert.match(e('SRE|C|engine', 'DRE|d:PAY|Av').note, /^implements Execute payment/);
   assert.ok(e('SRE|F|engine', 'DRE|d:PAY|Av'));
+  assert.ok(!e('SRE|C|engine', 'DRE|d:PAY|If'), 'no integrity edge without the data');
   assert.equal(e('SRE|F|fxsvc', 'SRE|F|engine').note, 'API');
   assert.ok(!e('SRE|C|fxsvc', 'SRE|C|engine'), 'no compromise passes an API call');
   assert.deepEqual(reg.byKey['SRE|F|engine'].causes, ['eiu', 'aor', 'api']);
@@ -778,9 +843,10 @@ test('eventReach: what a system event reaches in the business; generic failure c
   assert.ok(B.systemFailureCauses(core).find((c) => c.id === 'hw').overridden);
 });
 
-test('process → IT services: the service and its systems inherit the supported functions; criticality; register', () => {
+test('process → IT services: the service and its systems inherit the supported functions (availability); override; criticality; register', () => {
   const m = built();
   rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('DCBAA') });
   m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
   m.itServices.push({ id: 'svcPay', name: 'Payment processing', desc: '', owner: '' }, { id: 'svcEmpty', name: 'Archive', desc: '', owner: '' });
   m.systems.push(sysObj('engine', [], [], 'svcPay'), sysObj('db', ['PAY']), sysObj('lone', []));
@@ -793,14 +859,27 @@ test('process → IT services: the service and its systems inherit the supported
   assert.deepEqual(B.implementedFunctions(n).get('engine'), [{ processId: proc.id, functionId: fnId(m, 'Execute payment'), serviceId: 'svcPay' }]);
   assert.deepEqual(B.implementedFunctions(n).get('lone'), []);
   const sys = B.inheritSystems(n);
-  assert.equal(sys.engine.codes.If.cls, 'A');
-  // a service without systems still inherits from the functions it supports
-  const sum = B.itServiceSummary(n, B.inheritData(n), sys);
-  assert.equal(sum.svcEmpty.codes.If.cls, 'A');      // no function ids = every function of the process
-  assert.deepEqual(sum.svcEmpty.codes.If.setBy, ['fn:' + fnId(m, 'Execute payment')]);
+  assert.equal(sys.engine.codes.Av.cls, 'A');
+  assert.equal(sys.engine.codes.If.cls, null);
+  // a service without systems still inherits availability from the functions it supports
+  let sum = B.itServiceSummary(n, B.inheritData(n), sys);
+  assert.equal(sum.svcEmpty.codes.Av.cls, 'A');      // no function ids = every function of the process
+  assert.deepEqual(sum.svcEmpty.codes.Av.setBy, ['fn:' + fnId(m, 'Execute payment')]);
+  assert.equal(sum.svcEmpty.codes.If.cls, null);     // but not integrity: it handles no data
   assert.deepEqual(sum.svcEmpty.systems, []);
-  assert.equal(sum.svcPay.codes.If.cls, 'A');
+  assert.equal(sum.svcPay.codes.Av.cls, 'A');
   assert.deepEqual(sum.svcPay.supports, [{ processId: proc.id, functionId: fnId(m, 'Execute payment') }]);
+  // an IT service has its own override: raise or (confirmed, with a reason) lower
+  assert.deepEqual(n.itServices.find((x) => x.id === 'svcPay').override, {});
+  n.itServices.find((x) => x.id === 'svcEmpty').override = { C: { cls: 'B', reason: 'archive of client files' },
+    Av: { profile: { '4h': 'E', '1d': 'D', '3d': 'C', '1w': 'C' }, reason: 'archive: outage stops nothing within a week', from: B.overrideFrom('Av', sum.svcEmpty.codes.Av) } };
+  sum = B.itServiceSummary(n, B.inheritData(n), sys);
+  assert.equal(sum.svcEmpty.codes.C.cls, 'B');
+  assert.deepEqual(sum.svcEmpty.codes.Av.profile, P('DDDCC'));
+  assert.equal(sum.svcEmpty.codes.Av.cls, 'C');
+  assert.ok(sum.svcEmpty.codes.Av.lowered);
+  assert.deepEqual(B.overrideRegister(n).map((r) => [r.layer, r.name, r.code, r.direction]), [['IT service', 'Archive', 'C', 'raise'], ['IT service', 'Archive', 'Av', 'lower']]);
+  assert.deepEqual(B.normalise(n).itServices.find((x) => x.id === 'svcEmpty').override.Av.from, { profile: P('DCBAA') });
   // a direct system link wins over the service link
   np.systems = [{ systemId: 'engine', functionIds: [] }];
   assert.equal(B.implementedFunctions(n).get('engine').find((e) => e.functionId === fnId(m, 'Execute payment')).serviceId, undefined);
@@ -812,5 +891,6 @@ test('process → IT services: the service and its systems inherit the supported
   assert.ok(!crit.system.lone.critical);
   // register: the implementation edge names the service
   const reg = B.riskEventRegister(n);
-  assert.ok(reg.edges.some((e) => e.from === 'SRE|C|engine' && e.kind === 'causal' && /IT service Payment processing/.test(e.note)));
+  assert.ok(reg.edges.some((e) => e.from === 'SRE|C|engine' && e.to.endsWith('|A') && e.kind === 'causal' && /IT service Payment processing/.test(e.note)));
+  assert.ok(!reg.edges.some((e) => e.from === 'SRE|C|engine' && e.to.endsWith('|I')), 'integrity only through data');
 });

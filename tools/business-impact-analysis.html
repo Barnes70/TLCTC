@@ -1334,18 +1334,19 @@ function ClassificationExplainer({ model }) {
         ['Business · duties', 'Duty BRE — a norm applies or is violated', 'Set by compliance: the regulatory impact. Reached by a normative edge, never by a duration.', 'pill on the obligation · § on the rated events'],
         ['Information', '— a catalogue object, no event of its own', 'Derived: the maximum, per code, over the functions that use it.', 'five codes'],
         ['Data', 'DRE — a record loses a property (C, Ii, If, Av, Ac)', 'Derived: the maximum over the information it realises — the worst consequence the data event can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · DRE in the register'],
-        ['System', 'SRE — compromise (attack) or failure (operational)', 'Derived: the maximum over the data it holds, the functions it implements, what runs on it and (availability) who calls it. The SRE class is the worst over all codes: the worst a compromise or failure can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · SRE in the register'],
-        ['IT service', '— a grouping', 'Derived: the worst of its data, its systems and the functions it supports (process link).', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
+        ['System', 'SRE — compromise (attack) or failure (operational)', 'Derived: the maximum over the data it holds and what runs on it; availability also over the functions it implements and the systems calling it. The SRE class is the worst over all codes: the worst a compromise or failure can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · SRE in the register'],
+        ['IT service', '— a grouping', 'Derived: the worst of its data and its systems; availability also of the functions it supports (process link).', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
     ];
     return (
         <div className="space-y-2 text-[12.5px]">
-            <p className="text-muted-foreground leading-relaxed max-w-4xl"><strong className="text-foreground">A risk classification is the class of the worst business consequence an event can reach</strong>, on your scale {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={org} compact /></span>)}. Only business events are rated — by the people who run the process. Every event below them takes its class from what it can reach: a data event from the business information it holds, a system event from its data and the functions it implements. That is why the classification of a system answers <em>what an attacker — or a failure — can do to the business here</em>.</p>
+            <p className="text-muted-foreground leading-relaxed max-w-4xl"><strong className="text-foreground">A risk classification is the class of the worst business consequence an event can reach</strong>, on your scale {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={org} compact /></span>)}. Only business events are rated — by the people who run the process. Every event below them takes its class from what it can reach: a data event from the business information it holds, a system event from the data it handles and — for availability — the functions it implements. That is why the classification of a system answers <em>what an attacker — or a failure — can do to the business here</em>.</p>
             <div className="overflow-x-auto"><table className="w-full">
                 <thead className="border-b border-border"><tr>{['Layer', 'Event', 'Its classification', 'Represented as'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
                 <tbody>{rows.map(r => <tr key={r[0]} className="border-b border-border/60">{r.map((c, i) => <td key={i} className={`td align-top ${i === 0 ? 'font-medium whitespace-nowrap' : 'text-muted-foreground'}`}>{c}</td>)}</tr>)}</tbody>
             </table></div>
             <ul className="text-[11.5px] text-muted-foreground space-y-0.5 list-disc pl-5">
-                <li>Rules: the maximum is inherited; an override only raises, with a reason; class {org.threshold} or worse is intolerable and sets the MTPD in a time profile.</li>
+                <li>Rules: the maximum is inherited as the default. An override raises it (cumulation) or lowers it (distribution: the object touches only part of what it inherits from), always with a reason and never for a control; a lowering holds only for the inherited value it was made against. Class {org.threshold} or worse is intolerable and sets the MTPD in a time profile.</li>
+                <li>Confidentiality and integrity reach a system or IT service only through the data it actually handles. Implementing or supporting a function passes on availability only: if it is down, the function stops.</li>
                 <li>Availability is classified after {ref} of outage (Settings) — A is the worse of Av and Ac there; the profile, MTPD and RTO keep the whole time course.</li>
                 <li>The IT layers show {org.itView === 'CIIAA' ? 'all five codes' : 'C · I · A (I = the worse of Ii and If)'} — one switch drills down; nothing is lost, the refinements are stored.</li>
                 <li>Events follow Layered Event Modelling: system → data → business, each a risk event of its own. Causal edges carry the consequence; normative edges attach duties.</li>
@@ -2666,7 +2667,7 @@ function InheritedCell({ v, code, org }) {
             <span className="inline-flex flex-col items-center gap-0.5" title={title}>
                 <span className="inline-flex items-center gap-1">
                     {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
-                    {v.overridden && <span className="text-[10px] text-primary" title="A refinement is raised by hand"><Icon name="arrow-up" size={11} /></span>}
+                    <OverrideMarks v={v} rolled />
                 </span>
                 {v.via.length > 0 && <span className="text-[9.5px] leading-none text-muted-foreground">{'via ' + v.via.join(' + ')}</span>}
             </span>
@@ -2675,9 +2676,26 @@ function InheritedCell({ v, code, org }) {
     return (
         <span className="inline-flex items-center gap-1">
             {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
-            {v.overridden && <span className="text-[10px] text-primary" title={`Raised from ${v.inheritedCls || '—'}: ${v.reason}`}><Icon name="arrow-up" size={11} /></span>}
+            <OverrideMarks v={v} />
         </span>
     );
+}
+
+// <details> that starts open when it needs attention, then belongs to the user (no snapping shut while typing)
+function OpenOnce({ initial, className, children }) {
+    const [open] = useState(!!initial);
+    return <details className={className} open={open || undefined}>{children}</details>;
+}
+
+// the marks of an override beside a value: ↑ raised · ↓ lowered · ⚠ to review (held lowering or changed inheritance)
+function OverrideMarks({ v, rolled }) {
+    const review = rolled ? v.review : (v.stale || v.lowerHeld);
+    const why = v.reason ? ': ' + v.reason : '';
+    return <>
+        {v.raised && <span className="text-[10px] text-primary" title={rolled ? 'A refinement is raised by hand' : `Raised from ${v.inheritedCls || '—'}${why}`}><Icon name="arrow-up" size={11} /></span>}
+        {v.lowered && <span className="text-[10px] text-sky-600" title={rolled ? 'A refinement is lowered by hand' : `Lowered from ${v.inheritedCls || '—'}${why}`}><Icon name="arrow-down" size={11} /></span>}
+        {review && <span className="text-[10px] text-amber-600" title={v.lowerHeld === 'reason' ? 'A lowering without a reason — the inherited maximum holds' : 'The inherited value changed since the override was set — review it'}><Icon name="alert-triangle" size={11} /></span>}
+    </>;
 }
 
 const ProfileBarPlain = (p) => <ProfileBar {...p} />;
@@ -2690,9 +2708,13 @@ function ProfileWithClass({ profile, org, threshold }) {
 function OverrideEditor({ code, inherited, override, org, onChange }) {
     const prof = B.isProfileCode(code);
     const ov = override && override[code];
-    const set = (next) => onChange(next);
+    // every edit is made against the inherited value shown now: stamp it
+    const from = B.overrideFrom(code, inherited);
+    const set = (next) => onChange(next ? { ...next, from } : null);
+    const shown = (f) => f ? (prof ? <ProfileBar profile={f.profile || {}} org={org} threshold={org.threshold} /> : <ClassPill cls={f.cls} org={org} compact />) : <span>—</span>;
     return (
         <div className="space-y-1.5">
+            {!ov && <div className="text-[10.5px] text-muted-foreground leading-snug"><strong>Raise</strong> when many things depending on it add up to more than the worst one (cumulation). <strong>Lower</strong> only when this object cannot produce the inherited impact — it holds or touches just part of what it inherits from (distribution). Never lower for a control such as a backup, redundancy or encryption: controls lower likelihood, not impact.</div>}
             {!prof && (
                 <ClassSelect value={ov ? ov.cls : null} org={org} allowNR={false} emptyLabel="— no override"
                              onChange={v => set(v ? { cls: v, reason: ov ? ov.reason : '' } : null)} />
@@ -2701,9 +2723,17 @@ function OverrideEditor({ code, inherited, override, org, onChange }) {
                 const clean = Object.fromEntries(Object.entries(p).filter(([, x]) => x));
                 set(Object.keys(clean).length ? { profile: clean, reason: ov ? ov.reason : '' } : null);
             }} />}
-            {ov && <input className="input-ctrl py-1 text-xs" placeholder="Reason (required)" value={ov.reason} onChange={e => set({ ...ov, reason: e.target.value })} />}
-            {ov && !ov.reason.trim() && <div className="text-[10.5px] text-red-600">An override needs a reason.</div>}
-            {inherited && inherited.overrideNoEffect && <div className="text-[10.5px] text-amber-600">Not above the inherited class — an override can only raise. It has no effect.</div>}
+            {ov && <input className="input-ctrl py-1 text-xs" placeholder={inherited && (inherited.lowered || inherited.lowerHeld) ? 'Reason (required): why this object cannot reach the inherited class' : 'Reason (required)'} value={ov.reason} onChange={e => set({ ...ov, reason: e.target.value })} />}
+            {ov && !ov.reason.trim() && <div className="text-[10.5px] text-red-600">An override needs a reason.{inherited && inherited.lowerHeld === 'reason' ? ' Until it has one, the inherited maximum holds.' : ''}</div>}
+            {ov && inherited && inherited.lowered && <div className="text-[10.5px] text-sky-700 dark:text-sky-300">Lowered below the inherited value — it holds while the inherited value stays as it is now.</div>}
+            {ov && inherited && inherited.stale && ov.reason.trim() && (
+                <div className="text-[10.5px] text-amber-700 dark:text-amber-300 rounded-md bg-amber-500/10 px-2 py-1.5 space-y-1">
+                    <div className="flex flex-wrap items-center gap-1">The inherited value changed since this override was set: was {shown(ov.from)} now {shown(from)}.</div>
+                    <div>{inherited.lowerHeld === 'stale' ? 'The lowering is suspended — the inherited maximum holds until you confirm it still applies.' : 'Check that the override still makes sense.'}</div>
+                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => onChange({ ...ov, from })}>Confirm against the current value</button>
+                </div>
+            )}
+            {inherited && inherited.overrideNoEffect && <div className="text-[10.5px] text-amber-600">The same as the inherited class — it has no effect.</div>}
         </div>
     );
 }
@@ -2749,7 +2779,7 @@ function InformationTab({ model, update, infoInh, setTab }) {
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="information" /> maintains {ROLES.information.does}.</div>
             <div className="card p-3 text-sm text-muted-foreground flex gap-2 items-start">
                 <span className="text-primary mt-0.5"><Icon name="arrow-down-wide-narrow" size={16} /></span>
-                <span>The <strong className="text-foreground">catalogue of business information</strong> — what the business works with, independent of where IT keeps it. Each object takes, per code, the <strong className="text-foreground">highest class</strong> of every function that uses it (Av/Ac: the strictest class per time window), and is critical when a critical function uses it. An override can only <em>raise</em> a class, with a reason — lowering one happens in the BIA, where the process owner rated it.</span>
+                <span>The <strong className="text-foreground">catalogue of business information</strong> — what the business works with, independent of where IT keeps it. Each object takes, per code, the <strong className="text-foreground">highest class</strong> of every function that uses it (Av/Ac: the strictest class per time window), and is critical when a critical function uses it. That maximum is the default. An override <em>raises</em> it (many users add up) or <em>lowers</em> it (this object is only part of what it inherits from), always with a reason — never for a control. A lowering holds for the inherited value it was made against; when that changes, the maximum returns until you confirm.</span>
             </div>
             <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
                 <div className="card p-0 flex-1 min-w-0 overflow-x-auto">
@@ -2819,18 +2849,18 @@ function InformationTab({ model, update, infoInh, setTab }) {
                                         <div className="flex items-center gap-2 mb-1.5">
                                             <CodeChip code={c} /><span className="text-sm font-semibold">{DRE[c].name}</span>
                                             <span className="ml-auto flex items-center gap-1 text-xs">
-                                                {v.overridden && <><span className="opacity-60">{B.isProfileCode(c) ? <ProfileBar profile={v.inheritedProfile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.inheritedCls} org={org} compact />}</span><Icon name="arrow-right" size={11} /></>}
+                                                {v.overridden && <><span className="opacity-60" title="inherited">{B.isProfileCode(c) ? <ProfileBar profile={v.inheritedProfile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.inheritedCls} org={org} compact />}</span><Icon name="arrow-right" size={11} /></>}
                                                 <InheritedCell v={v} code={c} org={org} />
                                             </span>
                                         </div>
                                         <div className="text-[11px] text-muted-foreground mb-1.5">
                                             {v.setBy.length ? <>Set by: {v.setBy.map(fid => nameOfFunction(model, fid)).join('; ')}</> : v.cls === 'NR' ? 'Not relevant for every function that rated it.' : 'Not rated by any function yet.'}
                                         </div>
-                                        <details>
-                                            <summary className="text-[11px] text-primary cursor-pointer">Raise (override)…</summary>
+                                        <OpenOnce key={info.id} initial={v.stale || v.lowerHeld}>
+                                            <summary className="text-[11px] text-primary cursor-pointer">Override — raise or lower…</summary>
                                             <div className="mt-1.5"><OverrideEditor code={c} inherited={v} override={info.override} org={org}
                                                 onChange={(next) => update(m => { const x = m.information.find(y => y.id === info.id); if (next) x.override[c] = next; else delete x.override[c]; })} /></div>
-                                        </details>
+                                        </OpenOnce>
                                     </div>
                                 );
                             })}
@@ -2883,10 +2913,10 @@ function InheritedBlock({ model, codes, override, onOverride }) {
                                 <span className="ml-auto"><InheritedCell v={v} code={p.code} org={org} /></span>
                             </div>
                             {v.setBy.length > 0 && <div className="text-[10.5px] text-muted-foreground mt-1">Set by: {v.setBy.map(sv => sourceName(model, sv)).join('; ')}</div>}
-                            <details className="mt-1" open={v.overridden || undefined}>
-                                <summary className="text-[11px] text-primary cursor-pointer">Drill down: {p.parts.join(' / ')} — and raise one…</summary>
+                            <OpenOnce className="mt-1" initial={v.overridden || v.review}>
+                                <summary className="text-[11px] text-primary cursor-pointer">Drill down: {p.parts.join(' / ')} — and override one…</summary>
                                 <div className="mt-1.5"><InheritedBlockRows model={model} codes={codes} override={override} onOverride={onOverride} only={p.parts} /></div>
-                            </details>
+                            </OpenOnce>
                         </div>
                     );
                 })}
@@ -2909,10 +2939,10 @@ function InheritedBlockRows({ model, codes, override, onOverride, only }) {
                             <span className="ml-auto"><InheritedCell v={v} code={c} org={org} /></span>
                         </div>
                         {v.setBy.length > 0 && <div className="text-[10.5px] text-muted-foreground mt-1">Set by: {v.setBy.map(sv => sourceName(model, sv)).join('; ')}</div>}
-                        <details className="mt-1">
-                            <summary className="text-[11px] text-primary cursor-pointer">Raise (override)…</summary>
+                        <OpenOnce className="mt-1" initial={v.stale || v.lowerHeld}>
+                            <summary className="text-[11px] text-primary cursor-pointer">Override — raise or lower…</summary>
                             <div className="mt-1.5"><OverrideEditor code={c} inherited={v} override={override} org={org} onChange={(next) => onOverride(c, next)} /></div>
-                        </details>
+                        </OpenOnce>
                     </div>
                 );
             })}
@@ -2992,7 +3022,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
     const sysName = (id) => (model.systems.find(s => s.id === id) || {}).name || '?';
 
     const addService = () => {
-        const s = { id: B.newId('svc'), name: 'New IT service', desc: '', owner: '' };
+        const s = { id: B.newId('svc'), name: 'New IT service', desc: '', owner: '', override: {} };
         update(m => { m.itServices.push(s); });
         setSvc(s.id); setSel({ type: 'service', id: s.id });
     };
@@ -3114,8 +3144,9 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                             <div className="text-[10.5px] text-muted-foreground mt-1">Every system in this service implements these functions too. Narrow it to single functions on the process (Business tab).</div>
                         </div>
                         <div>
-                            <div className="lbl mb-1">Inherited classification (worst over its data, its systems and the functions it supports)</div>
-                            <div className="flex flex-wrap gap-2 items-center">{itColumns(org).map(col => <span key={col.code} className="inline-flex items-center gap-1"><CodeChip code={col.code} /><InheritedCell v={col.get(svcSum[selSvc.id])} code={col.code} org={org} /></span>)}</div>
+                            <div className="lbl mb-1">Inherited classification (the worst of its data and its systems; availability also of the functions it supports)</div>
+                            <InheritedBlock model={model} codes={svcSum[selSvc.id].codes} override={selSvc.override || {}}
+                                            onOverride={(c, next) => update(m => { const x = m.itServices.find(y => y.id === selSvc.id); x.override = x.override || {}; if (next) x.override[c] = next; else delete x.override[c]; })} />
                             <div className="text-xs mt-1.5">MTPD <strong>{(() => { const mt = sysMtpd(svcSum[selSvc.id], org.threshold); return mt === 99 ? '—' : B.mtpdLabel(mt); })()}</strong> · RTO <strong>{B.rtoLabel(sysRto(svcSum[selSvc.id], org.threshold))}</strong></div>
                         </div>
                     </aside>
@@ -3455,7 +3486,7 @@ function RegisterTab({ model, reg, setTab, update }) {
             </div>
             <div className="card p-3 text-[12px] text-muted-foreground flex gap-2 items-start">
                 <span className="text-primary mt-0.5"><Icon name="waypoints" size={15} /></span>
-                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ (a system reaches the data it holds and the data of the functions it implements; compromise and failure pass to what runs on a system; a failure passes to every system calling its API); <strong className="text-foreground">normative</strong> edges branch a duty off the event that meets its condition — the SRE, the DRE or the BRE₁, as the obligation says. No Δt is recorded yet. Entry points without a cluster: System Failure (SRE), Abuse of Rights (at the DRE), Error in Use (any), a norm that newly applies (BRE). Classes on SRE and DRE are the worst consequence they can reach; the BRE₁ class is the rating; a duty carries its regulatory impact.</span>
+                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ (a system reaches the data it holds and — availability only — the data of the functions it implements; compromise and failure pass to what runs on a system; a failure passes to every system calling its API); <strong className="text-foreground">normative</strong> edges branch a duty off the event that meets its condition — the SRE, the DRE or the BRE₁, as the obligation says. No Δt is recorded yet. Entry points without a cluster: System Failure (SRE), Abuse of Rights (at the DRE), Error in Use (any), a norm that newly applies (BRE). Classes on SRE and DRE are the worst consequence they can reach; the BRE₁ class is the rating; a duty carries its regulatory impact.</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
@@ -3567,6 +3598,7 @@ const OBLIGATION_COLUMNS = [
 
 function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, sysInh, svcSum, progressItems, exportJSON }) {
     const oblReg = useMemo(() => B.obligationRegister(model, links), [model, links]);
+    const ovReg = useMemo(() => B.overrideRegister(model, { infoInh, dataInh, sysInh, svcSum }), [model, infoInh, dataInh, sysInh, svcSum]);
     const crit = useCrit();
     const org = model.org;
     const reg = useMemo(() => B.register(model, links), [model, links]);
@@ -3619,7 +3651,7 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                         })}
                     </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-3">Scale: {org.scale.map(s => `${s.cls} ${s.label}${org.mature && s.amount != null ? ` (from ${fmtAmount(s.amount, org.currency)})` : ''}`).join(' · ')}. MTPD = first time window whose class reaches {org.threshold}; RTO defaults to the window before it. Inheritance: maximum rule (business → information → data → systems), overrides only raise. Critical = flagged by the Business Architect, or depended on by something flagged.</p>
+                <p className="text-[11px] text-muted-foreground mt-3">Scale: {org.scale.map(s => `${s.cls} ${s.label}${org.mature && s.amount != null ? ` (from ${fmtAmount(s.amount, org.currency)})` : ''}`).join(' · ')}. MTPD = first time window whose class reaches {org.threshold}; RTO defaults to the window before it. Inheritance: maximum rule (business → information → data → systems) as the default; overrides raise or lower it, with a reason (listed below). Functions pass availability only to the systems and IT services implementing them. Critical = flagged by the Business Architect, or depended on by something flagged.</p>
             </Section>
 
             {blocks.length > 0 && (
@@ -3750,13 +3782,13 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                 {!classifiedInfo.length ? <Empty>No business information is classified yet — rate functions on the BIA tab.</Empty> : (
                     <div className="overflow-x-auto"><table className="w-full text-sm">
                         <thead className="border-b border-border"><tr><th className="th">Business information</th><th className="th">Owner</th>{DRE_ROWS.map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}<th className="th">MTPD</th><th className="th">Overrides</th></tr></thead>
-                        <tbody>{classifiedInfo.map(i => { const x = infoInh[i.id]; const mt = sysMtpd(x, org.threshold); const ovs = B.CODES.filter(c => x.codes[c].overridden); return (
+                        <tbody>{classifiedInfo.map(i => { const x = infoInh[i.id]; const mt = sysMtpd(x, org.threshold); const ovs = B.CODES.filter(c => i.override && i.override[c]); return (
                             <tr key={i.id} className="border-b border-border/60">
                                 <td className="td">{i.name} <CriticalBadge on={crit.info[i.id].critical} inherited size="xs" /></td>
                                 <td className="td text-xs">{i.owner || <span className="text-amber-600">—</span>}</td>
                                 {B.CODES.map(c => <td key={c} className="td text-center"><InheritedCell v={x.codes[c]} code={c} org={org} /></td>)}
                                 <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
-                                <td className="td text-[11px] text-muted-foreground">{ovs.map(c => `${c}: ${x.codes[c].reason}`).join('; ')}</td>
+                                <td className="td text-[11px] text-muted-foreground">{ovs.map(c => `${c} ${x.codes[c].lowered || x.codes[c].lowerHeld ? '↓' : x.codes[c].raised ? '↑' : '='}${x.codes[c].stale || x.codes[c].lowerHeld ? ' (review)' : ''}: ${x.codes[c].reason}`).join('; ')}</td>
                             </tr>); })}</tbody>
                     </table></div>
                 )}
@@ -3775,6 +3807,26 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
             <Section title="System layer — systems" icon="server" right={<RoleTag role="it" />}>
                 <LayerRows title="System" rows={model.systems.map(s => ({ ...s, critical: crit.system[s.id].critical })).sort(byWorst(sysInh, crit.system))} inh={sysInh} org={org}
                            sub={s => `${svcName(s.itServiceId)} · ${s.type} · ${s.sphere}${s.owner ? ' · ' + s.owner : ''}`} />
+            </Section>
+
+            <Section title="Overrides — set by hand" icon="sliders-horizontal">
+                {!ovReg.length ? <Empty>No override: every layer shows the inherited maximum.</Empty> : (
+                    <div className="overflow-x-auto"><table className="w-full text-sm">
+                        <thead className="border-b border-border"><tr><th className="th">Layer</th><th className="th">Object</th><th className="th text-center">Code</th><th className="th text-center">Inherited</th><th className="th text-center">Effective</th><th className="th">Direction</th><th className="th">Reason</th><th className="th">State</th></tr></thead>
+                        <tbody>{ovReg.map(r => { const prof = B.isProfileCode(r.code); return (
+                            <tr key={r.layer + r.id + r.code} className="border-b border-border/60">
+                                <td className="td text-xs">{r.layer}</td>
+                                <td className="td">{r.name}</td>
+                                <td className="td text-center"><CodeChip code={r.code} /></td>
+                                <td className="td text-center">{prof ? <ProfileWithClass profile={r.inheritedProfile || {}} org={org} threshold={org.threshold} /> : <ClassPill cls={r.inheritedCls} org={org} compact />}</td>
+                                <td className="td text-center">{prof ? <ProfileWithClass profile={r.profile || {}} org={org} threshold={org.threshold} /> : <ClassPill cls={r.cls} org={org} compact />}</td>
+                                <td className="td text-xs">{r.direction === 'lower' ? '↓ lowered' : r.direction === 'raise' ? '↑ raised' : '='}</td>
+                                <td className="td text-xs">{r.reason || <span className="text-red-600">—</span>}</td>
+                                <td className={`td text-xs ${r.state === 'applied' ? 'text-emerald-600' : r.state === 'no effect' ? 'text-muted-foreground' : 'text-amber-600'}`}>{r.state}</td>
+                            </tr>); })}</tbody>
+                    </table></div>
+                )}
+                <p className="text-[11px] text-muted-foreground mt-2">A lowering holds only with a reason and while the inherited value stays as it was when the override was set; otherwise the inherited maximum holds and the state reads “review” or “needs a reason”.</p>
             </Section>
 
             <Section title="Open items" icon="list-todo">
@@ -3846,7 +3898,7 @@ function SettingsDrawer({ model, update, onClose }) {
                     <div className="font-semibold text-foreground text-xs">How this tool decides (tool conventions)</div>
                     <p>· CIIAA are the five Data Risk Event leaf codes of Layered Event Modelling (LEM). Their names and definitions are quoted from the TLCTC v2.7 dictionary, LEM's worked instantiation; TLCTC classifies one row of the cause side — the attack — and is not needed for the BIA itself.</p>
                     <p>· A rated cell is a <em>business risk event</em> (BRE₁): an event in a process or function. Compliance, legal and contract consequences sit on top of it, never first.</p>
-                    <p>· Inheritance takes the maximum (as in BSI IT-Grundschutz). Business information takes it from the functions that use it; a data object from the business information it realises; a system from its data, from the functions it implements (named directly or through its IT service), from every system running on it and — availability only — from every system calling its API; an IT service shows the worst of its data, its systems and the functions it supports. The critical flag flows the same way. An override only raises.</p>
+                    <p>· Inheritance takes the maximum (as in BSI IT-Grundschutz). Business information takes it from the functions that use it; a data object from the business information it realises; a system from its data and from every system running on it, and — availability only — from the functions it implements (named directly or through its IT service) and from every system calling its API; an IT service shows the worst of its data and its systems and — availability only — of the functions it supports. The critical flag flows the same way. An override raises the maximum (cumulation) or lowers it (distribution), always with a reason and never for a control; a lowering holds only for the inherited value it was made against — when that changes, the maximum returns until the owner confirms.</p>
                     <p>· Availability is classified at the reference duration set above; I and A on the IT layers are the worse of their refinements. See "Risk classification" on the Start tab.</p>
                     <p>· MTPD is the first window (1 h · 4 h · 1 d · 3 d · 1 w) whose class reaches the threshold; RTO defaults to the window before it.</p>
                 </div>

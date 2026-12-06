@@ -13,7 +13,9 @@
  *   data         IT Architect, per IT service — data objects realise business information and
  *                inherit the highest class of what they realise
  *   system       IT Architect, per IT service — a system inherits the highest class of the data
- *                it stores, processes or transmits, and of every system that runs on it
+ *                it stores, processes or transmits, and of every system that runs on it; for
+ *                availability (Av, Ac) also of the functions it implements and the systems calling it
+ *   IT service   the worst of its data and systems and — availability only — of the functions it supports
  *   Criticality flows the same way: critical service → processes → functions → information →
  *   data → systems (and what they run on) → IT services.
  *
@@ -28,7 +30,9 @@
  *                   response process, not a Δt)
  *
  * Tool conventions (stated in the UI, not canon):
- *   - maximum rule for inheritance (as BSI IT-Grundschutz); an override only ever raises
+ *   - maximum rule for inheritance (as BSI IT-Grundschutz) as the default. An override raises
+ *     (cumulation) or lowers (distribution) a code, with a reason; a lowering holds only for the
+ *     inherited value it was made against — when that changes, the maximum returns until confirmed
  *   - MTPD = the first window whose class reaches the intolerance threshold ("restore before")
  *   - RTO defaults to the window before the MTPD
  */
@@ -309,7 +313,7 @@
         rationale: str(r.rationale), tags: Array.isArray(r.tags) ? r.tags.filter((t) => TAGS.includes(t)) : [],
         quant: r.quant && typeof r.quant === 'object' ? cleanQuant(r.quant) : {} };
     }
-    m.itServices = (data.itServices || []).filter((s) => s && s.id && s.name).map((s) => ({ id: s.id, name: s.name, desc: str(s.desc), owner: str(s.owner) }));
+    m.itServices = (data.itServices || []).filter((s) => s && s.id && s.name).map((s) => ({ id: s.id, name: s.name, desc: str(s.desc), owner: str(s.owner), override: cleanOverride(s.override) }));
     const svc = new Set(m.itServices.map((s) => s.id));
     m.dataObjects = (data.dataObjects || []).filter((d) => d && d.id && d.name).map((d) => ({
       id: d.id, name: d.name, desc: str(d.desc), itServiceId: svc.has(d.itServiceId) ? d.itServiceId : null,
@@ -353,8 +357,10 @@
       const v = o[code];
       if (!v || typeof v !== 'object') continue;
       const reason = typeof v.reason === 'string' ? v.reason : '';
-      if (isProfileCode(code)) { const p = cleanProfile(v.profile); if (Object.keys(p).length) out[code] = { profile: p, reason }; }
-      else { const c = validCls(v.cls, false); if (c) out[code] = { cls: c, reason }; }
+      const f = v.from && typeof v.from === 'object' ? v.from : null;
+      const from = f ? (isProfileCode(code) ? { from: { profile: cleanProfile(f.profile) } } : { from: { cls: validCls(f.cls, true) } }) : {};
+      if (isProfileCode(code)) { const p = cleanProfile(v.profile); if (Object.keys(p).length) out[code] = { profile: p, reason, ...from }; }
+      else { const c = validCls(v.cls, false); if (c) out[code] = { cls: c, reason, ...from }; }
     }
     return out;
   }
@@ -531,7 +537,7 @@
     // pass 1: services, data objects, systems
     for (const sv of services) {
       let svc = byName(m.itServices, sv.name);
-      if (!svc) { svc = { id: newId('svc'), name: sv.name, desc: sv.desc || '', owner: sv.owner || '' }; m.itServices.push(svc); added.itServices++; }
+      if (!svc) { svc = { id: newId('svc'), name: sv.name, desc: sv.desc || '', owner: sv.owner || '', override: {} }; m.itServices.push(svc); added.itServices++; }
       for (const [dname, infos] of sv.data || []) {
         if (skippedData.has(norm(dname))) continue;
         let d = byName(m.dataObjects, dname);
@@ -768,24 +774,55 @@
     return { cls, setBy: sev(cls) > 0 ? entries.filter((e) => e.cls === cls).map((e) => e.source) : [] };
   }
 
+  // An override sets one code by hand, always with a reason (as BSI IT-Grundschutz):
+  //   raise  — the cumulation effect: many dependants together are worse than the worst one. Kept.
+  //   lower  — the distribution effect: the object touches only part of what it inherits from.
+  //            Lower for scope, never for a control (backup, redundancy): controls lower likelihood,
+  //            not impact. A lowering holds only with a reason and only for the inherited value it
+  //            was made against (ov.from); when that changes, the maximum returns until the owner
+  //            confirms again (lowerHeld: 'reason' | 'stale').
+  // The inherited value an override is made against: what overrideFrom() stamps into ov.from.
+  function overrideFrom(code, v) {
+    return isProfileCode(code) ? { profile: { ...((v && (v.inheritedProfile || v.profile)) || {}) } } : { cls: (v && (v.inheritedCls !== undefined ? v.inheritedCls : v.cls)) || null };
+  }
+  function sameInherited(code, from, inh) {
+    if (isProfileCode(code)) return WINDOWS.every((w) => ((from.profile || {})[w] || null) === ((inh.profile || {})[w] || null));
+    return (from.cls || null) === (inh.cls || null);
+  }
   function applyOverride(code, inherited, override, ref) {
-    if (!override || !override[code]) return { ...inherited, overridden: false, overrideNoEffect: false };
+    const prof = isProfileCode(code);
+    const base = { ...inherited, inheritedCls: inherited.cls, ...(prof ? { inheritedProfile: inherited.profile || {} } : {}) };
+    const quiet = { raised: false, lowered: false, overridden: false, overrideNoEffect: false, stale: false, lowerHeld: null };
+    if (!override || !override[code]) return { ...base, ...quiet };
     const ov = override[code];
-    if (isProfileCode(code)) {
-      const profile = { ...inherited.profile };
-      let raised = false;
+    const reason = String(ov.reason || '').trim();
+    let wantsLower;
+    if (prof) { const ip = inherited.profile || {}; wantsLower = WINDOWS.some((w) => ov.profile[w] && sev(ov.profile[w]) < sev(ip[w])); }
+    else wantsLower = sev(ov.cls) < sev(inherited.cls);
+    // no stamp: an old raise-only override stays as it was; an unstamped lowering waits for a confirmation
+    const stale = ov.from ? !sameInherited(code, ov.from, inherited) : wantsLower;
+    const mayLower = wantsLower && !!reason && !stale;
+    const lowerHeld = wantsLower && !mayLower ? (!reason ? 'reason' : 'stale') : null;
+    let out;
+    if (prof) {
+      const ip = inherited.profile || {};
+      const profile = { ...ip };
       for (const w of WINDOWS) {
-        if (ov.profile[w] && sev(ov.profile[w]) > sev(profile[w])) { profile[w] = ov.profile[w]; raised = true; }
+        const o = ov.profile[w];
+        if (o && (sev(o) > sev(profile[w]) || mayLower)) profile[w] = o;
       }
       // keep the effective profile monotonic: a later window is at least as severe as an earlier one
       let run = null;
       for (const w of WINDOWS) { if (sev(profile[w]) < sev(run) && run) profile[w] = run; run = worstOf([run, profile[w]]); }
-      return { cls: profileWorst(profile, ref), profile, setBy: inherited.setBy, inheritedCls: inherited.cls, inheritedProfile: inherited.profile,
-               overridden: raised, overrideNoEffect: !raised, reason: ov.reason };
+      const raised = WINDOWS.some((w) => sev(profile[w]) > sev(ip[w]));
+      const lowered = WINDOWS.some((w) => sev(profile[w]) < sev(ip[w]));
+      out = { cls: profileWorst(profile, ref), profile, raised, lowered };
+    } else {
+      const cls = sev(ov.cls) > sev(inherited.cls) || mayLower ? ov.cls : inherited.cls;
+      out = { cls, raised: sev(cls) > sev(inherited.cls), lowered: sev(cls) < sev(inherited.cls) };
     }
-    const raised = sev(ov.cls) > sev(inherited.cls);
-    return { cls: raised ? ov.cls : inherited.cls, setBy: inherited.setBy, inheritedCls: inherited.cls,
-             overridden: raised, overrideNoEffect: !raised, reason: ov.reason };
+    return { ...base, ...out, overridden: out.raised || out.lowered, overrideNoEffect: !out.raised && !out.lowered && !lowerHeld,
+             stale, lowerHeld, reason: ov.reason, from: ov.from || null };
   }
 
   // information id → { codes: { code: { cls, profile?, setBy:[functionId], overridden, … } }, usedBy:[functionId] }
@@ -851,9 +888,10 @@
   }
 
   // system id → { codes, cycle, supports: [systemId], calledBy: [systemId], implements: [{ processId, functionId }] }
-  // The maximum over the data objects it stores, processes or transmits, over the functions it
-  // implements (process links: business layer → application layer), transitively over every
-  // system that runs on it and — for availability only (Av, Ac) — over every system calling its API.
+  // The maximum over the data objects it stores, processes or transmits, transitively over every
+  // system that runs on it and — for availability only (Av, Ac) — over the functions it implements
+  // (process links: if it is down, the function stops, whatever data it holds) and over every system
+  // calling its API. Confidentiality and integrity come only through the data it actually handles.
   function inheritSystems(model, dataInh) {
     dataInh = dataInh || inheritData(model);
     const byId = new Map(model.systems.map((s) => [s.id, s]));
@@ -875,7 +913,7 @@
       const apiDependents = callers.get(id).map((sid) => ({ sid, r: resolve(sid) })).filter((d) => d.r);
       for (const code of CODES) {
         const entries = [];
-        for (const e of impl.get(id)) {
+        if (isProfileCode(code)) for (const e of impl.get(id)) {
           const v = fnSum[e.functionId] && fnSum[e.functionId].codes[code];
           if (v) entries.push({ source: 'fn:' + e.functionId, cls: v.cls, profile: v.profile });
         }
@@ -956,11 +994,15 @@
       // via: the refinements whose own class (at the reference, for Av/Ac) is the rolled-up class
       const via = sev(comb.cls) > 0 ? p.parts.filter((c) => parts[c].cls === comb.cls) : [];
       const setBy = [...new Set(via.flatMap((c) => parts[c].setBy || []))];
-      out[p.code] = { cls: comb.cls, ...(comb.profile ? { profile: comb.profile } : {}), setBy, via, parts, overridden: p.parts.some((c) => parts[c].overridden) };
+      const any = (k) => p.parts.some((c) => !!parts[c][k]);
+      out[p.code] = { cls: comb.cls, ...(comb.profile ? { profile: comb.profile } : {}), setBy, via, parts, overridden: any('overridden'),
+                      raised: any('raised'), lowered: any('lowered'), review: any('stale') || any('lowerHeld') };
     }
     return out;
   }
 
+  // IT service id (or '' for unassigned) → { codes, data, systems, supports }: the worst of its data
+  // and its systems and — availability only — of the functions it supports; then its own override.
   function itServiceSummary(model, dataInh, sysInh) {
     const out = {};
     const svcFns = serviceFunctions(model);
@@ -973,9 +1015,9 @@
       for (const code of CODES) {
         const entries = data.map((id) => ({ source: 'data:' + id, cls: dataInh[id].codes[code].cls, profile: dataInh[id].codes[code].profile }))
           .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })))
-          .concat(supports.filter((e) => fnSum[e.functionId] && fnSum[e.functionId].codes[code].cls)
+          .concat(supports.filter((e) => isProfileCode(code) && fnSum[e.functionId] && fnSum[e.functionId].codes[code].cls)
             .map((e) => ({ source: 'fn:' + e.functionId, cls: fnSum[e.functionId].codes[code].cls, profile: fnSum[e.functionId].codes[code].profile })));
-        codes[code] = combine(code, entries, model.org.availabilityRef);
+        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), sv.override, model.org.availabilityRef);
       }
       out[sv.id] = { codes, data, systems, supports };
     }
@@ -1108,6 +1150,28 @@
     return rows;
   }
 
+  // ─── overrides set by hand ───────────────────────────────────────────────────────
+  // [{ layer, id, name, code, direction: 'raise'|'lower'|'none', inheritedCls, inheritedProfile?, cls, profile?, reason, state }]
+  // state: 'applied' · 'no effect' · 'needs a reason' · 'review' (the inherited value changed since)
+  function overrideRegister(model, pre) {
+    const p = pre || {};
+    const infoInh = p.infoInh || inheritInformation(model);
+    const dataInh = p.dataInh || inheritData(model, infoInh);
+    const sysInh = p.sysInh || inheritSystems(model, dataInh);
+    const svcSum = p.svcSum || itServiceSummary(model, dataInh, sysInh);
+    const rows = [];
+    const layers = [['information', model.information, infoInh], ['IT service', model.itServices, svcSum], ['data', model.dataObjects, dataInh], ['system', model.systems, sysInh]];
+    for (const [layer, list, inh] of layers) for (const x of list) for (const code of CODES) {
+      if (!x.override || !x.override[code] || !inh[x.id]) continue;
+      const v = inh[x.id].codes[code];
+      const direction = v.lowered || v.lowerHeld ? 'lower' : v.raised ? 'raise' : 'none';
+      const state = v.lowerHeld === 'reason' || !String(v.reason || '').trim() ? 'needs a reason' : v.stale ? 'review' : v.overrideNoEffect ? 'no effect' : 'applied';
+      rows.push({ layer, id: x.id, name: x.name, code, direction, inheritedCls: v.inheritedCls || null, ...(isProfileCode(code) ? { inheritedProfile: v.inheritedProfile, profile: v.profile } : {}),
+                  cls: v.cls || null, reason: v.reason || '', state });
+    }
+    return rows;
+  }
+
   // ─── the risk event register: SRE → DRE → BRE₁ → duty BREs ─────────────────────
   // Every node is a risk event; edges are causal (SRE → DRE → BRE₁, and a chained SRE from a
   // system to what runs on it) or normative (a duty branches off the event that meets its
@@ -1178,13 +1242,14 @@
     }
     // a BRE₁ on Ii/If is reached from the I event, on Av/Ac from the A event (rolled view)
     const dreKeysFor = (infoId, code) => (realisedBy[infoId] ? realisedBy[infoId].map((d) => 'DRE|d:' + d + '|' + codeOf(code)) : ['DRE|i:' + infoId + '|' + codeOf(code)]);
-    // a system that implements a function reaches the DREs of the information that function works with
+    // a system that implements a function reaches the availability DREs (Av, Ac) of the information
+    // that function works with: if it is down, the function stops. C and I only through its own data.
     const dreKeys = new Set(dre.map((d) => d.key));
     const impl = implementedFunctions(model);
     for (const sys of model.systems) for (const e of impl.get(sys.id)) {
       const fnx = model.functions.find((x) => x.id === e.functionId);
       if (!fnx) continue;
-      for (const u of fnx.uses) for (const code of CODES) {
+      for (const u of fnx.uses) for (const code of PROFILE_CODES) {
         if (!model.ratings[ratingKey(fnx.id, u.infoId, code)]) continue;
         for (const dk of dreKeysFor(u.infoId, code)) if (dreKeys.has(dk)) {
           const note = 'implements ' + fnx.name + (e.serviceId ? ' (IT service ' + ((model.itServices.find((x) => x.id === e.serviceId) || {}).name || '?') + ')' : '');
@@ -1315,6 +1380,12 @@
     add('it', { id: 'dataService', tab: 'it', label: 'Every data object belongs to an IT service', done: !dataNoService.length, count: dataNoService.length, detail: dataNoService.length ? `${dataNoService.length} data object(s) without an IT service` : '' });
     add('it', { id: 'dataSystem', tab: 'it', label: 'Every data object sits on a system', done: !dataNoSystem.length, count: dataNoSystem.length, detail: dataNoSystem.length ? `${dataNoSystem.length} data object(s) on no system` : '' });
     add('it', { id: 'sysData', tab: 'it', label: 'Every system holds data or carries another system', done: !sysNoData.length, count: sysNoData.length, detail: sysNoData.length ? `${sysNoData.length} system(s) linked to nothing` : '' });
+    const hasOv = [model.information, model.dataObjects, model.systems, model.itServices].some((l) => l.some((x) => x.override && Object.keys(x.override).length));
+    if (hasOv) {
+      const ovOpen = overrideRegister(model).filter((r) => r.state === 'review' || r.state === 'needs a reason');
+      add('it', { id: 'overrides', tab: 'report', label: 'Every override has a reason and matches the current inherited value', done: !ovOpen.length, count: ovOpen.length,
+                  detail: ovOpen.length ? ovOpen.length + ' override(s) to review: ' + ovOpen.slice(0, 4).map((r) => r.name + ' ' + r.code).join(', ') + (ovOpen.length > 4 ? ' …' : '') : '' });
+    }
     const prods = model.products.filter((p) => p.kind === 'product');
     if (prods.length) {
       const noRisk = prods.filter((p) => !p.risk.owner.trim() || !p.risk.appetite.trim());
@@ -1379,6 +1450,6 @@
     parseOutline, mergeOutline, mergeIT, mergeObligations, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, overrideFrom, overrideRegister, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));
