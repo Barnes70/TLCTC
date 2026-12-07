@@ -750,7 +750,7 @@ test('mergeIT: supportsAll links an enabling service to every process of the tem
 const rpSphere = (model, name) => (model.systems.find((x) => x.name === name) || {}).sphere;
 
 test('shipped templates parse, and every example names a function × information the outline has', () => {
-  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'business-impact-analysis.html'), 'utf8');
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'business-impact-analysis.html'), 'utf8').replace(/\r\n/g, '\n'); // the working copy may be LF or CRLF
   const start = html.indexOf('const TEMPLATES = [');
   const blocks = html.slice(start, html.indexOf('const OUTLINE_PLACEHOLDER', start)).split(/\n    \{\n        id: '/).slice(1);
   assert.ok(blocks.length >= 2);
