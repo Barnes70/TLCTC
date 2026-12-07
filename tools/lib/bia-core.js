@@ -571,6 +571,9 @@
         added.systems++;
       }
     }
+    // the products this template speaks about: those its supports resolve to
+    const tplProducts = new Set();
+    for (const sv of services) for (const [pname] of sv.supports || []) { const prod = pick(m.products, pname); if (prod) tplProducts.add(prod.id); }
     // pass 2: data links, runs on, calls, process links (names may point forward)
     for (const sv of services) {
       const svc = byName(m.itServices, sv.name);
@@ -602,8 +605,16 @@
         if (fnames && fnames.length && !fids.length) continue;   // never widen to all functions by mistake
         proc.services = proc.services || [];
         const link = proc.services.find((l) => l.serviceId === svc.id);
-        if (!link) { proc.services.push({ serviceId: svc.id, functionIds: fids }); added.links++; }
+        if (!link) { proc.services.push({ serviceId: svc.id, functionIds: fids, ...(sv.enabling ? { enabling: true } : {}) }); added.links++; }
         else if (link.functionIds.length) link.functionIds = fids.length ? [...new Set(link.functionIds.concat(fids))] : [];
+      }
+      // supportsAll: every process of the template's products (e.g. identity and access management);
+      // enabling: the links are confirmed enabling-service links (the service holds none of the information)
+      if (sv.supportsAll) for (const proc of m.processes.filter((x) => tplProducts.has(x.productId))) {
+        proc.services = proc.services || [];
+        const link = proc.services.find((l) => l.serviceId === svc.id);
+        if (!link) { proc.services.push({ serviceId: svc.id, functionIds: [], ...(sv.enabling ? { enabling: true } : {}) }); added.links++; }
+        else { link.functionIds = []; if (sv.enabling) link.enabling = true; }
       }
     }
     return { model: m, added, missing };
@@ -1457,7 +1468,8 @@
     const held = new Set(model.systems.flatMap((s) => s.data.map((l) => l.dataId)));
     const dataNoSystem = model.dataObjects.filter((d) => !held.has(d.id));
     const dataNoService = model.dataObjects.filter((d) => !d.itServiceId);
-    const sysNoData = model.systems.filter((s) => !s.data.length && !model.systems.some((o) => o.runsOn.includes(s.id)));
+    const implFns = implementedFunctions(model);
+    const sysNoData = model.systems.filter((s) => !s.data.length && !model.systems.some((o) => o.runsOn.includes(s.id) || (o.calls || []).includes(s.id)) && !implFns.get(s.id).length);
     const procNoOwner = model.processes.filter((p) => !p.owner.trim());
     const critInfoNoData = model.information.filter((i) => crit.info[i.id].critical && !realised.has(i.id));
     const add = (role, it) => items.push({ role, ...it });
@@ -1483,7 +1495,7 @@
     add('it', { id: 'infoRealised', tab: 'it', label: 'Every business information realised by a data object', done: model.information.length > 0 && !infoNoData.length, count: infoNoData.length, detail: infoNoData.length ? `${infoNoData.length} information object(s) without a data object` : '' });
     add('it', { id: 'dataService', tab: 'it', label: 'Every data object belongs to an IT service', done: !dataNoService.length, count: dataNoService.length, detail: dataNoService.length ? `${dataNoService.length} data object(s) without an IT service` : '' });
     add('it', { id: 'dataSystem', tab: 'it', label: 'Every data object sits on a system', done: !dataNoSystem.length, count: dataNoSystem.length, detail: dataNoSystem.length ? `${dataNoSystem.length} data object(s) on no system` : '' });
-    add('it', { id: 'sysData', tab: 'it', label: 'Every system holds data or carries another system', done: !sysNoData.length, count: sysNoData.length, detail: sysNoData.length ? `${sysNoData.length} system(s) linked to nothing` : '' });
+    add('it', { id: 'sysData', tab: 'it', label: 'Every system holds data, carries or serves another system, or carries a function', done: !sysNoData.length, count: sysNoData.length, detail: sysNoData.length ? `${sysNoData.length} system(s) linked to nothing` : '' });
     const hasOv = [model.information, model.dataObjects, model.systems, model.itServices].some((l) => l.some((x) => x.override && Object.keys(x.override).length));
     if (hasOv) {
       const ovOpen = overrideRegister(model).filter((r) => r.state === 'review' || r.state === 'needs a reason');

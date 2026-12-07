@@ -713,6 +713,28 @@ test('service dependencies: linked vs derived through information; enabling link
   assert.deepEqual(d.byFunction[ex].enabling, []);
 });
 
+test('mergeIT: supportsAll links an enabling service to every process of the template products only; it inherits availability, never C or I', () => {
+  const m = built();
+  const spec = { services: [
+    { name: 'Pay', supports: [['Payments', 'Order execution']] },
+    { name: 'IAM', supportsAll: true, enabling: true, systems: [{ name: 'iam', type: 'platform', roles: ['credentials'] }] },
+  ] };
+  const r = B.mergeIT(m, spec);
+  assert.deepEqual(r.missing, []);
+  const n = B.normalise(r.model);
+  const iam = n.itServices.find((x) => x.name === 'IAM');
+  const pay = n.products.find((p) => p.name === 'Payments');
+  for (const p of n.processes) assert.equal(p.services.some((l) => l.serviceId === iam.id && l.enabling), p.productId === pay.id, p.name);
+  assert.equal(B.mergeIT(r.model, spec).added.links, 0);                 // idempotent
+  rate(n, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('DCBAA') });
+  rate(n, 'Execute payment', 'customer payment instruction', 'C', { cls: 'A' });
+  const s = n.systems.find((x) => x.name === 'iam');
+  const sys = B.inheritSystems(n);
+  assert.equal(sys[s.id].codes.Av.cls, 'A');
+  assert.equal(sys[s.id].codes.C.cls, null);
+  assert.ok(B.progress(n).find((i) => i.id === 'sysData').done);       // it carries functions: not "linked to nothing"
+});
+
 const rpSphere = (model, name) => (model.systems.find((x) => x.name === name) || {}).sphere;
 
 test('shipped templates parse, and every example names a function × information the outline has', () => {
@@ -752,6 +774,10 @@ test('shipped templates parse, and every example names a function × information
       const realised = new Set(n.dataObjects.flatMap((d) => d.realises));
       // every link to an IT service either holds the function's information or is a confirmed enabling service
       assert.equal(B.serviceDependencies(n).totals.unconfirmed, 0);
+      // identity and access management: an enabling service linked to every process, holding no information
+      const iam = n.itServices.find((x) => x.name === 'Identity and access management');
+      assert.ok(iam && n.processes.every((p) => p.services.some((l) => l.serviceId === iam.id && l.enabling && !l.functionIds.length)), id);
+      assert.ok(B.progress(n).find((i) => i.id === 'sysData').done, id);
       assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
       // every process of a product is supported by some IT service
       const linked = n.processes.filter((p) => !(p.services || []).length).map((p) => p.name);
@@ -808,6 +834,10 @@ test('shipped templates parse, and every example names a function × information
       const realised = new Set(n.dataObjects.flatMap((d) => d.realises));
       // every link to an IT service either holds the function's information or is a confirmed enabling service
       assert.equal(B.serviceDependencies(n).totals.unconfirmed, 0);
+      // identity and access management: an enabling service linked to every process, holding no information
+      const iam = n.itServices.find((x) => x.name === 'Identity and access management');
+      assert.ok(iam && n.processes.every((p) => p.services.some((l) => l.serviceId === iam.id && l.enabling && !l.functionIds.length)), id);
+      assert.ok(B.progress(n).find((i) => i.id === 'sysData').done, id);
       assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
       assert.deepEqual(n.processes.filter((p) => !(p.services || []).length).map((p) => p.name), []);
       const obls = new Function(src + '; return FUND_OBLIGATIONS;')();

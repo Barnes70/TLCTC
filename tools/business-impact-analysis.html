@@ -624,12 +624,16 @@ const BANK_IT = {
               ['Securities lending', 'Position keeping'], ['Securities lending', 'Reporting', ['Report lending income', 'Send the daily agency lending disclosure']],
               ['Repo', 'Product management'], ['Repo', 'Onboarding'], ['Repo', 'Order instruction'], ['Repo', 'Fulfilment'], ['Repo', 'Position keeping'],
           ] },
-        { name: 'Infrastructure and hosting', desc: 'Data centre, mainframe, private cloud and identity and access management',
+        // Identity and access management: an enabling service. It holds none of the business information,
+        // but every function run in an application needs it — linked to every process, confirmed as enabling.
+        { name: 'Identity and access management', desc: 'Single sign-on, user accounts, roles and access rights for every application — an enabling service',
+          supportsAll: true, enabling: true,
+          systems: [{ name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [PC] }] },
+        { name: 'Infrastructure and hosting', desc: 'Data centre, mainframe and private cloud',
           systems: [
               { name: 'Data centre', type: 'infrastructure', roles: ['physical'] },
               { name: 'Mainframe', type: 'infrastructure', runsOn: ['Data centre'] },
               { name: PC, type: 'platform', runsOn: ['Data centre'] },
-              { name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [PC] },
           ] },
     ],
 };
@@ -762,11 +766,13 @@ const FUND_IT = {
           data: [['Market data', ['securities prices']]],
           systems: [{ name: 'Market data feed', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Market data'] }],
           supports: [['Investment funds', 'Fulfilment', ['Value the fund assets']]] },
-        { name: 'Infrastructure and hosting', desc: 'Hosted platform and identity and access management',
+        { name: 'Identity and access management', desc: 'Single sign-on, user accounts, roles and access rights for every application — an enabling service',
+          supportsAll: true, enabling: true,
+          systems: [{ name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [FH] }] },
+        { name: 'Infrastructure and hosting', desc: 'Hosted platform',
           systems: [
               { name: 'Hosting provider data centre', type: 'infrastructure', sphere: '@Vendor', roles: ['physical'] },
               { name: FH, type: 'platform', sphere: '@Vendor', runsOn: ['Hosting provider data centre'] },
-              { name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [FH] },
           ] },
     ],
 };
@@ -781,7 +787,7 @@ const FUND_OBLIGATIONS = [
 const TEMPLATES = [
     {
         id: 'bank', label: 'Bank — twenty-five products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS, families: BANK_FAMILIES,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, fund depositary (for UCITS and alternative investment funds), corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 24 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, fund depositary (for UCITS and alternative investment funds), corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 25 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports; identity and access management as an enabling service linked to every process. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -1393,7 +1399,7 @@ Generic: Treasury and asset-liability management (ALM)
     },
     {
         id: 'fundmanco', label: 'Fund management company (UCITS management company / AIFM) — portfolio management in-house or delegated', icon: 'briefcase', it: FUND_IT, obligations: FUND_OBLIGATIONS,
-        desc: 'A fund management company (UCITS management company or AIFM) running investment funds: fund design and regulatory approval, distribution, fund accounting and NAV, unit dealing through the depositary, investment restrictions, liquidity risk and reporting — plus its governance and control as a group of core processes. Portfolio management comes in two variants: in-house, where the management company takes the investment decisions, or delegated to an asset manager, e.g. a bank (UCITS Art. 13, AIFMD Art. 20: investment management may be delegated, the management company stays liable and must not become a letter-box entity). Pick one, or both when some funds are managed in-house and others delegated. Delegated, the asset manager\'s systems sit in the @Vendor sphere while the oversight stays here. The depositary is @Vendor here, and in the bank template the "Fund depositary" product. With an IT layer of 9 IT services and the delegation duties. Swiss users: the CISA / FinIA equivalents (Art. 73 CISA, Art. 35 FinIA) are in the obligation library.',
+        desc: 'A fund management company (UCITS management company or AIFM) running investment funds: fund design and regulatory approval, distribution, fund accounting and NAV, unit dealing through the depositary, investment restrictions, liquidity risk and reporting — plus its governance and control as a group of core processes. Portfolio management comes in two variants: in-house, where the management company takes the investment decisions, or delegated to an asset manager, e.g. a bank (UCITS Art. 13, AIFMD Art. 20: investment management may be delegated, the management company stays liable and must not become a letter-box entity). Pick one, or both when some funds are managed in-house and others delegated. Delegated, the asset manager\'s systems sit in the @Vendor sphere while the oversight stays here. The depositary is @Vendor here, and in the bank template the "Fund depositary" product. With an IT layer of 10 IT services — identity and access management as an enabling service linked to every process — and the delegation duties. Swiss users: the CISA / FinIA equivalents (Art. 73 CISA, Art. 35 FinIA) are in the obligation library.',
         outline: `Investment funds (UCITS and alternative investment funds)
   Product management (incl. pricing)
     Design the fund and draft the fund rules and prospectus: fund rules, prospectus, key information document
