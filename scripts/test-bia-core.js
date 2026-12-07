@@ -670,6 +670,8 @@ test('riskEventRegister (default C · I · A): one DRE per parent code, BRE₁ o
   assert.equal(B.riskEventRegister(m, { view: 'CIIAA' }).dre.length, 4);
 });
 
+const rpSphere = (model, name) => (model.systems.find((x) => x.name === name) || {}).sphere;
+
 test('shipped templates parse, and every example names a function × information the outline has', () => {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'business-impact-analysis.html'), 'utf8');
   const start = html.indexOf('const TEMPLATES = [');
@@ -688,12 +690,12 @@ test('shipped templates parse, and every example names a function × information
     if (id === 'bank') {
       const names = m.products.map((p) => p.name);
       for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
-      assert.equal(m.products.filter((p) => p.kind === 'product').length, 24);
+      assert.equal(m.products.filter((p) => p.kind === 'product').length, 25);
       assert.ok(m.products.some((p) => p.kind === 'generic' && /ALM/.test(p.name)));
       for (const re of [/^Mortgages/, /^Cards/, /^Leasing/, /SLB, incl. agency lending/, /^Repo/]) assert.ok(names.some((n) => re.test(n)), String(re));
       for (const re of [/^Custody/, /^Asset management/, /^Private banking/, /^Wealth management/, /^Investment banking/, /^Corporate finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
       // corporate actions: seven asset-servicing products of their own, carved out of custody
-      for (const re of [/^Corporate actions — income/, /^Corporate actions — mandatory/, /^Corporate actions — elective/, /^General meetings and proxy voting/, /^Withholding tax/, /^Issuer agency/, /^Class actions/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      for (const re of [/^Corporate actions — income/, /^Corporate actions — mandatory/, /^Corporate actions — elective/, /^General meetings and proxy voting/, /^Withholding tax/, /^Issuer agency/, /^Class actions/, /^Fund depositary/]) assert.ok(names.some((n) => re.test(n)), String(re));
       const custody = m.products.find((p) => /^Custody/.test(p.name));
       const custodyFns = m.functions.filter((f) => m.processes.find((x) => x.id === f.processId).productId === custody.id).map((f) => f.name);
       assert.ok(!custodyFns.some((n) => /corporate action|withholding|proxy/i.test(n)), custodyFns.join(' | '));
@@ -748,6 +750,35 @@ test('shipped templates parse, and every example names a function × information
       assert.ok(!rp.model.itServices.some((x) => x.name === 'Trade finance') && !rp.model.systems.some((x) => x.name === 'Trade finance system'));
       assert.ok(!rp.model.dataObjects.some((x) => x.name === 'Trade messages'));
       assert.ok(rp.model.systems.some((x) => x.name === 'SWIFT gateway'));
+    }
+    if (id === 'fundmanco') {
+      const names = m.products.map((p) => p.name);
+      for (const re of [/^Investment funds/, /^Portfolio management — in-house/, /^Portfolio management — delegated/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      assert.ok(m.products.some((p) => p.kind === 'generic' && /^Fund management company/.test(p.name)));
+      const src = html.slice(html.indexOf('const PC = '), html.indexOf('const TEMPLATES = ['));
+      const spec = new Function(src + '; return FUND_IT;')();
+      const r = B.mergeIT(m, spec);
+      assert.deepEqual(r.missing, []);
+      const n = B.normalise(r.model);
+      const realised = new Set(n.dataObjects.flatMap((d) => d.realises));
+      assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
+      assert.deepEqual(n.processes.filter((p) => !(p.services || []).length).map((p) => p.name), []);
+      const obls = new Function(src + '; return FUND_OBLIGATIONS;')();
+      const ro = B.mergeObligations(r.model, obls);
+      assert.deepEqual(ro.missing, []);
+      assert.equal(ro.added, obls.length);
+      // the two variants: delegated only brings the @Vendor asset manager, in-house only the own system
+      const vendor = 'Asset manager of the delegated funds (e.g. a bank)', own = 'Portfolio and order management system';
+      for (const [leave, has, hasNot] of [[/in-house/, vendor, own], [/delegated/, own, vendor]]) {
+        const part = B.mergeOutline(B.emptyModel(), tree.filter((p) => !leave.test(p.name))).model;
+        const rp = B.mergeIT(part, spec, { onlySupported: true });
+        assert.deepEqual(rp.missing, [], String(leave));
+        assert.ok(rp.model.systems.some((x) => x.name === has) && !rp.model.systems.some((x) => x.name === hasNot), String(leave));
+        const np = B.normalise(rp.model);
+        const rz = new Set(np.dataObjects.flatMap((d) => d.realises));
+        assert.deepEqual(np.information.filter((i) => !rz.has(i.id)).map((i) => i.name), [], String(leave));
+      }
+      assert.equal(rpSphere(B.mergeIT(m, spec).model, vendor), '@Vendor');
     }
   }
 });

@@ -269,6 +269,7 @@ const BANK_IT = {
               ['Leasing', 'Billing'], ['Securities lending', 'Billing'], ['Repo', 'Billing'],
               ['Corporate actions — income', 'Billing'], ['Corporate actions — mandatory', 'Billing'], ['Corporate actions — elective', 'Billing'],
               ['General meetings', 'Billing'], ['Withholding tax', 'Billing'], ['Issuer agency', 'Billing'], ['Class actions', 'Billing'],
+              ['Fund depositary', 'Billing'],
           ] },
         { name: 'Payments', desc: 'Payment processing, the SWIFT connection and clearing',
           data: [
@@ -377,9 +378,12 @@ const BANK_IT = {
           data: [
               ['Custody accounts and positions', ['custody account', 'securities position']],
               ['Custody network', ['custody network', 'sub-custodian agreement', 'custodian statement']],
+              ['Fund custody', ['depositary agreement', 'fund custody account', 'fund transaction instruction', 'unit subscription and redemption order']],
+              ['Depositary control', ['fund contract', 'depositary control report']],
           ],
           systems: [
-              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Custody network', 'Settlement instructions'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
+              { name: 'Depositary control system', type: 'application', stores: ['Depositary control'], processes: ['Fund custody', 'Fund accounting'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
+              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Custody network', 'Settlement instructions', 'Fund custody'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
               { name: 'Central securities depositories (CSDs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Settlement instructions', 'Custody accounts and positions'] },
           ],
           supports: [
@@ -388,6 +392,8 @@ const BANK_IT = {
               ['Investment banking', 'Fulfilment', ['Settle and close the issue']],
               ['Securities lending', 'Fulfilment', ['Settle loans and returns', 'Pass on manufactured dividends']], ['Repo', 'Fulfilment', ['Settle the opening and closing legs']],
               ['Corporate actions — mandatory', 'Fulfilment', ['Book the exchange of securities']], ['Corporate actions — mandatory', 'Position keeping', ['Reconcile the new positions']],
+              ['Fund depositary', 'Product management'], ['Fund depositary', 'Onboarding'], ['Fund depositary', 'Order instruction'], ['Fund depositary', 'Fulfilment'],
+              ['Fund depositary', 'Position keeping'], ['Fund depositary', 'Reporting'],
           ] },
         { name: 'Corporate actions', desc: 'Event capture and golden copy, entitlements, elections, market claims and client notifications; class action claims through a provider',
           data: [
@@ -488,7 +494,8 @@ const BANK_IT = {
           systems: [
               { name: 'Fund administration platform', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Fund accounting'], processes: ['Portfolios and mandates'] },
           ],
-          supports: [['Asset management', 'Fulfilment', ['Calculate the fund net asset value']], ['Asset management', 'Reporting', ['Publish the fund NAV']]] },
+          supports: [['Asset management', 'Fulfilment', ['Calculate the fund net asset value']], ['Asset management', 'Reporting', ['Publish the fund NAV']],
+              ['Fund depositary', 'Position keeping', ['Check the NAV calculation']]] },
         { name: 'Investment banking and corporate finance', desc: 'Deals, mandates, bookbuilding and the virtual data room',
           data: [
               ['Deal pipeline and mandates', ['deal pipeline', 'mandate brief', 'pitch book', 'engagement letter', 'NDA register', 'deal report', 'underwriting agreement', 'underwriting limits']],
@@ -558,6 +565,7 @@ const BANK_IT = {
               ['Mortgages', 'Acquisition'], ['Cards', 'Acquisition'], ['Leasing', 'Acquisition'], ['Securities lending', 'Acquisition'], ['Repo', 'Acquisition'],
               ['Corporate actions — income', 'Acquisition'], ['Corporate actions — mandatory', 'Acquisition'], ['Corporate actions — elective', 'Acquisition'],
               ['General meetings', 'Acquisition'], ['Withholding tax', 'Acquisition'], ['Issuer agency', 'Acquisition'], ['Class actions', 'Acquisition'],
+              ['Fund depositary', 'Acquisition'],
           ] },
         { name: 'Cards', desc: 'Card issuing, authorisation, clearing with the schemes and fraud detection',
           data: [
@@ -639,6 +647,10 @@ const BANK_OBLIGATIONS = [
     { product: 'General meetings', regime: 'SRD II', ref: 'Art. 3b', processes: ['Order instruction', 'Fulfilment'], infos: ['meeting notice', 'voting instruction'] },
     { product: 'General meetings', regime: 'SRD II', ref: 'Art. 3c', processes: ['Fulfilment', 'Reporting'], infos: ['voting instruction', 'vote confirmation', 'meeting entitlement confirmation'] },
     { product: 'Withholding tax', regime: 'US Qualified Intermediary agreement (IRS)', ref: 'Rev. Proc. 2022-43', processes: ['Onboarding', 'Fulfilment', 'Reporting'], infos: ['tax residency documentation', 'client tax profile', 'withholding tax report'] },
+    // depositary bank for funds (CH)
+    { product: 'Fund depositary', regime: 'CISA (KAG)', ref: 'Art. 73 para. 1', processes: ['Order instruction', 'Fulfilment'], infos: ['fund custody account', 'unit subscription and redemption order', 'fund transaction instruction'] },
+    { product: 'Fund depositary', regime: 'CISA (KAG)', ref: 'Art. 73 para. 2–2bis', processes: ['Fulfilment', 'Position keeping'], infos: ['sub-custodian agreement', 'custodian statement'] },
+    { product: 'Fund depositary', regime: 'CISA (KAG)', ref: 'Art. 73 para. 3', processes: ['Position keeping', 'Reporting'], infos: ['fund transaction instruction', 'fund contract', 'depositary control report'] },
     { product: 'Issuer agency', regime: 'Paying agency agreement', ref: 'payment date', processes: ['Fulfilment'], infos: ['issuer event instruction', 'payment message'] },
 ];
 
@@ -650,16 +662,115 @@ const BANK_FAMILIES = [
       stages: [
           ['Issuance', ['Investment banking', 'Issuer agency']],
           ['Trading', ['Securities trading']],
-          ['Clearing, settlement and safekeeping', ['Custody']],
+          ['Clearing, settlement and safekeeping', ['Custody', 'Fund depositary']],
           ['Financing the holdings', ['Securities lending', 'Repo']],
           ['Asset servicing, through to redemption', ['Corporate actions — income', 'Corporate actions — mandatory', 'Corporate actions — elective', 'General meetings', 'Withholding tax', 'Class actions']],
       ] },
 ];
 
+// The fund management company template's IT layer. The depositary bank, a delegated asset manager,
+// the market data feed and the hosting are @Vendor; brokers and the publication platform @External.
+const FH = 'Hosted platform (IaaS)';
+const FUND_IT = {
+    services: [
+        { name: 'Fund accounting and NAV', desc: 'Fund accounting, valuation, the NAV, the units in issue and the fees',
+          data: [
+              ['Fund accounting', ['fund accounting data', 'fund NAV', 'units in issue', 'portfolio holdings', 'fee record']],
+              ['Valuation rules', ['valuation policy']],
+          ],
+          systems: [
+              { name: 'Fund accounting system', type: 'application', roles: ['server'], stores: ['Fund accounting', 'Valuation rules'], runsOn: [FH], calls: ['Market data feed', 'Depositary bank link'] },
+          ],
+          supports: [
+              ['Investment funds', 'Product management', ['Set the fees']], ['Investment funds', 'Order instruction'], ['Investment funds', 'Fulfilment'], ['Investment funds', 'Billing'],
+              ['Investment funds', 'Position keeping', ['Reconcile the fund positions', 'Manage the liquidity risk']], ['Investment funds', 'Reporting', ['Publish the NAV', 'Publish the annual']],
+          ] },
+        { name: 'Depositary bank interface', desc: 'Instructions, statements and unit dealing with the depositary bank',
+          data: [['Depositary exchange', ['fund transaction instruction', 'depositary statement', 'unit subscription and redemption order', 'depositary agreement']]],
+          systems: [
+              { name: 'Depositary bank link', type: 'application', roles: ['commPath', 'external'], transmits: ['Depositary exchange'], runsOn: [FH], calls: ['Depositary bank'] },
+              { name: 'Depositary bank', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Depositary exchange'] },
+          ],
+          supports: [
+              ['Investment funds', 'Onboarding', ['Appoint the depositary bank']], ['Investment funds', 'Order instruction'], ['Investment funds', 'Fulfilment', ['Issue and redeem units']],
+              ['Investment funds', 'Position keeping', ['Reconcile the fund positions']],
+              ['Portfolio management — in-house', 'Fulfilment', ['Instruct the depositary bank']], ['Portfolio management — delegated', 'Fulfilment'],
+          ] },
+        { name: 'Portfolio management (in-house)', desc: 'Investment decisions, pre-trade compliance, orders and holdings, run by the fund management company',
+          data: [
+              ['Portfolios and strategies', ['investment strategy', 'model portfolio', 'portfolio holdings', 'performance report']],
+              ['Orders and trades', ['securities order', 'securities trade record', 'broker list']],
+              ['Research', ['investment research']],
+          ],
+          systems: [
+              { name: 'Portfolio and order management system', type: 'application', roles: ['server'], stores: ['Portfolios and strategies', 'Orders and trades', 'Research'], runsOn: [FH], calls: ['Market data feed', 'Broker connectivity (FIX)', 'Depositary bank link'] },
+              { name: 'Broker connectivity (FIX)', type: 'application', roles: ['commPath', 'external'], transmits: ['Orders and trades'], runsOn: [FH], calls: ['Brokers and trading venues'] },
+              { name: 'Brokers and trading venues', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Orders and trades'] },
+          ],
+          supports: [
+              ['Portfolio management — in-house', 'Product management'], ['Portfolio management — in-house', 'Order instruction'], ['Portfolio management — in-house', 'Fulfilment'],
+              ['Portfolio management — in-house', 'Position keeping'], ['Portfolio management — in-house', 'Reporting'],
+          ] },
+        { name: 'Delegated portfolio management', desc: 'The delegate takes the investment decisions on its own systems; the fund management company sees holdings and trades',
+          data: [['Delegate portfolio data', ['portfolio holdings', 'securities trade record', 'performance report']]],
+          systems: [
+              { name: 'Asset manager of the delegated funds (e.g. a bank)', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Delegate portfolio data'], calls: ['Depositary bank'] },
+          ],
+          supports: [['Portfolio management — delegated', 'Fulfilment'], ['Portfolio management — delegated', 'Position keeping', ['Monitor the investment decisions of the delegate']]] },
+        { name: 'Governance, risk and compliance', desc: 'Risk limits and reports, compliance monitoring, the delegation register and the oversight of delegates',
+          data: [
+              ['Risk and limits', ['risk limits', 'risk report', 'liquidity risk assessment']],
+              ['Compliance', ['compliance report']],
+              ['Delegation and oversight', ['delegate due diligence file', 'delegation agreement', 'investment guidelines', 'delegate review', 'delegation register']],
+              ['Board records', ['board minutes']],
+          ],
+          systems: [
+              { name: 'Risk and compliance system', type: 'application', stores: ['Risk and limits', 'Compliance', 'Delegation and oversight', 'Board records'], processes: ['Fund accounting'], runsOn: [FH], calls: ['Fund accounting system'] },
+          ],
+          supports: [
+              ['Fund management company', 'Overall management'], ['Fund management company', 'Risk management'], ['Fund management company', 'Compliance'], ['Fund management company', 'Delegation and outsourcing'],
+              ['Investment funds', 'Position keeping', ['Monitor investment restrictions', 'Manage the liquidity risk']],
+              ['Portfolio management — delegated', 'Product management'], ['Portfolio management — delegated', 'Order instruction'],
+              ['Portfolio management — delegated', 'Position keeping'], ['Portfolio management — delegated', 'Reporting'],
+          ] },
+        { name: 'Fund documents and regulatory reporting', desc: 'Fund contracts, prospectuses, key information documents, reports and publications',
+          data: [
+              ['Fund documents', ['fund contract', 'prospectus', 'key information document', 'FINMA approval', 'fund annual report', 'factsheet']],
+              ['Regulatory reports', ['regulatory report']],
+          ],
+          systems: [
+              { name: 'Document management system', type: 'application', stores: ['Fund documents'], runsOn: [FH] },
+              { name: 'Regulatory reporting tool', type: 'application', stores: ['Regulatory reports'], processes: ['Fund accounting'], runsOn: [FH], calls: ['Fund accounting system'] },
+              { name: 'Fund data publication platform', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Fund accounting', 'Fund documents'] },
+          ],
+          supports: [['Investment funds', 'Product management'], ['Investment funds', 'Acquisition'], ['Investment funds', 'Reporting']] },
+        { name: 'Distribution', desc: 'Distributors, distribution agreements and distribution fees',
+          data: [['Distribution', ['distribution agreement', 'distributor list']]],
+          systems: [{ name: 'Distribution management (CRM)', type: 'application', stores: ['Distribution'], runsOn: [FH] }],
+          supports: [['Investment funds', 'Acquisition'], ['Investment funds', 'Onboarding', ['Admit distributors']], ['Investment funds', 'Billing']] },
+        { name: 'Market data', desc: 'Prices for the valuation and the portfolio management',
+          data: [['Market data', ['securities prices']]],
+          systems: [{ name: 'Market data feed', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Market data'] }],
+          supports: [['Investment funds', 'Fulfilment', ['Value the fund assets']]] },
+        { name: 'Infrastructure and hosting', desc: 'Hosted platform and identity and access management',
+          systems: [
+              { name: 'Hosting provider data centre', type: 'infrastructure', sphere: '@Vendor', roles: ['physical'] },
+              { name: FH, type: 'platform', sphere: '@Vendor', runsOn: ['Hosting provider data centre'] },
+              { name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [FH] },
+          ] },
+    ],
+};
+
+// Delegation (FinIA Art. 35): the management of the fund stays, investment decisions may go.
+const FUND_OBLIGATIONS = [
+    { product: 'Portfolio management — delegated', regime: 'FinIA (FINIG)', ref: 'Art. 35', processes: ['Product management', 'Position keeping'], infos: ['delegation agreement', 'delegate review'] },
+    { product: 'Fund management company', regime: 'FinIA (FINIG)', ref: 'Art. 35', processes: ['Overall management', 'Delegation and outsourcing'], infos: ['delegation register'] },
+];
+
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — twenty-four products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS, families: BANK_FAMILIES,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 24 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
+        id: 'bank', label: 'Bank — twenty-five products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS, families: BANK_FAMILIES,
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, fund depositary (Depotbank under CISA), corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 24 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -869,6 +980,31 @@ Custody (safekeeping and settlement)
   Reporting
     Send custody statements and tax reports: customer statement, securities position
     Report custody holdings to the regulator: regulatory report, securities position
+Fund depositary (Depotbank for fund management companies and SICAVs)
+  Product management (incl. pricing)
+    Define the depositary service, markets covered and fees: product terms, price list, custody network
+  Acquisition (incl. advertising)
+    Win depositary mandates from fund management companies: campaign material, prospect list
+  Onboarding (contract)
+    Conclude the depositary agreement with the fund management company: depositary agreement, fund contract, customer master data
+    Open the accounts and custody accounts of each fund: fund custody account, custody account
+  Order instruction
+    Receive the fund management company's transaction and payment instructions: fund transaction instruction, fund custody account
+    Receive subscriptions and redemptions of fund units: unit subscription and redemption order, fund contract
+  Fulfilment / execution (incl. processing)
+    Keep the fund assets in safe custody (own or through sub-custodians): fund custody account, securities position, sub-custodian agreement
+    Settle the fund's transactions and payments: fund transaction instruction, settlement instruction, account balance
+    Issue and redeem fund units: unit subscription and redemption order, fund NAV, fund custody account
+  Billing & charging
+    Charge the depositary fee to the fund: fee record, price list
+  Position keeping
+    Reconcile the fund assets with the fund management company's accounting: fund custody account, fund NAV
+    Monitor sub-custodians and central securities depositories continuously: sub-custodian agreement, custodian statement
+    Check investment decisions against the law and the fund contract: fund transaction instruction, fund contract, fund custody account
+    Check the NAV calculation and the use of the fund's income: fund NAV, fund contract
+  Reporting
+    Report control findings to the fund management company and the audit firm: depositary control report
+    Send fund custody statements: customer statement, fund custody account
 Corporate actions — income events (cash dividends, coupons, redemptions, fund distributions)
   Product management (incl. pricing)
     Define the income services, markets covered and fees: product terms, price list, custody network
@@ -1213,6 +1349,8 @@ Generic: Treasury and asset-liability management (ALM)
             ['Settle FX trades (incl. CLS)', 'FX trade record', 'Av', 'FX trades cannot be settled in time: the CLS cut-off is missed'],
             ['Route and execute orders on trading venues (best execution)', 'securities order', 'If', 'Order executed for a client who never gave it'],
             ['Keep client custody positions', 'securities position', 'Ii', 'Client holdings or entitlements misstated in custody'],
+            ['Check investment decisions against the law and the fund contract', 'fund transaction instruction', 'If', "Instruction executed as the fund management company's that it never gave: fund assets leave the fund"],
+            ['Keep the fund assets in safe custody (own or through sub-custodians)', 'fund custody account', 'Ii', 'Fund assets recorded wrongly at the depositary: the fund holds less than its books say'],
             ['Receive client elections before the deadline', 'corporate action election', 'Av', 'Client elections cannot be taken in before the market deadline: clients get the default option they did not choose'],
             ['Receive client elections before the deadline', 'corporate action election', 'If', 'Election processed that the client never gave: securities tendered or rights exercised without instruction'],
             ['Calculate entitlements on record date positions', 'corporate action entitlement', 'Ii', 'Dividends and redemption proceeds credited on wrong entitlements: clients paid too much or too little'],
@@ -1240,6 +1378,81 @@ Generic: Treasury and asset-liability management (ALM)
             ['Manage bidders and negotiate the deal', 'bid record', 'If', 'Bid taken as binding that the named bidder never made'],
             ['Examine shipping documents against the letter of credit', 'trade documents', 'If', 'Payment made against shipping documents that were not issued by the party they name'],
             ['Check the underlying trade (goods, parties, vessels, prices)', 'trade transaction data', 'Ii', 'Sanctioned goods or parties financed: the trade data is incomplete'],
+        ],
+    },
+    {
+        id: 'fundmanco', label: 'Fund management company (Swiss Fondsleitung) — portfolio management in-house or delegated', icon: 'briefcase', it: FUND_IT, obligations: FUND_OBLIGATIONS,
+        desc: 'A Swiss fund management company (Fondsleitung under FinIA) running contractual investment funds: fund design and FINMA approval, distribution, fund accounting and NAV, unit dealing through the depositary bank, investment restrictions, liquidity risk and reporting — plus its governance and control as a group of core processes. Portfolio management comes in two variants: in-house, where the fund management company takes the investment decisions, or delegated, e.g. to a bank (FinIA Art. 35: investment decisions may be delegated, the management of the fund may not). Pick one, or both when some funds are managed in-house and others delegated. Delegated, the asset manager\'s systems sit in the @Vendor sphere while the oversight stays here. The depositary bank must be a bank under CISA: @Vendor here, and in the bank template the "Fund depositary" product. With an IT layer of 9 IT services and the FinIA delegation duty.',
+        outline: `Investment funds (contractual funds under CISA)
+  Product management (incl. pricing)
+    Design the fund and draft the fund contract and prospectus: fund contract, prospectus, key information document
+    Obtain FINMA approval for the fund and its changes: fund contract, FINMA approval
+    Set the fees and the valuation rules: fund contract, valuation policy
+  Acquisition (incl. advertising)
+    Distribute fund units through banks and distributors: distribution agreement, distributor list, prospectus, key information document
+  Onboarding (contract)
+    Appoint the depositary bank and the audit firm: depositary agreement, fund contract
+    Admit distributors and agree their duties: distribution agreement, distributor list
+  Order instruction
+    Receive subscriptions and redemptions through the depositary bank: unit subscription and redemption order, units in issue
+  Fulfilment / execution (incl. processing)
+    Value the fund assets and calculate the NAV: fund NAV, fund accounting data, securities prices, valuation policy
+    Issue and redeem units at the NAV (with the depositary bank): unit subscription and redemption order, fund NAV, units in issue
+    Keep the fund accounting: fund accounting data, depositary statement
+  Billing & charging
+    Charge the management fee to the fund and pay distribution fees: fee record, distribution agreement
+  Position keeping
+    Reconcile the fund positions with the depositary bank: fund accounting data, depositary statement
+    Monitor investment restrictions and risk limits (post-trade): fund contract, portfolio holdings, risk limits
+    Manage the liquidity risk of each fund: liquidity risk assessment, portfolio holdings, units in issue
+  Reporting
+    Publish the NAV and prices: fund NAV
+    Publish the annual and semi-annual reports: fund annual report, fund accounting data
+    Report to FINMA and the Swiss National Bank: regulatory report
+    Inform investors and distributors (factsheets, key information documents): factsheet, key information document
+Portfolio management — in-house (the fund management company takes the investment decisions)
+  Product management (incl. pricing)
+    Set the investment strategy and model portfolio per fund: investment strategy, model portfolio, fund contract
+  Order instruction
+    Take investment decisions: investment research, portfolio holdings, model portfolio
+    Check orders against the fund contract (pre-trade compliance): fund contract, securities order, portfolio holdings
+  Fulfilment / execution (incl. processing)
+    Place orders with brokers (best execution): securities order, broker list
+    Allocate executed trades to the funds: securities trade record, portfolio holdings
+    Instruct the depositary bank to settle: fund transaction instruction, securities trade record
+  Position keeping
+    Keep the portfolio holdings per fund: portfolio holdings, securities prices
+  Reporting
+    Report performance and attribution: performance report, portfolio holdings
+Portfolio management — delegated (investment decisions delegated, e.g. to a bank)
+  Product management (incl. pricing)
+    Select the asset manager and check it (due diligence): delegate due diligence file
+    Conclude the delegation agreement: delegation agreement, fund contract
+  Order instruction
+    Set the investment guidelines for the delegate: investment guidelines, fund contract
+  Fulfilment / execution (incl. processing)
+    Receive the trades of the delegate and pass them to the depositary bank: securities trade record, fund transaction instruction
+  Position keeping
+    Monitor the investment decisions of the delegate against the fund contract: portfolio holdings, investment guidelines, fund contract
+    Review the delegate periodically (performance, controls, conflicts of interest): delegate review, delegation agreement, performance report
+  Reporting
+    Report on the delegate to the board and the audit firm: delegate review
+Generic: Fund management company governance and control
+  Overall management
+    Keep the overall management of the funds (not delegable): board minutes, delegation register
+  Risk management
+    Measure and limit fund risks (market, liquidity, counterparty): risk limits, risk report
+  Compliance
+    Monitor compliance with CISA, FinIA and the fund contracts: compliance report, fund contract
+  Delegation and outsourcing
+    Keep the register of delegated tasks and outsourced services: delegation register, delegation agreement`,
+        examples: [
+            ['Value the fund assets and calculate the NAV', 'fund NAV', 'Ii', 'NAV wrong: investors subscribe and redeem at a wrong price, the fund must be compensated'],
+            ['Issue and redeem units at the NAV (with the depositary bank)', 'unit subscription and redemption order', 'Av', 'Subscriptions and redemptions cannot be processed on the dealing day'],
+            ['Receive subscriptions and redemptions through the depositary bank', 'unit subscription and redemption order', 'If', 'Redemption processed that the investor never ordered'],
+            ['Check orders against the fund contract (pre-trade compliance)', 'fund contract', 'Ii', "Orders placed that breach the investment restrictions of the fund contract"],
+            ['Monitor the investment decisions of the delegate against the fund contract', 'portfolio holdings', 'Av', 'The holdings at the delegate cannot be seen: breaches of the fund contract go unnoticed'],
+            ['Publish the annual and semi-annual reports', 'fund annual report', 'Ii', 'Annual report published with wrong figures'],
         ],
     },
     {
