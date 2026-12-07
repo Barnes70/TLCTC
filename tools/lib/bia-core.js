@@ -328,7 +328,7 @@
         rationale: str(r.rationale), tags: Array.isArray(r.tags) ? r.tags.filter((t) => TAGS.includes(t)) : [],
         quant: r.quant && typeof r.quant === 'object' ? cleanQuant(r.quant) : {} };
     }
-    m.itServices = (data.itServices || []).filter((s) => s && s.id && s.name).map((s) => ({ id: s.id, name: s.name, desc: str(s.desc), owner: str(s.owner), override: cleanOverride(s.override) }));
+    m.itServices = (data.itServices || []).filter((s) => s && s.id && s.name).map((s) => ({ id: s.id, name: s.name, desc: str(s.desc), owner: str(s.owner), override: cleanOverride(s.override), ...(s.accessControl ? { accessControl: true } : {}) }));
     const svc = new Set(m.itServices.map((s) => s.id));
     m.dataObjects = (data.dataObjects || []).filter((d) => d && d.id && d.name).map((d) => ({
       id: d.id, name: d.name, desc: str(d.desc), itServiceId: svc.has(d.itServiceId) ? d.itServiceId : null,
@@ -552,7 +552,7 @@
     // pass 1: services, data objects, systems
     for (const sv of services) {
       let svc = byName(m.itServices, sv.name);
-      if (!svc) { svc = { id: newId('svc'), name: sv.name, desc: sv.desc || '', owner: sv.owner || '', override: {} }; m.itServices.push(svc); added.itServices++; }
+      if (!svc) { svc = { id: newId('svc'), name: sv.name, desc: sv.desc || '', owner: sv.owner || '', override: {}, ...(sv.accessControl ? { accessControl: true } : {}) }; m.itServices.push(svc); added.itServices++; }
       for (const [dname, infos] of sv.data || []) {
         if (skippedData.has(norm(dname))) continue;
         let d = byName(m.dataObjects, dname);
@@ -1078,6 +1078,8 @@
       itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical)
         || (svcFns.get(sv.id) || []).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
     }
+    // access control reaches every IT service: it is critical when any of them is
+    for (const sv of model.itServices) if (sv.accessControl) itService[sv.id].critical = itService[sv.id].critical || model.itServices.some((o) => !o.accessControl && itService[o.id].critical);
     const services = model.products.filter((p) => p.critical).map((p) => p.id);
     return { process, fn, info, data, system, itService, services, any: services.length > 0 || model.processes.some((p) => p.critical) || model.functions.some((f) => f.critical) };
   }
@@ -1109,11 +1111,17 @@
 
   // IT service id (or '' for unassigned) → { codes, data, systems, supports }: the worst of its data
   // and its systems and — availability only — of the functions it supports; then its own override.
+  // An access-control service (accessControl: identity and access management, privileged access,
+  // key management) controls access to every IT service: whoever controls it can read, change and
+  // act as anyone in all of them. It takes, per code, the worst of every other IT service as well —
+  // at IT-service level only. The BIA does not decompose to configuration items (ITIL CI level):
+  // which system guards which, and the controls on each event, belong to the risk event inventory.
   function itServiceSummary(model, dataInh, sysInh) {
     const out = {};
     const svcFns = serviceFunctions(model);
     const fnSum = [...svcFns.values()].some((l) => l.length) ? functionSummary(model) : {};
-    for (const sv of [{ id: '' }].concat(model.itServices)) {
+    const ordered = [{ id: '' }].concat(model.itServices.filter((s) => !s.accessControl), model.itServices.filter((s) => s.accessControl));
+    for (const sv of ordered) {
       const supports = svcFns.get(sv.id) || [];
       const data = model.dataObjects.filter((d) => (d.itServiceId || '') === sv.id).map((d) => d.id);
       const systems = model.systems.filter((s) => (s.itServiceId || '') === sv.id).map((s) => s.id);
@@ -1122,7 +1130,8 @@
         const entries = data.map((id) => ({ source: 'data:' + id, cls: dataInh[id].codes[code].cls, profile: dataInh[id].codes[code].profile }))
           .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })))
           .concat(supports.filter((e) => isProfileCode(code) && fnSum[e.functionId] && fnSum[e.functionId].codes[code].cls)
-            .map((e) => ({ source: 'fn:' + e.functionId, cls: fnSum[e.functionId].codes[code].cls, profile: fnSum[e.functionId].codes[code].profile })));
+            .map((e) => ({ source: 'fn:' + e.functionId, cls: fnSum[e.functionId].codes[code].cls, profile: fnSum[e.functionId].codes[code].profile })))
+          .concat(sv.accessControl ? model.itServices.filter((o) => !o.accessControl && out[o.id]).map((o) => ({ source: 'svc:' + o.id, cls: out[o.id].codes[code].cls, profile: out[o.id].codes[code].profile })) : []);
         codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), sv.override, model.org.availabilityRef);
       }
       out[sv.id] = { codes, data, systems, supports };

@@ -626,8 +626,9 @@ const BANK_IT = {
           ] },
         // Identity and access management: an enabling service. It holds none of the business information,
         // but every function run in an application needs it — linked to every process, confirmed as enabling.
+        // As access control it takes the worst of every IT service (all codes), at IT-service level only.
         { name: 'Identity and access management', desc: 'Single sign-on, user accounts, roles and access rights for every application — an enabling service',
-          supportsAll: true, enabling: true,
+          supportsAll: true, enabling: true, accessControl: true,
           systems: [{ name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [PC] }] },
         { name: 'Infrastructure and hosting', desc: 'Data centre, mainframe and private cloud',
           systems: [
@@ -767,7 +768,7 @@ const FUND_IT = {
           systems: [{ name: 'Market data feed', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Market data'] }],
           supports: [['Investment funds', 'Fulfilment', ['Value the fund assets']]] },
         { name: 'Identity and access management', desc: 'Single sign-on, user accounts, roles and access rights for every application — an enabling service',
-          supportsAll: true, enabling: true,
+          supportsAll: true, enabling: true, accessControl: true,
           systems: [{ name: 'Identity and access management', type: 'platform', roles: ['server', 'credentials'], runsOn: [FH] }] },
         { name: 'Infrastructure and hosting', desc: 'Hosted platform',
           systems: [
@@ -787,7 +788,7 @@ const FUND_OBLIGATIONS = [
 const TEMPLATES = [
     {
         id: 'bank', label: 'Bank — twenty-five products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS, families: BANK_FAMILIES,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, fund depositary (for UCITS and alternative investment funds), corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 25 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports; identity and access management as an enabling service linked to every process. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, fund depositary (for UCITS and alternative investment funds), corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 25 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports; identity and access management as an enabling service linked to every process and, as access control, classified at the worst of every IT service. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -1399,7 +1400,7 @@ Generic: Treasury and asset-liability management (ALM)
     },
     {
         id: 'fundmanco', label: 'Fund management company (UCITS management company / AIFM) — portfolio management in-house or delegated', icon: 'briefcase', it: FUND_IT, obligations: FUND_OBLIGATIONS,
-        desc: 'A fund management company (UCITS management company or AIFM) running investment funds: fund design and regulatory approval, distribution, fund accounting and NAV, unit dealing through the depositary, investment restrictions, liquidity risk and reporting — plus its governance and control as a group of core processes. Portfolio management comes in two variants: in-house, where the management company takes the investment decisions, or delegated to an asset manager, e.g. a bank (UCITS Art. 13, AIFMD Art. 20: investment management may be delegated, the management company stays liable and must not become a letter-box entity). Pick one, or both when some funds are managed in-house and others delegated. Delegated, the asset manager\'s systems sit in the @Vendor sphere while the oversight stays here. The depositary is @Vendor here, and in the bank template the "Fund depositary" product. With an IT layer of 10 IT services — identity and access management as an enabling service linked to every process — and the delegation duties. Swiss users: the CISA / FinIA equivalents (Art. 73 CISA, Art. 35 FinIA) are in the obligation library.',
+        desc: 'A fund management company (UCITS management company or AIFM) running investment funds: fund design and regulatory approval, distribution, fund accounting and NAV, unit dealing through the depositary, investment restrictions, liquidity risk and reporting — plus its governance and control as a group of core processes. Portfolio management comes in two variants: in-house, where the management company takes the investment decisions, or delegated to an asset manager, e.g. a bank (UCITS Art. 13, AIFMD Art. 20: investment management may be delegated, the management company stays liable and must not become a letter-box entity). Pick one, or both when some funds are managed in-house and others delegated. Delegated, the asset manager\'s systems sit in the @Vendor sphere while the oversight stays here. The depositary is @Vendor here, and in the bank template the "Fund depositary" product. With an IT layer of 10 IT services — identity and access management as an enabling service linked to every process and, as access control, classified at the worst of every IT service — and the delegation duties. Swiss users: the CISA / FinIA equivalents (Art. 73 CISA, Art. 35 FinIA) are in the obligation library.',
         outline: `Investment funds (UCITS and alternative investment funds)
   Product management (incl. pricing)
     Design the fund and draft the fund rules and prospectus: fund rules, prospectus, key information document
@@ -1804,7 +1805,7 @@ function ClassificationExplainer({ model }) {
         ['Information', '— a catalogue object, no event of its own', 'Derived: the maximum, per code, over the functions that use it.', 'five codes'],
         ['Data', 'DRE — a record loses a property (C, Ii, If, Av, Ac)', 'Derived: the maximum over the information it realises — the worst consequence the data event can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · DRE in the register'],
         ['System', 'SRE — compromise (attack) or failure (operational)', 'Derived: the maximum over the data it holds and what runs on it; availability also over the functions it implements and the systems calling it. The SRE class is the worst over all codes: the worst a compromise or failure can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · SRE in the register'],
-        ['IT service', '— a grouping', 'Derived: the worst of its data and its systems; availability also of the functions it supports (process link).', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
+        ['IT service', '— a grouping', 'Derived: the worst of its data and its systems; availability also of the functions it supports (process link). An access-control service (IAM): the worst of every IT service.', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
     ];
     return (
         <div className="space-y-2 text-[12.5px]">
@@ -1816,6 +1817,7 @@ function ClassificationExplainer({ model }) {
             <ul className="text-[11.5px] text-muted-foreground space-y-0.5 list-disc pl-5">
                 <li>Rules: the maximum is inherited as the default. An override raises it (cumulation) or lowers it (distribution: the object touches only part of what it inherits from), always with a reason and never for a control; a lowering holds only for the inherited value it was made against. Class {org.threshold} or worse is intolerable and sets the MTPD in a time profile.</li>
                 <li>Confidentiality and integrity reach a system or IT service only through the data it actually handles. Implementing or supporting a function passes on availability only: if it is down, the function stops.</li>
+                <li>One exception, per IT service: an access-control service (identity and access management, privileged access, key management) takes the worst of every IT service, all five codes — whoever controls access can read, change and act as anyone. The BIA stops there: it does not decompose to configuration items (ITIL CI level). Which system guards which, and the controls on each event, belong to the risk event inventory.</li>
                 <li>Availability is classified after {ref} of outage (Settings) — A is the worse of Av and Ac there; the profile, MTPD and RTO keep the whole time course.</li>
                 <li>The IT layers show {org.itView === 'CIIAA' ? 'all five codes' : 'C · I · A (I = the worse of Ii and If)'} — one switch drills down; nothing is lost, the refinements are stored.</li>
                 <li>Events follow Layered Event Modelling: system → data → business, each a risk event of its own. Causal edges carry the consequence; normative edges attach duties.</li>
@@ -3454,6 +3456,7 @@ function sourceName(model, src) {
     if (kind === 'data') return '▤ ' + ((model.dataObjects.find(d => d.id === id) || {}).name || '?');
     if (kind === 'fn') return 'ƒ ' + ((model.functions.find(x => x.id === id) || {}).name || '?') + ' (implements)';
     if (kind === 'api') return '⇄ ' + ((model.systems.find(x => x.id === id) || {}).name || '?') + ' (calls its API)';
+    if (kind === 'svc') return '▦ ' + ((model.itServices.find(x => x.id === id) || {}).name || '?') + ' (access controlled)';
     return '⛁ ' + ((model.systems.find(s => s.id === id) || {}).name || '?');
 }
 const sysMtpd = (x, threshold) => Math.min(...B.PROFILE_CODES.map(c => { const v = B.mtpdIndex(x.codes[c].profile, threshold); return v == null ? 99 : v; }));
@@ -3692,6 +3695,11 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                         {crit.itService[selSvc.id] && crit.itService[selSvc.id].critical && <div className="text-[11px] rounded-md bg-rose-500/10 text-rose-700 dark:text-rose-300 px-2 py-1.5 flex gap-1.5"><Icon name="siren" size={13} /> Supports a critical service: it holds data or systems that critical business information depends on, or supports a critical process or function.</div>}
                         <Field label="Service owner"><input className="input-ctrl py-1" value={selSvc.owner} placeholder="Role or unit" onChange={e => update(m => { m.itServices.find(s => s.id === selSvc.id).owner = e.target.value; })} /></Field>
                         <Field label="In my words"><textarea className="input-ctrl text-sm" rows={3} value={selSvc.desc} placeholder="What the service delivers, to whom" onChange={e => update(m => { m.itServices.find(s => s.id === selSvc.id).desc = e.target.value; })} /></Field>
+                        <label className="flex items-start gap-2 text-sm rounded-md border border-border px-2 py-1.5 cursor-pointer">
+                            <input type="checkbox" className="mt-0.5" checked={!!selSvc.accessControl} onChange={e => update(m => { const x = m.itServices.find(s => s.id === selSvc.id); if (e.target.checked) x.accessControl = true; else delete x.accessControl; })} />
+                            <span><strong>Access control for every IT service</strong> <span className="text-muted-foreground">(identity and access management, privileged access, key management)</span>
+                                <span className="block text-[11px] text-muted-foreground">Whoever controls it can read, change and act as anyone everywhere: it takes the worst of every IT service, all five codes. At IT-service level only — which system guards which belongs to the risk event inventory, not the BIA.</span></span>
+                        </label>
                         <div>
                             <div className="lbl mb-1">Supports — business layer</div>
                             {svcSum[selSvc.id].supports.length ? (
@@ -4457,6 +4465,7 @@ const HOW_TO = {
             ['it', 'Per system: the data it stores, processes or transmits; what it runs on; whose API it calls; its sphere; its role attributes (server, client, credentials, communicates, physical, external). The attributes decide which attack causes the register lists.'],
             ['start', 'Work through your checks on Start: all information realised, every data object in a service and on a system, every system holding data or carrying another.'],
             ['business', 'With the Business Architect, look at each process\'s derived services (dashed). A dependency you did not expect means a data role is wrong; an amber link means the service holds none of the function\'s information.'],
+            ['it', 'Mark identity and access management (and privileged access, key management) as access control for every IT service: it takes the worst of all of them. Keep it at IT-service level — which system guards which belongs to the risk event inventory.'],
             ['it', 'Decomposing a service or system later: move the data roles to the parts. The classes follow the data, so each part gets the maximum of what it touches and nothing is lost. A lowering override needs a reason.'],
         ],
         gets: 'The information catalogue and its inherited classes.',
@@ -4579,6 +4588,7 @@ function HelpTab({ setTab, progressItems }) {
                     <li>Confidentiality and integrity never travel along a link: a service supporting a function does not hold all of its information.</li>
                     <li>A linked service that also holds the function's information is the usual case. A linked service holding none of it is either an enabling service (confirm it) or a link that is too broad.</li>
                     <li>Because the classes ride on the data, an IT service can be split later without re-rating: each part takes the maximum of the data it touches.</li>
+                    <li>Access control is the one exception: an IAM service holds none of the information but controls access to all of it, so it takes the worst of every IT service. The BIA stops at the IT service — no decomposition to configuration items; guards and controls per event belong to the risk event inventory.</li>
                 </ul>
             </Section>
         </div>

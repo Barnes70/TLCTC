@@ -713,11 +713,11 @@ test('service dependencies: linked vs derived through information; enabling link
   assert.deepEqual(d.byFunction[ex].enabling, []);
 });
 
-test('mergeIT: supportsAll links an enabling service to every process of the template products only; it inherits availability, never C or I', () => {
+test('mergeIT: supportsAll links an enabling service to every process of the template products only; as access control the IT service takes the worst of every IT service', () => {
   const m = built();
   const spec = { services: [
-    { name: 'Pay', supports: [['Payments', 'Order execution']] },
-    { name: 'IAM', supportsAll: true, enabling: true, systems: [{ name: 'iam', type: 'platform', roles: ['credentials'] }] },
+    { name: 'Pay', data: [['PAY', ['customer payment instruction']]], systems: [{ name: 'engine', stores: ['PAY'] }], supports: [['Payments', 'Order execution']] },
+    { name: 'IAM', supportsAll: true, enabling: true, accessControl: true, systems: [{ name: 'iam', type: 'platform', roles: ['credentials'] }] },
   ] };
   const r = B.mergeIT(m, spec);
   assert.deepEqual(r.missing, []);
@@ -731,8 +731,20 @@ test('mergeIT: supportsAll links an enabling service to every process of the tem
   const s = n.systems.find((x) => x.name === 'iam');
   const sys = B.inheritSystems(n);
   assert.equal(sys[s.id].codes.Av.cls, 'A');
+  // the system is not decomposed further (no CI level): it keeps what it inherits itself …
   assert.equal(sys[s.id].codes.C.cls, null);
   assert.ok(B.progress(n).find((i) => i.id === 'sysData').done);       // it carries functions: not "linked to nothing"
+  // … while the access-control IT service takes the worst of every IT service, all codes
+  assert.equal(iam.accessControl, true);
+  const pay2 = n.itServices.find((x) => x.name === 'Pay');
+  const sum = B.itServiceSummary(n, B.inheritData(n), sys);
+  assert.equal(sum[pay2.id].codes.C.cls, 'A');
+  assert.equal(sum[iam.id].codes.C.cls, 'A');
+  assert.deepEqual(sum[iam.id].codes.C.setBy, ['svc:' + pay2.id]);
+  assert.equal(sum[iam.id].codes.Av.cls, 'A');
+  // and it is critical as soon as any IT service is
+  n.products.find((p) => p.name === 'Payments').critical = true;
+  assert.equal(B.criticality(n).itService[iam.id].critical, true);
 });
 
 const rpSphere = (model, name) => (model.systems.find((x) => x.name === name) || {}).sphere;
@@ -776,7 +788,7 @@ test('shipped templates parse, and every example names a function × information
       assert.equal(B.serviceDependencies(n).totals.unconfirmed, 0);
       // identity and access management: an enabling service linked to every process, holding no information
       const iam = n.itServices.find((x) => x.name === 'Identity and access management');
-      assert.ok(iam && n.processes.every((p) => p.services.some((l) => l.serviceId === iam.id && l.enabling && !l.functionIds.length)), id);
+      assert.ok(iam && iam.accessControl && n.processes.every((p) => p.services.some((l) => l.serviceId === iam.id && l.enabling && !l.functionIds.length)), id);
       assert.ok(B.progress(n).find((i) => i.id === 'sysData').done, id);
       assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
       // every process of a product is supported by some IT service
@@ -836,7 +848,7 @@ test('shipped templates parse, and every example names a function × information
       assert.equal(B.serviceDependencies(n).totals.unconfirmed, 0);
       // identity and access management: an enabling service linked to every process, holding no information
       const iam = n.itServices.find((x) => x.name === 'Identity and access management');
-      assert.ok(iam && n.processes.every((p) => p.services.some((l) => l.serviceId === iam.id && l.enabling && !l.functionIds.length)), id);
+      assert.ok(iam && iam.accessControl && n.processes.every((p) => p.services.some((l) => l.serviceId === iam.id && l.enabling && !l.functionIds.length)), id);
       assert.ok(B.progress(n).find((i) => i.id === 'sysData').done, id);
       assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
       assert.deepEqual(n.processes.filter((p) => !(p.services || []).length).map((p) => p.name), []);
