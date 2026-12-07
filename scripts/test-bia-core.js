@@ -726,6 +726,13 @@ test('shipped templates parse, and every example names a function × information
       assert.equal(B.mergeObligations(ro.model, obls).added, 0);
       const gm = ro.model.products.find((p) => /^General meetings/.test(p.name));
       assert.deepEqual(gm.obligations.map((o) => o.regime + ' ' + o.ref), ['SRD II Art. 3a', 'SRD II Art. 3b', 'SRD II Art. 3c']);
+      // product families: every stage key names exactly one product; the securities lifecycle has five stages
+      const fsrc = html.slice(html.indexOf('const BANK_FAMILIES = '), html.indexOf('const TEMPLATES = ['));
+      const fams = new Function(fsrc + '; return BANK_FAMILIES;')();
+      for (const f of fams) for (const [stage, keys] of f.stages) for (const k of keys) {
+        assert.equal(m.products.filter((p) => p.name.toLowerCase().startsWith(k.toLowerCase())).length, 1, `${f.name} › ${stage} › ${k}`);
+      }
+      assert.deepEqual(fams[0].stages.map(([s]) => s), ['Issuance', 'Trading', 'Clearing, settlement and safekeeping', 'Financing the holdings', 'Asset servicing, through to redemption']);
       // a rated SFT report reaches the SFTR duty in the register
       const no = B.normalise(ro.model);
       const fx = no.functions.find((f) => f.name === 'Report securities financing transactions (SFTR)' && no.processes.find((p) => p.id === f.processId).productId === slb.id);

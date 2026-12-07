@@ -642,10 +642,24 @@ const BANK_OBLIGATIONS = [
     { product: 'Issuer agency', regime: 'Paying agency agreement', ref: 'payment date', processes: ['Fulfilment'], infos: ['issuer event instruction', 'payment message'] },
 ];
 
+// Product families shown together in the product picker. The securities lifecycle runs from
+// issuance to redemption; each stage names the bank products that serve it (name prefixes).
+// Presentation only: picking a family picks its products, the model is unchanged.
+const BANK_FAMILIES = [
+    { name: 'Securities lifecycle', hint: 'from issuance to redemption',
+      stages: [
+          ['Issuance', ['Investment banking', 'Issuer agency']],
+          ['Trading', ['Securities trading']],
+          ['Clearing, settlement and safekeeping', ['Custody']],
+          ['Financing the holdings', ['Securities lending', 'Repo']],
+          ['Asset servicing, through to redemption', ['Corporate actions — income', 'Corporate actions — mandatory', 'Corporate actions — elective', 'General meetings', 'Withholding tax', 'Class actions']],
+      ] },
+];
+
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — twenty-four products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 24 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). Pick the products your bank offers before adding.',
+        id: 'bank', label: 'Bank — twenty-four products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS, families: BANK_FAMILIES,
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 24 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). The securities products are grouped along the securities lifecycle — issuance, trading, clearing, settlement and safekeeping, financing the holdings, asset servicing through to redemption — so the whole chain can be picked at once. Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -1617,6 +1631,12 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
     // the products a template offers; the ones left out are not loaded (nor their IT services)
     const tplTrees = useMemo(() => Object.fromEntries(TEMPLATES.map(t => [t.id, B.parseOutline(t.outline).tree])), []);
     const [leaveOut, setLeaveOut] = useState({});
+    const setFamily = (tid, names, on) => setLeaveOut(o => { const cur = new Set(o[tid] || []); names.forEach(x => on ? cur.delete(x) : cur.add(x)); return { ...o, [tid]: [...cur] }; });
+    // a template's families resolved against its parsed products (name prefixes, first match)
+    const familiesOf = t => (t.families || []).map(f => {
+        const stages = f.stages.map(([label, keys]) => [label, keys.map(k => tplTrees[t.id].find(p => p.name.toLowerCase().startsWith(k.toLowerCase()))).filter(Boolean)]);
+        return { ...f, stages, names: stages.flatMap(([, ps]) => ps.map(p => p.name)) };
+    });
     const toggleOut = (tid, name) => setLeaveOut(o => { const cur = new Set(o[tid] || []); if (cur.has(name)) cur.delete(name); else cur.add(name); return { ...o, [tid]: [...cur] }; });
     const loadTemplate = (t) => {
         const { tree: full, errors } = B.parseOutline(t.outline);
@@ -1693,16 +1713,38 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
                                         {tplTrees[t.id].length > 1 && (() => {
                                             const out = new Set(leaveOut[t.id] || []);
                                             const n = tplTrees[t.id].length;
+                                            const box = p => (
+                                                <label key={p.name} className="flex items-start gap-1.5 text-[11px]">
+                                                    <input type="checkbox" className="mt-0.5" checked={!out.has(p.name)} onChange={() => toggleOut(t.id, p.name)} />
+                                                    <span>{p.kind === 'generic' ? <em>{p.name}</em> : p.name} <span className="text-muted-foreground">· {p.processes.length}</span></span>
+                                                </label>
+                                            );
+                                            const fams = familiesOf(t);
+                                            const inFamily = new Set(fams.flatMap(f => f.names));
                                             return (
                                                 <details className="mt-1.5">
                                                     <summary className="text-[11px] text-primary cursor-pointer">Choose products — {n - out.size} of {n}</summary>
+                                                    {fams.map(f => (
+                                                        <div key={f.name} className="mt-1.5 rounded-md border border-border p-2">
+                                                            <div className="flex flex-wrap items-baseline gap-x-2 text-[11px]">
+                                                                <span className="font-semibold">{f.name}</span>
+                                                                <span className="text-muted-foreground">{f.hint}</span>
+                                                                <button className="text-primary hover:underline" onClick={() => setFamily(t.id, f.names, true)}>all</button>
+                                                                <button className="text-primary hover:underline" onClick={() => setFamily(t.id, f.names, false)}>none</button>
+                                                            </div>
+                                                            <ol className="mt-1 space-y-1">
+                                                                {f.stages.map(([label, ps], i) => (
+                                                                    <li key={label}>
+                                                                        <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{i + 1} · {label}</div>
+                                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 pl-3">{ps.map(box)}</div>
+                                                                    </li>
+                                                                ))}
+                                                            </ol>
+                                                        </div>
+                                                    ))}
+                                                    {fams.length > 0 && <div className="mt-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">Other products</div>}
                                                     <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5">
-                                                        {tplTrees[t.id].map(p => (
-                                                            <label key={p.name} className="flex items-start gap-1.5 text-[11px]">
-                                                                <input type="checkbox" className="mt-0.5" checked={!out.has(p.name)} onChange={() => toggleOut(t.id, p.name)} />
-                                                                <span>{p.kind === 'generic' ? <em>{p.name}</em> : p.name} <span className="text-muted-foreground">· {p.processes.length}</span></span>
-                                                            </label>
-                                                        ))}
+                                                        {tplTrees[t.id].filter(p => !inFamily.has(p.name)).map(box)}
                                                     </div>
                                                     <div className="flex gap-2 mt-1 text-[11px]">
                                                         <button className="text-primary hover:underline" onClick={() => setLeaveOut(o => ({ ...o, [t.id]: [] }))}>all</button>
