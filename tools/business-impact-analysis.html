@@ -208,6 +208,7 @@ const TABS = [
     { id: 'it',          label: 'IT services', icon: 'server',    role: 'it' },
     { id: 'register',    label: 'Risk events', icon: 'waypoints', role: 'risk' },
     { id: 'report',      label: 'Report',      icon: 'file-text' },
+    { id: 'help',        label: 'How to',      icon: 'life-buoy' },
 ];
 
 // Who maintains which layer
@@ -221,6 +222,10 @@ const ROLES = {
 
 const CritContext = React.createContext(null);
 const useCrit = () => React.useContext(CritContext);
+// function → IT service dependencies along both paths (B.serviceDependencies): linked by the
+// Business Architect, derived through the information the IT Architect's data realises
+const DepContext = React.createContext(null);
+const useDeps = () => React.useContext(DepContext);
 
 function CriticalBadge({ on, inherited, size = 'sm', title }) {
     if (!on) return null;
@@ -270,6 +275,9 @@ const BANK_IT = {
               ['Corporate actions — income', 'Billing'], ['Corporate actions — mandatory', 'Billing'], ['Corporate actions — elective', 'Billing'],
               ['General meetings', 'Billing'], ['Withholding tax', 'Billing'], ['Issuer agency', 'Billing'], ['Class actions', 'Billing'],
               ['Fund depositary', 'Billing'],
+              ['Payments', 'Product management'], ['Cards', 'Product management'], ['Trade finance', 'Product management'], ['Corporate finance', 'Product management'],
+              ['Corporate actions — income', 'Product management'], ['Corporate actions — mandatory', 'Product management'], ['Class actions', 'Product management'],
+              ['General meetings', 'Product management'], ['Issuer agency', 'Product management'],
           ] },
         { name: 'Payments', desc: 'Payment processing, the SWIFT connection and clearing',
           data: [
@@ -282,7 +290,7 @@ const BANK_IT = {
               { name: 'Clearing and settlement systems (SIC, SEPA, CLS)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Payment messages and settlement'] },
           ],
           supports: [
-              ['Payments', 'Product management'], ['Payments', 'Onboarding'], ['Payments', 'Order instruction'], ['Payments', 'Fulfilment'], ['Payments', 'Position keeping'],
+              ['Payments', 'Onboarding'], ['Payments', 'Order instruction'], ['Payments', 'Fulfilment'], ['Payments', 'Position keeping'],
               ['Payments', 'Reporting', ['Confirm execution to the customer']], ['FX trading', 'Fulfilment', ['Settle FX trades']],
               ['Issuer agency', 'Fulfilment', ["Receive the issuer's funds", 'Distribute dividends, coupons and redemption amounts']],
           ] },
@@ -329,7 +337,7 @@ const BANK_IT = {
               { name: 'Credit rating engine', type: 'application', stores: ['Credit pricing models'], processes: ['Credit files'], runsOn: [PC] },
               { name: 'Land register access', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Land register extracts'] },
           ],
-          supports: [['Lending', 'Product management'], ['Lending', 'Onboarding'], ['Lending', 'Reporting'], ['Mortgages', 'Onboarding'], ['Leasing', 'Onboarding', ["Assess the lessee"]]] },
+          supports: [['Lending', 'Product management'], ['Lending', 'Onboarding'], ['Mortgages', 'Onboarding'], ['Leasing', 'Onboarding', ["Assess the lessee"]]] },
         { name: 'Treasury and FX trading', desc: 'FX dealing, limits, confirmations and positions; liquidity, funding and asset-liability management',
           data: [
               ['FX deals and positions', ['FX order', 'FX trade record', 'FX position']],
@@ -366,7 +374,7 @@ const BANK_IT = {
               ['Settlement instructions', ['settlement instruction']],
           ],
           systems: [
-              { name: 'Order management system', type: 'application', roles: ['server'], stores: ['Securities orders and trades'], runsOn: [PC], calls: ['Market data platform', 'Exchange and venue gateway', 'Securities settlement and custody system'] },
+              { name: 'Order management system', type: 'application', roles: ['server'], stores: ['Securities orders and trades'], processes: ['Custody accounts and positions'], runsOn: [PC], calls: ['Market data platform', 'Exchange and venue gateway', 'Securities settlement and custody system'] },
               { name: 'Exchange and venue gateway', type: 'application', roles: ['commPath', 'external'], transmits: ['Securities orders and trades'], runsOn: [PC], calls: ['Trading venues (exchanges, MTFs)'] },
               { name: 'Trading venues (exchanges, MTFs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Securities orders and trades'] },
           ],
@@ -383,14 +391,14 @@ const BANK_IT = {
           ],
           systems: [
               { name: 'Depositary control system', type: 'application', stores: ['Depositary control'], processes: ['Fund custody', 'Fund accounting'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
-              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Custody network', 'Settlement instructions', 'Fund custody'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
+              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Custody network', 'Settlement instructions', 'Fund custody'], processes: ['Issue settlement'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
               { name: 'Central securities depositories (CSDs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Settlement instructions', 'Custody accounts and positions'] },
           ],
           supports: [
               ['Custody', 'Product management'], ['Custody', 'Onboarding'], ['Custody', 'Order instruction'], ['Custody', 'Fulfilment'], ['Custody', 'Position keeping'], ['Custody', 'Reporting', ['Send custody statements']],
               ['Securities trading', 'Fulfilment', ['Settle trades delivery versus payment']], ['Securities trading', 'Position keeping', ['Monitor open trades']],
               ['Investment banking', 'Fulfilment', ['Settle and close the issue']],
-              ['Securities lending', 'Fulfilment', ['Settle loans and returns', 'Pass on manufactured dividends']], ['Repo', 'Fulfilment', ['Settle the opening and closing legs']],
+              ['Securities lending', 'Fulfilment', ['Settle loans and returns']], ['Repo', 'Fulfilment', ['Settle the opening and closing legs']],
               ['Corporate actions — mandatory', 'Fulfilment', ['Book the exchange of securities']], ['Corporate actions — mandatory', 'Position keeping', ['Reconcile the new positions']],
               ['Fund depositary', 'Product management'], ['Fund depositary', 'Onboarding'], ['Fund depositary', 'Order instruction'], ['Fund depositary', 'Fulfilment'],
               ['Fund depositary', 'Position keeping'], ['Fund depositary', 'Reporting'],
@@ -407,13 +415,13 @@ const BANK_IT = {
               { name: 'Class action claims service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Class action claims'], processes: ['Securities orders and trades', 'Custody accounts and positions'] },
           ],
           supports: [
-              ['Corporate actions — income', 'Product management'], ['Corporate actions — income', 'Onboarding'], ['Corporate actions — income', 'Order instruction'],
+              ['Corporate actions — income', 'Onboarding'], ['Corporate actions — income', 'Order instruction'],
               ['Corporate actions — income', 'Fulfilment'], ['Corporate actions — income', 'Position keeping'], ['Corporate actions — income', 'Reporting'],
-              ['Corporate actions — mandatory', 'Product management'], ['Corporate actions — mandatory', 'Onboarding'], ['Corporate actions — mandatory', 'Order instruction'],
+              ['Corporate actions — mandatory', 'Onboarding'], ['Corporate actions — mandatory', 'Order instruction'],
               ['Corporate actions — mandatory', 'Fulfilment'], ['Corporate actions — mandatory', 'Position keeping'], ['Corporate actions — mandatory', 'Reporting'],
               ['Corporate actions — elective', 'Product management'], ['Corporate actions — elective', 'Onboarding'], ['Corporate actions — elective', 'Order instruction'],
               ['Corporate actions — elective', 'Fulfilment'], ['Corporate actions — elective', 'Position keeping'], ['Corporate actions — elective', 'Reporting'],
-              ['Class actions', 'Product management'], ['Class actions', 'Onboarding'], ['Class actions', 'Order instruction'],
+              ['Class actions', 'Onboarding'], ['Class actions', 'Order instruction'],
               ['Class actions', 'Fulfilment'], ['Class actions', 'Position keeping'], ['Class actions', 'Reporting'],
               ['Issuer agency', 'Fulfilment', ['Announce the event']],
           ] },
@@ -427,7 +435,7 @@ const BANK_IT = {
               { name: 'Proxy voting platform', type: 'service', sphere: '@Vendor', roles: ['server', 'credentials', 'external'], stores: ['Meetings and votes'] },
           ],
           supports: [
-              ['General meetings', 'Product management'], ['General meetings', 'Onboarding'], ['General meetings', 'Order instruction'],
+              ['General meetings', 'Onboarding'], ['General meetings', 'Order instruction'],
               ['General meetings', 'Fulfilment'], ['General meetings', 'Position keeping'], ['General meetings', 'Reporting'],
           ] },
         { name: 'Withholding tax', desc: 'Tax documentation, treaty rates, relief at source, reclaims and tax reporting',
@@ -452,7 +460,7 @@ const BANK_IT = {
               { name: 'Issuer agency system', type: 'application', roles: ['server'], stores: ['Issuer agency mandates and events'], runsOn: [PC], calls: ['Payment hub', 'Central securities depositories (CSDs)', 'Corporate actions platform'] },
           ],
           supports: [
-              ['Issuer agency', 'Product management'], ['Issuer agency', 'Onboarding', ['Verify the issuer']], ['Issuer agency', 'Order instruction'],
+              ['Issuer agency', 'Onboarding', ['Verify the issuer']], ['Issuer agency', 'Order instruction'],
               ['Issuer agency', 'Fulfilment'], ['Issuer agency', 'Position keeping'], ['Issuer agency', 'Reporting'],
           ] },
         { name: 'Trade finance', desc: 'Letters of credit, collections and guarantees',
@@ -464,7 +472,7 @@ const BANK_IT = {
               { name: 'Trade finance system', type: 'application', roles: ['server'], stores: ['Trade finance transactions', 'Trade messages'], runsOn: [PC], calls: ['SWIFT gateway', 'Payment hub', 'Sanctions and PEP screening'] },
           ],
           supports: [
-              ['Trade finance', 'Product management'], ['Trade finance', 'Onboarding', ['Set trade credit lines']], ['Trade finance', 'Order instruction', ['Receive applications']],
+              ['Trade finance', 'Onboarding', ['Set trade credit lines']], ['Trade finance', 'Order instruction', ['Receive applications']],
               ['Trade finance', 'Fulfilment'], ['Trade finance', 'Position keeping'],
           ] },
         { name: 'Portfolio and wealth management', desc: 'Portfolios, mandates, advice, planning and the relationship manager workplace',
@@ -500,19 +508,20 @@ const BANK_IT = {
           data: [
               ['Deal pipeline and mandates', ['deal pipeline', 'mandate brief', 'pitch book', 'engagement letter', 'NDA register', 'deal report', 'underwriting agreement', 'underwriting limits']],
               ['Deal analysis and documentation', ['valuation model', 'company financials', 'bid record', 'fairness opinion', 'financing term sheet', 'due diligence file', 'issuer data', 'prospectus']],
-              ['Bookbuilding and issues', ['order book', 'investor list', 'allocation record', 'stabilisation record', 'issue settlement data', 'underwriting position']],
+              ['Bookbuilding and issues', ['order book', 'investor list', 'allocation record', 'stabilisation record', 'underwriting position']],
+              ['Issue settlement', ['issue settlement data']],
               ['Virtual data room', ['deal data room']],
           ],
           systems: [
               { name: 'Deal management system', type: 'application', stores: ['Deal pipeline and mandates', 'Deal analysis and documentation'], runsOn: [PC], calls: ['Control room system'] },
-              { name: 'Bookbuilding system', type: 'application', roles: ['server'], stores: ['Bookbuilding and issues'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
+              { name: 'Bookbuilding system', type: 'application', roles: ['server'], stores: ['Bookbuilding and issues', 'Issue settlement'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
               { name: 'Virtual data room service', type: 'service', sphere: '@Vendor', roles: ['server', 'credentials', 'external'], stores: ['Virtual data room'] },
           ],
           supports: [
               ['Investment banking', 'Product management'], ['Investment banking', 'Acquisition'], ['Investment banking', 'Onboarding', ['Conclude the mandate']],
               ['Investment banking', 'Order instruction', ['Take investor orders']], ['Investment banking', 'Fulfilment'], ['Investment banking', 'Position keeping', ['Keep underwriting commitments']],
               ['Investment banking', 'Reporting', ['Report to the issuer']],
-              ['Corporate finance', 'Product management'], ['Corporate finance', 'Acquisition'], ['Corporate finance', 'Onboarding', ['Conclude the engagement letter']],
+              ['Corporate finance', 'Acquisition'], ['Corporate finance', 'Onboarding', ['Conclude the engagement letter']],
               ['Corporate finance', 'Order instruction'], ['Corporate finance', 'Fulfilment'], ['Corporate finance', 'Position keeping', ['Keep financing commitments']],
               ['Corporate finance', 'Reporting', ['Report deal status']],
           ] },
@@ -581,7 +590,7 @@ const BANK_IT = {
               { name: 'Card fraud detection', type: 'application', stores: ['Card fraud alerts'], processes: ['Card transactions'], runsOn: [PC], calls: ['Card processor'] },
           ],
           supports: [
-              ['Cards', 'Product management'], ['Cards', 'Onboarding'], ['Cards', 'Order instruction'], ['Cards', 'Fulfilment'], ['Cards', 'Billing'], ['Cards', 'Position keeping'],
+              ['Cards', 'Onboarding'], ['Cards', 'Order instruction'], ['Cards', 'Fulfilment'], ['Cards', 'Billing'], ['Cards', 'Position keeping'],
           ] },
         { name: 'Leasing', desc: 'Lease contracts, assets, dealers and remarketing',
           data: [
@@ -1977,7 +1986,7 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
                         </div>
                     </Section>
 
-                    <Section title="2 · Progress" icon="list-checks" right={<span className="text-xs text-muted-foreground">{done}/{progressItems.length} done</span>}>
+                    <Section title="2 · Progress" icon="list-checks" right={<span className="text-xs text-muted-foreground">{done}/{progressItems.length} done · <button onClick={() => setTab('help')} className="text-primary underline">how to, per role</button></span>}>
                         {rated && (
                             <div className="mb-3">
                                 <div className="flex justify-between text-[11px] text-muted-foreground mb-1"><span>Ratings</span><span>{rated.detail}</span></div>
@@ -2027,15 +2036,20 @@ function ProcessChip({ proc, summary, org, selected, onSelect, model }) {
     const w = worstOfProcess(summary);
     const crit = useCrit();
     const c = crit && crit.process[proc.id];
+    const deps = useDeps();
     const it = model ? (proc.services || []).map(l => '▦ ' + ((model.itServices.find(x => x.id === l.serviceId) || {}).name || '?'))
         .concat((proc.systems || []).map(l => '⛁ ' + ((model.systems.find(x => x.id === l.systemId) || {}).name || '?'))) : [];
+    const dp = deps && deps.byProcess[proc.id];
+    const derived = model && dp ? dp.derived.map(d => '┄ ' + ((model.itServices.find(x => x.id === d.serviceId) || {}).name || '?')) : [];
+    const openEnabling = dp ? dp.enabling.filter(e => !e.confirmed).length : 0;
     return (
         <button onClick={() => onSelect({ type: 'process', id: proc.id })}
                 className={`w-full text-left text-[11px] leading-tight rounded-md px-1.5 py-1 border bg-card hover:border-primary flex items-center gap-1 ${selected ? 'border-primary ring-1 ring-primary' : c && c.critical ? 'border-rose-400/70' : 'border-border'}`}
-                title={`${proc.name}${proc.owner ? ' — owner: ' + proc.owner : ''}${it.length ? '\nIT: ' + it.join(', ') : ''}`}>
+                title={`${proc.name}${proc.owner ? ' — owner: ' + proc.owner : ''}${it.length ? '\nIT (linked): ' + it.join(', ') : ''}${derived.length ? '\nIT (derived through information): ' + derived.join(', ') : ''}${openEnabling ? '\n' + openEnabling + ' link(s) to review: the service holds none of the information' : ''}`}>
             {c && c.critical && <CriticalBadge on inherited={!c.own} size="xs" />}
             <span className="flex-1 min-w-0 truncate">{proc.name}</span>
-            {it.length > 0 && <span className="text-muted-foreground inline-flex items-center gap-0.5 text-[10px]" title={'IT: ' + it.join(', ')}><Icon name="server" size={10} />{it.length}</span>}
+            {it.length > 0 && <span className={`inline-flex items-center gap-0.5 text-[10px] ${openEnabling ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`} title={'IT linked: ' + it.join(', ') + (openEnabling ? ` — ${openEnabling} to review` : '')}><Icon name="server" size={10} />{it.length}</span>}
+            {derived.length > 0 && <span className="text-muted-foreground inline-flex items-center gap-0.5 text-[10px] rounded border border-dashed border-muted-foreground/60 px-0.5" title={'IT derived through the information (no link needed): ' + derived.join(', ')}><Icon name="server" size={10} />{derived.length}</span>}
             {w && <ClassPill cls={w} org={org} compact />}
         </button>
     );
@@ -2182,7 +2196,7 @@ function CriticalToggle({ checked, onChange, inheritedFrom, children }) {
 }
 
 // business layer → application layer: one list of links (IT services or systems) with function chips
-function ProcessLinkBlock({ proc, fns, update, field, idKey, items, icon, glyph, title, hint, addLabel, groups, empty, sub }) {
+function ProcessLinkBlock({ proc, fns, update, field, idKey, items, icon, glyph, title, hint, addLabel, groups, empty, sub, note }) {
     const links = proc[field] || [];
     const setLinks = (fn) => update(m => { const p = m.processes.find(x => x.id === proc.id); p[field] = fn((p[field] || []).map(l => ({ ...l, functionIds: [...l.functionIds] }))); });
     const toggleFn = (lid, fid) => setLinks(ls => ls.map(l => {
@@ -2209,6 +2223,7 @@ function ProcessLinkBlock({ proc, fns, update, field, idKey, items, icon, glyph,
                                 <span className="text-[10.5px] text-muted-foreground">{l.functionIds.length ? `${l.functionIds.length} of ${fns.length} functions` : 'all functions'}</span>
                                 <button className="text-muted-foreground hover:text-red-600" title="Remove" onClick={() => setLinks(ls => ls.filter(y => y[idKey] !== l[idKey]))}><Icon name="x" size={14} /></button>
                             </div>
+                            {note && note(l, (on) => setLinks(ls => ls.map(y => y[idKey] === l[idKey] ? { ...y, enabling: on } : y)))}
                             {fns.length > 1 && <div className="flex flex-wrap gap-1 mt-1">
                                 {fns.map(fx => { const on = !l.functionIds.length || l.functionIds.includes(fx.id); return (
                                     <button key={fx.id} onClick={() => toggleFn(l[idKey], fx.id)}
@@ -2230,21 +2245,60 @@ function ProcessLinkBlock({ proc, fns, update, field, idKey, items, icon, glyph,
     );
 }
 
+function EnablingNote({ model, entry, link, setEnabling }) {
+    if (!entry) return null;
+    const names = entry.functionIds.map(id => (model.functions.find(f => f.id === id) || {}).name).filter(Boolean);
+    return (
+        <div className={`mt-1 text-[10.5px] rounded px-1.5 py-1 ${entry.confirmed ? 'text-muted-foreground bg-secondary/60' : 'text-amber-800 dark:text-amber-200 bg-amber-500/10 border border-amber-500/40'}`}>
+            <div>{entry.confirmed ? 'Confirmed enabling service' : 'Holds none of the information'} of: {names.join(', ')}.{!entry.confirmed && ' Either it is an enabling service (identity and access, network, workflow …) — confirm it — or the link is too broad: narrow it to the functions it carries, or remove it.'}</div>
+            <label className="inline-flex items-center gap-1 mt-0.5 cursor-pointer"><input type="checkbox" checked={!!link.enabling} onChange={e => setEnabling(e.target.checked)} /> enabling service — the functions need it although it holds none of their information</label>
+        </div>
+    );
+}
+
+function DerivedServices({ model, proc, fns }) {
+    const deps = useDeps();
+    const list = (deps && deps.byProcess[proc.id] && deps.byProcess[proc.id].derived) || [];
+    const fnName = (id) => (model.functions.find(f => f.id === id) || {}).name;
+    const infoName = (id) => (model.information.find(i => i.id === id) || {}).name;
+    return (
+        <div className="rounded-lg border border-dashed border-border p-2.5">
+            <div className="lbl mb-1 flex items-center gap-1"><Icon name="git-fork" size={12} /> Derived — IT services holding this process's information</div>
+            <p className="text-[10.5px] text-muted-foreground mb-1.5">Found through the data layer: these services hold, process or transmit information the functions use, so their classes already come through that information. No link needed. Link one only if it carries a function itself — then it inherits the function's worst Av/Ac, not only the information's.</p>
+            {list.length ? <div className="space-y-1">{list.map(d => {
+                const sv = model.itServices.find(x => x.id === d.serviceId);
+                return (
+                    <div key={d.serviceId} className="rounded-md border border-dashed border-muted-foreground/50 px-1.5 py-1 text-sm">
+                        <div className="font-medium truncate">┄ ▦ {sv ? sv.name : '?'} <span className="text-[10.5px] font-normal text-muted-foreground">· {d.functionIds.length === fns.length && fns.length > 1 ? 'all functions' : d.functionIds.map(fnName).join(', ')}</span></div>
+                        <div className="text-[10.5px] text-muted-foreground truncate" title={d.infoIds.map(infoName).join(', ')}>via {d.infoIds.map(infoName).join(', ')}</div>
+                    </div>
+                );
+            })}</div> : <p className="text-[11px] text-muted-foreground italic">None beyond the linked services{model.dataObjects.length ? '' : ' — no data layer yet (IT Architect)'}.</p>}
+        </div>
+    );
+}
+
 function ProcessSystems({ model, update, proc, fns }) {
     const svcName = (id) => (model.itServices.find(x => x.id === id) || {}).name;
+    const deps = useDeps();
+    const enab = (deps && deps.byProcess[proc.id] && deps.byProcess[proc.id].enabling) || [];
+    const sysSvc = (id) => (model.systems.find(x => x.id === id) || {}).itServiceId;
     return (
         <>
             <ProcessLinkBlock proc={proc} fns={fns} update={update} field="services" idKey="serviceId" items={model.itServices}
                 icon="boxes" glyph="▦" title="Supported by — IT services"
                 hint="The IT services that deliver this process's functions. The service and every system in it inherit the functions' classes; their compromise or failure reaches the data those functions work with. Where a service is too coarse, name single systems below."
                 sub={x => { const n = model.systems.filter(y => y.itServiceId === x.id).length; return `${n} system${n === 1 ? '' : 's'}`; }}
+                note={(l, setEnabling) => <EnablingNote model={model} entry={enab.find(e => e.serviceId === l.serviceId)} link={l} setEnabling={setEnabling} />}
                 addLabel="+ supported by IT service…" empty="No IT services yet — the IT Architect adds them on IT services." />
             <ProcessLinkBlock proc={proc} fns={fns} update={update} field="systems" idKey="systemId" items={model.systems}
                 icon="server" glyph="⛁" title="Implemented by — systems (application layer)"
                 hint="Single systems that implement this process's functions. They inherit the functions' classes, and their compromise or failure reaches the data those functions work with."
                 sub={x => x.itServiceId ? svcName(x.itServiceId) : null}
+                note={(l, setEnabling) => { const sid = sysSvc(l.systemId); return sid && !(proc.services || []).some(x => x.serviceId === sid) ? <EnablingNote model={model} entry={enab.find(e => e.serviceId === sid)} link={l} setEnabling={setEnabling} /> : null; }}
                 addLabel="+ implemented by system…" empty="No systems yet — the IT Architect adds them on IT services."
                 groups={free => model.itServices.concat([{ id: '', name: 'Unassigned' }]).map(sv => ({ key: sv.id || 'none', label: sv.name, opts: free.filter(x => (x.itServiceId || '') === sv.id).map(x => ({ id: x.id, label: `${x.name} · ${x.type}` })) }))} />
+            <DerivedServices model={model} proc={proc} fns={fns} />
         </>
     );
 }
@@ -2375,7 +2429,33 @@ function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
                     if (!f.uses.some(x => x.infoId === info.id)) f.uses.push({ infoId: info.id, usage: 'use' });
                 })} />
             </div>
+            <FunctionServices model={model} fnId={id} />
             <button className="app-btn app-btn-primary app-btn-sm" onClick={() => goRate(proc.id)} disabled={!node.uses.length}><Icon name="gauge" size={13} /> Rate</button>
+        </div>
+    );
+}
+
+function FunctionServices({ model, fnId }) {
+    const deps = useDeps();
+    const d = deps && deps.byFunction[fnId];
+    if (!d) return null;
+    const svName = (id) => (model.itServices.find(x => x.id === id) || {}).name || '?';
+    const infoName = (id) => (model.information.find(i => i.id === id) || {}).name;
+    const rows = d.holding.map(id => ({ id, kind: 'holding' }))
+        .concat(d.enabling.map(e => ({ id: e.serviceId, kind: e.confirmed ? 'enabling' : 'review' })))
+        .concat(d.linked.filter(id => !d.holding.includes(id) && !d.enabling.some(e => e.serviceId === id)).map(id => ({ id, kind: 'pending' })))
+        .concat(d.derived.map(x => ({ id: x.serviceId, kind: 'derived', via: x.infoIds })));
+    const label = { holding: 'linked · holds its information', enabling: 'linked · confirmed enabling service', review: 'linked · holds none of its information — review on the process', pending: 'linked · not all its information realised yet', derived: 'derived through' };
+    return (
+        <div>
+            <div className="lbl mb-1">IT services this function depends on</div>
+            {rows.length ? <div className="space-y-1">{rows.map(r => (
+                <div key={r.kind + r.id} className={`text-sm rounded-md px-2 py-1 border ${r.kind === 'derived' ? 'border-dashed border-muted-foreground/50' : r.kind === 'review' ? 'border-amber-500/60' : 'border-border'}`}>
+                    <span className="font-medium">{r.kind === 'derived' ? '┄ ' : ''}▦ {svName(r.id)}</span>
+                    <span className={`text-[10.5px] ml-1 ${r.kind === 'review' ? 'text-amber-700 dark:text-amber-300' : 'text-muted-foreground'}`}>· {label[r.kind]}{r.via ? ' ' + r.via.map(infoName).join(', ') : ''}</span>
+                </div>
+            ))}</div> : <div className="text-xs text-muted-foreground italic">None — link an IT service on the process, or the IT Architect realises its information as data.</div>}
+            <p className="text-[10.5px] text-muted-foreground mt-1">Solid: linked on the process — the service carries the function and inherits its worst Av/Ac. Dashed: derived — it holds information the function uses; classes come through that information.</p>
         </div>
     );
 }
@@ -2384,7 +2464,7 @@ function BusinessTab({ model, update, summaries, selected, setSelected, goRate }
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="business" /> maintains {ROLES.business.does}.</div>
-            <Section title="Process map" icon="workflow" right={<span className="text-[11px] text-muted-foreground hidden md:block">Lifecycle per product · hover a product to delete it · hatched = no process at that stage · pill = worst class rated · ⛁ n = linked IT services and systems · <span className="text-rose-600">critical</span> filled = flagged, outlined = inherited</span>}>
+            <Section title="Process map" icon="workflow" right={<span className="text-[11px] text-muted-foreground hidden md:block">Lifecycle per product · hover a product to delete it · hatched = no process at that stage · pill = worst class rated · ⛁ n = linked IT services and systems (amber: a link to review) · <span className="rounded border border-dashed border-muted-foreground/60 px-0.5">⛁ n</span> = IT services derived through the information · <span className="text-rose-600">critical</span> filled = flagged, outlined = inherited</span>}>
                 <ProcessMap model={model} summaries={summaries} selected={selected} onSelect={setSelected} update={update} />
             </Section>
             <div className="grid lg:grid-cols-5 gap-4 items-start">
@@ -4324,6 +4404,181 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
 // SETTINGS
 // ═══════════════════════════════════════════════════════════════════
 
+// ═══════════════════════════════════════════════════════════════════
+// HOW TO — a guide per role, with the checks that are each role's own
+// ═══════════════════════════════════════════════════════════════════
+
+// [tab, text] steps; tab null = no jump
+const HOW_TO = {
+    business: {
+        owns: 'Products and services, their processes and functions; the business information each function uses; the critical flag; the BIA ratings, with the process owners; the links from processes to the IT services that carry their functions.',
+        steps: [
+            ['start', 'Describe your products in the outline (product › process › function: information), or load a template and pick the products you offer.'],
+            ['business', 'Per product, check the processes along the lifecycle stages. Per function, name the business information it uses and how (create, read, update, use). Pick names from the catalogue rather than typing a new spelling.'],
+            ['business', 'Organizations under critical-infrastructure rules (Settings): flag the critical services, or single processes or functions. The flag flows down to information, data, systems and IT services.'],
+            ['bia', 'Rate each function × information × code with the process owner. C, Ii and If get one class; Av and Ac get a time profile (1 h … 1 w) that never gets milder later. Rate the business consequence only — no controls, no likelihood. Critical functions first.'],
+            ['business', 'On each process, under "Supported by", link the IT services or systems that carry its functions — the applications the functions run in. Do not link a service only because it holds the data: the dashed "Derived" list shows those, and their classes already come through the information.'],
+            ['business', 'Amber notes on a link: the service holds none of the functions\' information. Confirm it as an enabling service (identity and access, network, workflow …), narrow the link to the functions it carries, or remove it.'],
+        ],
+        gets: 'From the Information Architect: one name per piece of information. From the IT Architect: the data layer, which shows the derived services.',
+        gives: 'The ratings. Every layer below takes its classes from them.',
+        pitfalls: [
+            'Rating the worst case of the whole organization instead of what happens to this function.',
+            'The same information under two names: it gets two sets of ratings and two data mappings.',
+            'Linking every IT service "to be safe": a link passes the function\'s worst availability to the service, so availability is over-classified.',
+        ],
+    },
+    information: {
+        owns: 'The catalogue of business information: names, descriptions and owners; overrides on information, with their reasons.',
+        steps: [
+            ['information', 'Once the business has named the information, review the catalogue: merge duplicates (one thing, two names) and split vague items ("customer data") where functions use the parts differently.'],
+            ['information', 'Give every object an owner and a one-line description in business words — never a table or a system.'],
+            ['information', 'Check the inherited class per code. Override only with a reason: raise for cumulation (many records together are worse), lower for distribution (the object touches only part of what it inherits from). Never override for a control.'],
+            ['it', 'Hand the catalogue to the IT Architect: every object must be realised by a data object in an IT service.'],
+        ],
+        gets: 'The functions\' uses and ratings, from the Business Architect.',
+        gives: 'Stable names: the key that joins the business layer to the IT layer. Consistency between the two depends on it.',
+        pitfalls: [
+            'Naming information after the system that holds it.',
+            'Splitting an object after the IT Architect has mapped it, without telling them: the new part is realised by no data.',
+        ],
+    },
+    it: {
+        owns: 'The IT services; per service the data objects (which business information each realises) and the systems: type, sphere (@Org, @Vendor, @External), role attributes, the data each stores, processes or transmits, what it runs on, which APIs it calls, failure causes.',
+        steps: [
+            ['it', 'Create the IT services, or keep the template\'s.'],
+            ['it', 'Per service, add the data objects and tick the business information each realises. This is the only path for confidentiality and integrity: a system or service gets C and I only from the data it actually handles.'],
+            ['it', 'Per system: the data it stores, processes or transmits; what it runs on; whose API it calls; its sphere; its role attributes (server, client, credentials, communicates, physical, external). The attributes decide which attack causes the register lists.'],
+            ['start', 'Work through your checks on Start: all information realised, every data object in a service and on a system, every system holding data or carrying another.'],
+            ['business', 'With the Business Architect, look at each process\'s derived services (dashed). A dependency you did not expect means a data role is wrong; an amber link means the service holds none of the function\'s information.'],
+            ['it', 'Decomposing a service or system later: move the data roles to the parts. The classes follow the data, so each part gets the maximum of what it touches and nothing is lost. A lowering override needs a reason.'],
+        ],
+        gets: 'The information catalogue and its inherited classes.',
+        gives: 'The data and system layers: the DREs and SREs in the risk event register.',
+        pitfalls: [
+            'One big data object for everything: the classes add up across all of it. Split where the information differs in class.',
+            'Linking a system to data it never touches.',
+        ],
+    },
+    risk: {
+        owns: 'Per product or service: the risk owner, a risk appetite statement, KRIs with appetite and tolerance; in mature mode the exposure figures. Reading the risk event register.',
+        steps: [
+            ['risk', 'Per product, set the risk owner and a risk appetite statement.'],
+            ['risk', 'Add KRIs with appetite, tolerance and the current value. KRIs count events (compromises, near misses) — they are not control indicators.'],
+            ['risk', 'Test the appetite against the BIA roll-up per product (worst class, shortest MTPD). A class at or above the intolerance threshold needs a statement.'],
+            ['register', 'Read the chains: system event (SRE) → data event (DRE) → business event (BRE₁) → duty. Check the cause rows per system.'],
+            ['report', 'Export the register and the BIA (CSV) for the risk report.'],
+        ],
+        gets: 'The rated business events and everything derived from them.',
+        gives: 'The controlling view: appetite, tolerance and KRIs per product.',
+        pitfalls: [
+            'Re-rating BIA classes on the Risk tab: the BIA stays with the business; risk sets appetite beside it.',
+        ],
+    },
+    compliance: {
+        owns: 'Per product or service: the business model (markets, clients, channels, licence) and the obligations it brings — regime, reference, duty, trigger layer, regulatory impact class, deadline, owner — and their links to rated BIA events.',
+        steps: [
+            ['risk', 'Describe the business model per product: it decides which norm regimes apply.'],
+            ['risk', 'Add obligations from the library (grouped by jurisdiction) or your own.'],
+            ['risk', 'Per obligation: the trigger (doing business, SRE, DRE or BRE₁), the codes, a regulatory impact class, an owner and a deadline. A deadline bounds a separate response process; it is not a Δt.'],
+            ['risk', 'Check the links to rated BIA events (§ markers): the rule proposes, you exclude or include by hand.'],
+            ['start', 'Work through your checks on Start: every incident duty linked, critical services carrying their incident duties.'],
+        ],
+        gets: 'The products, their rated events and the business model.',
+        gives: 'The normative edges: which events start a duty, and the regulatory impact beside the BIA class.',
+        pitfalls: [
+            'Merging the regulatory impact class into the BIA class: they stay side by side.',
+        ],
+    },
+};
+
+const WORKFLOW = [
+    ['business', 'Products, processes, functions and the information they use'],
+    ['information', 'Clean the catalogue: one name per information, owners'],
+    ['business', 'Rate the BIA with the process owners'],
+    ['it', 'Data objects realise the information; systems hold the data'],
+    ['business', 'Link the services that carry functions; review the derived ones'],
+    ['risk', 'Risk owner, appetite and KRIs per product'],
+    ['compliance', 'Business model and obligations per product'],
+];
+
+function HelpTab({ setTab, progressItems }) {
+    const [role, setRole] = useState('business');
+    const h = HOW_TO[role];
+    const tabLabel = (id) => (TABS.find(t => t.id === id) || {}).label || id;
+    const mine = progressItems.filter(i => i.role === role);
+    return (
+        <div className="space-y-4">
+            <Section title="Who does what, in which order" icon="route">
+                <ol className="grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-2">
+                    {WORKFLOW.map(([r, text], i) => (
+                        <li key={i}>
+                            <button onClick={() => setRole(r)} className={`w-full h-full text-left rounded-lg border p-2 hover:border-primary ${role === r ? 'border-primary ring-1 ring-primary' : 'border-border'}`}>
+                                <div className="text-[11px] font-bold text-muted-foreground mb-1">{i + 1}</div>
+                                <RoleTag role={r} />
+                                <div className="text-xs mt-1.5 leading-snug">{text}</div>
+                            </button>
+                        </li>
+                    ))}
+                </ol>
+                <p className="text-[11px] text-muted-foreground mt-2">Steps 3 and 4 can run in parallel; step 5 needs both. Click a role for its guide.</p>
+            </Section>
+            <div className="flex flex-wrap gap-1.5">
+                {Object.keys(ROLES).map(r => (
+                    <button key={r} onClick={() => setRole(r)} className={`rounded-full border px-3 py-1 text-xs font-semibold ${role === r ? 'text-white' : 'hover:bg-secondary'}`}
+                            style={role === r ? { backgroundColor: ROLES[r].color, borderColor: ROLES[r].color } : { color: ROLES[r].color, borderColor: ROLES[r].color + '66' }}>
+                        <span className="inline-flex items-center gap-1"><Icon name={ROLES[r].icon} size={12} /> {ROLES[r].label}</span>
+                    </button>
+                ))}
+            </div>
+            <div className="grid lg:grid-cols-3 gap-4 items-start">
+                <Section className="lg:col-span-2" title={`How to — ${ROLES[role].label}`} icon={ROLES[role].icon}>
+                    <p className="text-sm mb-3"><strong>You own:</strong> {h.owns}</p>
+                    <ol className="space-y-2">
+                        {h.steps.map(([tab, text], i) => (
+                            <li key={i} className="flex gap-2 text-sm">
+                                <span className="flex-shrink-0 h-5 w-5 rounded-full text-[11px] font-bold flex items-center justify-center text-white" style={{ backgroundColor: ROLES[role].color }}>{i + 1}</span>
+                                <span className="flex-1">{text} {tab && <button onClick={() => setTab(tab)} className="text-primary text-xs underline whitespace-nowrap">→ {tabLabel(tab)}</button>}</span>
+                            </li>
+                        ))}
+                    </ol>
+                    <div className="grid sm:grid-cols-2 gap-3 mt-4 text-sm">
+                        <div className="rounded-lg border border-border p-2.5"><div className="lbl mb-1">You get</div>{h.gets}</div>
+                        <div className="rounded-lg border border-border p-2.5"><div className="lbl mb-1">You give</div>{h.gives}</div>
+                    </div>
+                    <div className="mt-3">
+                        <div className="lbl mb-1">Watch out</div>
+                        <ul className="list-disc pl-5 text-sm space-y-0.5 text-muted-foreground">{h.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                    </div>
+                </Section>
+                <Section title="Your checks, live" icon="list-checks">
+                    {mine.length ? <ul className="space-y-1.5">{mine.map(it => (
+                        <li key={it.id} className="flex gap-1.5 text-[12.5px]">
+                            <Icon name={it.done ? 'check-circle-2' : 'circle'} size={14} className={it.done ? 'text-emerald-600 mt-0.5' : 'text-amber-500 mt-0.5'} />
+                            <span className="flex-1">{it.label}{it.detail && <span className="block text-[11px] text-muted-foreground">{it.detail}</span>}</span>
+                            {it.tab && <button onClick={() => setTab(it.tab)} className="text-primary text-[11px] underline self-start">open</button>}
+                        </li>
+                    ))}</ul> : <p className="text-xs text-muted-foreground italic">No checks yet — they appear once there is something to check (e.g. products for the risk and compliance roles).</p>}
+                </Section>
+            </div>
+            <Section title="Two paths from the business to IT" icon="git-fork">
+                <div className="overflow-x-auto"><table className="w-full text-[12.5px]">
+                    <thead className="border-b border-border"><tr>{['Path', 'Set by', 'Says', 'Carries', 'Shown as'].map(x => <th key={x} className="th">{x}</th>)}</tr></thead>
+                    <tbody>
+                        <tr className="border-b border-border/60"><td className="td font-medium">Function → information → data → system → IT service</td><td className="td">Business Architect (uses), IT Architect (data)</td><td className="td text-muted-foreground">The service holds, processes or transmits information the function uses</td><td className="td text-muted-foreground">All five codes, per information, as the maximum</td><td className="td whitespace-nowrap"><span className="rounded border border-dashed border-muted-foreground/60 px-1">derived, dashed</span></td></tr>
+                        <tr className="border-b border-border/60"><td className="td font-medium">Process / function → IT service or system</td><td className="td">Business Architect</td><td className="td text-muted-foreground">The service carries the function: if it is down, the function stops</td><td className="td text-muted-foreground">Availability only (Av, Ac): the function's worst</td><td className="td whitespace-nowrap"><span className="rounded border border-border px-1">linked, solid</span></td></tr>
+                    </tbody>
+                </table></div>
+                <ul className="list-disc pl-5 text-[12px] text-muted-foreground mt-2 space-y-0.5">
+                    <li>Confidentiality and integrity never travel along a link: a service supporting a function does not hold all of its information.</li>
+                    <li>A linked service that also holds the function's information is the usual case. A linked service holding none of it is either an enabling service (confirm it) or a link that is too broad.</li>
+                    <li>Because the classes ride on the data, an IT service can be split later without re-rating: each part takes the maximum of the data it touches.</li>
+                </ul>
+            </Section>
+        </div>
+    );
+}
+
 function SettingsDrawer({ model, update, onClose }) {
     const org = model.org;
     const setOrg = (f) => update(m => f(m.org));
@@ -4422,6 +4677,7 @@ function App() {
     const svcSum = useMemo(() => B.itServiceSummary(model, dataInh, sysInh), [model, dataInh, sysInh]);
     const reg = useMemo(() => B.riskEventRegister(model, { infoInh, dataInh, sysInh, links }), [model, infoInh, dataInh, sysInh, links]);
     const crit = useMemo(() => B.criticality(model), [model]);
+    const deps = useMemo(() => B.serviceDependencies(model), [model]);
     const progressItems = useMemo(() => B.progress(model), [model]);
     const openCount = progressItems.filter(i => !i.done).length;
 
@@ -4446,6 +4702,7 @@ function App() {
 
     return (
         <CritContext.Provider value={crit}>
+        <DepContext.Provider value={deps}>
         <div className="flex flex-col min-h-screen">
             <header className="glass-header px-4 sm:px-6 h-14 flex items-center justify-between flex-shrink-0 no-print">
                 <a href="/index.html" className="flex items-center gap-2 group">
@@ -4502,6 +4759,7 @@ function App() {
                 {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
                 {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}
                 {tab === 'register' && <RegisterTab model={model} reg={reg} setTab={setTab} update={update} />}
+                {tab === 'help' && <HelpTab setTab={setTab} progressItems={progressItems} />}
                 {tab === 'report' && <ReportTab model={model} rreg={reg} summaries={summaries} prodSum={prodSum} links={links} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
             </main>
             {settings && <SettingsDrawer model={model} update={update} onClose={() => setSettings(false)} />}
@@ -4510,6 +4768,7 @@ function App() {
                 TLCTC Business Impact Analysis — business → information → <a href="dre-matrix.html" className="underline">data layer</a> → <a href="control-matrix.html" className="underline">system layer</a> — CIIAA = the five Data Risk Event codes — data stored in browser localStorage
             </footer>
         </div>
+        </DepContext.Provider>
         </CritContext.Provider>
     );
 }

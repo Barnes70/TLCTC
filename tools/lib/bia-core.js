@@ -351,10 +351,10 @@
       const own = new Set(m.functions.filter((x) => x.processId === p.id).map((x) => x.id));
       const seen = new Set();
       p.systems = p.systems.filter((l) => l && sysIds.has(l.systemId) && !seen.has(l.systemId) && seen.add(l.systemId))
-        .map((l) => ({ systemId: l.systemId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))] }));
+        .map((l) => ({ systemId: l.systemId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))], ...(l.enabling ? { enabling: true } : {}) }));
       const seenSvc = new Set();
       p.services = p.services.filter((l) => l && svc.has(l.serviceId) && !seenSvc.has(l.serviceId) && seenSvc.add(l.serviceId))
-        .map((l) => ({ serviceId: l.serviceId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))] }));
+        .map((l) => ({ serviceId: l.serviceId, functionIds: [...new Set((l.functionIds || []).filter((x) => own.has(x)))], ...(l.enabling ? { enabling: true } : {}) }));
     }
     for (const p of m.products) for (const o of p.obligations) {
       o.infoIds = [...new Set(o.infoIds)].filter((x) => iid.has(x));
@@ -902,6 +902,86 @@
     return out;
   }
 
+  // Function → IT service dependencies along the two paths, side by side (the consistency check).
+  //   derived   the IT services whose data realises information the function uses — the data
+  //             object belongs to the service, or a system of the service stores, processes or
+  //             transmits it. The IT Architect's data layer: classes already flow this way, per
+  //             information (shown dashed; no link needed).
+  //   linked    the Business Architect's links (process → IT service, or → a system in a service):
+  //             the service carries the function itself and inherits its worst Av/Ac.
+  //     holding   linked, and it also holds some of the function's information (the usual case)
+  //     enabling  linked, and it holds none of the function's information (identity and access,
+  //               network, workflow …): only the link tells the model the function needs it. Listed
+  //               for review until a link marks it as a confirmed enabling service (link.enabling).
+  //               Only judged once every information the function uses is realised by data —
+  //               before that the service may still turn out to hold some of it.
+  // → { byFunction: { fnId: { linked, holding, enabling: [{ serviceId, confirmed }], derived: [{ serviceId,
+  //     infoIds, dataIds }], pending } }, byProcess: { procId: { derived: [{ serviceId, functionIds,
+  //     infoIds }], enabling: [{ serviceId, functionIds, confirmed }] } }, totals }
+  function serviceDependencies(model) {
+    const svcIds = new Set(model.itServices.map((s) => s.id));
+    const dataById = new Map(model.dataObjects.map((d) => [d.id, d]));
+    const sysById = new Map(model.systems.map((s) => [s.id, s]));
+    const held = new Map(); // info id → service id → Set(data id)
+    const put = (infoId, svcId, dataId) => {
+      if (!svcIds.has(svcId)) return;
+      if (!held.has(infoId)) held.set(infoId, new Map());
+      const m = held.get(infoId);
+      if (!m.has(svcId)) m.set(svcId, new Set());
+      m.get(svcId).add(dataId);
+    };
+    for (const d of model.dataObjects) if (d.itServiceId) for (const iid of d.realises) put(iid, d.itServiceId, d.id);
+    for (const s of model.systems) if (s.itServiceId) for (const l of s.data) { const d = dataById.get(l.dataId); if (d) for (const iid of d.realises) put(iid, s.itServiceId, d.id); }
+    const realised = new Set(model.dataObjects.flatMap((d) => d.realises));
+    // fn id → service id → [{ processId, field, key }] (the links naming it)
+    const linked = new Map(model.functions.map((f) => [f.id, new Map()]));
+    const addLink = (fid, sid, src) => {
+      if (!linked.has(fid) || !svcIds.has(sid)) return;
+      const m = linked.get(fid);
+      if (!m.has(sid)) m.set(sid, []);
+      m.get(sid).push(src);
+    };
+    for (const p of model.processes) {
+      for (const l of p.services || []) for (const fid of linkedFns(model, p, l)) addLink(fid, l.serviceId, { enabling: !!l.enabling });
+      for (const l of p.systems || []) { const s = sysById.get(l.systemId); if (s && s.itServiceId) for (const fid of linkedFns(model, p, l)) addLink(fid, s.itServiceId, { enabling: !!l.enabling }); }
+    }
+    const byFunction = {};
+    const byProcess = Object.fromEntries(model.processes.map((p) => [p.id, { derived: [], enabling: [] }]));
+    const totals = { derived: 0, holding: 0, enabling: 0, unconfirmed: 0, pending: 0 };
+    for (const f of model.functions) {
+      const lk = linked.get(f.id);
+      const der = new Map(); // service id → { infoIds, dataIds }
+      for (const u of f.uses) for (const [sid, dids] of held.get(u.infoId) || []) {
+        if (!der.has(sid)) der.set(sid, { infoIds: new Set(), dataIds: new Set() });
+        der.get(sid).infoIds.add(u.infoId);
+        for (const d of dids) der.get(sid).dataIds.add(d);
+      }
+      const pending = f.uses.some((u) => !realised.has(u.infoId));
+      const holding = [...lk.keys()].filter((sid) => der.has(sid));
+      const enabling = pending ? [] : [...lk.entries()].filter(([sid]) => !der.has(sid)).map(([serviceId, srcs]) => ({ serviceId, confirmed: srcs.some((x) => x.enabling) }));
+      const derived = [...der.entries()].filter(([sid]) => !lk.has(sid)).map(([serviceId, v]) => ({ serviceId, infoIds: [...v.infoIds], dataIds: [...v.dataIds] }));
+      byFunction[f.id] = { linked: [...lk.keys()], holding, enabling, derived, pending };
+      totals.derived += derived.length; totals.holding += holding.length; totals.enabling += enabling.length;
+      totals.unconfirmed += enabling.filter((e) => !e.confirmed).length;
+      if (pending && lk.size) totals.pending++;
+      const bp = byProcess[f.processId];
+      if (!bp) continue;
+      for (const d of derived) {
+        let x = bp.derived.find((y) => y.serviceId === d.serviceId);
+        if (!x) { x = { serviceId: d.serviceId, functionIds: [], infoIds: [] }; bp.derived.push(x); }
+        x.functionIds.push(f.id);
+        for (const i of d.infoIds) if (!x.infoIds.includes(i)) x.infoIds.push(i);
+      }
+      for (const e of enabling) {
+        let x = bp.enabling.find((y) => y.serviceId === e.serviceId);
+        if (!x) { x = { serviceId: e.serviceId, functionIds: [], confirmed: true }; bp.enabling.push(x); }
+        x.functionIds.push(f.id);
+        if (!e.confirmed) x.confirmed = false;
+      }
+    }
+    return { byFunction, byProcess, totals };
+  }
+
   // system id → { codes, cycle, supports: [systemId], calledBy: [systemId], implements: [{ processId, functionId }] }
   // The maximum over the data objects it stores, processes or transmits, transitively over every
   // system that runs on it and — for availability only (Av, Ac) — over the functions it implements
@@ -1389,6 +1469,15 @@
     add('business', { id: 'rated', tab: 'bia', label: 'Every function × information × code rated', done: pairs > 0 && rated === pairs, detail: `${rated} / ${pairs} ratings`, ratio: pairs ? rated / pairs : 0 });
     add('business', { id: 'profiles', tab: 'bia', label: 'Av/Ac time profiles complete and never milder later', done: !badProfiles, count: badProfiles, detail: badProfiles ? `${badProfiles} incomplete or non-monotonic profile(s)` : '' });
     if (model.org.mature) add('business', { id: 'quant', tab: 'bia', label: 'Classes agree with the figures entered', done: !mismatches, count: mismatches, detail: mismatches ? `${mismatches} rating(s) where the class and the figure disagree` : '' });
+    if (model.itServices.length && model.processes.some((p) => (p.services || []).length || (p.systems || []).length)) {
+      const dep = serviceDependencies(model);
+      const open = Object.entries(dep.byProcess).flatMap(([pid, x]) => x.enabling.filter((e) => !e.confirmed).map((e) => ({ pid, ...e })));
+      const svcName = (id) => (model.itServices.find((s) => s.id === id) || {}).name || '?';
+      const procName = (id) => (model.processes.find((p) => p.id === id) || {}).name || '?';
+      add('business', { id: 'svcLinks', tab: 'business', label: 'Links to IT services holding none of the function’s information confirmed as enabling services', done: !open.length, count: open.length,
+                        detail: (open.length ? open.slice(0, 3).map((x) => svcName(x.serviceId) + ' → ' + procName(x.pid)).join(', ') + (open.length > 3 ? ' … ' : ' · ') : '')
+                          + `${dep.totals.derived} dependenc${dep.totals.derived === 1 ? 'y' : 'ies'} derived through information (dashed, no link needed)` });
+    }
     add('information', { id: 'infoOwner', tab: 'information', label: 'Every business information has an owner', done: model.information.length > 0 && !infoNoOwner.length, count: infoNoOwner.length, detail: infoNoOwner.length ? `${infoNoOwner.length} without an owner` : '' });
     if (crit.any) add('it', { id: 'critRealised', tab: 'it', label: 'Critical business information realised by data in an IT service', done: !critInfoNoData.length, count: critInfoNoData.length, detail: critInfoNoData.length ? `${critInfoNoData.length} critical information object(s) without data` : '' });
     add('it', { id: 'infoRealised', tab: 'it', label: 'Every business information realised by a data object', done: model.information.length > 0 && !infoNoData.length, count: infoNoData.length, detail: infoNoData.length ? `${infoNoData.length} information object(s) without a data object` : '' });
@@ -1465,6 +1554,6 @@
     parseOutline, mergeOutline, mergeIT, mergeObligations, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
     ratingWorst, ratingDone, suggestClass, quantMismatch,
-    inheritInformation, inheritData, inheritSystems, overrideFrom, overrideRegister, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
+    inheritInformation, inheritData, inheritSystems, overrideFrom, overrideRegister, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, serviceDependencies, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));

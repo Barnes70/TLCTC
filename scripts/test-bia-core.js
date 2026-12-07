@@ -670,6 +670,49 @@ test('riskEventRegister (default C · I · A): one DRE per parent code, BRE₁ o
   assert.equal(B.riskEventRegister(m, { view: 'CIIAA' }).dre.length, 4);
 });
 
+test('service dependencies: linked vs derived through information; enabling links confirmed; the check', () => {
+  const m = built();
+  const ex = fnId(m, 'Execute payment');
+  m.itServices.push(...['svcPay', 'svcCore', 'svcGw', 'svcIam'].map((id) => ({ id, name: id, desc: '', owner: '' })));
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction'], 'svcPay'), dataObj(m, 'BAL', ['account balance'], 'svcCore'), dataObj(m, 'EMP', ['employee master data'], 'svcCore'));
+  // a gateway in another service transmits the balance: it is derived too
+  const gw = sysObj('gw', [], [], 'svcGw'); gw.data = [{ dataId: 'BAL', role: 'transmits' }];
+  m.systems.push(sysObj('payEngine', ['PAY'], [], 'svcPay'), sysObj('core', ['BAL', 'EMP'], [], 'svcCore'), gw, sysObj('iam', [], [], 'svcIam'));
+  const proc = m.processes.find((p) => p.id === m.functions.find((f) => f.id === ex).processId);
+  proc.services = [{ serviceId: 'svcPay', functionIds: [] }, { serviceId: 'svcIam', functionIds: [] }];
+  let n = B.normalise(m);
+  let d = B.serviceDependencies(n);
+  const f = d.byFunction[ex];
+  assert.deepEqual(f.holding, ['svcPay']);
+  assert.deepEqual(f.enabling, [{ serviceId: 'svcIam', confirmed: false }]);
+  assert.deepEqual(f.derived.map((x) => x.serviceId).sort(), ['svcCore', 'svcGw']);
+  assert.deepEqual(f.derived.find((x) => x.serviceId === 'svcGw').infoIds, [infoId(m, 'account balance')]);
+  assert.equal(f.pending, false);
+  assert.deepEqual(d.byProcess[proc.id].derived.map((x) => x.serviceId).sort(), ['svcCore', 'svcGw']);
+  assert.deepEqual(d.byProcess[proc.id].enabling, [{ serviceId: 'svcIam', functionIds: [ex], confirmed: false }]);
+  // payroll: nothing linked, the core service derived
+  assert.deepEqual(d.byFunction[fnId(m, 'Payroll')].derived.map((x) => x.serviceId), ['svcCore']);
+  let check = B.progress(n).find((i) => i.id === 'svcLinks');
+  assert.equal(check.done, false);
+  assert.equal(check.count, 1);
+  // confirming the enabling service closes the check; the flag survives normalise
+  m.processes.find((p) => p.id === proc.id).services[1].enabling = true;
+  n = B.normalise(m);
+  d = B.serviceDependencies(n);
+  assert.deepEqual(d.byFunction[ex].enabling, [{ serviceId: 'svcIam', confirmed: true }]);
+  assert.equal(B.progress(n).find((i) => i.id === 'svcLinks').done, true);
+  // a link through a system counts as a link to the system's service
+  m.processes.find((p) => p.id === proc.id).systems = [{ systemId: 'core', functionIds: [] }];
+  d = B.serviceDependencies(B.normalise(m));
+  assert.ok(d.byFunction[ex].holding.includes('svcCore'));
+  assert.deepEqual(d.byFunction[ex].derived.map((x) => x.serviceId), ['svcGw']);
+  // not judged while some of the function's information is realised by no data
+  m.dataObjects = m.dataObjects.filter((x) => x.id !== 'PAY');
+  d = B.serviceDependencies(B.normalise(m));
+  assert.equal(d.byFunction[ex].pending, true);
+  assert.deepEqual(d.byFunction[ex].enabling, []);
+});
+
 const rpSphere = (model, name) => (model.systems.find((x) => x.name === name) || {}).sphere;
 
 test('shipped templates parse, and every example names a function × information the outline has', () => {
@@ -707,6 +750,8 @@ test('shipped templates parse, and every example names a function × information
       assert.ok(r.added.itServices >= 15 && r.added.systems >= 35, JSON.stringify(r.added));
       const n = B.normalise(r.model);
       const realised = new Set(n.dataObjects.flatMap((d) => d.realises));
+      // every link to an IT service either holds the function's information or is a confirmed enabling service
+      assert.equal(B.serviceDependencies(n).totals.unconfirmed, 0);
       assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
       // every process of a product is supported by some IT service
       const linked = n.processes.filter((p) => !(p.services || []).length).map((p) => p.name);
@@ -761,6 +806,8 @@ test('shipped templates parse, and every example names a function × information
       assert.deepEqual(r.missing, []);
       const n = B.normalise(r.model);
       const realised = new Set(n.dataObjects.flatMap((d) => d.realises));
+      // every link to an IT service either holds the function's information or is a confirmed enabling service
+      assert.equal(B.serviceDependencies(n).totals.unconfirmed, 0);
       assert.deepEqual(n.information.filter((i) => !realised.has(i.id)).map((i) => i.name), []);
       assert.deepEqual(n.processes.filter((p) => !(p.services || []).length).map((p) => p.name), []);
       const obls = new Function(src + '; return FUND_OBLIGATIONS;')();
