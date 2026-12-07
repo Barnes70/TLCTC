@@ -267,6 +267,8 @@ const BANK_IT = {
               ['Private banking', 'Fulfilment', ['Grant and manage Lombard loans']], ['Private banking', 'Position keeping', ['Monitor Lombard loan coverage']],
               ['Mortgages', 'Product management'], ['Mortgages', 'Order instruction'], ['Mortgages', 'Fulfilment'], ['Mortgages', 'Billing'], ['Mortgages', 'Position keeping'],
               ['Leasing', 'Billing'], ['Securities lending', 'Billing'], ['Repo', 'Billing'],
+              ['Corporate actions — income', 'Billing'], ['Corporate actions — mandatory', 'Billing'], ['Corporate actions — elective', 'Billing'],
+              ['General meetings', 'Billing'], ['Withholding tax', 'Billing'], ['Issuer agency', 'Billing'], ['Class actions', 'Billing'],
           ] },
         { name: 'Payments', desc: 'Payment processing, the SWIFT connection and clearing',
           data: [
@@ -275,12 +277,13 @@ const BANK_IT = {
           ],
           systems: [
               { name: 'Payment hub', type: 'application', roles: ['server'], stores: ['Payment orders', 'Payment messages and settlement'], runsOn: [PC], calls: ['Core banking system', 'Sanctions and PEP screening', 'SWIFT gateway', 'Clearing and settlement systems (SIC, SEPA, CLS)'] },
-              { name: 'SWIFT gateway', type: 'application', roles: ['commPath', 'external'], transmits: ['Payment messages and settlement', 'Trade messages', 'Settlement instructions'], runsOn: [PC] },
+              { name: 'SWIFT gateway', type: 'application', roles: ['commPath', 'external'], transmits: ['Payment messages and settlement', 'Trade messages', 'Settlement instructions', 'Corporate action events', 'Entitlements and elections', 'Shareholder identification'], runsOn: [PC] },
               { name: 'Clearing and settlement systems (SIC, SEPA, CLS)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Payment messages and settlement'] },
           ],
           supports: [
               ['Payments', 'Product management'], ['Payments', 'Onboarding'], ['Payments', 'Order instruction'], ['Payments', 'Fulfilment'], ['Payments', 'Position keeping'],
               ['Payments', 'Reporting', ['Confirm execution to the customer']], ['FX trading', 'Fulfilment', ['Settle FX trades']],
+              ['Issuer agency', 'Fulfilment', ["Receive the issuer's funds", 'Distribute dividends, coupons and redemption amounts']],
           ] },
         { name: 'Digital channels', desc: 'E-banking and mobile banking for customers',
           data: [['E-banking credentials', ['e-banking access data']]],
@@ -312,6 +315,7 @@ const BANK_IT = {
               ['Trade finance', 'Onboarding', ['Assess the client']], ['Trade finance', 'Order instruction', ['Check the underlying trade']], ['Trade finance', 'Reporting', ['Report suspicious trade transactions']],
               ['Private banking', 'Onboarding', ['Establish source of wealth', 'Screen for politically exposed persons', 'Apply the cross-border rules']],
               ['Private banking', 'Position keeping', ['Monitor relationships for unusual transactions']], ['Private banking', 'Reporting', ['Report suspicious relationships']],
+              ['Issuer agency', 'Onboarding', ['Verify the issuer']],
           ] },
         { name: 'Credit', desc: 'Loan origination, rating and risk pricing',
           data: [
@@ -369,14 +373,13 @@ const BANK_IT = {
               ['Securities trading', 'Onboarding', ['Link the trading account']], ['Securities trading', 'Order instruction'],
               ['Securities trading', 'Fulfilment', ['Route and execute orders', 'Confirm trades to clients']], ['Securities trading', 'Position keeping', ['Keep the trading book']],
           ] },
-        { name: 'Custody and settlement', desc: 'Safekeeping, settlement, corporate actions and the custody network',
+        { name: 'Custody and settlement', desc: 'Safekeeping, settlement and the custody network',
           data: [
               ['Custody accounts and positions', ['custody account', 'securities position']],
-              ['Corporate actions and tax', ['corporate action notice', 'corporate action election', 'tax reclaim file']],
               ['Custody network', ['custody network', 'sub-custodian agreement', 'custodian statement']],
           ],
           systems: [
-              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Corporate actions and tax', 'Custody network', 'Settlement instructions'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
+              { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Custody network', 'Settlement instructions'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
               { name: 'Central securities depositories (CSDs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Settlement instructions', 'Custody accounts and positions'] },
           ],
           supports: [
@@ -384,6 +387,67 @@ const BANK_IT = {
               ['Securities trading', 'Fulfilment', ['Settle trades delivery versus payment']], ['Securities trading', 'Position keeping', ['Monitor open trades']],
               ['Investment banking', 'Fulfilment', ['Settle and close the issue']],
               ['Securities lending', 'Fulfilment', ['Settle loans and returns', 'Pass on manufactured dividends']], ['Repo', 'Fulfilment', ['Settle the opening and closing legs']],
+              ['Corporate actions — mandatory', 'Fulfilment', ['Book the exchange of securities']], ['Corporate actions — mandatory', 'Position keeping', ['Reconcile the new positions']],
+          ] },
+        { name: 'Corporate actions', desc: 'Event capture and golden copy, entitlements, elections, market claims and client notifications; class action claims through a provider',
+          data: [
+              ['Corporate action events', ['corporate action notice', 'corporate action golden copy', 'election deadline calendar', 'corporate action advice', 'income advice']],
+              ['Entitlements and elections', ['corporate action entitlement', 'corporate action election', 'standing election instructions', 'asset servicing preferences', 'market claim', 'custodian election instruction', 'offer restrictions', 'cost basis record']],
+              ['Class action claims', ['claims filing authorisation', 'class action notice', 'class action claim']],
+          ],
+          systems: [
+              { name: 'Corporate actions platform', type: 'application', roles: ['server'], stores: ['Corporate action events', 'Entitlements and elections'], processes: ['Custody accounts and positions'], runsOn: [PC], calls: ['Corporate action data vendor feed', 'Securities settlement and custody system', 'Core banking system', 'SWIFT gateway', 'Withholding tax engine'] },
+              { name: 'Corporate action data vendor feed', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Corporate action events'] },
+              { name: 'Class action claims service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Class action claims'], processes: ['Securities orders and trades', 'Custody accounts and positions'] },
+          ],
+          supports: [
+              ['Corporate actions — income', 'Product management'], ['Corporate actions — income', 'Onboarding'], ['Corporate actions — income', 'Order instruction'],
+              ['Corporate actions — income', 'Fulfilment'], ['Corporate actions — income', 'Position keeping'], ['Corporate actions — income', 'Reporting'],
+              ['Corporate actions — mandatory', 'Product management'], ['Corporate actions — mandatory', 'Onboarding'], ['Corporate actions — mandatory', 'Order instruction'],
+              ['Corporate actions — mandatory', 'Fulfilment'], ['Corporate actions — mandatory', 'Position keeping'], ['Corporate actions — mandatory', 'Reporting'],
+              ['Corporate actions — elective', 'Product management'], ['Corporate actions — elective', 'Onboarding'], ['Corporate actions — elective', 'Order instruction'],
+              ['Corporate actions — elective', 'Fulfilment'], ['Corporate actions — elective', 'Position keeping'], ['Corporate actions — elective', 'Reporting'],
+              ['Class actions', 'Product management'], ['Class actions', 'Onboarding'], ['Class actions', 'Order instruction'],
+              ['Class actions', 'Fulfilment'], ['Class actions', 'Position keeping'], ['Class actions', 'Reporting'],
+              ['Issuer agency', 'Fulfilment', ['Announce the event']],
+          ] },
+        { name: 'Shareholder rights and proxy voting', desc: 'Meeting notices, shareholder identification and vote transmission (SRD II), with a proxy voting provider',
+          data: [
+              ['Meetings and votes', ['meeting notice', 'voting authorisation', 'voting instruction', 'vote confirmation', 'voting report', 'meeting entitlement confirmation']],
+              ['Shareholder identification', ['shareholder identification request', 'shareholder identity disclosure']],
+          ],
+          systems: [
+              { name: 'Shareholder rights gateway', type: 'application', roles: ['server'], stores: ['Shareholder identification'], processes: ['Meetings and votes', 'Custody accounts and positions', 'Customer master'], runsOn: [PC], calls: ['Proxy voting platform', 'Securities settlement and custody system', 'Core banking system', 'SWIFT gateway'] },
+              { name: 'Proxy voting platform', type: 'service', sphere: '@Vendor', roles: ['server', 'credentials', 'external'], stores: ['Meetings and votes'] },
+          ],
+          supports: [
+              ['General meetings', 'Product management'], ['General meetings', 'Onboarding'], ['General meetings', 'Order instruction'],
+              ['General meetings', 'Fulfilment'], ['General meetings', 'Position keeping'], ['General meetings', 'Reporting'],
+          ] },
+        { name: 'Withholding tax', desc: 'Tax documentation, treaty rates, relief at source, reclaims and tax reporting',
+          data: [
+              ['Tax documentation', ['tax residency documentation', 'client tax profile']],
+              ['Withholding tax rates', ['withholding tax rate table']],
+              ['Relief and reclaims', ['relief at source application', 'tax reclaim file', 'tax voucher', 'withholding tax report']],
+          ],
+          systems: [
+              { name: 'Withholding tax engine', type: 'application', stores: ['Tax documentation', 'Withholding tax rates', 'Relief and reclaims'], runsOn: [PC], calls: ['Core banking system', 'Tax rate data service', 'Foreign tax authorities'] },
+              { name: 'Tax rate data service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Withholding tax rates'] },
+              { name: 'Foreign tax authorities', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Relief and reclaims'] },
+          ],
+          supports: [
+              ['Withholding tax', 'Product management'], ['Withholding tax', 'Onboarding'], ['Withholding tax', 'Order instruction'],
+              ['Withholding tax', 'Fulfilment'], ['Withholding tax', 'Position keeping'], ['Withholding tax', 'Reporting'],
+              ['Corporate actions — income', 'Fulfilment', ['Credit income and redemption proceeds']],
+          ] },
+        { name: 'Issuer agency', desc: 'Paying, exchange and tender agent services for issuers',
+          data: [['Issuer agency mandates and events', ['agency agreement', 'issuer event instruction', 'tender acceptance record', 'agency report']]],
+          systems: [
+              { name: 'Issuer agency system', type: 'application', roles: ['server'], stores: ['Issuer agency mandates and events'], runsOn: [PC], calls: ['Payment hub', 'Central securities depositories (CSDs)', 'Corporate actions platform'] },
+          ],
+          supports: [
+              ['Issuer agency', 'Product management'], ['Issuer agency', 'Onboarding', ['Verify the issuer']], ['Issuer agency', 'Order instruction'],
+              ['Issuer agency', 'Fulfilment'], ['Issuer agency', 'Position keeping'], ['Issuer agency', 'Reporting'],
           ] },
         { name: 'Trade finance', desc: 'Letters of credit, collections and guarantees',
           data: [
@@ -492,6 +556,8 @@ const BANK_IT = {
               ['Trade finance', 'Acquisition'], ['Custody', 'Acquisition'], ['Asset management', 'Acquisition'], ['Private banking', 'Acquisition'], ['Wealth management', 'Acquisition'],
               ['Private banking', 'Product management'],
               ['Mortgages', 'Acquisition'], ['Cards', 'Acquisition'], ['Leasing', 'Acquisition'], ['Securities lending', 'Acquisition'], ['Repo', 'Acquisition'],
+              ['Corporate actions — income', 'Acquisition'], ['Corporate actions — mandatory', 'Acquisition'], ['Corporate actions — elective', 'Acquisition'],
+              ['General meetings', 'Acquisition'], ['Withholding tax', 'Acquisition'], ['Issuer agency', 'Acquisition'], ['Class actions', 'Acquisition'],
           ] },
         { name: 'Cards', desc: 'Card issuing, authorisation, clearing with the schemes and fraud detection',
           data: [
@@ -566,12 +632,20 @@ const BANK_OBLIGATIONS = [
     { product: 'Repo', regime: 'SFTR', ref: 'Art. 15', processes: ['Fulfilment'], infos: ['collateral position'] },
     { product: 'Repo', regime: 'CSDR', ref: 'Art. 7', processes: ['Fulfilment'], infos: ['settlement instruction'] },
     { product: 'Repo', regime: 'GMRA (ICMA master agreement)', ref: 'margin and repurchase', processes: ['Fulfilment'], infos: ['margin call', 'collateral position', 'repo trade'] },
+    // corporate actions, shareholder rights, withholding tax and issuer agency
+    { product: 'Corporate actions — elective', regime: 'SRD II', ref: 'Art. 3b', processes: ['Order instruction'], infos: ['corporate action advice', 'corporate action election'] },
+    { product: 'Corporate actions — elective', regime: 'Client contract / SLA', ref: '', processes: ['Order instruction', 'Fulfilment'], infos: ['corporate action election', 'custodian election instruction'] },
+    { product: 'General meetings', regime: 'SRD II', ref: 'Art. 3a', processes: ['Order instruction'], infos: ['shareholder identification request', 'shareholder identity disclosure'] },
+    { product: 'General meetings', regime: 'SRD II', ref: 'Art. 3b', processes: ['Order instruction', 'Fulfilment'], infos: ['meeting notice', 'voting instruction'] },
+    { product: 'General meetings', regime: 'SRD II', ref: 'Art. 3c', processes: ['Fulfilment', 'Reporting'], infos: ['voting instruction', 'vote confirmation', 'meeting entitlement confirmation'] },
+    { product: 'Withholding tax', regime: 'US Qualified Intermediary agreement (IRS)', ref: 'Rev. Proc. 2022-43', processes: ['Onboarding', 'Fulfilment', 'Reporting'], infos: ['tax residency documentation', 'client tax profile', 'withholding tax report'] },
+    { product: 'Issuer agency', regime: 'Paying agency agreement', ref: 'payment date', processes: ['Fulfilment'], infos: ['issuer event instruction', 'payment message'] },
 ];
 
 const TEMPLATES = [
     {
-        id: 'bank', label: 'Bank — seventeen products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS,
-        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 20 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA). Pick the products your bank offers before adding.',
+        id: 'bank', label: 'Bank — twenty-four products and treasury / ALM, from retail to investment banking', icon: 'landmark', it: BANK_IT, obligations: BANK_OBLIGATIONS,
+        desc: 'Deposit, payments, lending, mortgages, cards, leasing, FX trading, securities trading (shares and other instruments), trade finance, custody, corporate actions as seven asset-servicing products (income events; mandatory reorganisations; elective events; general meetings and proxy voting; withholding tax; issuer agency as paying, exchange and tender agent; class actions), securities lending and borrowing (SLB, incl. agency lending and Agency Lending Disclosure), repo, asset management, private banking, wealth management, investment banking, corporate finance — each through the 8-stage product lifecycle — plus treasury and asset-liability management (ALM) as a group of core processes. The lifecycle: product management, acquisition, onboarding, order instruction, execution, billing, position keeping, reporting. Information shared across products, so inheritance has something to show. With an IT layer: 24 IT services with their data objects and systems (core banking, payments, cards, digital channels, financial crime, credit, leasing, trading, securities financing, custody, corporate actions, proxy voting, withholding tax, issuer agency, wealth, investment banking, treasury and ALM, reporting, hosting), each service linked to the processes it supports. Securities lending and repo come with their obligations (SFTR, CSDR, MiFID II client consent, Agency Lending Disclosure, GMSLA / GMRA), corporate actions with theirs (SRD II shareholder identification, transmission and voting, the US Qualified Intermediary agreement, the paying agency agreement, election deadlines under the client contract). Pick the products your bank offers before adding.',
         outline: `// Bank template — rename, delete and extend freely
 Deposit (account opening and holding)
   Product management (incl. pricing)
@@ -760,7 +834,7 @@ Trade finance (letters of credit, collections, guarantees)
   Reporting
     Report trade finance exposures to the regulator: regulatory report, trade finance position
     Report suspicious trade transactions: trade transaction data, suspicious activity report
-Custody (safekeeping and asset servicing)
+Custody (safekeeping and settlement)
   Product management (incl. pricing)
     Define custody services, markets and fees: product terms, price list, custody network
   Acquisition (incl. advertising)
@@ -770,11 +844,8 @@ Custody (safekeeping and asset servicing)
     Set up sub-custodians and market access: custody network, sub-custodian agreement
   Order instruction
     Receive settlement and transfer instructions: settlement instruction, custody account
-    Receive corporate action elections and proxy votes: corporate action election
   Fulfilment / execution (incl. processing)
     Settle deliveries and receipts of securities: settlement instruction, securities position, account balance
-    Process corporate actions (income, redemptions, events): corporate action notice, corporate action election, securities position, account balance
-    Reclaim withholding taxes: tax reclaim file, securities position
   Billing & charging
     Charge custody fees: fee record, price list, custody account
   Position keeping
@@ -784,6 +855,153 @@ Custody (safekeeping and asset servicing)
   Reporting
     Send custody statements and tax reports: customer statement, securities position
     Report custody holdings to the regulator: regulatory report, securities position
+Corporate actions — income events (cash dividends, coupons, redemptions, fund distributions)
+  Product management (incl. pricing)
+    Define the income services, markets covered and fees: product terms, price list, custody network
+  Acquisition (incl. advertising)
+    Offer income collection with custody: campaign material, prospect list
+  Onboarding (contract)
+    Record the client's income preferences (credit account and currency): asset servicing preferences, custody account, customer master data
+  Order instruction
+    Receive and validate income event announcements (golden copy): corporate action notice, corporate action golden copy, instrument master data
+  Fulfilment / execution (incl. processing)
+    Calculate entitlements on record date positions: corporate action entitlement, securities position, corporate action golden copy
+    Collect income from sub-custodians and central securities depositories: custodian statement, corporate action entitlement, payment message
+    Credit income and redemption proceeds to clients net of withholding tax: corporate action entitlement, account balance, withholding tax rate table
+    Claim income on pending trades (market claims): market claim, securities trade record, corporate action entitlement
+  Billing & charging
+    Charge income collection fees: fee record, price list
+  Position keeping
+    Reconcile income received against entitlements: corporate action entitlement, custodian statement, ledger position
+    Reverse wrongly credited income: corporate action entitlement, account balance
+  Reporting
+    Send income advices to clients: income advice, customer statement
+Corporate actions — mandatory reorganisations (splits, mergers, spin-offs, bonus issues, conversions)
+  Product management (incl. pricing)
+    Define the reorganisation service and fees: product terms, price list
+  Acquisition (incl. advertising)
+    Offer event processing with custody: campaign material, prospect list
+  Onboarding (contract)
+    Record the client's treatment of fractions (cash in lieu or round up): asset servicing preferences, custody account
+  Order instruction
+    Receive and validate reorganisation announcements (golden copy): corporate action notice, corporate action golden copy, instrument master data
+    Set up the new securities in the instrument master: instrument master data, corporate action golden copy
+  Fulfilment / execution (incl. processing)
+    Calculate the new positions, fractions and cash in lieu: corporate action entitlement, securities position, corporate action golden copy
+    Book the exchange of securities on the effective date: securities position, corporate action entitlement, custodian statement
+    Pay cash in lieu of fractions: corporate action entitlement, account balance
+    Transform pending trades and open orders: securities trade record, securities order, corporate action golden copy
+  Billing & charging
+    Charge event processing fees: fee record, price list
+  Position keeping
+    Reconcile the new positions with sub-custodians and central securities depositories: securities position, custodian statement
+    Carry the tax cost basis over to the new positions: cost basis record, securities position
+  Reporting
+    Notify clients of the event and its booking: corporate action advice, customer statement
+Corporate actions — elective events (rights issues, tender and exchange offers, optional dividends)
+  Product management (incl. pricing)
+    Define the election service, internal deadlines and default options: product terms, price list, election deadline calendar
+  Acquisition (incl. advertising)
+    Offer election services to custody clients: campaign material, prospect list
+  Onboarding (contract)
+    Agree election channels and standing instructions: standing election instructions, custody account, customer master data
+  Order instruction
+    Receive and validate elective event announcements (golden copy): corporate action notice, corporate action golden copy, instrument master data
+    Notify clients of their options and the bank's deadline: corporate action advice, corporate action golden copy, election deadline calendar
+    Receive client elections before the deadline: corporate action election, custody account
+    Check elections against holdings and offer restrictions: corporate action election, securities position, offer restrictions, customer master data
+  Fulfilment / execution (incl. processing)
+    Block the elected positions: securities position, corporate action election
+    Submit the aggregated elections to the sub-custodian or offer agent: custodian election instruction, corporate action election
+    Apply the default option where no election arrived: corporate action golden copy, standing election instructions, corporate action election
+    Pay the subscription price and book new securities and proceeds: corporate action entitlement, account balance, securities position
+    Sell or lapse unexercised rights as instructed: corporate action election, securities order
+  Billing & charging
+    Charge election and subscription fees: fee record, price list
+  Position keeping
+    Reconcile elections and blocked positions with the sub-custodian: corporate action election, securities position, custodian statement
+  Reporting
+    Confirm the outcome and any proration to clients: corporate action advice, corporate action entitlement
+General meetings and proxy voting (shareholder rights, SRD II)
+  Product management (incl. pricing)
+    Define the voting service, markets covered and fees: product terms, price list, custody network
+  Acquisition (incl. advertising)
+    Offer voting services to institutional and private clients: campaign material, prospect list
+  Onboarding (contract)
+    Record voting authorisations and the client's voting policy: voting authorisation, customer master data
+  Order instruction
+    Receive meeting notices and pass them on to shareholders: meeting notice, securities position
+    Answer shareholder identification requests from issuers: shareholder identification request, shareholder identity disclosure, customer master data, securities position
+    Receive voting instructions and attendance requests: voting instruction, voting authorisation
+  Fulfilment / execution (incl. processing)
+    Transmit votes down the chain to the issuer: voting instruction, meeting notice
+    Confirm entitlements and issue admission cards for attendance: meeting entitlement confirmation, securities position
+  Billing & charging
+    Charge voting service fees: fee record, price list
+  Position keeping
+    Track votes cast against their confirmations: voting instruction, vote confirmation
+  Reporting
+    Confirm to shareholders that their votes were recorded: vote confirmation
+    Report voting activity to clients: voting report
+Withholding tax services (relief at source, tax reclaims)
+  Product management (incl. pricing)
+    Define tax services, markets covered and fees: product terms, price list, withholding tax rate table
+  Acquisition (incl. advertising)
+    Offer tax recovery to custody clients: campaign material, prospect list
+  Onboarding (contract)
+    Collect tax residency and treaty documentation: tax residency documentation, customer master data
+    Classify clients for treaty rates and the US Qualified Intermediary regime: client tax profile, tax residency documentation
+  Order instruction
+    Apply for relief at source before the payment date: relief at source application, tax residency documentation, corporate action entitlement
+  Fulfilment / execution (incl. processing)
+    Apply the withholding tax rate per client and income event: withholding tax rate table, client tax profile, corporate action entitlement
+    File withholding tax reclaims with foreign tax authorities: tax reclaim file, tax residency documentation, corporate action entitlement
+    Credit tax refunds to clients: tax reclaim file, account balance
+  Billing & charging
+    Charge reclaim fees: fee record, price list
+  Position keeping
+    Track open reclaims and their limitation periods: tax reclaim file
+  Reporting
+    Issue tax vouchers to clients: tax voucher, customer statement
+    Report withholding and recipients to tax authorities (QI, Form 1042-S): withholding tax report, client tax profile
+Issuer agency services (paying, exchange and tender agent)
+  Product management (incl. pricing)
+    Define agency services and fees for issuers: product terms, price list
+  Acquisition (incl. advertising)
+    Win agency mandates from issuers: campaign material, prospect list
+  Onboarding (contract)
+    Verify the issuer and conclude the agency agreement: agency agreement, issuer KYC file
+  Order instruction
+    Receive the issuer's payment and event instructions: issuer event instruction, agency agreement
+  Fulfilment / execution (incl. processing)
+    Announce the event to the central securities depository and the market: corporate action notice, issuer event instruction
+    Receive the issuer's funds before the payment date: issuer event instruction, account balance, payment message
+    Distribute dividends, coupons and redemption amounts through the central securities depository: issuer event instruction, payment message, settlement position
+    Collect acceptances and tendered securities as tender or exchange agent: tender acceptance record, securities position
+  Billing & charging
+    Charge agency fees to the issuer: fee record, agency agreement
+  Position keeping
+    Reconcile amounts paid against the issuer's funding: issuer event instruction, ledger position
+  Reporting
+    Report the payment or the offer result to the issuer: agency report, tender acceptance record
+Class actions (securities litigation claims)
+  Product management (incl. pricing)
+    Define the claims filing service and fees: product terms, price list
+  Acquisition (incl. advertising)
+    Offer claims filing to custody clients: campaign material, prospect list
+  Onboarding (contract)
+    Agree the authority to file claims for the client: claims filing authorisation, customer master data
+  Order instruction
+    Identify settlements in which clients are eligible: class action notice, securities trade record, securities position
+  Fulfilment / execution (incl. processing)
+    Prepare and file claims with the claims administrator: class action claim, securities trade record, claims filing authorisation
+    Distribute recovered proceeds to clients: class action claim, account balance
+  Billing & charging
+    Charge fees on recoveries: fee record, price list
+  Position keeping
+    Track open claims and filing deadlines: class action claim, class action notice
+  Reporting
+    Report claims and recoveries to clients: class action claim, customer statement
 Securities lending and borrowing (SLB, incl. agency lending)
   Product management (incl. pricing)
     Define lendable assets, fees and collateral schedules: lendable inventory, SLB fee schedule, collateral schedule
@@ -981,7 +1199,14 @@ Generic: Treasury and asset-liability management (ALM)
             ['Settle FX trades (incl. CLS)', 'FX trade record', 'Av', 'FX trades cannot be settled in time: the CLS cut-off is missed'],
             ['Route and execute orders on trading venues (best execution)', 'securities order', 'If', 'Order executed for a client who never gave it'],
             ['Keep client custody positions', 'securities position', 'Ii', 'Client holdings or entitlements misstated in custody'],
-            ['Process corporate actions (income, redemptions, events)', 'corporate action election', 'Av', 'Client elections on corporate actions cannot be processed before the market deadline'],
+            ['Receive client elections before the deadline', 'corporate action election', 'Av', 'Client elections cannot be taken in before the market deadline: clients get the default option they did not choose'],
+            ['Receive client elections before the deadline', 'corporate action election', 'If', 'Election processed that the client never gave: securities tendered or rights exercised without instruction'],
+            ['Calculate entitlements on record date positions', 'corporate action entitlement', 'Ii', 'Dividends and redemption proceeds credited on wrong entitlements: clients paid too much or too little'],
+            ['Calculate the new positions, fractions and cash in lieu', 'corporate action golden copy', 'Ii', 'Reorganisation booked on wrong event terms: the ratio in the golden copy is wrong'],
+            ['Transmit votes down the chain to the issuer', 'voting instruction', 'Ii', "Votes transmitted wrongly or not at all: the shareholder's vote is lost or reversed"],
+            ['Answer shareholder identification requests from issuers', 'shareholder identity disclosure', 'C', 'Shareholder identities disclosed to a party that is neither the issuer nor its nominated agent'],
+            ['Apply the withholding tax rate per client and income event', 'client tax profile', 'Ii', 'Wrong withholding tax rate applied: clients over-taxed, or the bank liable for the tax it under-withheld'],
+            ['Distribute dividends, coupons and redemption amounts through the central securities depository', 'issuer event instruction', 'Av', "The issuer's dividend or coupon cannot be paid on the payment date"],
             ['Segregate client assets from own assets', 'securities position', 'Ii', "Client securities not kept apart from the bank's own: exposed in an insolvency"],
             ['Calculate the fund net asset value (NAV)', 'fund NAV', 'Ii', 'Fund NAV wrong: investors subscribe and redeem at a wrong price'],
             ['Check orders against investment guidelines (pre-trade compliance)', 'investment guidelines', 'Ii', "Orders placed that breach the client's investment guidelines"],

@@ -688,10 +688,15 @@ test('shipped templates parse, and every example names a function × information
     if (id === 'bank') {
       const names = m.products.map((p) => p.name);
       for (const re of [/^FX trading/, /^Securities trading \(shares/, /^Trade finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
-      assert.equal(m.products.filter((p) => p.kind === 'product').length, 17);
+      assert.equal(m.products.filter((p) => p.kind === 'product').length, 24);
       assert.ok(m.products.some((p) => p.kind === 'generic' && /ALM/.test(p.name)));
       for (const re of [/^Mortgages/, /^Cards/, /^Leasing/, /SLB, incl. agency lending/, /^Repo/]) assert.ok(names.some((n) => re.test(n)), String(re));
       for (const re of [/^Custody/, /^Asset management/, /^Private banking/, /^Wealth management/, /^Investment banking/, /^Corporate finance/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      // corporate actions: seven asset-servicing products of their own, carved out of custody
+      for (const re of [/^Corporate actions — income/, /^Corporate actions — mandatory/, /^Corporate actions — elective/, /^General meetings and proxy voting/, /^Withholding tax/, /^Issuer agency/, /^Class actions/]) assert.ok(names.some((n) => re.test(n)), String(re));
+      const custody = m.products.find((p) => /^Custody/.test(p.name));
+      const custodyFns = m.functions.filter((f) => m.processes.find((x) => x.id === f.processId).productId === custody.id).map((f) => f.name);
+      assert.ok(!custodyFns.some((n) => /corporate action|withholding|proxy/i.test(n)), custodyFns.join(' | '));
       // the IT layer: every name resolves, every information object is realised, every system is reached
       const src = html.slice(html.indexOf('const PC = '), html.indexOf('const TEMPLATES = ['));
       const spec = new Function(src + '; return BANK_IT;')();
@@ -719,6 +724,8 @@ test('shipped templates parse, and every example names a function × information
       const slb = ro.model.products.find((p) => /^Securities lending/.test(p.name));
       assert.ok(slb.obligations.some((o) => o.regime === 'SFTR' && o.ref === 'Art. 4' && o.processIds.length === 1 && o.infoIds.length === 1));
       assert.equal(B.mergeObligations(ro.model, obls).added, 0);
+      const gm = ro.model.products.find((p) => /^General meetings/.test(p.name));
+      assert.deepEqual(gm.obligations.map((o) => o.regime + ' ' + o.ref), ['SRD II Art. 3a', 'SRD II Art. 3b', 'SRD II Art. 3c']);
       // a rated SFT report reaches the SFTR duty in the register
       const no = B.normalise(ro.model);
       const fx = no.functions.find((f) => f.name === 'Report securities financing transactions (SFTR)' && no.processes.find((p) => p.id === f.processId).productId === slb.id);
