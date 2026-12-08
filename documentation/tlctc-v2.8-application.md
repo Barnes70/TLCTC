@@ -1,11 +1,11 @@
 # Applying the Top Level Cyber Threat Clusters: Classification, Governance, and Cross-Domain Application
 
 **Author:** Bernhard Kreinz
-**Version:** 2.8 (working draft)
+**Version:** 2.8
 **Date:** 2026-12-08
 **License:** CC BY 4.0
-**Companion to:** *A Cause-Oriented Cyber Threat Taxonomy: The TLCTC Framework* (the v2.8 core paper) — DOI [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176)
-**DOI:** [10.5281/zenodo.22697636](https://doi.org/10.5281/zenodo.22697636) (concept DOI — always resolves to the latest version)
+**Companion to:** *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (the v2.8 core paper) — DOI [10.5281/zenodo.24987472](https://doi.org/10.5281/zenodo.24987472)
+**DOI:** [10.5281/zenodo.24987486](https://doi.org/10.5281/zenodo.24987486) (this version); concept DOI [10.5281/zenodo.22697636](https://doi.org/10.5281/zenodo.22697636) (always resolves to the latest version)
 **Implements:** TLCTC framework specification v2.8 (canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.8.json`); this paper is the v2.8-compatible application profile and introduces no normative content of its own.
 **Changes in v2.8:** this version absorbs an editorial revision prepared as v2.7.1 and follows the v2.8 core (core Appendix A). Pointers to Layered Event Modelling (LEM) v1.0 [19] now mark where the method behind the consequence chain is defined (§4, §7, §8.1, §10, §11, §13, §17), so the two papers cite each other. Certificate validation is identity binding, #4, and acts in #5 only as a compensating control (§2, §3; core C1). A duty reached by a normative edge may branch from any event that meets the norm, the SRE included (§4, §13; core C2). Replication groups are cited in §2 (core C3). The procedure and the decision tree now put R-SCOPE first and say "implementation flaw" throughout; STRIDE tampering with a stolen credential is `#4 → #1`; the mapping counts follow ATT&CK v20 and CWE 5.0; §5.3 follows the rebuilt, evidence-only Lynx record.
 
@@ -486,7 +486,7 @@ This glossary defines only the application- and governance-layer terms used in t
 
 ## 19. References
 
-1. Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (Version 2.8). 2026. DOI: 10.5281/zenodo.20633176. https://doi.org/10.5281/zenodo.20633176 — the core paper this document accompanies.
+1. Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (Version 2.8). Zenodo, 2026. DOI: 10.5281/zenodo.24987472. https://doi.org/10.5281/zenodo.24987472 — the core paper this document accompanies.
 2. National Institute of Standards and Technology. *The NIST Cybersecurity Framework (CSF) 2.0.* NIST Cybersecurity White Paper NIST CSWP 29, 2024. https://doi.org/10.6028/NIST.CSWP.29
 3. MITRE Corporation. *MITRE ATT&CK: Adversarial Tactics, Techniques, and Common Knowledge.* https://attack.mitre.org/
 4. MITRE Corporation. *Common Weakness Enumeration (CWE).* https://cwe.mitre.org/

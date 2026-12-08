@@ -229,4 +229,4 @@ v2.7 aligns the consequence side of the Cyber Bow-Tie with the Layered Event Mod
 
 **Artifacts.** `tlctc-framework.v2.8.json` (new; `tlctc-framework.v2.7.json` retained unchanged), `tlctc-v2.8-core.md`, `tlctc-v2.8-application.md`, glossary v2.8, `grammar/tlctc-attack-path.abnf` (version 2.8), the Layer-3 schema with `replication_group`, the example record `wannacry-2017.json`. The v2.7 papers and their PDFs stay as deposited.
 
-**Deposit.** To be recorded at release (tag `v2.8.0`; version DOIs reserved by the owner).
+**Deposit.** Released as tag `v2.8.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI 10.5281/zenodo.24987472 (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI 10.5281/zenodo.24987486 (concept 10.5281/zenodo.22697636). Both cite Layered Event Modelling v1.0 (10.5281/zenodo.23438101).
