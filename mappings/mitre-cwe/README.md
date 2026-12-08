@@ -25,13 +25,15 @@ A CWE describes a *class* of flaws. Each specific CVE is an instance of a CWE. T
 
 ## Why Not a Simple 1:1 Table?
 
-Three factors prevent universal one-to-one CWE→TLCTC mapping:
+Four factors prevent universal one-to-one CWE→TLCTC mapping:
 
 1. **Role-dependent mapping (R-ROLE):** The same weakness maps to different clusters depending on where it exists. CWE-787 (Out-of-bounds Write) is **#2** in server-side code, **#3** in client-side code. This accounts for 230 context-dependent entries.
 
 2. **Overly broad CWEs:** Umbrella entries like CWE-20 (Improper Input Validation) span multiple clusters — they are root causes of #1, #2, #3, and #6 depending on context. These are marked `Discouraged`.
 
 3. **Category/View entries:** CWE includes organizational nodes (categories, views) that are not concrete weaknesses. These are marked `Prohibited`.
+
+4. **Design vs implementation:** Some Class-level CWEs name a symptom that arises in either phase. CWE-862 (Missing Authorization) and CWE-863 (Incorrect Authorization) list both an architecture-and-design and an implementation mode of introduction. TLCTC splits exactly there: a restriction that was never part of the design, living only in the entitlement register, is `#1`; a designed check that the code fails to make is `#2`/`#3` by R-ROLE. Both are therefore `#1 | #2 | #3`, `Allowed-with-Review` (re-audited 2026-12-08; CVE-2026-139934, CWE-863, is `#2`).
 
 ## Files
 
@@ -91,19 +93,19 @@ Each mapping carries a confidence verdict:
 
 | Verdict | Count | Meaning |
 |---------|-------|---------|
-| **Allowed** | 735 | High confidence — CWE is specific enough for unambiguous classification |
-| **Allowed-with-Review** | 46 | Cluster genuinely depends on a use-context that varies between CVE instances — review at instance level (includes the 22 `enabling-condition` credential-protection CWEs) |
+| **Allowed** | 733 | High confidence — CWE is specific enough for unambiguous classification |
+| **Allowed-with-Review** | 48 | Cluster genuinely depends on a use-context that varies between CVE instances — review at instance level (includes the 22 `enabling-condition` credential-protection CWEs) |
 | **Discouraged** | 174 | CWE is too abstract or generic for reliable mapping (umbrella CWE) OR is a code-quality / maintainability / consequence-only observation with no defensible threat cluster |
 | **Prohibited** | 57 | CWE is a category/view/list/deprecated entry, not a concrete weakness |
 
 ## Statistics
 
-Counts as of the 2026-11-11 update to **CWE 5.0** (`metadata.cwe_version` 5.0, `metadata.tlctc_version` 2.6). The file covers all 984 weaknesses of CWE 5.0 (956 not deprecated) plus 28 other ids: grouping and view nodes that real data cites, and the placeholder CWE-0. The same day's coverage fix had added four weaknesses that were missing (CWE-190, CWE-200, CWE-317, CWE-1426) and eight category ids that CISA KEV records cite. 791 entries carry a cluster mapping, 22 are enabling conditions, 199 are `N/A`.
+Counts as of the 2026-12-08 authorization re-audit (CWE-862, CWE-863), on the 2026-11-11 update to **CWE 5.0** (`metadata.cwe_version` 5.0, `metadata.tlctc_version` 2.6). The file covers all 984 weaknesses of CWE 5.0 (956 not deprecated) plus 28 other ids: grouping and view nodes that real data cites, and the placeholder CWE-0. The same day's coverage fix had added four weaknesses that were missing (CWE-190, CWE-200, CWE-317, CWE-1426) and eight category ids that CISA KEV records cite. 791 entries carry a cluster mapping, 22 are enabling conditions, 199 are `N/A`.
 
 - **1,012** total CWE entries
-- **28** unique mapping values
-- **265** context-dependent mappings
-- **735** high-confidence (`Allowed`) mappings
+- **29** unique mapping values
+- **267** context-dependent mappings
+- **733** high-confidence (`Allowed`) mappings
 
 ### Cluster Distribution
 
@@ -112,7 +114,7 @@ Counts as of the 2026-11-11 update to **CWE 5.0** (`metadata.cwe_version` 5.0, `
 | `#2 \| #3` | 269 | Server or client code flaw (role-dependent), including flaws in legitimately supplied third-party components (CWE-1395, CWE-1104) |
 | `N/A` | 199 | Not directly mappable (Discouraged or Prohibited) |
 | `#2` | 182 | Server-side implementation flaw |
-| `#1` | 163 | Abuse of designed functions (includes prompt injection, CWE-1427) |
+| `#1` | 161 | Abuse of designed functions (includes prompt injection, CWE-1427) |
 | `#5` | 28 | Man in the Middle / communication path (R-SPECIFIC, channel) |
 | `#6` | 27 | Flooding / resource exhaustion (R-SPECIFIC, capacity) |
 | `#4` | 26 | Identity theft — point-of-use credential binding (includes the CWE 5.0 session family, CWE-1462 to 1467) |
@@ -130,6 +132,7 @@ Counts as of the 2026-11-11 update to **CWE 5.0** (`metadata.cwe_version` 5.0, `
 | `#10 → #7` | 3 | Subverted or untrusted code accepted, then executed |
 | `#5 \| #4` | 2 | Crypto algorithm weakness (channel vs credential context) |
 | `#2 \| #3 \| #2 → #7 \| #3 → #7` | 2 | Data-only vs reaching code evaluation: template injection (CWE-1336), unvalidated generative AI output (CWE-1426) |
+| `#1 \| #2 \| #3` | 2 | Authorization: restriction never designed (`#1`) vs designed check broken in server or client code (CWE-862, CWE-863) |
 | `#1 → #7 \| #10 → #7` | 1 | Command shell reachable externally: leftover shell vs planted by a subverted supplier (CWE-553) |
 | `#1 \| #10` | 1 | Hidden functionality: vendor-shipped vs maliciously inserted (CWE-912) |
 | `#1 \| #4` | 1 | Predictable values (parent of #4 \| #5 group) |

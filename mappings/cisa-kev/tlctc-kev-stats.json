@@ -12,9 +12,9 @@
     "mixed": 37
   },
   "by_confidence": {
-    "Allowed": 1010,
+    "Allowed": 985,
     "n/a": 542,
-    "Allowed-with-Review": 16
+    "Allowed-with-Review": 41
   },
   "ransomware": {
     "total_known_ransomware_cves": 313,

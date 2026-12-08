@@ -114,15 +114,16 @@ def has_ambiguous_role(expr):
     if not expr:
         return False
     normalised = re.sub(r"\s+", "", expr)
-    # Accept '#2|#3' or '#3|#2' (order-insensitive per pair)
-    if "#2|#3" in normalised or "#3|#2" in normalised:
-        return True
     heads = set()
     for alt in normalised.replace("(", "").replace(")", "").split("|"):
         m = CLUSTER_RE.match(alt)
         if m:
             heads.add(m.group(1))
-    return {"2", "3"} <= heads
+    # Only the pure R-ROLE pair. An expression with a further alternative
+    # (e.g. '#1 | #2 | #3' for CWE-862/863: never-designed restriction vs
+    # broken designed check) is not a role question; the product heuristic
+    # must not pick #2/#3 for it (2026-12-08).
+    return heads == {"2", "3"}
 
 
 def apply_heuristic(vendor, product, heuristic_rules):

@@ -8286,20 +8286,20 @@
     "cwe_id": "CWE-862",
     "cwe_name": "Missing Authorization",
     "cwe_status": "Incomplete",
-    "tlctc_mapping": "#1",
-    "tlctc_name": "Abuse of Functions",
-    "mapping_argument": "A function performs a sensitive action without checking authorization at all. Decision tree Q9 -> #1.",
-    "Mapping_Notes": "Allowed",
+    "tlctc_mapping": "#1 | #2 | #3",
+    "tlctc_name": "Abuse of Functions OR Exploiting Server OR Exploiting Client",
+    "mapping_argument": "A function performs a sensitive action without checking authorization. Context-dependent; CWE lists both modes of introduction (design omission, implementation). If the restriction was never part of the design (the function is built to serve any caller and the limit exists only in the entitlement register), the designed scope is abused: #1 (decision tree Q9). If the design called for the check and the code omits it on this path, a designed enforcement is broken: #2 in a server-role component, #3 in a client-role component (R-ROLE; handbook #1 vs #2/#3 discriminator; core §4 #2 boundary tests). Re-audited 2026-12-08 (was #1, Allowed); CWE 5.0 rates this Class-level entry Allowed-with-Review.",
+    "Mapping_Notes": "Allowed-with-Review",
     "CVE": "CVE-2022-24730, CVE-2009-3168, CVE-2009-3597, CVE-2009-2282, CVE-2008-5027, CVE-2009-3781, CVE-2008-6548, CVE-2009-2960, CVE-2009-3230, CVE-2009-2213, CVE-2009-0034, CVE-2008-6123, CVE-2008-7109, CVE-2008-3424, CVE-2005-1036, CVE-2008-4577, CVE-2007-2925, CVE-2006-6679, CVE-2005-3623, CVE-2005-2801, CVE-2001-1155, CVE-2020-17533"
   },
   {
     "cwe_id": "CWE-863",
     "cwe_name": "Incorrect Authorization",
     "cwe_status": "Incomplete",
-    "tlctc_mapping": "#1",
-    "tlctc_name": "Abuse of Functions",
-    "mapping_argument": "An authorization check exists but evaluates incorrectly (wrong role compared, wrong resource referenced). Decision tree Q9 -> #1.",
-    "Mapping_Notes": "Allowed",
+    "tlctc_mapping": "#1 | #2 | #3",
+    "tlctc_name": "Abuse of Functions OR Exploiting Server OR Exploiting Client",
+    "mapping_argument": "An authorization check exists but evaluates incorrectly (wrong role compared, wrong resource referenced). Context-dependent. A check that was designed and fails is a broken enforcement: #2 in a server-role component, #3 in a client-role component (R-ROLE; core §4 #2 boundary test: authorization bypass without FEC is #2). #1 only where the check behaves as designed and the design itself grants more than the entitlement register allows (decision tree Q9; handbook #1 vs #2/#3 discriminator). Re-audited 2026-12-08 (was #1, Allowed); CWE 5.0 rates this Class-level entry Allowed-with-Review.",
+    "Mapping_Notes": "Allowed-with-Review",
     "CVE": "CVE-2021-39155, CVE-2019-15900, CVE-2009-2213, CVE-2009-0034, CVE-2008-6123, CVE-2008-7109, CVE-2008-3424, CVE-2008-4577, CVE-2006-6679, CVE-2005-2801, CVE-2001-1155"
   },
   {

@@ -143,11 +143,20 @@ Q8: Does this weakness let a SUBVERTED third-party artifact or supplier be
     was never #10.
 
 Q9: Is this a LOGIC, CONFIGURATION, or SCOPE weakness?
-    (privilege escalation via design, API misuse, missing authorization, default credentials,
+    (privilege escalation via design, API misuse, authorization never designed, default credentials,
      prompt injection into an LLM or agent — v2.6: #1, and #1 → #7 when the agent
      executes attacker-controlled code, CWE-1427)
     ├── YES → #1 Abuse of Functions
     └── NO → Re-examine. One of the above must apply.
+
+    NOTE — Authorization (CWE-862, CWE-863; re-audited 2026-12-08). Ask whether
+    the design was meant to enforce the restriction. Never part of the design,
+    the limit living only in the entitlement register → #1 (Q9). Designed, but
+    the code fails to make the check (IDOR-style object check, a broken or
+    missing check on one path) → implementation flaw, #2/#3 by R-ROLE (Q2).
+    The CWE id alone cannot decide this: both entries are Class-level and list
+    design and implementation modes of introduction, so they map to
+    #1 | #2 | #3 (Allowed-with-Review).
 ```
 
 ## The Role Disambiguation: #2 vs. #3
