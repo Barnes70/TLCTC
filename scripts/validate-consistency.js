@@ -198,9 +198,11 @@ else {
   const lem = read(LEM_PATH);
   for (const p of LEM_FORBIDDEN) if (lem.includes(p)) note(`LEM paper: forbidden text "${p}"`);
   for (const p of LEM_REQUIRED) if (!lem.includes(p)) note(`LEM paper: required text missing "${p}"`);
-  const sre = fw.system_risk_event.types[0].definition;
-  if (!lem.includes(sre)) note('LEM paper: System Compromise definition not quoted verbatim from the dictionary');
-  if (fw.consequence_chain && !lem.includes(fw.consequence_chain.business_risk_event.definition)) note('LEM paper: BRE definition not quoted verbatim from consequence_chain');
+  // LEM v1.0 is a frozen deposit citing core v2.7: it quotes the v2.7 dictionary, not the current one.
+  const lemFw = readJSON('json-schemas/layer-1/tlctc-framework.v2.7.json');
+  const sre = lemFw.system_risk_event.types[0].definition;
+  if (!lem.includes(sre)) note('LEM paper: System Compromise definition not quoted verbatim from the v2.7 dictionary');
+  if (lemFw.consequence_chain && !lem.includes(lemFw.consequence_chain.business_risk_event.definition)) note('LEM paper: BRE definition not quoted verbatim from the v2.7 consequence_chain');
   for (const c of fw.data_risk_events.codes.filter((x) => !x.refinements || x.refinements.length === 0)) {
     if (!lem.includes(c.name)) note(`LEM paper: DRE code ${c.code} name "${c.name}" missing`);
     if (!lem.includes(c.property)) note(`LEM paper: DRE code ${c.code} property "${c.property}" missing`);

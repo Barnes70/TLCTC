@@ -3,7 +3,7 @@
   "okf_spec_version": "0.1",
   "tlctc_version": "2.8",
   "generator": "scripts/build-okf.js",
-  "document_count": 442,
+  "document_count": 444,
   "type_counts": {
     "attack-path": 61,
     "axiom": 10,
@@ -20,7 +20,7 @@
     "rule": 17,
     "sphere": 9,
     "sre": 1,
-    "term": 263
+    "term": 265
   },
   "documents": [
     {
@@ -1929,7 +1929,7 @@
       "path": "/glossary/business-risk-event-bre.md",
       "type": "term",
       "title": "Business Risk Event (BRE)",
-      "description": "A discrete, observable business level event on the consequence side of the Bow Tie model, reached from a Data Risk Event or a preceding BRE by a causal edge (it is brought about, after a Δt) or by a normative edge (a duty arises or a norm is violated; no Δt is defined).",
+      "description": "A discrete, observable business level event on the consequence side of the Bow Tie model, reached by a causal edge from a Data Risk Event or a preceding BRE (it is brought about, after a Δt), or by a normative edge from any event that meets a norm's condition, the System Risk Event included (a duty arises or a norm is violated; no Δt is defined).",
       "resource": "tlctc:term:business-risk-event-bre",
       "tags": [
         "glossary"
@@ -2041,6 +2041,16 @@
       "title": "Command Injection",
       "description": "An attack where an attacker injects operating system commands into an application that passes user input to a system shell.",
       "resource": "tlctc:term:command-injection",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
+      "path": "/glossary/compliance-risk-event.md",
+      "type": "term",
+      "title": "Compliance Risk Event",
+      "description": "A Business Risk Event reached by a normative edge: an event meets the condition of a norm (statute, regulation, contract or policy), so that a duty arises or the norm stands violated.",
+      "resource": "tlctc:term:compliance-risk-event",
       "tags": [
         "glossary"
       ]
@@ -2791,6 +2801,16 @@
       "title": "Lateral Movement",
       "description": "The techniques an attacker uses to progressively move through a network after initial compromise, seeking higher value targets and expanded access.",
       "resource": "tlctc:term:lateral-movement",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
+      "path": "/glossary/legal-risk-event.md",
+      "type": "term",
+      "title": "Legal Risk Event",
+      "description": "A Business Risk Event that is the causal act of an authority or counterparty after a norm stands violated: proceedings opened, a fine imposed, a settlement or judgment.",
+      "resource": "tlctc:term:legal-risk-event",
       "tags": [
         "glossary"
       ]

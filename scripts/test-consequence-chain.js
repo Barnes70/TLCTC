@@ -50,6 +50,15 @@ test('a BRE can be entered directly, without a cluster', () => {
   assert.strictEqual(bre[0].cluster_applies, false);
 });
 
+test('a normative edge reaches a BRE from any event that meets the norm, including the SRE (v2.8 C2)', () => {
+  const d = fw.consequence_chain.business_risk_event.definition;
+  assert.match(d, /normative edge from any event that meets a norm's condition/);
+  assert.match(d, /System Risk Event/);
+  assert.doesNotMatch(d, /reached from a Data Risk Event or a preceding Business Risk Event by a causal edge .* or by a normative edge/);
+  assert.ok(fw.consequence_chain.business_risk_event.examples.some((e) => /SRE/.test(e)), 'an example of a duty arising at the SRE');
+  assert.ok(fw.changes_from_v2_7.some((c) => c.id === 'C2'), 'change record C2');
+});
+
 test('BRE definition names both edge kinds', () => {
   const d = fw.consequence_chain.business_risk_event.definition;
   assert.match(d, /causal edge/);

@@ -268,9 +268,9 @@ See also: Exploiting Server (#2), Exploiting Client (#3), Implementation Flaw
 
 ### Business Risk Event (BRE)
 
-A discrete, observable business-level event on the consequence side of the Bow-Tie model, reached from a Data Risk Event or a preceding BRE by a **causal** edge (it is brought about, after a Δt) or by a **normative** edge (a duty arises or a norm is violated; no Δt is defined). Examples include notification obligations arising (normative), notifications filed, service outage declarations, media coverage, customer churn, and regulatory fines. BREs may **chain**, forming a variable-length consequence sequence (`SRE → DRE → BRE₁ → BRE₂ → ... → BREₙ`). Each causal transition has its own Δt, the interval that bounds the window for detection and intervention; a statutory deadline is not a Δt but bounds the response process from awareness. A BRE can also be entered directly by a normative edge, with no SRE or DRE before it — an unchanged process becomes non-compliant when a norm is amended: compliance risk, no cluster. An organization's Risk Appetite determines at which point a BRE is designated as the terminal **Business Impact (BI)** — BI is a role a BRE can hold, not a separate event category.
+A discrete, observable business-level event on the consequence side of the Bow-Tie model, reached by a **causal** edge from a Data Risk Event or a preceding BRE (it is brought about, after a Δt), or by a **normative** edge from any event that meets a norm's condition, the System Risk Event included (a duty arises or a norm is violated; no Δt is defined). Two named kinds: Compliance Risk Event and Legal Risk Event (v2.8). Examples include notification obligations arising (normative), notifications filed, service outage declarations, media coverage, customer churn, and regulatory fines. BREs may **chain**, forming a variable-length consequence sequence (`SRE → DRE → BRE₁ → BRE₂ → ... → BREₙ`). Each causal transition has its own Δt, the interval that bounds the window for detection and intervention; a statutory deadline is not a Δt but bounds the response process from awareness. A BRE can also be entered directly by a normative edge, with no SRE or DRE before it — an unchanged process becomes non-compliant when a norm is amended: compliance risk, no cluster. An organization's Risk Appetite determines at which point a BRE is designated as the terminal **Business Impact (BI)** — BI is a role a BRE can hold, not a separate event category.
 
-**Reference:** Handbook §6.3.1 (The Consequence Chain), V1.9.1 §The Anatomy of Risk; Core paper §3.4; dictionary `consequence_chain` (v2.7)
+**Reference:** Handbook §6.3.1 (The Consequence Chain), V1.9.1 §The Anatomy of Risk; Core paper §3.4; dictionary `consequence_chain` (v2.7; normative edge widened in v2.8)
 
 
 
@@ -373,6 +373,14 @@ A fundamental principle (Axiom II) stating that every software system interactio
 A development role focused on implementation and craftsmanship, responsible for writing functional, efficient code according to established patterns, implementing specific security controls at the code level, and following secure coding practices. Primary responsibility for addressing threat clusters #2, #3, and implementation details of #4, #5, and #7. Contrasts with the Programmer role which focuses on architecture and strategy.
 
 **Related reading:** [Taming SonarQube with TLCTC (Secure-Dev pt 2)](https://www.tlctc.net/tlctc-sdlc-dev-blog.html), [Programmer vs Coder in TLCTC (Secure-Dev pt 1)](https://www.tlctc.net/tlctc-sdlc-prog-coder.html), [Adding the Developer's View to TLCTC](https://www.tlctc.net/tlctc-definitions-sdlc-prog-coder.html)
+
+### Compliance Risk Event *(v2.8)*
+
+A Business Risk Event reached by a **normative** edge: an event meets the condition of a norm (statute, regulation, contract or policy), so that a duty arises or the norm stands violated. No Δt is defined on the edge; a statutory deadline bounds the separate response process from awareness. It branches off the chain at whichever event meets the norm's condition — the System Risk Event (an incident-reporting duty, e.g. NIS2 Art. 23), the Data Risk Event (a breach-notification duty, e.g. GDPR Art. 33) or a preceding BRE — and is entered directly when a norm newly applies to an unchanged process. A glossary term, not a dictionary type: the dictionary keeps BREs untyped.
+
+**Reference:** Core paper §3.4; dictionary `consequence_chain` (v2.8)
+
+See also: Business Risk Event (BRE), Normative Edge, Legal Risk Event
 
 ### Consequences
 
@@ -980,6 +988,14 @@ The integrated hierarchical framework of Key Risk Indicators (KRIs), Key Control
 A velocity classification where attack progression occurs over days to months. Typical threat clusters: #10 (Supply Chain), #7 (APT Implants). Control strategy focuses on log retention and threat hunting, as detection windows are extended. Example: Supply chain compromises with long dwell times, persistent APT campaigns prioritizing stealth over speed.
 
 **Related reading:** [tlctc-attack-velocity.html](https://www.tlctc.net/tlctc-attack-velocity.html)
+
+### Legal Risk Event *(v2.8)*
+
+A Business Risk Event that is the causal act of an authority or counterparty after a norm stands violated: proceedings opened, a fine imposed, a settlement or judgment. It is reached by a **causal** edge and carries a Δt, typically from a Compliance Risk Event: `SRE →[Δt] DRE →[Δt] BRE₁`, with a Compliance Risk Event branching off by a normative edge and leading `→[Δt]` to the Legal Risk Event. A glossary term, not a dictionary type.
+
+**Reference:** Core paper §3.4; dictionary `consequence_chain` (v2.8)
+
+See also: Business Risk Event (BRE), Compliance Risk Event, Normative Edge
 
 ### Living Off the Land / LOLBAS (Living Off the Land Binaries and Scripts)
 

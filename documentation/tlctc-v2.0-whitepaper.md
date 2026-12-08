@@ -2259,7 +2259,7 @@ The consequence side of the Bow-Tie follows a structured event chain with three 
 | --- | --- | --- | --- |
 | **System Risk Event** | SRE | Loss of Control / System Compromise — the central Bow-Tie event | Attacker achieves RCE, persistent access established |
 | **Data Risk Event** | DRE | Loss of Confidentiality, Integrity, or Availability/Accessibility | Data exfiltrated `[DRE: C]`, records modified `[DRE: I]`, service encrypted `[DRE: Ac]` |
-| **Business Risk Event** | BRE | A discrete, observable business-level event reached from a DRE or a preceding BRE by a causal edge (with Δt) or a normative edge (without) | Notification duty arising (normative), notification filed, service outage declared, media coverage begins, customer churn measured, fine imposed |
+| **Business Risk Event** | BRE | A discrete, observable business-level event reached by a causal edge (with Δt) from a DRE or a preceding BRE, or by a normative edge (without) from any event that meets a norm's condition, the SRE included (v2.8) | Notification duty arising (normative), notification filed, service outage declared, media coverage begins, customer churn measured, fine imposed |
 
 **BRE Chaining.** Business Risk Events may cascade, with each BRE triggering subsequent BREs. The chain length is organization- and incident-dependent:
 

@@ -1,6 +1,6 @@
 # glossary
 
-263 document(s).
+265 document(s).
 
 - [Abuse of Functions (#1)](/glossary/abuse-of-functions-1.md) — `term`
 - [Abuse of Rights](/glossary/abuse-of-rights.md) — `term`
@@ -44,6 +44,7 @@
 - [Cluster Quick Reference](/glossary/cluster-quick-reference.md) — `term`
 - [Coder](/glossary/coder.md) — `term`
 - [Command Injection](/glossary/command-injection.md) — `term`
+- [Compliance Risk Event](/glossary/compliance-risk-event.md) — `term`
 - [Consequences](/glossary/consequences.md) — `term`
 - [Control Design Effectiveness](/glossary/control-design-effectiveness.md) — `term`
 - [Control Failure](/glossary/control-failure.md) — `term`
@@ -119,6 +120,7 @@
 - [KxI Framework](/glossary/kxi-framework.md) — `term`
 - [Latent/Slow Velocity Class](/glossary/latent-slow-velocity-class.md) — `term`
 - [Lateral Movement](/glossary/lateral-movement.md) — `term`
+- [Legal Risk Event](/glossary/legal-risk-event.md) — `term`
 - [Living Off the Land / LOLBAS (Living Off the Land Binaries and Scripts)](/glossary/living-off-the-land-lolbas-living-off-the-land-binaries-and-scripts.md) — `term`
 - [Local Controls](/glossary/local-controls.md) — `term`
 - [Loss of Accessibility (LoAc)](/glossary/loss-of-accessibility-loac.md) — `term`
