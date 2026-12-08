@@ -21,7 +21,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const DICTIONARY = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.6.json');
+const DICTIONARY = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json');
 const ENUMERATION = path.join(ROOT, 'json-schemas/operational/tlctc-operational-enumeration.json');
 const OUT = path.join(ROOT, 'integrations/attack-flow/stix/tlctc-stix-bundle.json');
 

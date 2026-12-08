@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SOLARWINDS = ROOT / "json-schemas/layer-3/examples/solarwinds-2020.json"
 AGENT_BTZ = ROOT / "attack-paths/agent-btz-usb-2008.json"
 AD_CASCADE = ROOT / "attack-paths/ad-domain-admin-cascade-2025.json"
+WANNACRY = ROOT / "json-schemas/layer-3/examples/wannacry-2017.json"
 EXAMPLES = Path(__file__).resolve().parents[1] / "stix/examples"
 
 
@@ -75,6 +76,13 @@ class ExportTests(unittest.TestCase):
         flow = next(o for o in b["objects"] if o["type"] == "attack-flow")
         self.assertEqual(set(flow["start_refs"]), {m["id"] for m in members}, "a leading parallel group starts the flow at its members")
         self.assertEqual(ops[0]["extensions"][TLCTC_EXT_ID]["tlctc_group_id"], "g1-usb-plant")
+
+    def test_replication_group_is_rejected(self):
+        # v2.8 S3: a replication group is a sequential subpath with a multiplier; an AND operator
+        # would lose both, so the exporter refuses the record instead of mis-exporting it.
+        with self.assertRaises(ValueError) as cm:
+            export_layer3(WANNACRY)
+        self.assertIn("replication group", str(cm.exception))
 
     def test_unresolved_step(self):
         b = export_layer3(AD_CASCADE)

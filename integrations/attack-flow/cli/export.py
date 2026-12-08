@@ -15,7 +15,7 @@ from .stixutil import (AF_EXT_ID, TLCTC_EXT_ID, TLCTC_IDENTITY_ID, af_extension_
                        load_attack_flow_extension_objects, load_extension_objects, stix_id)
 
 HERE = Path(__file__).resolve().parent
-DICTIONARY = HERE.parent.parent.parent / "json-schemas" / "layer-1" / "tlctc-framework.v2.6.json"
+DICTIONARY = HERE.parent.parent.parent / "json-schemas" / "layer-1" / "tlctc-framework.v2.8.json"
 TECHNIQUE_RE = re.compile(r"\bT\d{4}(?:\.\d{3})?\b")
 
 
@@ -130,6 +130,9 @@ class Exporter:
         tails: list[list[str]] = []   # per item: ids that leave the item
         items: list[dict] = []
         for item in seq:
+            if item.get("mode") == "replicated":
+                raise ValueError(f"{item.get('group_id', 'group')}: replication group (TLCTC v2.8) is not supported by the Attack Flow export: "
+                                 "an AND operator would lose the order of its members and the multiplier")
             if "steps" in item:  # parallel group: the previous item fans out to every member, the members join in an AND operator, the operator leads on
                 gid = item.get("group_id") or f"group-{len(items) + 1}"
                 op = self._base("attack-operator", f"group/{gid}")

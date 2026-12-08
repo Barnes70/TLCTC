@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-09-23T20:44:54.359913+00:00",
-  "tlctc_version": "2.6",
+  "tlctc_version": "2.8",
   "sonar_project": "demo",
   "totals": {
     "issues_seen": 7,

@@ -12,7 +12,7 @@ tags:
   - "cluster-6"
   - "confidence-high"
 timestamp: "2026-08-30T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # OPENAI-HF-2026-AP1
 

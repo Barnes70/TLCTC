@@ -11,7 +11,7 @@ tags:
   - "cluster-10"
   - "confidence-high"
 timestamp: "2026-03-19T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # S1NGULARITY-NX-2025
 

@@ -142,7 +142,7 @@
   ];
 
   // ─── the cause side, per system: which clusters can reach its System Compromise ──
-  // Names and generic vulnerabilities as in tlctc-framework.v2.7.json; "rule" is this tool's
+  // Names and generic vulnerabilities as in tlctc-framework.v2.8.json; "rule" is this tool's
   // default reading of the system attributes (R-ROLE for #2/#3); every system can switch any row.
   const CLUSTERS = [
     { id: '#1', name: 'Abuse of Functions', rule: 'always', why: 'every system has designed functions and configuration' },

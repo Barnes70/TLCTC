@@ -11,7 +11,7 @@ reproducible study runs it over the whole VERIS Community Database.
 | Piece | Path | Notes |
 |---|---|---|
 | Canonical mapping | `tlctc-veris.json` | 338 entries, hand-authored, one rationale each |
-| Upstream deliverable | `veris-1.4.2_tlctc-2.7.csv` | **generated** by `scripts/build-veris-mapping.js`; the shape of the VERIS → ATT&CK file in [vz-risk/veris `mappings/`](https://github.com/vz-risk/veris/tree/master/mappings) |
+| Upstream deliverable | `veris-1.4.2_tlctc-2.8.csv` | **generated** by `scripts/build-veris-mapping.js`; the shape of the VERIS → ATT&CK file in [vz-risk/veris `mappings/`](https://github.com/vz-risk/veris/tree/master/mappings) |
 | How a value is classified | `decision-tree.md` | the walk-through |
 | Classifier | `cli/` | Python 3.10+, standard library only |
 | Study | `study/run-study.py`, `study/results.{json,md}` | 10,047 VCDB records, aggregates committed, no records stored |
@@ -20,7 +20,7 @@ reproducible study runs it over the whole VERIS Community Database.
 | Owner runbook | `upstream-pr.md` | the pull request to vz-risk/veris |
 
 Cluster names in the CSV come from the v2.7 dictionary at generation time
-(`json-schemas/layer-1/tlctc-framework.v2.7.json`); `npm run validate-veris` fails on any drift
+(`json-schemas/layer-1/tlctc-framework.v2.8.json`); `npm run validate-veris` fails on any drift
 between the mapping, the dictionary and the pinned VERIS files. Unlike the repository's other
 mappings, which still reference the v2.6 dictionary, this one follows v2.7 so that the open
 upstream pull request names the current release; v2.7 changed no cluster, rule or DRE code, so

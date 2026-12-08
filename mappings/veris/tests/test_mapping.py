@@ -81,7 +81,7 @@ class MappingTests(unittest.TestCase):
 
     def test_metadata(self):
         self.assertEqual(self.m.veris_version, "1.4.2")
-        self.assertEqual(self.m.tlctc_version, "2.7")
+        self.assertEqual(self.m.tlctc_version, "2.8")
         self.assertEqual(self.m.metadata["entry_count"], len(self.m))
 
 

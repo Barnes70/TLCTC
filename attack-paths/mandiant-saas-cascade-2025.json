@@ -2,8 +2,8 @@
   "metadata": {
     "incident_id": "MANDIANT-SAAS-CASCADE-2025",
     "analyst_confidence": "high",
-    "tlctc_version": "2.6",
-    "framework_ref": "tlctc-framework.v2.6.json",
+    "tlctc_version": "2.8",
+    "framework_ref": "tlctc-framework.v2.8.json",
     "registry_ref": "example-registry.json",
     "created_at": "2026-04-14T00:00:00Z",
     "notes": "Attack path derived from Mandiant M-Trends 2026 'The Cascading Impact of Third-Party SaaS Compromises' (pp. 74-77). UNC5221-style pattern: compromise a SaaS provider via a public-facing webshell / SQLi, extract Azure Service Principals and OAuth refresh tokens, then present them in downstream customer tenants. Sources: M-Trends 2026 pp. 21, 74-77. History: v2.5 recorded the provider-to-customer segment as #4 -> #10; the v2.6 requalification (2026-09-23) re-sequenced it to #10 -> #4, reading the stolen service-principal secret as subverted federation trust material. Correction (2026-11-10): the #10 step is removed. A service-principal secret is a credential of the provider's application, not trust material of the identity provider; the identity provider was not subverted and issued its tokens correctly, so the customer tenant honouring them is the trust link working as designed and is not a step (core §4 #10, federation test; whitepaper B19: stolen credentials at an identity provider that was not subverted give #4 -> #1). Falsifiability: leave the secret with the attacker and remove the provider compromise, and the entry into the customer still succeeds, so it was never #10. The crossing into the customer is #4 with its boundary annotated. Step ids renumbered (s5 = #4, s6 = #1). Path: #2 -> #7 -> #1 -> #1 + [DRE: C] -> #4 -> #1 + [DRE: C]."

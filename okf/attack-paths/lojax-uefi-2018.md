@@ -10,7 +10,7 @@ tags:
   - "cluster-1"
   - "confidence-high"
 timestamp: "2026-03-20T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # LOJAX-UEFI-ROOTKIT-2018
 

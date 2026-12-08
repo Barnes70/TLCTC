@@ -2,7 +2,7 @@
   "metadata": {
     "title": "TLCTC npm Supply Chain Attack Patterns",
     "description": "Canonical attack path patterns for npm supply chain attacks, decomposed into TLCTC threat cluster sequences. Each pattern represents a structurally distinct attack archetype observed in real-world npm incidents. Patterns use TLCTC v2.6 cluster notation with v2.1 transit boundary extensions. Under v2.6, #10 requires a subverted trust artifact or supplier, and planting an attacker-authored package in the registry channel counts as subversion, so the malicious-package and typosquatting patterns keep #10 at the TAE.",
-    "tlctc_version": "2.6",
+    "tlctc_version": "2.8",
     "domain": "npm-registry",
     "total_patterns": 5,
     "license": "CC-BY-4.0",

@@ -128,10 +128,10 @@
         },
         "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
           "extension_type": "property-extension",
-          "tlctc_version": "2.6",
+          "tlctc_version": "2.8",
           "tlctc_incident_id": "AGENT-BTZ-USB-2008",
           "tlctc_source": "layer3-export",
-          "tlctc_framework_ref": "tlctc-framework.v2.6.json",
+          "tlctc_framework_ref": "tlctc-framework.v2.8.json",
           "tlctc_analyst_confidence": "high",
           "tlctc_notation": "#8 + #9) ||[physical/human][@External→@Military]|| →[Δt=~10s] #7 →[Δt=~2d] #4 →[Δt=~30d] #1 + [DRE: C]. Sources: William J. Lynn III, 'Defending a New Domain' (Foreign Affairs, September/October 2010); Pentagon press statements (November 2008); DoD Operation Buckshot Yankee declassified summary; Kaspersky Lab Turla/Agent.BTZ technical analysis (2014); SANS Institute case study on removable media threats. v2.6 requalification (2026-09-23): checked against the v2.6 changes - #10 subversion test (planting counts as subversion), federation (#4 unless the identity provider was subverted), successes only, the data-vs-code boundary and the R-SPECIFIC consolidation - classification unchanged"
         }

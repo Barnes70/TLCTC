@@ -2,8 +2,8 @@
   "metadata": {
     "title": "TLCTC ATLAS Mapping",
     "description": "Maps MITRE ATLAS techniques (adversarial threats to AI-enabled systems) to TLCTC v2.6 threat clusters with rationale and attack-path notation, in the same record shape as the ATT&CK Enterprise mapping. Covers the current atlas-data release and the STIX distribution the Attack Flow Builder consumes.",
-    "tlctc_version": "2.6",
-    "framework_ref": "json-schemas/layer-1/tlctc-framework.v2.6.json",
+    "tlctc_version": "2.8",
+    "framework_ref": "json-schemas/layer-1/tlctc-framework.v2.8.json",
     "atlas_source": {
       "atlas_data": {
         "repo": "mitre-atlas/atlas-data",

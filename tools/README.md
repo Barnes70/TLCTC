@@ -200,7 +200,7 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 {
   "schema": "tlctc-rating-sheet.v1",
   "study_id": "tlctc-study-1-20-dbeea95f",   // seed-size-corpus hash
-  "seed": "tlctc-study-1", "n": 20, "corpus_hash": "dbeea95f…", "tlctc_version": "2.6",
+  "seed": "tlctc-study-1", "n": 20, "corpus_hash": "dbeea95f…", "tlctc_version": "2.8",
   "rater": "analyst-3", "started": "ISO-8601", "finished": "ISO-8601",
   "answers": [ { "item": "attack-paths/capital-one-2019.json#s2-iam-credential-use", "answer": "#4", "ms": 18250 } ]
 }

@@ -466,7 +466,7 @@ tlctc/
 ├── mappings/
 │   ├── veris/                                # VERIS 1.4.2 → TLCTC v2.7 (338 entries), classifier, VCDB study
 │   │   ├── tlctc-veris.json                  # Canonical mapping with rule and rationale per entry
-│   │   ├── veris-1.4.2_tlctc-2.7.csv         # Generated upstream CSV (vz-risk/veris mappings/ layout)
+│   │   ├── veris-1.4.2_tlctc-2.8.csv         # Generated upstream CSV (vz-risk/veris mappings/ layout)
 │   │   ├── cli/                              # Stdlib classifier for VERIS/VCDB records
 │   │   ├── study/                            # run-study.py + committed results.{json,md}
 │   │   └── decision-tree.md                  # Classification methodology
@@ -523,7 +523,7 @@ tlctc/
 │   │   ├── tlctc-framework.schema.json       # Schema for framework packages
 │   │   ├── tlctc-framework.v2.3.json         # V2.3 frozen record (retained for 2.3.x classifications)
 │   │   ├── tlctc-framework.v2.5.json         # V2.5.1 frozen record (retained for 2.5.x classifications)
-│   │   ├── tlctc-framework.v2.6.json         # V2.6 frozen record (retained for 2.6 classifications; records and mappings reference it)
+│   │   ├── tlctc-framework.v2.6.json         # V2.6 frozen record (retained for 2.6 classifications)
 │   │   ├── tlctc-framework.v2.7.json         # V2.7 dictionary (frozen record)
 │   │   └── tlctc-framework.v2.8.json         # V2.8 canonical dictionary: clusters, axioms, 25 rules, DRE tree, cause-side partition, SRE types, FEC boundary, consequence chain
 │   ├── layer-2/                              # Reference Registry (Context)

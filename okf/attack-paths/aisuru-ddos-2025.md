@@ -9,7 +9,7 @@ tags:
   - "cluster-6"
   - "confidence-high"
 timestamp: "2026-04-09T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # AISURU-DDOS-2025
 

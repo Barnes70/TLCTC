@@ -167,6 +167,11 @@ function run() {
     assert.strictEqual(edges.length, ad.path_sequence.length - 1);
   });
 
+  test('a replication group (v2.8) is rejected, not dropped', () => {
+    const wannacry = loadJson(path.join(repoRoot, 'json-schemas', 'layer-3', 'examples', 'wannacry-2017.json'));
+    assert.throws(() => exportPath(wannacry), /replication group/);
+  });
+
   test('every SDO has a STIX 2.1 spec_version', () => {
     for (const o of adBundle.objects) {
       if (o.type === 'bundle') continue;

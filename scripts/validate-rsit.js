@@ -7,7 +7,7 @@
  *  2. Field pairing per mapping_type (spec §6), including partition-row / out-of-scope
  *     alternatives, which are allowed only inside `conditional`.
  *  3. Doctrine ids: every cluster, rule, axiom, DRE code and partition row named exists in the
- *     v2.6 dictionary; metadata.tlctc_version equals the dictionary's.
+ *     v2.8 dictionary; metadata.tlctc_version equals the dictionary's.
  *  4. The pinned machinev1 sha256 (LF-normalised) equals the one recorded in PINNED.md.
  *  5. upstream/machinetag.json and upstream/rsit_2_tlctc.md equal fresh generator output
  *     (LF-normalised); tag rule: machinetag ⇔ direct/chain, exactly 7, uuid = TLCTC MISP entry.
@@ -27,7 +27,7 @@ const FILES = {
   mapping: path.join(DIR, 'tlctc-rsit.json'),
   machinev1: path.join(DIR, 'pinned/machinev1'),
   pinned: path.join(DIR, 'PINNED.md'),
-  dictionary: path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.6.json'),
+  dictionary: path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json'),
 };
 
 const TYPES = ['direct', 'conditional', 'chain', 'outcome', 'no-cluster', 'unresolved', 'context',

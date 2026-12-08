@@ -11,7 +11,7 @@ tags:
   - "cluster-7"
   - "confidence-medium"
 timestamp: "2026-03-19T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # SHAI-HULUD-WORM-2025
 

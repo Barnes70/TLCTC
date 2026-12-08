@@ -80,7 +80,7 @@ def write_skeleton(rows, out_path):
     meta = {
         'schema': 'tlctc-cis-v8.1-mapping.v1',
         'title': 'CIS Critical Security Controls v8.1.2 Safeguards × TLCTC clusters',
-        'tlctc_version': '2.6',
+        'tlctc_version': '2.8',
         'source': {'title': 'CIS Critical Security Controls Version 8.1.2', 'date': '2025-03', 'publisher': 'Center for Internet Security',
                    'url': 'https://www.cisecurity.org/controls/v8-1',
                    'license': 'CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)'},

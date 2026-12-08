@@ -11,7 +11,7 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const load = () => ({
   mapping: readJSON('mappings/rsit/tlctc-rsit.json'),
   machinev1: readJSON('mappings/rsit/pinned/machinev1'),
-  dictionary: readJSON('json-schemas/layer-1/tlctc-framework.v2.6.json'),
+  dictionary: readJSON('json-schemas/layer-1/tlctc-framework.v2.8.json'),
 });
 const entry = (m, id) => m.entries.find((e) => e.rsit_id === id);
 const has = (failures, needle) => failures.some((f) => f.includes(needle));

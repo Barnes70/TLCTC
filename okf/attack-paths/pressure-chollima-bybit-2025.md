@@ -12,7 +12,7 @@ tags:
   - "cluster-10"
   - "confidence-high"
 timestamp: "2026-04-16T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # PRESSURE-CHOLLIMA-BYBIT-2025
 

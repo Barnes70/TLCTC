@@ -226,6 +226,9 @@ function exportPath(attackPath) {
   // → the grouping SDO.
   const anchors = []; // [{ id, deltaT }]
   for (const item of attackPath.path_sequence) {
+    if (item.mode === 'replicated') {
+      throw new Error(`${item.group_id || 'group'}: replication group (TLCTC v2.8) is not supported by the STIX exporter yet; refusing to drop it`);
+    }
     if (item.mode === 'parallel') {
       const memberSDOs = [];
       const memberAttackEnrich = [];

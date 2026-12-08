@@ -5,7 +5,7 @@ window.TLCTC_CSF2 = {
  "meta": {
   "schema": "tlctc-csf2-mapping.v1",
   "title": "NIST CSF 2.0 Core subcategories × TLCTC clusters",
-  "tlctc_version": "2.6",
+  "tlctc_version": "2.8",
   "source": {
    "title": "The NIST Cybersecurity Framework (CSF) 2.0",
    "id": "NIST CSWP 29",

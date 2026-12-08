@@ -10,7 +10,7 @@ tags:
   - "cluster-7"
   - "confidence-high"
 timestamp: "2026-04-14T00:00:00Z"
-tlctc_version: "2.6"
+tlctc_version: "2.8"
 ---
 # MANDIANT-ESXI-VIRTUALIZATION-2025
 

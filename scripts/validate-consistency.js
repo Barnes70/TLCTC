@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * validate-consistency.js — Cross-artifact drift checks against the canonical
- * dictionary (json-schemas/layer-1/tlctc-framework.v2.7.json). Part of `npm run validate`.
+ * dictionary (json-schemas/layer-1/tlctc-framework.v2.8.json). Part of `npm run validate`.
  *
  * The dictionary is the single source of truth; several derived artifacts repeat
  * its facts (rule count, DRE code list, cluster strings). This script fails when
@@ -291,6 +291,22 @@ if (exists(LEM_PATH)) {
   }
   if (!/^### 7\.\d+ Replication Groups/m.test(core)) note('core paper: §7 has no Replication Groups section (v2.8 S3)');
   if (!/^### R-REPL /m.test(glossary)) note('glossary: no R-REPL entry (v2.8 S3)');
+}
+
+// ───────────────────────── 12. record versions (v2.8 S7) ─────────────────────
+// Owner decision 2026-12-08: records, mappings and integrations move to v2.8. Every Layer-3
+// record declares the dictionary's version, that dictionary exists, and a framework_ref
+// names the same file.
+{
+  for (const dir of ['attack-paths', 'agentic-ai/attack-paths', 'json-schemas/layer-3/examples']) {
+    for (const name of fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.json')).sort()) {
+      const md = readJSON(`${dir}/${name}`).metadata || {};
+      const v = md.tlctc_version;
+      if (!exists(`json-schemas/layer-1/tlctc-framework.v${v}.json`)) note(`${dir}/${name}: tlctc_version "${v}" has no dictionary`);
+      else if (v !== ver) note(`${dir}/${name}: declares v${v}, the current dictionary is v${ver} (v2.8 S7)`);
+      if (md.framework_ref && !md.framework_ref.endsWith(`tlctc-framework.v${v}.json`)) note(`${dir}/${name}: framework_ref "${md.framework_ref}" does not match tlctc_version ${v}`);
+    }
+  }
 }
 
 // ───────────────────────── report ────────────────────────────────────────────

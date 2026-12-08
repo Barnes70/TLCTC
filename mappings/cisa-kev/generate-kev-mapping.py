@@ -408,7 +408,7 @@ def main():
         "metadata": {
             "title": "TLCTC KEV Mapping (CISA Known Exploited Vulnerabilities -> TLCTC)",
             "description": "Per-CVE TLCTC cluster derivation from CISA KEV, via CVE -> CWE -> TLCTC traversal with R-ROLE disambiguation.",
-            "tlctc_version": "2.6",
+            "tlctc_version": "2.8",
             "source_catalog_version": kev.get("catalogVersion"),
             "source_date_released": kev.get("dateReleased"),
             "total_entries": len(records),

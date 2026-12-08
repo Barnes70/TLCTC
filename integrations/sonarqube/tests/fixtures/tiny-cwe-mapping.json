@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Tiny CWE mapping for tests",
-    "tlctc_version": "2.6",
+    "tlctc_version": "2.8",
     "cwe_version": "4.16",
     "total_entries": 10
   },
