@@ -1,6 +1,6 @@
 # glossary
 
-267 document(s).
+269 document(s).
 
 - [Abuse of Functions (#1)](/glossary/abuse-of-functions-1.md) — `term`
 - [Abuse of Rights](/glossary/abuse-of-rights.md) — `term`
@@ -11,6 +11,7 @@
 - [AI / AGI / ASI (Positioning in TLCTC)](/glossary/ai-agi-asi-positioning-in-tlctc.md) — `term`
 - [Amplification Attack](/glossary/amplification-attack.md) — `term`
 - [ARP Spoofing](/glossary/arp-spoofing.md) — `term`
+- [Assurance](/glossary/assurance.md) — `term`
 - [Attack Path Notation](/glossary/attack-path-notation.md) — `term`
 - [Attack Path](/glossary/attack-path.md) — `term`
 - [Attack Sequence Schema](/glossary/attack-sequence-schema.md) — `term`
@@ -103,6 +104,7 @@
 - [GOVERN (GV)](/glossary/govern-gv.md) — `term`
 - [HTTP Flood](/glossary/http-flood.md) — `term`
 - [ICMP Flooding](/glossary/icmp-flooding.md) — `term`
+- [IDENTIFY (ID)](/glossary/identify-id.md) — `term`
 - [Identity Theft (#4)](/glossary/identity-theft-4.md) — `term`
 - [Implementation Defect (Availability Context)](/glossary/implementation-defect-availability-context.md) — `term`
 - [Implementation Flaw](/glossary/implementation-flaw.md) — `term`

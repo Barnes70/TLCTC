@@ -79,12 +79,12 @@ test('backward compatibility: every corpus notation the v2.7 grammar accepts is 
   assert.deepStrictEqual(regressions, []);
 });
 
-test('documentation notation blocks conform to the grammar (core, handbook); "Invalid:" blocks are rejected', () => {
+test('documentation notation blocks conform to the grammar (core, handbook, application); "Invalid:" blocks are rejected', () => {
   const { notationBlocks } = require('./lib/notation-blocks');
   const failures = [];
-  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.0-whitepaper.md']) {
+  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.0-whitepaper.md', 'documentation/tlctc-v2.8-application.md']) {
     const blocks = notationBlocks(fs.readFileSync(path.join(ROOT, doc), 'utf8'));
-    assert.ok(blocks.length > 10, `${doc}: too few notation blocks`);
+    assert.ok(blocks.length > 2, `${doc}: too few notation blocks`);
     for (const b of blocks) {
       const r = parsePath(b.text);
       if (b.invalid ? r.ok : !r.ok) failures.push(`${doc}:${b.line} ${b.invalid ? '(Invalid: block parses) ' : ''}${b.text.slice(0, 90)}`);

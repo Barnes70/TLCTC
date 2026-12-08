@@ -3,7 +3,7 @@
   "okf_spec_version": "0.1",
   "tlctc_version": "2.8",
   "generator": "scripts/build-okf.js",
-  "document_count": 454,
+  "document_count": 456,
   "type_counts": {
     "attack-path": 61,
     "axiom": 10,
@@ -20,7 +20,7 @@
     "rule": 25,
     "sphere": 9,
     "sre": 1,
-    "term": 267
+    "term": 269
   },
   "documents": [
     {
@@ -1716,6 +1716,16 @@
       ]
     },
     {
+      "path": "/glossary/assurance.md",
+      "type": "term",
+      "title": "Assurance",
+      "description": "The confidence GOVERN needs to decide: evidence that the cluster specific controls are in place and effective.",
+      "resource": "tlctc:term:assurance",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
       "path": "/glossary/attack-path-notation.md",
       "type": "term",
       "title": "Attack Path Notation",
@@ -2631,6 +2641,16 @@
       "title": "ICMP Flooding",
       "description": "A network layer denial of service attack that overwhelms a target with ICMP echo request (ping) packets.",
       "resource": "tlctc:term:icmp-flooding",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
+      "path": "/glossary/identify-id.md",
+      "type": "term",
+      "title": "IDENTIFY (ID)",
+      "description": "The NIST CSF 2.0 function that develops the organization's understanding of its assets, weaknesses and risks.",
+      "resource": "tlctc:term:identify-id",
       "tags": [
         "glossary"
       ]

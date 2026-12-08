@@ -7,6 +7,7 @@
 **Companion to:** *A Cause-Oriented Cyber Threat Taxonomy: The TLCTC Framework* (the v2.8 core paper) — DOI [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176)
 **DOI:** [10.5281/zenodo.22697636](https://doi.org/10.5281/zenodo.22697636) (concept DOI — always resolves to the latest version)
 **Implements:** TLCTC framework specification v2.8 (canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.8.json`); this paper is the v2.8-compatible application profile and introduces no normative content of its own.
+**Changes in v2.8:** this version absorbs an editorial revision prepared as v2.7.1 and follows the v2.8 core (core Appendix A). Pointers to Layered Event Modelling (LEM) v1.0 [19] now mark where the method behind the consequence chain is defined (§4, §7, §8.1, §10, §11, §13, §17), so the two papers cite each other. Certificate validation is identity binding, #4, and acts in #5 only as a compensating control (§2, §3; core C1). A duty reached by a normative edge may branch from any event that meets the norm, the SRE included (§4, §13; core C2). Replication groups are cited in §2 (core C3). The procedure and the decision tree now put R-SCOPE first and say "implementation flaw" throughout; STRIDE tampering with a stolen credential is `#4 → #1`; the mapping counts follow ATT&CK v20 and CWE 5.0; §5.3 follows the rebuilt, evidence-only Lynx record.
 
 ## Abstract
 
@@ -28,17 +29,19 @@ The paper serves three audiences, and is organized accordingly. **Part A (Classi
 
 ## 2. The Classification Procedure
 
-Classification operates on **attack steps**, not on incidents as a whole. An incident is decomposed into a sequence of steps, and each step is classified independently into exactly one cluster (Axiom VI). The procedure below consolidates the framework's minimal classification procedure into an actionable checklist. The classification rules referenced by ID (R-EXEC, R-ROLE, R-CRED, R-SPECIFIC, R-MITM, R-SUPPLY) are defined in full in the core paper §6; only a one-line reminder is given here.
+Classification operates on **attack steps**, not on incidents as a whole. An incident is decomposed into a sequence of steps, and each step is classified independently into exactly one cluster (Axiom VI). The procedure below consolidates the framework's minimal classification procedure into an actionable checklist. The classification rules referenced by ID (R-SCOPE, R-EXEC, R-ROLE, R-CRED, R-SPECIFIC, R-MITM, R-SUPPLY — the core rules of core §6.1) are defined in full in the core paper; only a one-line reminder and a pointer are given here.
+
+**Step 0 — Settle the row (R-SCOPE).** Ask, in order: is there an actor? Did the actor intend the action? Did an accountable grantor confer an entitlement covering this action? No actor is a failure, no intent is Error in Use, and an intended action inside the grant is Abuse of Rights — operational risk with no cluster and no SRE (core §3.5). Only the Attack row is classified, whoever the actor is; a stolen credential never places an action inside a grant.
 
 **Step 1 — Identify the attacker action and target.** State plainly what the attacker did in this step, which asset or component was targeted, and what the step was trying to achieve. A step without a concrete protected asset cannot be classified; abstract descriptions ("they moved laterally") must be resolved to a specific action against a specific target before proceeding.
 
-**Step 2 — Identify the initial generic vulnerability.** Ask the cause question: *what root weakness did the attacker exploit to make this step succeed?* The answer must map to exactly one of the ten generic vulnerabilities underlying the ten clusters — designed functional scope (#1), server-role implementation flaw (#2), client-role implementation flaw (#3), identity-artifact/credential application (#4), lack of end-to-end communication protection (#5), finite-capacity exhaustion (#6), designed execution capability for untrusted content (#7), physical accessibility (#8), human psychological factors (#9), or subverted third-party trust (#10). Classify by the cause that made *this* step work, not by the outcome it produced.
+**Step 2 — Identify the initial generic vulnerability.** Ask the cause question: *what root weakness did the attacker exploit to make this step succeed?* The answer must map to exactly one of the ten generic vulnerabilities underlying the ten clusters — designed functional scope (#1), server-role implementation flaw (#2), client-role implementation flaw (#3), insufficient binding at the point of authentication between a presented credential and the identity it claims (#4), lack of sufficient control over the communication path (#5), finite capacity (#6), the designed capability to execute foreign code (#7), physical accessibility or physical-layer properties of the substrate (#8), human influenceability (#9), or subverted third-party trust (#10). Classify by the cause that made *this* step work, not by the outcome it produced.
 
 **Step 3 — Apply the R-\* rules.** Check each rule for applicability and let it disambiguate:
-- **R-ROLE** — implementation flaw? Server-role component = #2, client-role component = #3.
-- **R-CRED** — credentials involved? Acquisition maps to the enabling cluster; application (authenticating) is always #4. Separate steps.
+- **R-ROLE** — implementation flaw? Server-role component = #2, client-role component = #3; the role is set by call direction at any interface, networked or intra-system (core §6.1).
+- **R-CRED** — credentials involved? Acquisition maps to the enabling cluster; presenting a credential for an identity that is not the presenter's own is #4 — separate steps. A credential the target issued to the presenter through designed enrolment makes the presenter its authentic holder: no #4, and an enrolment outside its intended scope is #1 (core §6.1).
 - **R-MITM** — communication-path position? Gaining position maps to the enabling cluster; interception/modification/relay is #5.
-- **R-SPECIFIC** — can the weakness be described both as a specific generic vulnerability and as a residual one? Classify under the specific; the residual tests (#1 no flaw, #2/#3 flaw per R-ROLE) apply only when no specific one is exploited. *Capacity:* volume or intensity exhausting finite capacity = #6; an implementation defect causing crash/hang = #2 or #3. *Channel:* is the defective logic itself a communication-path control (certificate validation, chain of trust, hostname matching, expiry/revocation, channel encryption, algorithm negotiation)? Then #5; incidental defects in the same code (e.g. memory corruption in a TLS parser) stay #2/#3. *Substrate:* is a physical-layer property of the substrate (charge, voltage, emission, temperature, wear) the exploited vulnerability, or only the readout channel? Apply the removal test: if the property behaved ideally, would a flaw remain? Yes = #2/#3; no = #8. Attacker proximity is not the test.
+- **R-SPECIFIC** — does the weakness fit both a specific generic vulnerability and a residual one (#1, or #2/#3)? Classify under the specific; core §6.1 gives the three clauses — *capacity* (#6), *channel* (#5: defective channel encryption or algorithm negotiation; an incidental defect in the same code stays #2/#3) and *substrate* (#8). Peer authenticity — certificate validation, chain of trust, hostname matching, expiry or revocation — is identity binding, not a channel control: missing or weak by design is #4, a designed check broken in code is #2/#3 followed by #4; it acts in #5 only as the compensating control for a path that cannot be controlled (core Appendix A, C1).
 - **R-EXEC** — does Foreign Executable Content execute here? If yes, a #7 step **must** be recorded at the execution moment (in addition to the enabling cluster). Domain-specific expression languages (SQL, LDAP, XPath, template syntax) are data unless they reach a general-purpose engine; natural-language instructions to a model are not FEC.
 - **R-SUPPLY** — third-party trust link? Place #10 at the Trust Acceptance Event — the moment the trust artifact becomes authoritative inside the target domain. #10 needs the trust artifact, or its issuer, to have been subverted before acceptance; a flaw in a legitimately supplied component is classified where it is exploited, by R-ROLE or R-SPECIFIC.
 
@@ -48,7 +51,7 @@ Classification operates on **attack steps**, not on incidents as a whole. An inc
 
 **Step 6 — Split multi-cause steps.** If what looked like one step actually contains two distinct attacker actions exploiting two different generic vulnerabilities, split it. Each resulting step maps to exactly one cluster, expressed as a path (`#X → #Y`). The canonical case is credential acquisition followed by credential use: two steps, two clusters, never one.
 
-**Step 7 — Document.** Record the cluster assignment (in strategic and/or operational notation), a brief rationale where the classification was non-obvious, any DRE tags, the step's position in the path, and velocity annotations (Δt) where temporal evidence exists. Documentation is what makes a classification auditable and reproducible by a second analyst.
+**Step 7 — Document.** Record the cluster assignment (in strategic and/or operational notation), a brief rationale where the classification was non-obvious, any DRE tags, the step's position in the path, and velocity annotations (Δt) where temporal evidence exists. Where one subpath ran many times — an encryptor pushed to two thousand hosts, a worm — write it once as a replication group, `(#1 → #7)×~2000` or `(#2 → #7)×*`; it counts once in statistics and the multiplier is reported as scale (core §7.8, R-REPL-3). Documentation is what makes a classification auditable and reproducible by a second analyst.
 
 The procedure is deliberately cause-first and step-local: never classify the incident, always classify the step; never classify the outcome, always classify the weakness that the step exploited.
 
@@ -56,43 +59,46 @@ The procedure is deliberately cause-first and step-local: never classify the inc
 
 The procedure in §2 establishes *what to ask*; the decision tree provides a fast, ordered triage for *answering it*. The two are complementary — the tree is a cause-first shortcut for Steps 2 and 3, not a replacement for the full procedure. It is condensed here; the complete tree, with per-tactic guidance and worked corrections, lives in `mappings/mitre-attack-enterprise/decision-tree.md`.
 
-**Two prerequisites** must be settled before walking the tree:
+**Three prerequisites** must be settled before walking the tree:
 
-1. **Domain.** Where does this step execute relative to the organization? `@Org` → classify. `@AttackerInfra` or `@OtherVictims` (attacker-side preparation, compromise of someone else) → **N/A**: it is threat potential, not a threat to this organization. `@3P` (a third party) → consider **#10** only if a trust boundary is crossed into the environment.
-2. **Protected asset.** Name a concrete asset in scope that the step affects. TLCTC requires a concrete target; an abstract technique description without a target asset cannot be classified.
+1. **Row (R-SCOPE).** Is there an actor, did the actor intend the action, and does the action fall outside every entitlement an accountable grantor conferred? Only then is the step an attack; failure, Error in Use and Abuse of Rights are operational risk with no cluster (Step 0 of §2; core §3.5).
+2. **Domain.** Where does this step execute relative to the organization? `@Org` → classify. `@AttackerInfra` or `@OtherVictims` (attacker-side preparation, compromise of someone else) → **N/A**: it is threat potential, not a threat to this organization. `@3P` (a third party) → consider **#10** only if a trust boundary is crossed into the environment.
+3. **Protected asset.** Name a concrete asset in scope that the step affects. TLCTC requires a concrete target; an abstract technique description without a target asset cannot be classified.
 
-**The ordered questions.** Walk Q1→Q10 in order and **stop at the first match.** The ordering is deliberate: designed-function abuse is tested before code flaws, and identity application before lower-level mechanics, so that the most common and most generic causes are caught first.
+**The ordered questions.** Walk Q1→Q10 in order and **stop at the first match.** The ordering is deliberate: designed-function abuse is tested before implementation flaws, and identity application before lower-level mechanics, so that the most common and most generic causes are caught first.
 
 ```
-Q1  Abusing a DESIGNED function/feature/API/config, no code flaw, no foreign
-    binary required?                                  → #1 Abuse of Functions
+Q1  Abusing a DESIGNED function/feature/API/config, no implementation flaw,
+    no foreign executable content required?           → #1 Abuse of Functions
     Guard before Q2/Q3 (R-SPECIFIC, channel): is the flawed logic itself a
-    communication-path control (certificate validation, hostname matching,
-    revocation, channel encryption, algorithm negotiation)?
+    communication-path control (channel encryption, algorithm negotiation)?
                                                       → #5 Man in the Middle
-Q2  Exploiting a CODE IMPLEMENTATION FLAW, SERVER-role component?
-                                                      → #2 Exploiting Server
-Q3  Exploiting a CODE IMPLEMENTATION FLAW, CLIENT-role component?
-                                                      → #3 Exploiting Client
+    Peer authenticity (certificate validation, hostname matching, revocation)
+    is identity binding: missing or weak by design → Q4 (#4); a designed
+    check broken in code → Q2/Q3, then #4 at the presentation (R-CRED)
+Q2  Exploiting an IMPLEMENTATION FLAW in a SERVER-role component
+    (networked or intra-system; R-ROLE)?              → #2 Exploiting Server
+Q3  Exploiting an IMPLEMENTATION FLAW in a CLIENT-role component
+    (networked or intra-system; R-ROLE)?              → #3 Exploiting Client
 Q4  Acting as a LEGITIMATE IDENTITY by presenting credentials/tokens/keys
-    (credential APPLICATION, not acquisition)?        → #4 Identity Theft
+    that are not the presenter's own (credential APPLICATION, not
+    acquisition; R-CRED)?                             → #4 Identity Theft
 Q5  Intercepting/modifying/relaying communication from a privileged position
     on the path?                                      → #5 Man in the Middle
-Q6  Overwhelming finite resources by volume or intensity? (a code bug that
-    crashes is #2/#3, not #6)                         → #6 Flooding Attack
-Q7  Is FOREIGN CODE executing? (if launched via a legitimate tool, #1 → #7)
-                                                      → #7 Malware
+Q6  Overwhelming finite resources by volume or intensity? (an implementation
+    flaw that crashes is #2/#3, not #6)               → #6 Flooding Attack
+Q7  Is FOREIGN EXECUTABLE CONTENT executing? (if launched via a legitimate
+    tool, #1 → #7; R-EXEC)                            → #7 Malware
 Q8  Physical interaction with hardware/signals, or a physical-layer property
     of the substrate itself (charge, emission, voltage)? Attacker proximity
     is not the test (R-SPECIFIC, substrate)           → #8 Physical Attack
 Q9  Psychologically manipulating a human?             → #9 Social Engineering
-Q10 Exploiting subverted trust in a third-party
-    component/service/update (placed at the
-    Trust Acceptance Event)?                          → #10 Supply Chain Attack
+Q10 Exploiting subverted trust in a third-party component/service/update,
+    placed at the Trust Acceptance Event (R-SUPPLY)?  → #10 Supply Chain Attack
     └─ no match → re-examine; one of the above must apply.
 ```
 
-Three ordering consequences are worth noting. First, because Q1 precedes Q7, the LOLBAS pattern naturally resolves to two steps: the legitimate tool invoked through its designed interface stops at Q1 (#1), and the attacker-supplied content that subsequently runs is a second step at Q7 (#7) — the `#1 → #7` shape required by R-EXEC. Second, because Q4 (credential *application*) sits above the lower mechanics, credential *acquisition* is not classified here at all; it is classified by *how* it was acquired (a separate, earlier step) and only its use lands at Q4. Third, because the tree stops at the first match and Q2/Q3 precede Q5, the channel guard sits in front of the code-flaw questions: a certificate check that never happened is both a code defect and a failed communication-path control, and R-SPECIFIC classifies it under the specific cluster, #5, while a memory-corruption bug that merely sits in TLS code still stops at Q2/Q3. When a single observation seems to match two questions, that is the signal to split it into separate steps (Step 6 of §2), each re-entering the tree on its own.
+Three ordering consequences are worth noting. First, because Q1 precedes Q7, the LOLBAS pattern naturally resolves to two steps: the legitimate tool invoked through its designed interface stops at Q1 (#1), and the attacker-supplied content that subsequently runs is a second step at Q7 (#7) — the `#1 → #7` shape required by R-EXEC. Second, because Q4 (credential *application*) sits above the lower mechanics, credential *acquisition* is not classified here at all; it is classified by *how* it was acquired (a separate, earlier step) and only its use lands at Q4. Third, because the tree stops at the first match and Q2/Q3 precede Q5, the channel guard sits in front of the implementation-flaw questions: a defect in channel encryption or algorithm negotiation is both an implementation flaw and a failed communication-path control, and R-SPECIFIC classifies it under the specific cluster, #5, while a memory-corruption bug that merely sits in TLS code still stops at Q2/Q3. A certificate check is not a path control but identity binding: absent or weak by design, it sends the step to Q4 (#4); broken in code, to Q2/Q3, with the presentation a separate #4 (core Appendix A, C1). When a single observation seems to match two questions, that is the signal to split it into separate steps (Step 6 of §2), each re-entering the tree on its own.
 
 ## 4. Recording Outcomes in Practice
 
@@ -104,7 +110,7 @@ The cause–event–consequence model (core §3.4) places the ten clusters on th
 
 **The SRE pivot, in practice.** The SRE marks the moment the behavior, privileges, data, or trust relationships of a system — or of a communication relationship it takes part in — are brought outside what their owner controls, in service of an attacker's objective (core §3.4). It is not a tag on a step; it is a position in the path. Recording it matters because it opens the detection window: compromise can exist for weeks before any DRE, so naming the SRE tells responders where "we are compromised" began even when no data has yet moved. In some paths the DRE coincides with the SRE (a SQL injection that reads data the instant it succeeds); in others the SRE precedes the first DRE by days. Both are accommodated — the SRE is the pivot regardless of whether consequences are simultaneous or delayed.
 
-**BRE chaining for reporting.** Beyond the DRE, business-level effects are recorded as Business Risk Events (`SRE → DRE → BRE₁ → … → BREₙ`): a regulatory notification, a declared outage, an imposed fine. These chain for reporting and governance (Part B), and the chain can break at any point — not every SRE yields a DRE, and not every DRE yields a BRE. In Layer-3 attack-path notation, BREs are generally narrated in prose rather than appended to steps; the notation carries the cause-side path and the DRE tags, and the business chain is reconstructed from them.
+**BRE chaining for reporting.** Beyond the DRE, business-level effects are recorded as Business Risk Events (`SRE → DRE → BRE₁ → … → BREₙ`): a regulatory notification, a declared outage, an imposed fine. A duty such as a notification obligation arises by a normative edge from whichever event meets the norm's condition — the SRE under NIS2, the DRE under GDPR — and carries no Δt of its own; the statutory deadline bounds a separate response process that starts at awareness (core §3.4; LEM §6). These chain for reporting and governance (Part B), and the chain can break at any causal transition — not every SRE yields a DRE, and not every DRE yields a BRE. In Layer-3 attack-path notation, BREs are generally narrated in prose rather than appended to steps; the notation carries the cause-side path and the DRE tags, and the business chain is reconstructed from them.
 
 Two practitioner cautions follow directly from the boundary. First, never append a DRE to an unresolved step (`?`/`…`): without a classified cluster there is no causal basis for asserting the data effect in notation (core R-UNRES-5); record it in prose if independently confirmed. Second, never let the *name* of an outcome drive classification — a report that says "ransomware" still classifies the encryption execution as #7 and tags `[DRE: Ac]`; the brand is not the cause.
 
@@ -121,7 +127,7 @@ The following three examples apply the procedure (§2), the decision tree (§3),
 #10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 →[Δt=~14d] #4 →[Δt=~2h] #1 + [DRE: C]
 ```
 
-*Reasoning.* The first step is **#10 at the Trust Acceptance Event** (R-SUPPLY): the cluster is placed not at the upstream vendor compromise but at the moment the signed update is accepted and becomes authoritative inside `@Org` — the falsifiability test holds, since declining the update would have prevented the step. The signed backdoor DLL then executing in the Orion service is a separate **#7** step (R-EXEC fires; `fec_executed: true`), recorded at the execution moment even though delivery used a designed loading mechanism. Roughly two weeks later, forged SAML tokens are *presented* to authenticate — credential **application**, always **#4** regardless of how the signing key was obtained (Axiom X / R-CRED). The final step is **#1**: using the now-valid identity to abuse Azure AD and Office 365 APIs as designed, with `[DRE: C]` recording the confidentiality breach. No code flaw appears anywhere in the path — the whole intrusion runs on trust and designed functionality.
+*Reasoning.* The first step is **#10 at the Trust Acceptance Event** (R-SUPPLY): the cluster is placed not at the upstream vendor compromise but at the moment the signed update is accepted and becomes authoritative inside `@Org` — the falsifiability test of core §4 holds: remove the attacker's subversion of the update — not the update channel — and the step fails. The signed backdoor DLL then executing in the Orion service is a separate **#7** step (R-EXEC fires; `fec_executed: true`), recorded at the execution moment even though delivery used a designed loading mechanism. Roughly two weeks later, forged SAML tokens are *presented* to authenticate — credential **application**, always **#4** regardless of how the signing key was obtained (Axiom X / R-CRED). The final step is **#1**: using the now-valid identity to abuse Azure AD and Office 365 APIs as designed, with `[DRE: C]` recording the confidentiality breach. No implementation flaw appears anywhere in the path — the whole intrusion runs on trust and designed functionality.
 
 ### 5.2 Chaos / MuddyWater False-Flag (2026)
 
@@ -135,21 +141,22 @@ The following three examples apply the procedure (§2), the decision tree (§3),
 
 *Reasoning.* The opening step is **#9**, with Microsoft Teams marked as **transit** (`⇒@MSTeams`) per R-TRANSIT-3: Teams relays the deceptive content but is not itself exploited, so it is a carrier, not the attack surface. Credential acquisition happens *inside* the #9 step (the enabling cluster); the subsequent presentation of those credentials to the VPN/SSO is the separate **#4** step (R-CRED / Axiom X). The MFA self-enrollment hijack is **#1**, not #4: a flawlessly implemented self-service enrollment endpoint still permits it, so the cause is designed functional scope, and folding it into the surrounding #4 chain would erase the single highest-leverage detection point. A fresh **#4** records re-authentication now that the attacker controls the second factor. LOLBAS invocation of `curl`/installers is **#1**; the RMM and RAT binaries then executing are **#7** (R-EXEC, including dual-use tools running attacker-controlled content). Critically, the path closes on **`[DRE: C]` only** — the "ransomware" brand is extortion pressure, not a data event; tagging `[DRE: Ac]` because the report says "ransomware" would violate Axiom III.
 
-### 5.3 Active Directory Domain-Admin → Ransomware Cascade (2025)
+### 5.3 Active Directory Domain-Admin → Ransomware Cascade (Lynx, 2025)
 
-*Scenario.* A composite reference pattern grounded in three 2025 human-operated intrusions (Lynx, Storm-2603, Storm-0300/Akira): valid credentials reach Domain Admin, the attacker harvests the directory and destroys recovery tiers, then encrypts. Source: `attack-paths/ad-domain-admin-cascade-2025.json`.
+*Scenario.* The Lynx intrusion of March 2025 (The DFIR Report, 17 December 2025): two stolen domain-admin credentials reach a domain controller within ten minutes; the attacker creates and elevates look-alike accounts, uploads archived file shares through a browser, deletes the backups and encrypts servers on day 9. Source: `attack-paths/ad-domain-admin-cascade-2025.json`, rebuilt as an evidence-only path; an earlier composite version of the record carried an actor label ("Storm-0300") that its source does not support, and steps the sources do not document.
 
-*Path (abridged tail).*
+*Path.*
 ```
-… → #4 ||[prod][@Attacker→@Org]|| → #1 → #4 → #1 … → #1 + [DRE: C] (DCSync)
-   → #4 (PtH/Golden Ticket) → … → #7 + [DRE: C] (exfil) → … → #7 + [DRE: Ac] (encrypt)
+… → #4 →[Δt=~minutes] #7 →[Δt=~minutes] #4 →[Δt=~minutes] #1 →[Δt=~minutes] #1 →[Δt=~minutes] #7 →[Δt=~5d]
+#4 →[Δt=~minutes] #1 →[Δt=~minutes] #7 →[Δt=~minutes] #1 →[Δt=~minutes] #1 + [DRE: C] →[Δt=~3d]
+#4 →[Δt=~minutes] #1 + [DRE: Av] →[Δt=~minutes] #1 →[Δt=~minutes] #7 + [DRE: Ac]
 ```
 
-*Reasoning.* The acquisition prefix is modeled as an **unresolved gap** (`…`, R-UNRES-8) so the one file serves all five documented variants; defenders replace it with their own classified prefix. The RDP foothold with valid credentials is **#4** (clean authentication, no brute-force noise — R-CRED). The post-foothold tail is structurally **#1 Abuse of Functions**: enumeration, account creation, group elevation, and DCSync all invoke designed Active Directory capabilities at the authority the attacker holds. DCSync is the key teaching case — it is **#1 + [DRE: C]** (designed replication function abused, confidentiality breach on credential material), and its paired use (pass-the-hash or Golden Ticket presentation) is the separate **#4** with *no* DRE, because per R-CRED the DRE attaches at acquisition, never at re-use. Two `[DRE: C]` subjects appear and stay distinct: credential material (DCSync) and business file data (exfiltration). Recovery destruction (`vssadmin delete shadows`, backup-console deletion) stays **#1 + [DRE: Av]** — admin tools, data *gone*. Finally the ransomware payload running on each host is **#7 + [DRE: Ac]** — data present but encrypted; "ransomware" is the outcome label, the cluster is FEC execution.
+*Reasoning.* How the two domain-admin credentials were acquired is not evidenced, so the prefix is an **unresolved gap** (`…`, R-UNRES-8); defenders replace it with their own classified prefix, and the record's notes classify four other documented prefixes (Akira, Storm-2603, Kerberoasting, ZeroLogon). Each RDP logon with a stolen credential is **#4** (R-CRED), recorded once per session. The decisive step is the second #4, ten minutes after the first: a different domain-admin account opens a session on a domain controller, and the attacker's reach becomes domain-wide. The tail is structurally **#1 Abuse of Functions** — look-alike accounts created and added to Domain Admins, NetExec downloaded through the browser, file shares archived and uploaded to a file-sharing site (`[DRE: C]`), Veeam backups deleted in the designed console (`[DRE: Av]`, data gone) — with **#7** wherever foreign executable content runs: the network scanner, AnyDesk, NetExec and finally the Lynx payload, whose encryption is `[DRE: Ac]` (data present but unusable). Steps the source does not document — credential dumping, shadow-copy deletion, log clearing — are not recorded, because a path records evidenced, successful steps only. The ten-minute beachhead-to-DC edge sits in VC-3 and calls for automated containment (`DCS_c < 1`); the gaps between sessions are days.
 
 ## 6. Using the Mappings
 
-Two large reference mappings translate established industry taxonomies into TLCTC clusters: MITRE ATT&CK Enterprise (698 techniques) and MITRE CWE (987 weaknesses). They sit at different points of one hierarchy:
+Two large reference mappings translate established industry taxonomies into TLCTC clusters: MITRE ATT&CK Enterprise (706 techniques, ATT&CK v20) and MITRE CWE (1,012 entries, CWE 5.0). They sit at different points of one hierarchy:
 
 ```
 Weakness (CWE) → Vulnerability (CVE) → Generic Vulnerability (TLCTC) → Cluster (#1–#10)
@@ -165,25 +172,25 @@ A CWE names a *class* of flaw; a CVE is a *specific instance* of a CWE; TLCTC cl
 | T1078 Valid Accounts | `#4` | Credential application — authenticating with valid/stolen credentials (R-CRED). |
 | T1566 Phishing | `#9` | Human psychological manipulation is the operative mechanism. |
 
-The complete 698-technique mapping, with per-technique rationale and the cause-first decision tree, is at `mappings/mitre-attack-enterprise/tlctc-enterprise-attack.json` and `mappings/mitre-attack-enterprise/decision-tree.md`.
+The complete 706-technique mapping, with per-technique rationale and the cause-first decision tree, is at `mappings/mitre-attack-enterprise/tlctc-enterprise-attack.json` and `mappings/mitre-attack-enterprise/decision-tree.md`.
 
 **Using the CWE mapping.** Each entry classifies a weakness by the generic vulnerability it enables; context-dependent weaknesses carry alternatives (`#2 | #3`) resolved at the CVE instance level by R-ROLE. Three illustrative rows:
 
 | CWE | TLCTC | Why |
 |---|---|---|
-| CWE-89 SQL Injection | `#2` | Server-side code flaw enabling injection. |
-| CWE-79 Cross-site Scripting | `#2 → #7 \| #3` | Server-delivered script that executes client-side; DOM-based variants are a client-side flaw (#3). |
+| CWE-89 SQL Injection | `#2` | Server-side implementation flaw enabling injection. |
+| CWE-79 Cross-site Scripting | `#2 → #7 \| #3 → #7` | Script injected through a server-side flaw (stored, reflected) or a client-side flaw (DOM-based), which then executes in the browser (#7, R-EXEC). |
 | CWE-787 Out-of-bounds Write | `#2 \| #3` | Role-dependent: server-side = #2, client-side = #3 (R-ROLE). |
 
-The full 987-entry mapping, with verdicts, rationale, and CVE references, is at `mappings/mitre-cwe/tlctc-cwe.json` (methodology in `mappings/mitre-cwe/README.md` and `mappings/mitre-cwe/decision-tree.md`).
+The full 1,012-entry mapping, with verdicts, rationale, and CVE references, is at `mappings/mitre-cwe/tlctc-cwe.json` (methodology in `mappings/mitre-cwe/README.md` and `mappings/mitre-cwe/decision-tree.md`).
 
-**A caution on the CWE mapping.** Per its README, the CWE→TLCTC mapping is AI-generated and human-reviewed, and is treated as experimental. It carries an explicit verdict system — `Allowed` (high confidence), `Allowed-with-Review` (resolve at instance level), `Discouraged` (CWE too abstract or consequence-only), `Prohibited` (category/view/deprecated node) — and the verdict should be read before relying on any single row. Umbrella CWEs (e.g. CWE-20 Improper Input Validation) span multiple clusters and are deliberately not given a single cluster. For both mappings, when an entry is context-dependent or carries a path, the analyst still owns the final call via §2; the mapping is a starting point, not an oracle.
+**A caution on the CWE mapping.** Per its README, the CWE→TLCTC mapping is AI-generated and human-reviewed, and is treated as experimental. It carries an explicit verdict system — `Allowed` (722, high confidence), `Allowed-with-Review` (59, resolve at instance level), `Discouraged` (174, CWE too abstract or consequence-only), `Prohibited` (57, category/view/deprecated node) — and the verdict should be read before relying on any single row. A CWE identifier alone does not decide the cluster: for authorization weaknesses the question is whether a check was omitted by design (#1) or a designed check is broken in code (#2/#3), and for authentication and certificate weaknesses first whether a credential is presented (#4). Umbrella CWEs (e.g. CWE-20 Improper Input Validation) span multiple clusters and are deliberately not given a single cluster. For both mappings, when an entry is context-dependent or carries a path, the analyst still owns the final call via §2; the mapping is a starting point, not an oracle.
 
 # Part B — Governance, Controls, and Indicators
 
 ## 7. The Bow-Tie in Governance
 
-The core paper anchors TLCTC's cause/outcome separation in a bow-tie risk structure (core §3.4): the ten clusters sit on the cause side, outcomes sit on the consequence side, and the two are joined by a pivot, the **System Risk Event (SRE)** — Loss of Control / System Compromise, one of which is recorded per cluster step, so a multi-step path is a chain of bow-ties. This section does not re-derive that model; it operationalizes it as the organizing frame for control placement. A complete bow-tie has five elements, and each element answers a distinct governance question.
+The core paper anchors TLCTC's cause/outcome separation in a bow-tie risk structure (core §3.4): the ten clusters sit on the cause side, outcomes sit on the consequence side, and the two are joined by a pivot, the **System Risk Event (SRE)** — Loss of Control / System Compromise, one of which is recorded per cluster step, so a multi-step path is a chain of bow-ties. The method behind this reading — event layers joined by typed edges, a cause taxonomy disciplining the left side and edge typing the right — is Layered Event Modelling (LEM §6, §10). This section does not re-derive that model; it operationalizes it as the organizing frame for control placement. A complete bow-tie has five elements, and each element answers a distinct governance question.
 
 | Element | Position | Governance role |
 |---|---|---|
@@ -199,7 +206,7 @@ The core paper anchors TLCTC's cause/outcome separation in a bow-tie risk struct
 
 The single most consequential property for governance is that **controls are placed by their position relative to the central event, not by the outcome they are imagined to prevent.** A control's bow-tie position fixes both what it can do and how it is measured.
 
-**Preventive controls** act on the left side. Their objective is to lower the probability that a given cluster step succeeds — input validation against `#2`, phishing-resistant authentication against `#4`, application allowlisting that denies `#7` execution. These map naturally onto the IDENTIFY and PROTECT functions: a preventive control is only meaningful once the weakness enabling a specific cluster has been identified, and it is then engineered to deny that step. Because each cluster is defined by exactly one generic vulnerability, preventive controls inherit a clean per-cluster structure — the same cluster step always invites the same class of preventive objective, which is what makes control coverage comparable across systems and incidents.
+**Preventive controls** act on the left side. Their objective is to lower the probability that a given cluster step succeeds — input validation against `#2`, phishing-resistant authentication against `#4`, application allowlisting that denies `#7` execution. These map onto PROTECT, which places the barrier directly, and IDENTIFY, which acts indirectly: a preventive control is only meaningful once the weakness enabling a specific cluster has been identified, and it is then engineered to deny that step. Because each cluster is defined by exactly one generic vulnerability, preventive controls inherit a clean per-cluster structure — the same cluster step always invites the same class of preventive objective, which is what makes control coverage comparable across systems and incidents.
 
 **Mitigating controls** act on the right side, after the SRE. Their objective is no longer to stop the cluster step — that step has, by hypothesis, already reached the central event — but to compress the consequence chain: detect the loss of control, contain and eradicate it, and restore trustworthy capability before a Data Risk Event matures into a Business Risk Event. These map onto DETECT, RESPOND, and RECOVER. EDR recognizing a `#7` execution, token revocation cutting short `#4`, and restoration from known-good backups that limits a `[DRE: Ac]` are all right-side controls, distinguished by which transition in the consequence chain they target.
 
@@ -217,11 +224,13 @@ TLCTC supplies exactly the missing half. The ten clusters name *what was exploit
 
 ### 8.1 The TLCTC × CSF Control Matrix
 
-The integration rule is simple: **for each cluster `#X`, define control objectives and controls under each CSF function.** The result is the TLCTC × CSF control matrix — ten cluster rows crossed with six function columns. Ten causes × six functions yield **60 named control objectives**, and control coverage becomes falsifiable: a gap is not an abstract worry but a named, empty cell. The matrix is a structure for control *objectives*, not a control catalog — what changes by column is the objective type, what changes by row is the cause, the cluster's generic vulnerability — and the bow-tie of §7 fixes each function's position: IDENTIFY and PROTECT shape the cause side, DETECT and RESPOND straddle the central event, RESPOND and RECOVER act on the consequence side, and GOVERN spans the whole chain. Each cell is realized at two scopes — a **local control** (asset / system specific) and an **umbrella control** (enterprise-wide / shared), the distinction §9 develops.
+The integration rule is simple: **for each cluster `#X`, define control objectives and controls under each CSF function.** The result is the TLCTC × CSF control matrix — ten cluster rows crossed with six function columns. Ten causes × six functions yield **60 named control objectives**, and control coverage becomes falsifiable: a gap is not an abstract worry but a named, empty cell. The matrix is a structure for control *objectives*, not a control catalog — what changes by column is the objective type, what changes by row is the cause, the cluster's generic vulnerability — and the bow-tie of §7 fixes each function's position: PROTECT (directly) and IDENTIFY (indirectly) shape the cause side, DETECT and RESPOND straddle the central event, RESPOND and RECOVER act on the consequence side, and GOVERN spans the whole chain. Each cell is realized at two scopes — a **local control** (asset / system specific) and an **umbrella control** (enterprise-wide / shared), the distinction §9 develops.
 
 ![The TLCTC × NIST CSF control matrix: ten cluster rows crossed with six function columns, each cell split into a local and an umbrella control bar, with the GOV-umbrella band highlighted as the cross-cutting ERM integration layer](images/tlctc-csf-control-matrix.svg)
 
 *Figure 2 — The TLCTC × CSF control matrix. Ten causes × six functions = 60 named control objectives; each cell realizes its objective at two scopes — a local control (asset / system specific, upper bar) and an umbrella control (enterprise-wide / shared, lower bar). Only the GOV-umbrella cells are cross-cutting: they form the matrix's integration layer to enterprise risk management, while every other cell remains cluster-specific.*
+
+The matrix is the control matrix of the system risk event layer: its rows are the ten clusters that lead to the SRE. Controls further along the consequence chain — on data and business risk events, or circuit breakers between them — are placed by the edge they act on (LEM §10, "Bow-tie controls").
 
 The generic template, applied identically to every cluster:
 
@@ -270,7 +279,7 @@ The per-cluster GOV cells are not redundant with the tactical functions: they ar
 
 ### 8.3 From Matrix to Practice
 
-The matrix tells an organization which objective each cell must satisfy for each cause, leaving the choice of specific control products to the implementer. Its practical payoff is incident learning. Given a classified attack path such as `#9 → #7 → #4 → #1 → #7`, an analyst walks the clusters that occurred and, for each, asks which IDENTIFY/PROTECT objective should have prevented the step, which DETECT objective should have caught it before the next step (judged against the Δt window of §10), and which RESPOND objective should have contained it. Because the same cluster always maps to the same objective row, post-incident reviews stay comparable across incidents and across the organization. To keep CSF use consistent, TLCTC is adopted as the standard cyber threat taxonomy for **Risk Assessment (ID.RA)**: threat identification under CSF is then expressed as *(cluster(s) + typical path(s))* rather than as outcome labels, and control planning references the matrix cells, which keeps the risk-assessment activity aligned with the cause-side discipline of §7.
+The matrix tells an organization which objective each cell must satisfy for each cause, leaving the choice of specific control products to the implementer. Its practical payoff is incident learning. Given a classified attack path such as `#9 → #7 → #4 → #1 → #7`, an analyst walks the clusters that occurred and, for each, asks which PROTECT objective should have prevented the step, and which IDENTIFY objective should have found its weakness, which DETECT objective should have caught it before the next step (judged against the Δt window of §10), and which RESPOND objective should have contained it. Because the same cluster always maps to the same objective row, post-incident reviews stay comparable across incidents and across the organization. To keep CSF use consistent, TLCTC is adopted as the standard cyber threat taxonomy for **Risk Assessment (ID.RA)**: threat identification under CSF is then expressed as *(cluster(s) + typical path(s))* rather than as outcome labels, and control planning references the matrix cells, which keeps the risk-assessment activity aligned with the cause-side discipline of §7.
 
 The matrix is therefore not an illustration but the **baseline concept for the system-risk layer**: the layer of the bow-tie at which cluster steps are prevented, detected, and contained before a compromise matures into data and business risk events. Its floor is fixed — **at minimum 60 distinct control objectives** (organization-specific refinements may subdivide cells, but never merge them below the 10 × 6 grid) — and that fixed floor enables two strategic integrations. Upward, into metrics: because every cell is a named objective, the indicator system of §10 attaches directly to it — technical KCIs measure whether a cell's objective is achieved in state and coverage, procedural KCIs/KPIs measure how well it performs, and both report against risk-appetite-derived targets per cell rather than against outcome labels. Sideways, into secure development: the umbrella column, read down all ten rows, is where **security architecture** is defined — the enterprise's shared, deliberate capabilities (enterprise IAM, secure SDLC, SIEM/SOC analytics, resilience management) rather than an accumulation of asset-level fixes. Because architecture is the Programmer's responsibility (§15) — the role that designs the system-wide security frame, sets the secure-coding standards, and thereby oversees the Coder's implementation-side work — the umbrella column is the channel that connects governance's control matrix to the development organization: what the enterprise defines as umbrella security architecture becomes the Programmer's design constraints, and through the Programmer it reaches the code.
 
@@ -296,10 +305,10 @@ The cluster × function matrix of §8 becomes measurable through a small hierarc
 
 A performance indicator measured in isolation is uninterpretable, because control performance is only *sufficient* or *insufficient* relative to attacker speed. Consider an identical four-hour mean time to detect (MTTD) against two attacks:
 
-- **APT campaign**, `#4 →[Δt=14 days] #1`: detection occurs roughly 84× faster than the attacker completes the transition (a 4-hour MTTD against a 336-hour transition). The control is highly effective — there is ample buffer.
-- **Automated ransomware**, `#4 →[Δt=10 min] #1`: detection occurs ~24× *slower* than the transition. The same four-hour MTTD is now ineffective — the attacker wins the transition long before detection fires.
+- **APT campaign**, `#4 →[Δt=14d] #1`: detection occurs roughly 84× faster than the attacker completes the transition (a 4-hour MTTD against a 336-hour transition). The control is highly effective — there is ample buffer.
+- **Automated ransomware**, `#4 →[Δt=10m] #1`: detection occurs ~24× *slower* than the transition. The same four-hour MTTD is now ineffective — the attacker wins the transition long before detection fires.
 
-The MTTD did not change; the verdict did. The missing variable is the attack velocity Δt of the transition being defended (core §7.2).
+The MTTD did not change; the verdict did. The missing variable is the attack velocity Δt of the transition being defended (core §7.2) — a duration defined along a causal connection, not between any two labels (LEM §6, note N1).
 
 ### 10.2 DCS as a Key Control Indicator
 
@@ -343,7 +352,7 @@ Risk appetite is the governance input that closes the loop between the consequen
 
 **Setting indicator thresholds.** Every target in §10 is *derived* from risk appetite rather than chosen in isolation. Appetite states how much risk exposure the organization will accept, and that statement propagates downward: it fixes the KRI thresholds (the maximum tolerable rate of incidents and near-misses per cluster), the KCI targets (required coverage and process performance), and the DCS targets per velocity class. The DCS target is the sharpest example of appetite expressed as a control objective — declaring "DCS ≤ 0.8 for fast-velocity attacks" is a risk-appetite decision that then derives the required P90 detection and containment times, which become measurable SLOs. Without an appetite statement the indicators have no calibrated meaning; with one, each KRI/KCI/DCS reading is a direct test of whether the organization is operating inside or outside its accepted exposure.
 
-**Designating Business Impact.** On the consequence side, the chain runs `SRE → DRE → BRE*` (core §3.4), and Business Risk Events may cascade — a leaked database gives rise to a notification obligation (a normative edge, with no Δt of its own), then media coverage, then customer churn, then a regulatory fine. Risk appetite determines at which BRE the chain reaches its terminal **Business Impact (BI)**: the consequence threshold beyond which further causal decomposition stops being operationally useful. BI is therefore a **role a BRE can hold, not a separate event type** — what one organization treats as its BI (say, the notification obligation) may be a mid-chain BRE for another whose appetite tolerates more downstream consequence before declaring the terminal point. The framework supplies the chain structure; appetite supplies the cut.
+**Designating Business Impact.** On the consequence side, the chain runs `SRE → DRE → BRE*` (core §3.4), and Business Risk Events may cascade — a leaked database gives rise to a notification obligation (a normative edge, with no Δt of its own; LEM §6), then media coverage, then customer churn, then a regulatory fine. Risk appetite determines at which BRE the chain reaches its terminal **Business Impact (BI)**: the consequence threshold beyond which further causal decomposition stops being operationally useful. BI is therefore a **role a BRE can hold, not a separate event type** — what one organization treats as its BI (say, the notification obligation) may be a mid-chain BRE for another whose appetite tolerates more downstream consequence before declaring the terminal point. The framework supplies the chain structure; appetite supplies the cut.
 
 ![The consequence chain SRE → DRE → BRE*, with a causal Δt on each transition and the risk-appetite boundary designating the terminal BRE as Business Impact](images/tlctc-consequence-chain.svg)
 
@@ -368,13 +377,13 @@ TLCTC is routinely mistaken for a competitor to the established threat-modeling 
 | MITRE D3FEND | Defensive countermeasure graph | Threat-axis gap | The cluster as the threat axis countermeasures map to |
 | VERIS | Incident-description vocabulary | Cause is implicit in the action grid | A cause cluster per recorded action |
 
-*Worked illustration — one STRIDE letter, three clusters.* "Tampering" classifies differently by cause: tampering achieved through a server-side code flaw is **#2**; tampering achieved by modifying data in transit from an on-path position is **#5**; tampering achieved by writing data with a stolen credential is **#4**. The STRIDE property is stable; the cause — and therefore the control that prevents it — is not. Mapping the property to a cluster is what tells the defender *which* control to reach for.
+*Worked illustration — one STRIDE letter, three clusters.* "Tampering" classifies differently by cause: tampering through a server-side implementation flaw is **#2** (`#2 + [DRE: I]`); tampering with data in transit from an on-path position is **#5** (`#5 + [DRE: I]`); tampering with a stolen credential is two steps — the presentation **#4** and the write through a designed function **#1** (`#4 → #1 + [DRE: I]`), because R-CRED separates presenting a credential from using what it unlocks. The STRIDE property is stable; the cause — and therefore the control that prevents it — is not. Mapping the property to a cluster is what tells the defender *which* control to reach for.
 
 *Caveat.* TLCTC fills the threat-taxonomy slot and only that slot. It does not replace FAIR's quantification, the Kill Chain's sequencing, or SABSA's architectural method; it makes them cause-aware. Where a method already carries a partial cause notion (e.g. ATT&CK techniques), the existing reference mapping (§6) is the bridge. The FAIR pairing is developed further in `documentation/tlctc-fair-integration-proposal.md`.
 
 ## 13. Regulatory & Compliance Reporting
 
-The cause–event–consequence chain of §4 and §11 is also a reporting backbone. A regulation does not, in practice, ask "what was the root cause?" in the taxonomic sense — it fixes a *trigger point* somewhere on the chain and attaches an obligation to it. GDPR triggers on a personal-data effect (a Data Risk Event touching PII); NIS2 triggers on a significant incident, which corresponds to the System Risk Event — loss of control — irrespective of whether any data moved; DORA triggers on ICT operational impact, a Business Risk Event, and cares about how fast it propagated. Because one classified attack path carries the cluster causes, the SRE pivot, the DRE tags, and the BRE chain all at once, the *same* path can satisfy several regimes without being re-described once per regulator. TLCTC supplies the shared vocabulary that maps each regime to its trigger point on a single artifact.
+The cause–event–consequence chain of §4 and §11 is also a reporting backbone. A regulation does not, in practice, ask "what was the root cause?" in the taxonomic sense — it fixes a *trigger point* somewhere on the chain and attaches an obligation to it. GDPR triggers on a personal-data effect (a Data Risk Event touching PII); NIS2 triggers on a significant incident, which corresponds to the System Risk Event — loss of control — irrespective of whether any data moved; DORA triggers on ICT operational impact, a Business Risk Event, and cares about how fast it propagated. Each trigger is a normative edge: the duty arises when an event meets the norm's condition and carries no Δt of its own (core §3.4; LEM §6); the glossary names such an event a Compliance Risk Event. Because one classified attack path carries the cluster causes, the SRE pivot, the DRE tags, and the BRE chain all at once, the *same* path can satisfy several regimes without being re-described once per regulator. TLCTC supplies the shared vocabulary that maps each regime to its trigger point on a single artifact.
 
 | Regime | Trigger point on the chain | What TLCTC supplies |
 |---|---|---|
@@ -443,7 +452,7 @@ The second direction is the **Open Knowledge Format (OKF) view**. The `okf/` bun
 
 ## 17. Limitations and Scope
 
-This paper *applies* the TLCTC framework; it does not *validate* it. Empirical validation — inter-rater agreement on classification and large-scale mapping studies against incident corpora — is the subject of separate work.
+This paper *applies* the TLCTC framework; it does not *validate* it. Two corpus studies have applied the crosswalks at scale — 10,047 VCDB records through the VERIS crosswalk (`documentation/tlctc-veris-vcdb-study.md`) and the 41 MITRE Attack Flow corpus flows (`documentation/tlctc-attack-flow-corpus-study.md`) — but they test the coverage of the mappings, not agreement between analysts; inter-rater agreement on classification is still outstanding. The method that types the consequence chain — its event layers, edge kinds and entry points — is Layered Event Modelling [19]; this paper applies its cyber instantiation and does not restate it.
 
 The control placements, NIST CSF mapping, and indicator targets in Part B are guidance, not prescriptions: they show how to position controls and measure effectiveness against each cluster, but concrete control selection, thresholds, and risk-appetite boundaries are organization-specific. The DCS and velocity-adjusted targets assume an organization can measure attack velocity (Δt) and time to detect and to contain (TTD/TTC, read at P90) with reasonable accuracy — instrumentation many organizations still lack.
 
@@ -454,7 +463,8 @@ The ATT&CK→TLCTC and CWE→TLCTC mappings are reference aids for translating o
 This glossary defines only the application- and governance-layer terms used in this paper. For taxonomy terms (cluster, generic vulnerability, attack path, SRE/DRE/BRE, FEC, TAE, topology, and so on) see the core paper and the full `tlctc-glossary.md`.
 
 - **Control objective** — the specific risk-mitigation aim a control is intended to achieve for a particular cluster.
-- **Preventive control** — a control on the cause side of the bow-tie that reduces the likelihood of a cluster step reaching the central event (IDENTIFY/PROTECT).
+- **Preventive control** — a control on the cause side of the bow-tie that reduces the likelihood of a cluster step reaching the central event: PROTECT directly, IDENTIFY indirectly by finding the weakness the barrier must deny.
+- **Assurance** — the confidence GOVERN needs to decide; it draws mostly on IDENTIFY data (asset, weakness and risk assessments) about whether the cluster-specific controls are in place and effective.
 - **Mitigating control** — a control on the consequence side that detects, contains, or enables recovery after the system risk event (DETECT/RESPOND/RECOVER).
 - **Local control** — a control protecting a specific system or asset.
 - **Umbrella control** — a control protecting a group of systems at once.
@@ -472,7 +482,7 @@ This glossary defines only the application- and governance-layer terms used in t
 
 ## 19. References
 
-1. Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (Version 2.7). 2026. DOI: 10.5281/zenodo.20633176. https://doi.org/10.5281/zenodo.20633176 — the core paper this document accompanies.
+1. Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (Version 2.8). 2026. DOI: 10.5281/zenodo.20633176. https://doi.org/10.5281/zenodo.20633176 — the core paper this document accompanies.
 2. National Institute of Standards and Technology. *The NIST Cybersecurity Framework (CSF) 2.0.* NIST Cybersecurity White Paper NIST CSWP 29, 2024. https://doi.org/10.6028/NIST.CSWP.29
 3. MITRE Corporation. *MITRE ATT&CK: Adversarial Tactics, Techniques, and Common Knowledge.* https://attack.mitre.org/
 4. MITRE Corporation. *Common Weakness Enumeration (CWE).* https://cwe.mitre.org/
@@ -490,3 +500,4 @@ This glossary defines only the application- and governance-layer terms used in t
 16. National Institute of Standards and Technology. *Guide for Conducting Risk Assessments.* NIST SP 800-30 Rev. 1, 2012. https://doi.org/10.6028/NIST.SP.800-30r1
 17. National Institute of Standards and Technology. *Risk Management Framework for Information Systems and Organizations.* NIST SP 800-37 Rev. 2, 2018. https://doi.org/10.6028/NIST.SP.800-37r2
 18. International Organization for Standardization / International Electrotechnical Commission. *ISO/IEC 27001:2022 — Information security, cybersecurity and privacy protection — Information security management systems — Requirements.* 2022.
+19. Kreinz, B. *Layered Event Modelling: Semantic Separation as a Precondition for Explicit Causal Analysis.* Version 1.0. Zenodo, 2026. https://doi.org/10.5281/zenodo.23438101

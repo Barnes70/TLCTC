@@ -69,6 +69,14 @@ A generalized categorization of threat actors used in TLCTC overlays (Attacker P
 
 See also: Actor Archetype, Attacker Profile, Tech Enablers Overlay, Cyber Threat Radar, Axiom IV
 
+### Assurance
+
+The confidence GOVERN needs to decide: evidence that the cluster-specific controls are in place and effective. It draws mostly on IDENTIFY data — asset, weakness and risk assessments. See also: GOVERN (GV), IDENTIFY (ID).
+
+**Reference:** application paper §18
+
+---
+
 ### Attacker Profile *(V2.1)*
 
 An **informative overlay** on the Cyber Threat Radar that describes a threat actor's (or Actor Group's) observed preferences across the 10 clusters: per-cluster capability scores, preferred cluster sequences, and typical boundary crossings. Profiles may be wrapped in Diamond-Model framing (adversary / capability / infrastructure / victim). Used for hypothesis generation ("likely next steps"), comparative radar views, and targeting analysis against the organizational radar. **Normative guardrails (R-RADAR-6…9):** actors are not clusters, they *use* clusters (Axiom IV); profiles MUST NOT redefine cluster meanings or introduce actor-based taxonomy; profiles SHOULD be published as probability distributions or pattern frequencies, not deterministic rules; profile scores SHOULD be derived from classified Layer 3 attack path instances so provenance traces back to evidence.
@@ -630,7 +638,7 @@ Notation: `||[context][@Source→@Target]||`. Used to explicitly mark where an a
 
 ### DAST (Dynamic Application Security Testing) *(Industry Term)*
 
-A testing methodology that analyzes a running application by simulating attacks against it to identify security vulnerabilities. In TLCTC: DAST is a **preventive control** (IDENTIFY/PROTECT) primarily targeting `#2 Exploiting Server` and `#3 Exploiting Client` by discovering implementation flaws in deployed applications.
+A testing methodology that analyzes a running application by simulating attacks against it to identify security vulnerabilities. In TLCTC: DAST is a **preventive control** (IDENTIFY, indirectly preventive) primarily targeting `#2 Exploiting Server` and `#3 Exploiting Client` by discovering implementation flaws in deployed applications.
 
 See also: SAST, Control, Exploiting Server (#2), Exploiting Client (#3)
 
@@ -844,7 +852,7 @@ See also: Vulnerability, Attack Vector, Attack Surface Analysis
 
 ### GOVERN (GV)
 
-The governance function in NIST CSF 2.0, operating at a strategic level to establish the overall cybersecurity risk management framework. GOVERN controls are "assurance controls" that create structure and context for other functions, including setting risk appetite, defining roles and responsibilities, and establishing policies. While GOVERN oversees threat categorization in the risk register, GV controls themselves don't directly counter specific threats but provide the strategic foundation for comprehensive risk management.
+The governance function in NIST CSF 2.0, operating at a strategic level to establish the overall cybersecurity risk management framework. GOVERN decides on assurance — confidence drawn mostly from IDENTIFY data (asset, weakness and risk assessments) that the cluster-specific controls are in place and effective; its controls create structure and context for other functions, including setting risk appetite, defining roles and responsibilities, and establishing policies. While GOVERN oversees threat categorization in the risk register, GV controls themselves don't directly counter specific threats but provide the strategic foundation for comprehensive risk management.
 
 ---
 
@@ -865,6 +873,14 @@ See also: Flooding Attack (#6), DDoS, Slowloris, SYN Flood
 A network-layer denial of service attack that overwhelms a target with ICMP echo request (ping) packets. In TLCTC: maps to `#6 Flooding Attack` — volume exceeding finite network capacity.
 
 See also: Flooding Attack (#6), DDoS
+
+### IDENTIFY (ID)
+
+The NIST CSF 2.0 function that develops the organization's understanding of its assets, weaknesses and risks. In the TLCTC bow-tie it is preventive *indirectly*: it finds the weakness that a PROTECT barrier must deny, and its data is what GOVERN uses for assurance. See also: Preventive Controls, GOVERN (GV), Assurance.
+
+**Reference:** application paper §7, §8.1, §18
+
+---
 
 ### Identity Theft (#4)
 
@@ -1317,7 +1333,7 @@ For `#5 Man in the Middle`: **Gaining** a MitM position maps to another cluster 
 
 ### Preventive Controls
 
-In the Bow-Tie model: barriers on the left (cause) side that reduce likelihood of threats reaching the central event. Corresponds to NIST CSF functions: IDENTIFY, PROTECT.
+In the Bow-Tie model: barriers on the left (cause) side that reduce likelihood of threats reaching the central event. Corresponds to NIST CSF PROTECT (directly) and IDENTIFY (indirectly, by finding the weakness the barrier must deny).
 
 **Reference:** Handbook §6.1 (Bow-Tie Structure); Core paper §3.4
 
@@ -1673,7 +1689,7 @@ See also: Malware (#7), Spyware
 
 ### SAST (Static Application Security Testing) *(Industry Term)*
 
-A testing methodology that analyzes application source code, bytecode, or binary code for security vulnerabilities without executing the program. In TLCTC: SAST is a **preventive control** (IDENTIFY/PROTECT) primarily targeting `#2 Exploiting Server` and `#3 Exploiting Client` by identifying implementation flaws before deployment.
+A testing methodology that analyzes application source code, bytecode, or binary code for security vulnerabilities without executing the program. In TLCTC: SAST is a **preventive control** (IDENTIFY, indirectly preventive) primarily targeting `#2 Exploiting Server` and `#3 Exploiting Client` by identifying implementation flaws before deployment.
 
 See also: DAST, Control, Exploiting Server (#2), Exploiting Client (#3)
 
