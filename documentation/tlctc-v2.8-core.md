@@ -819,7 +819,7 @@ The following adjacent frameworks are referenced in this paper for positioning. 
 
 ## Appendix A. Changes from v2.7
 
-v2.8 is not classification-preserving: C1 moves certificate-validation weaknesses from #5 to #4. C2 widens where a normative edge may start, C3 adds the replication group to the notation, and C4 collects editorial corrections. Each item is recorded under the same ID in the dictionary's `changes_from_v2_7` section. The changes of v2.7 from v2.6, which aligned the consequence chain with Layered Event Modelling [16], are recorded in the v2.7 core paper and dictionary.
+v2.8 is not classification-preserving: C1 moves certificate-validation weaknesses from #5 to #4. C2 widens where a normative edge may start, C3 adds the replication group to the notation, and C4 collects editorial corrections; C5 and C6 bring the application paper and the repository's records, mappings and integrations to v2.8. Each item is recorded under the same ID in the dictionary's `changes_from_v2_7` section. The changes of v2.7 from v2.6, which aligned the consequence chain with Layered Event Modelling [16], are recorded in the v2.7 core paper and dictionary.
 
 | ID | Source | Change | Affects |
 | --- | --- | --- | --- |
@@ -827,3 +827,5 @@ v2.8 is not classification-preserving: C1 moves certificate-validation weaknesse
 | C2 | Owner ruling (2026-11-15); Layered Event Modelling [16] §10 | A normative edge may start at any event that meets a norm's condition — a System Risk Event, a Data Risk Event or a preceding BRE (e.g. NIS2 Art. 23 at the SRE) | §3.4, §9 |
 | C3 | Replication notation proposal | Replication group `(subpath)×N`, `×~N`, `×?`, `×*`; rules R-REPL-1…8; the registry grows to 25 rules | §6.3, §7.8 |
 | C4 | Editorial review | Worked examples conform to the ABNF (`Δt=~`, sphere names without "."), which now admits several intra-system annotations on one step; Table 1 on VERIS 1.4.2; derivation steps 5 and 9; the #5 generic vulnerability in §3.3; 90 operational positions; Δt as the causal interval in §9; corpus studies in §8; references to MITRE ATLAS and Layered Event Modelling | §1.1, §2, §3.3, §4, §7, §8, §9, §10 |
+| C5 | Owner decision (2026-12-08) | The application paper follows v2.8 and absorbs the parked v2.7.1 revision (Layered Event Modelling pointers, PROTECT directly and IDENTIFY indirectly on the cause side, R-SCOPE first, the C1 guard); it redefines no normative element | Application paper |
+| C6 | Owner decision (2026-12-08) | Records, mappings and integrations declare v2.8; the CWE mapping applies C1 to the certificate-validation family (CWE-295, 296, 297, 298, 299, 370, 593, 599); no attack-path record and no ATT&CK technique changes cluster | Records, mappings, integrations |

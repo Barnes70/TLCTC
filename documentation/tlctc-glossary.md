@@ -1,15 +1,15 @@
-# TLCTC Framework Glossary — Version 2.7
+# TLCTC Framework Glossary — Version 2.8
 
 *Comprehensive definitions and concepts for the Top Level Cyber Threat Clusters framework.*
-*Author: Bernhard Kreinz | Last Updated: 17 Oct 2026*
+*Author: Bernhard Kreinz | Last Updated: 8 Dec 2026*
 
 ---
 
-**Implements:** TLCTC framework specification **v2.7**. The normative authority for cluster definitions, axioms, and classification rules is the canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.7.json`, reproduced and derived in the v2.7 core paper (`documentation/tlctc-v2.7-core.md`); where an entry here and the canon differ, the canon governs.
+**Implements:** TLCTC framework specification **v2.8**. The normative authority for cluster definitions, axioms, and classification rules is the canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.8.json`, reproduced and derived in the v2.8 core paper (`documentation/tlctc-v2.8-core.md`); where an entry here and the canon differ, the canon governs.
 
-> Reference lines cite the v2.7 core paper as *Core paper §n* and the v2.0 handbook, retained for its extended treatment, as *Handbook §n*. Where both are given, the core is authoritative and the handbook is the longer exposition.
+> Reference lines cite the v2.8 core paper as *Core paper §n* and the v2.0 handbook, retained for its extended treatment, as *Handbook §n*. Where both are given, the core is authoritative and the handbook is the longer exposition.
 
-This glossary contains all defined terms of the TLCTC framework, organized alphabetically, including the v2.1 boundary extensions, the v2.6 consolidation rule R-SPECIFIC (which folds the v2.5 rules R-FLOOD, R-CHANNEL and R-SUBSTRATE), and industry terminology ("buzzwords") mapped to their correct TLCTC semantic context. Entries carried over from the V2.0/V2.1 whitepaper keep their whitepaper section cross-references. V2.1 additions are marked with *(V2.1)*; v2.5 additions with *(v2.5)*, v2.6 additions with *(v2.6)*. Industry terms commonly used in the field are marked with *(Industry Term)*. Rule IDs that are no longer part of the v2.8 normative registry are explicitly marked **(Deprecated alias)** or **(Retired alias)** — a retired ID keeps its original meaning and is never reused for a different proposition; the sole historical exception (the v2.1 draft R-INTRA numbering) is documented in the R-INTRA entry.
+This glossary contains all defined terms of the TLCTC framework, organized alphabetically, including the v2.1 boundary extensions, the v2.6 consolidation rule R-SPECIFIC (which folds the v2.5 rules R-FLOOD, R-CHANNEL and R-SUBSTRATE), and industry terminology ("buzzwords") mapped to their correct TLCTC semantic context. Entries carried over from the V2.0/V2.1 whitepaper keep their whitepaper section cross-references. V2.1 additions are marked with *(V2.1)*; v2.5 additions with *(v2.5)*, v2.6 additions with *(v2.6)*, v2.7 additions with *(v2.7)*, v2.8 additions with *(v2.8)*. Industry terms commonly used in the field are marked with *(Industry Term)*. Rule IDs that are no longer part of the v2.8 normative registry are explicitly marked **(Deprecated alias)** or **(Retired alias)** — a retired ID keeps its original meaning and is never reused for a different proposition; the sole historical exception (the v2.1 draft R-INTRA numbering) is documented in the R-INTRA entry.
 
 ---
 
@@ -69,7 +69,7 @@ A generalized categorization of threat actors used in TLCTC overlays (Attacker P
 
 See also: Actor Archetype, Attacker Profile, Tech Enablers Overlay, Cyber Threat Radar, Axiom IV
 
-### Assurance
+### Assurance *(v2.8)*
 
 The confidence GOVERN needs to decide: evidence that the cluster-specific controls are in place and effective. It draws mostly on IDENTIFY data — asset, weakness and risk assessments. See also: GOVERN (GV), IDENTIFY (ID).
 
@@ -874,7 +874,7 @@ A network-layer denial of service attack that overwhelms a target with ICMP echo
 
 See also: Flooding Attack (#6), DDoS
 
-### IDENTIFY (ID)
+### IDENTIFY (ID) *(v2.8)*
 
 The NIST CSF 2.0 function that develops the organization's understanding of its assets, weaknesses and risks. In the TLCTC bow-tie it is preventive *indirectly*: it finds the weakness that a PROTECT barrier must deny, and its data is what GOVERN uses for assurance. See also: Preventive Controls, GOVERN (GV), Assurance.
 

@@ -211,3 +211,22 @@ v2.7 aligns the consequence side of the Cyber Bow-Tie with the Layered Event Mod
 **Artifacts.** `tlctc-framework.v2.7.json` (new; `tlctc-framework.v2.6.json` retained unchanged), `tlctc-v2.7-core.md`, `tlctc-v2.7-application.md`, glossary v2.7, `tlctc-layered-event-modelling.md` (LEM v1.0; canon quotes guarded by `npm run validate`). The v2.6 in-place corrections of 2026-09-25 (core Figure 6, application §10.4) are carried into the v2.7 deposits.
 
 **Deposit.** Released as tag `v2.7.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI 10.5281/zenodo.23437984 (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI 10.5281/zenodo.23438220 (concept 10.5281/zenodo.22697636); Layered Event Modelling v1.0 as a new record, DOI 10.5281/zenodo.23438101, whose reference to TLCTC cites the core v2.7 version DOI.
+
+## Normative Change — v2.8: Certificate Validation as Identity Binding; Replication Groups (2026-12-08)
+
+**Scope.** One reclassification, one widening of the consequence chain, one addition to the notation, and the companion documents and repository brought to the new version. The change items are recorded as C1–C6 in the dictionary's `changes_from_v2_7` section and in Appendix A of the v2.8 core paper.
+
+| Item | Change |
+|---|---|
+| C1 | Peer authenticity — certificate validation, chain of trust, hostname matching, expiry or revocation checking — leaves the channel clause of R-SPECIFIC and is classified as identity binding under `#4`: a check missing or weak by design is `#4` at the presentation; a designed check broken in code is `#2`/`#3` per R-ROLE, with the presentation a separate `#4` (R-CRED). On a path that cannot be controlled the check is part of the compensating control for `#5`, and the interception that follows a failed check is a separate `#5` step (R-MITM). This revises the v2.5 R-CHANNEL decision recorded above for the certificate family; channel encryption and algorithm negotiation stay `#5` |
+| C2 | A normative edge may start at any event that meets a norm's condition — a System Risk Event, a Data Risk Event or a preceding BRE (NIS2 at the SRE, GDPR at the DRE). The causal spine stays SRE → DRE → BRE; Compliance Risk Event and Legal Risk Event are named in the glossary only |
+| C3 | Replication groups: `(subpath)×N`, `×~N`, `×?`, `×*`; rules R-REPL-1…8 (the registry grows to 25 rules); Layer 3 gains the `replication_group` sequence item; a group counts once in statistics |
+| C4 | Editorial corrections to the core paper, the ABNF and the handbook (worked examples conform to the grammar, VERIS 1.4.2, derivation steps 5 and 9, canonical #5 wording, references to MITRE ATLAS and Layered Event Modelling) |
+| C5 | The application paper follows v2.8 and absorbs the parked v2.7.1 revision |
+| C6 | Records, mappings and integrations declare v2.8 |
+
+**Re-qualification.** Needed for C1 only. The CWE mapping moves CWE-295, 296, 297, 298, 299, 370, 593 and 599 from `#5` to `#4 | #2 → #4 | #3 → #4` (Allowed-with-Review; verdict counts 714/67/174/57); the CISA KEV overlay follows (four CWE-295 records, primary `#4`). The 75 Layer-3 records were re-checked: none depended on certificate validation being `#5`, so no record changes cluster, and all now declare 2.8 against `tlctc-framework.v2.8.json`. No ATT&CK technique changes cluster; the decision trees' channel guards were rewritten. The classifier skill (plugin 2.8.0) teaches C1–C3.
+
+**Artifacts.** `tlctc-framework.v2.8.json` (new; `tlctc-framework.v2.7.json` retained unchanged), `tlctc-v2.8-core.md`, `tlctc-v2.8-application.md`, glossary v2.8, `grammar/tlctc-attack-path.abnf` (version 2.8), the Layer-3 schema with `replication_group`, the example record `wannacry-2017.json`. The v2.7 papers and their PDFs stay as deposited.
+
+**Deposit.** To be recorded at release (tag `v2.8.0`; version DOIs reserved by the owner).

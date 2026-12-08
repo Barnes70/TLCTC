@@ -12,7 +12,7 @@
 
 &nbsp;
 
-> **Cluster definitions current as of framework v2.7 (2026-11-17).** This
+> **Cluster definitions current as of framework v2.8 (2026-12-08).** This
 > paper's structure and argument remain those of Version 2.1. The ten generic
 > vulnerability statements are kept harmonized with the framework dictionary,
 > so errata issued after 2.1 — such as the v2.3.1 retightening of #4 and the
@@ -37,15 +37,20 @@
 > consequence chain names its entry points (§6.3.1 below reflects this); the
 > Detection Coverage Score is a distributional target, defined for Δt > 0
 > (§10.7 and §12.6 notes); and the Data Risk Event stopping rule is restated
-> around a record's present standing. The DRE refinement tree (I → Ii/If,
+> around a record's present standing. v2.8 classifies peer authenticity —
+> certificate validation, chain of trust, hostname matching, expiry or
+> revocation checking — as identity binding under `#4` (clarification 4 of
+> §4.2.5; `#5` keeps channel encryption and algorithm negotiation), lets a
+> normative edge start at any event that meets a norm, and adds replication
+> groups to the notation (§11.7, §11.19). The DRE refinement tree (I → Ii/If,
 > A → Av/Ac, since v2.5) and its stopping rule are defined in the core paper
 > §7.6 and are not restated here. Rule IDs stated in this paper's
 > §4.2.4–§4.2.5 (R-ABUSE, R-HUMAN, R-PHYSICAL, R-FLOOD, R-CHANNEL,
 > R-SUBSTRATE, and the draft R-TRANSIT/R-INTRA series) are retired or
-> deprecated aliases since v2.6; the normative rule registry is the 17-rule
+> deprecated aliases since v2.6; the normative rule registry is the 25-rule
 > set of the canonical dictionary (see the core paper §6, its Appendix A for
-> every v2.7 change, and the glossary). Where this paper's body differs from
-> the v2.7 core, the core governs. Cite the core paper:
+> every v2.8 change, and the glossary). Where this paper's body differs from
+> the v2.8 core, the core governs. Cite the core paper:
 > [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176) (concept DOI).
 
 &nbsp;
@@ -6642,6 +6647,15 @@ Each example is written as:
   - **#10:** definition amended to name subversion of the trusted third party; a subversion test and a reworded falsifier (a flaw in a legitimately supplied component is classified where it is exploited); federation is `#4` unless the identity provider itself was subverted (`#10 → #4`). Section 4.2 (R-SUPPLY clarifications), Section 11 and Appendix B19 are updated accordingly.
   - **Boundary tests** are canonical in the core paper §4; §4.1 of this paper mirrors them verbatim under a build check.
   - **Other v2.6 changes** — the stated derivation criterion, the entitlement envelope as scope, R-SCOPE step 4, the data-vs-code boundary and prompt injection (`#1`), the SRE wording and success-only scope, VERIS/CAPEC positioning, DCS on P90 distributions, and a naming note — are recorded in the core paper's Appendix A (C1–C19). This paper's body is otherwise unchanged; short *v2.6 notes* point to the core where its argument moved.
+- Changes from V2.6 to V2.7 *(released 2026-10-17 — classification-preserving)*
+  - **Dictionary artifact:** `json-schemas/layer-1/tlctc-framework.v2.7.json` (new file; `tlctc-framework.v2.6.json` retained unchanged).
+  - **Consequence chain** aligned with Layered Event Modelling: Δt only on causal transitions; a Business Risk Event reached by a causal or a normative edge; the entry points into the chain named (Section 6.3.1); the Detection Coverage Score a distributional target; the DRE stopping rule restated around a record's present standing.
+- Changes from V2.7 to V2.8 *(released 2026-12-08 — normative, NOT classification-preserving in one place)*
+  - **Dictionary artifact:** `json-schemas/layer-1/tlctc-framework.v2.8.json` (new file; `tlctc-framework.v2.7.json` retained unchanged).
+  - **Certificate validation:** peer authenticity is identity binding under `#4` (Section 4.2.5, R-CHANNEL clarification 4; the #4 and #5 boundary tests in §4.1); a designed check broken in code is `#2`/`#3` → `#4`; `#5` keeps channel encryption and algorithm negotiation. The certificate-validation CWEs were re-adjudicated.
+  - **Normative edge** may start at any event that meets a norm (Section 6.3.1).
+  - **Replication groups** `(subpath)×N`, `×~N`, `×?`, `×*` and rules R-REPL-1…8 (Sections 11.7 and 11.19); the registry has 25 rules.
+  - **Editorial:** the worked examples conform to the ABNF (Δt modifiers inside the value, sphere names without "."), which admits several intra-system annotations on one step.
 
 ---
 
