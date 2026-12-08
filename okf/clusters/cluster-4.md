@@ -28,6 +28,7 @@ topology: "internal"
 
 - Credential acquisition/exposure/derivation/forgery maps to the enabling cluster; credential use/presentation always maps to #4 (R-CRED).
 - If the step creates fraudulent credentials, certificates, or tokens, map that creation/derivation to the enabling mechanism (#1/#2/#3/#7/#10 as appropriate), then map subsequent use to #4.
+- If a certificate or other peer credential is accepted without verifying that the presenter is its authentic holder (certificate validation, chain of trust, hostname matching, expiry or revocation checking), the presentation → #4 where the check is missing or weak by design; where a designed check is broken in code, the flaw is #2/#3 per R-ROLE and the presentation a separate #4 (R-SPECIFIC, channel; R-CRED).
 - If the presented credential was issued to the presenter by the target system through a designed enrolment function, the presenter is the authentic holder → not #4; examine the enrolment step under #1 (R-CRED). If enrolment was completed AS an existing identity, the path is #1 → #4.
 - If the step is primarily persuading a human to reveal or approve → #9 for that manipulation step.
 

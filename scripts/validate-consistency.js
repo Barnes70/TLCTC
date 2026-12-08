@@ -228,6 +228,26 @@ if (exists(LEM_PATH)) {
   if (!lemTxt.includes(`version ${LEM_CITES}. Zenodo`)) note(`LEM paper: missing "version ${LEM_CITES}. Zenodo"`);
 }
 
+// ───────────────────────── 10. certificate validation = identity binding (v2.8 S1) ──
+// Owner ruling 2026-12-08: certificate validation is primarily #4; it acts in #5 only as the
+// compensating control for a path that cannot be controlled. The #5 channel clause must not
+// list it, and a #4 boundary test must carry it.
+{
+  const spec = fw.rules.find((r) => r.rule_id === 'R-SPECIFIC');
+  const chan = spec && /\(channel\)([^;]*?)#5;/.exec(spec.statement);
+  if (!chan) note('dictionary: R-SPECIFIC channel clause not found');
+  else if (/certificate/i.test(chan[1])) note('dictionary: R-SPECIFIC channel clause still lists certificate validation under #5 (v2.8 S1)');
+  const coreChan = /\(channel\)([^;]*?)#5;/.exec(core);
+  if (!coreChan) note('core paper: R-SPECIFIC channel clause not found');
+  else if (/certificate/i.test(coreChan[1])) note('core paper: R-SPECIFIC channel clause still lists certificate validation under #5 (v2.8 S1)');
+  const sec = (id) => { const m = new RegExp('### ' + id + ' [\\s\\S]*?(?=\\n### #)').exec(core); return m ? m[0] : ''; };
+  const s5 = sec('#5');
+  for (const line of s5.split('\n').filter((l) => /→ #5/.test(l))) {
+    if (/certificate/i.test(line.split('→ #5')[0])) note('core paper: a #5 boundary test still sends certificate validation to #5 (v2.8 S1)');
+  }
+  if (!/^- .*certificate validation[^\n]*→ #4/m.test(sec('#4'))) note('core paper: no #4 boundary test carries certificate validation (v2.8 S1)');
+}
+
 // ───────────────────────── report ────────────────────────────────────────────
 console.log(`Consistency: ${clusterIds.length} clusters, ${fw.axioms.length} axioms, ${N} rules (${K} core + ${X} extension), DRE codes [${dre || '-'}]`);
 if (findings.length) {

@@ -3279,7 +3279,7 @@
       "path": "/glossary/r-channel-channel-control-vs-code-flaw.md",
       "type": "term",
       "title": "R-CHANNEL (Channel Control vs Code Flaw) **",
-      "description": "Retired v2.5 rule ID; since v2.6 the channel clause of R SPECIFIC, with its proposition unchanged.",
+      "description": "Retired v2.5 rule ID; since v2.6 the channel clause of R SPECIFIC, with its proposition unchanged until v2.8, which moved peer authenticity to 4 (see R SPECIFIC).",
       "resource": "tlctc:term:r-channel-channel-control-vs-code-flaw",
       "tags": [
         "glossary"

@@ -368,6 +368,7 @@ Each cluster below uses the same structure:
 
 - Credential acquisition/exposure/derivation/forgery maps to the enabling cluster; credential use/presentation always maps to #4 (R-CRED).
 - If the step creates fraudulent credentials, certificates, or tokens, map that creation/derivation to the enabling mechanism (#1/#2/#3/#7/#10 as appropriate), then map subsequent use to #4.
+- If a certificate or other peer credential is accepted without verifying that the presenter is its authentic holder (certificate validation, chain of trust, hostname matching, expiry or revocation checking), the presentation → #4 where the check is missing or weak by design; where a designed check is broken in code, the flaw is #2/#3 per R-ROLE and the presentation a separate #4 (R-SPECIFIC, channel; R-CRED).
 - If the presented credential was issued to the presenter by the target system through a designed enrolment function, the presenter is the authentic holder → not #4; examine the enrolment step under #1 (R-CRED). If enrolment was completed AS an existing identity, the path is #1 → #4.
 - If the step is primarily persuading a human to reveal or approve → #9 for that manipulation step.
 
@@ -393,7 +394,8 @@ Each cluster below uses the same structure:
 
 - Gaining the privileged position maps to another cluster; #5 begins once the position is controlled (R-MITM).
 - If the primary act is credential use after capture → #4 for the use step.
-- If the defective logic is itself a communication-path control (certificate validation, chain of trust, hostname matching, expiry or revocation checking, channel encryption, algorithm negotiation) → #5, not #2/#3 (R-SPECIFIC, channel).
+- If the defective logic is itself a communication-path control (channel encryption, algorithm negotiation) → #5, not #2/#3 (R-SPECIFIC, channel).
+- Peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking) is identity binding, classified under #4. On a path that cannot be controlled it is part of the compensating control for #5; when it fails, the interception that follows is a separate #5 step (R-MITM).
 - If the defect is incidental to that control rather than constitutive of it (e.g. memory corruption in a TLS parser) → #2/#3 per R-ROLE.
 
 **Examples (position acquisition, non-normative):**
@@ -1297,7 +1299,7 @@ If the attacker's advantage in the step comes from **unauthorized physical inter
 
 ##### R-CHANNEL — Channel Control vs Code Flaw
 
-*(V2.4; retired in v2.6 — now the channel clause of R-SPECIFIC; proposition unchanged)*
+*(V2.4; retired in v2.6 — now the channel clause of R-SPECIFIC; proposition unchanged until v2.8, which moved peer authenticity to `#4`, see clarification 4)*
 
 **Rule (Normative):**
 If the defective logic is itself a **communication-path control** — peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking), channel encryption, or algorithm negotiation — the generic vulnerability is the lack of sufficient control over the communication path and the weakness **MUST** be classified as **`#5 Man in the Middle`**, not as `#2` or `#3` under R-ROLE.
@@ -1306,7 +1308,8 @@ If the defective logic is itself a **communication-path control** — peer authe
 
 1. The test is **constitutive versus incidental**, not server versus client. R-ROLE governs only where the defect is incidental to the control — memory corruption in a TLS parser remains `#2`/`#3`, because there the exploited generic vulnerability is the code flaw and the control is merely its location.
 2. R-CHANNEL classifies the **weakness**; R-MITM sequences the **attack path** (position acquisition versus action). The two do not conflict.
-3. A missing or incorrect certificate check is not incidentally a code defect. It *is* the absence of control over the communication path — which is `#5`'s generic vulnerability, and which the `#5` Developer's View already names.
+3. *(Superseded in v2.8 for certificate checks, see 4.)* A missing or incorrect certificate check is not incidentally a code defect. It *is* the absence of control over the communication path — which is `#5`'s generic vulnerability, and which the `#5` Developer's View already names.
+4. **v2.8:** Peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking) left the channel clause. A certificate check verifies that the peer presenting a certificate is its authentic holder, which is the generic vulnerability of `#4`: a check missing or weak by design is `#4` at the presentation; a designed check broken in code is `#2`/`#3` per R-ROLE, and the presentation a separate `#4` (R-CRED). On a path that cannot be controlled, peer authenticity remains part of the compensating control for `#5`; when it fails, the interception that follows is a separate `#5` step. Channel encryption and algorithm negotiation stay in the clause.
 
 ---
 
