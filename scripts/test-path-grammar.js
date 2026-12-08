@@ -78,3 +78,23 @@ test('backward compatibility: every corpus notation the v2.7 grammar accepts is 
   const regressions = texts.filter((t) => parsePath(t, { replication: false }).ok && !parsePath(t).ok);
   assert.deepStrictEqual(regressions, []);
 });
+
+test('documentation notation blocks conform to the grammar (core, handbook); "Invalid:" blocks are rejected', () => {
+  const { notationBlocks } = require('./lib/notation-blocks');
+  const failures = [];
+  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.0-whitepaper.md']) {
+    const blocks = notationBlocks(fs.readFileSync(path.join(ROOT, doc), 'utf8'));
+    assert.ok(blocks.length > 10, `${doc}: too few notation blocks`);
+    for (const b of blocks) {
+      const r = parsePath(b.text);
+      if (b.invalid ? r.ok : !r.ok) failures.push(`${doc}:${b.line} ${b.invalid ? '(Invalid: block parses) ' : ''}${b.text.slice(0, 90)}`);
+    }
+  }
+  assert.deepStrictEqual(failures, []);
+});
+
+test('several intra-system annotations may follow one step (handbook R-INTRA-8 compressed form)', () => {
+  ok('#3 |[sandbox][@A→@B]| |[privilege][@user→@root]| → #7');
+  ok('#3 ||[messaging][@Attacker⇒@Apple(iMessage)→@Target]|| |[sandbox][@iMessage→@BlastDoor]| |[process][@BlastDoor→@WebKit]|');
+  bad('#3 |[memory][@A→@B]|');
+});

@@ -6,7 +6,7 @@
 **License:** CC BY 4.0
 **DOI:** [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176) (concept DOI — always resolves to the latest version)
 
-> **Canonical version declaration.** The TLCTC framework specification is **v2.8**. The normative authority for cluster definitions, axioms, and classification rules is exactly one artifact: the machine-readable framework dictionary `json-schemas/layer-1/tlctc-framework.v2.7.json`; this paper reproduces those verbatim and supplies the derivation, notation, and per-cluster boundary tests around them. The boundary tests are normative and are homed in this paper (Section 4) by design — the dictionary deliberately carries no boundary-test field. Companion documents (application paper, glossary, mappings, tools) declare which canonical version they implement. Retired rule aliases from earlier versions (R-ABUSE, R-HUMAN, R-PHYSICAL from v2.0; R-FLOOD, R-CHANNEL, R-SUBSTRATE from v2.5) are enumerated in Section 6 and are never reused with a different meaning.
+> **Canonical version declaration.** The TLCTC framework specification is **v2.8**. The normative authority for cluster definitions, axioms, and classification rules is exactly one artifact: the machine-readable framework dictionary `json-schemas/layer-1/tlctc-framework.v2.8.json`; this paper reproduces those verbatim and supplies the derivation, notation, and per-cluster boundary tests around them. The boundary tests are normative and are homed in this paper (Section 4) by design — the dictionary deliberately carries no boundary-test field. Companion documents (application paper, glossary, mappings, tools) declare which canonical version they implement. Retired rule aliases from earlier versions (R-ABUSE, R-HUMAN, R-PHYSICAL from v2.0; R-FLOOD, R-CHANNEL, R-SUBSTRATE from v2.5) are enumerated in Section 6 and are never reused with a different meaning.
 
 ## Abstract
 
@@ -32,7 +32,7 @@ TLCTC does not claim to be a finished paradigm. It is offered as a testable prop
 
 Two adjacent schemes come closest to TLCTC's cause side, and comparing them shows where the contribution lies.
 
-**VERIS** [2] records each incident's actions in seven categories — Malware, Hacking, Social, Misuse, Physical, Error, Environmental — and several of them already separate what TLCTC separates. Table 1 reads the VERIS 1.4.1 action varieties in TLCTC terms, using the published 337-entry crosswalk (`mappings/veris/`, study in `documentation/tlctc-veris-vcdb-study.md`).
+**VERIS** [2] records each incident's actions in seven categories — Malware, Hacking, Social, Misuse, Physical, Error, Environmental — and several of them already separate what TLCTC separates. Table 1 reads the VERIS 1.4.2 action varieties in TLCTC terms, using the published 338-entry crosswalk (`mappings/veris/`); the VCDB corpus study (`documentation/tlctc-veris-vcdb-study.md`) ran on the earlier 1.4.1 crosswalk of 337 entries.
 
 | VERIS action category | TLCTC reading (varieties) |
 | --- | --- |
@@ -41,10 +41,10 @@ Two adjacent schemes come closest to TLCTC's cause side, and comparing them show
 | Social | #9 ×10, #10 ×1 |
 | Misuse | the Abuse of Rights row (13 of 15 varieties); #4 ×1 |
 | Physical | #8 (10 of 14 varieties) |
-| Error | Error in Use row (12), Failure row (4) |
+| Error | Error in Use row (13), Failure row (4) |
 | Environmental | Failure / external-event row (25) |
 
-*Table 1 — VERIS 1.4.1 action categories in TLCTC terms. Counts are varieties, not incidents; the remaining varieties are outcomes, vectors or unresolved values.*
+*Table 1 — VERIS 1.4.2 action categories in TLCTC terms. Counts are varieties, not incidents; the remaining varieties are outcomes, vectors or unresolved values.*
 
 Misuse, Error and Environmental correspond to the three operational-risk rows of the cause-side partition (Section 3.5), so VERIS already keeps them apart from attack. TLCTC adds three things: it splits Hacking — the category that carries most of the cause — by the generic vulnerability exploited; it gives supply chain a cluster of its own, where VERIS records it as a vector or partner attribute; and it orders an incident's steps into a path with Δt between them. VERIS records an unordered set of actions, and its maintainers list sequencing as future work.
 
@@ -77,7 +77,7 @@ The ten TLCTC clusters are not an arbitrary enumeration or an industry conventio
 
 **4.** Software interacts with identities and credentials, both human and technical. When **access-enabling identity artifacts** — credentials, tokens, keys, session identifiers, and the like — are **used or presented** to impersonate an identity, they can be abused. This leads to the threat cluster: **Identity Theft**. Its lever is binding at the point of authentication — multi-factor authentication, session binding, replay detection.
 
-**5.** Communication is crucial in a connected world. As data is transmitted between two points, rogue parties might eavesdrop, modify, or inject themselves into the exchange. This reveals the threat cluster: **Man in the Middle**. Its lever is control over the communication path — end-to-end protection and correct peer validation.
+**5.** Communication is crucial in a connected world. As data is transmitted between two points, rogue parties might eavesdrop, modify, or inject themselves into the exchange. This reveals the threat cluster: **Man in the Middle**. Its lever is control over the communication path — channel encryption, integrity protection and algorithm negotiation; checking the peer's identity is identity binding and belongs to #4.
 
 **6.** Continuous connectivity also makes systems susceptible to attacks that deliberately **exhaust or overload resources** and thereby degrade service. This leads to the threat cluster: **Flooding Attack**. Its lever is capacity management — limits, quotas, timeouts and scaling.
 
@@ -85,7 +85,7 @@ The ten TLCTC clusters are not an arbitrary enumeration or an industry conventio
 
 **8.** Physical points of access and interaction remain, through which intruders might enter. This gives the threat cluster: **Physical Attack**. Its lever sits in a different control regime: physical security and the physical design of hardware.
 
-**9.** The human factor must not be forgotten: people are susceptible to deception, manipulation, and misconduct. This human element leads to the threat cluster: **Social Engineering**. Its lever sits in the human decision domain: awareness, process and interface design.
+**9.** The human factor must not be forgotten: people are susceptible to deception and manipulation. This human element leads to the threat cluster: **Social Engineering**. Its lever sits in the human decision domain: awareness, process and interface design.
 
 **10.** Software and hardware ecosystems are almost always linked with third-party software, hardware, or services, and an organization **accepts and relies on** what they deliver. When an attacker **subverts** such a third party — its components, updates, or services — so that the target accepts the subverted artifact as authoritative, the trust itself becomes the attack surface. This leads to the final threat cluster: **Supply Chain Attack**. Its lever sits in third-party governance: provenance, verification, and trust that stays revocable.
 
@@ -97,9 +97,9 @@ Through this thought experiment and a careful examination of the vulnerabilities
 
 TLCTC is a cause-oriented taxonomy. A threat cluster sits on the *cause* side of an attack: it names the generic vulnerability an attacker exploits, not the event that follows or the consequence that results. Conceptually, this corresponds to the cause side of a bow-tie model, where threats are the causes that converge on a central risk event, and losses of confidentiality, integrity, or availability are recorded separately as outcomes on the consequence side. (Section 3.4 develops this cause–event–consequence model; the *control* side of the bow-tie — control frameworks, indicators, and governance mapping — belongs to a separate application document and is out of scope here.)
 
-![The bow-tie anchor: threat clusters act on the cause side, converging on the central risk event (asset compromise), with consequences on the right side; preventive controls (PROTECT) affect the likelihood of the event occurring, while detective and reactive controls (DETECT, RESPOND, RECOVER) influence the consequences](images/tlctc-bowtie-anchor-diagram.svg)
+![The bow-tie anchor: threat clusters act on the cause side, converging on the central risk event (system compromise, the System Risk Event), with consequences on the right side; GOVERN spans the whole bow-tie; preventive controls (PROTECT) affect the likelihood of the event occurring, while detective and reactive controls (DETECT, RESPOND, RECOVER) influence the consequences](images/tlctc-bowtie-anchor-diagram.svg)
 
-*Figure 1 — The bow-tie anchor. A risk event is a deviation from a strategic goal; threat clusters act exclusively on the cause side, consequences on the effect side. Preventive controls affect the likelihood of the event occurring; detective and reactive controls influence the consequences. TLCTC classifies the cause side — the control placement sketched here is developed in the application companion.*
+*Figure 1 — The bow-tie anchor. A risk event is a deviation from a strategic goal; threat clusters act exclusively on the cause side, consequences on the effect side. Preventive controls affect the likelihood of the event occurring; detective and reactive controls influence the consequences; GOVERN is cross-cutting. TLCTC classifies the cause side — the control placement sketched here is developed in the application companion.*
 
 The practical consequence is that outcomes are never threats. Labels such as "data breach," "service outage," or "ransomware" describe effects, not the generic vulnerability that was exploited to produce them. They are recorded as data risk events on the consequence side, while the threat that caused them is classified by its cause. Keeping these layers apart is what allows two analysts to classify the same incident the same way and what makes mappings from threat to control reproducible.
 
@@ -115,10 +115,10 @@ Beyond classification, each cluster carries a structural property called its *th
 
 TLCTC uses two topology types:
 
-- **Internal** — the generic vulnerability is exploited *within* the software domain's control regime. Clusters #1 through #7 are internal: abuse of designed functions, server- and client-side implementation flaws, credential use within the identity domain, exploitation of insufficient end-to-end protection within a communication relationship, exhaustion of finite capacity, and execution of foreign executable content.
+- **Internal** — the generic vulnerability is exploited *within* the software domain's control regime. Clusters #1 through #7 are internal: abuse of designed functions, server- and client-side implementation flaws, credential use within the identity domain, exploitation of a lack of sufficient control over the communication path within a communication relationship, exhaustion of finite capacity, and execution of foreign executable content.
 - **Bridge** — the generic vulnerability inherently enables crossing into, or leverage over, the software domain *from a different control regime* outside the software domain. Clusters #8, #9, and #10 are bridge clusters: Physical Attack originates in the physical security domain, Social Engineering in the human decision domain, and Supply Chain Attack in the third-party governance domain.
 
-Topology matters for control ownership and defense alignment: internal threats can be addressed primarily within the software-security control regime, whereas bridge threats require controls in multiple regimes (human, physical, third-party governance) and often involve organizational handoffs. Notably, Man in the Middle (#5) is internal rather than bridge: it sits "between" communicating parties but does not inherently cross into a different governance domain, since its generic vulnerability is insufficient end-to-end protection inside a single communication relationship.
+Topology matters for control ownership and defense alignment: internal threats can be addressed primarily within the software-security control regime, whereas bridge threats require controls in multiple regimes (human, physical, third-party governance) and often involve organizational handoffs. Notably, Man in the Middle (#5) is internal rather than bridge: it sits "between" communicating parties but does not inherently cross into a different governance domain, since its generic vulnerability — the lack of sufficient control over the communication path — sits inside a single communication relationship.
 
 Topology is a structural property and does not change cluster classification, which remains anchored in the initial generic vulnerability. Cluster-level topology (a stable property of the cluster definition) is related to but distinct from step-level topology (whether a specific step crosses a concrete domain boundary in a given scenario). Every #8, #9, and #10 step is normally a bridge step; internal-cluster steps (#1–#7) may also cross a boundary in multi-tenant or partner contexts, in which case the crossing is annotated in the attack-path notation (Section 7) rather than reclassified.
 
@@ -211,7 +211,7 @@ Third party is a modifier over all four rows, not a fifth row: any of them may o
 
 ## 4. The Ten Threat Clusters
 
-Each cluster is identified by a strategic ID (`#N`) for management-level use and an operational root ID (`TLCTC-0N.00`) that anchors its operational sub-threats. The definition, attacker's view, and generic vulnerability for each cluster below are reproduced verbatim from the canonical machine-readable framework dictionary (`tlctc-framework.v2.7.json`) so that this paper and the schema cannot drift. The developer's view — the defensive design responsibility implied by each cluster — and the supporting prose are drawn from the canonical cluster definitions (whitepaper §4.1). The normative **boundary tests** are canonical here, in this section, and are mirrored verbatim in whitepaper §4.1, where a build check refuses any difference. Neither is carried in the JSON dictionary.
+Each cluster is identified by a strategic ID (`#N`) for management-level use and an operational root ID (`TLCTC-XX.00`, e.g. `TLCTC-04.00`, `TLCTC-10.00`) that anchors its operational sub-threats. The definition, attacker's view, and generic vulnerability for each cluster below are reproduced verbatim from the canonical machine-readable framework dictionary (`tlctc-framework.v2.8.json`) so that this paper and the schema cannot drift. The developer's view — the defensive design responsibility implied by each cluster — and the supporting prose are drawn from the canonical cluster definitions in §4.1 of the practitioner handbook (`documentation/tlctc-v2.0-whitepaper.md`, a historical file name). The normative **boundary tests** are canonical here, in this section, and are mirrored verbatim in handbook §4.1, where a build check refuses any difference. Neither is carried in the JSON dictionary.
 
 **Names are labels; the definitions govern.** Two cluster names carry strong everyday meanings that the framework does not use. *#4 Identity Theft* means presenting a credential that is not the presenter's own at the point of authentication — not consumer identity fraud. *#7 Malware* means the execution of foreign executable content, including a built-in interpreter running attacker-controlled commands — a PowerShell step is #7 — not only malicious binaries. For executive audiences the names can carry a gloss without changing them: *#4 Identity Theft (credential misuse)*, *#7 Malware (foreign code execution)*. The names and identifiers themselves are unchanged.
 
@@ -228,12 +228,12 @@ Each cluster is identified by a strategic ID (`#N`) for management-level use and
 
 This cluster covers the manipulation of legitimate software capabilities — features, APIs, configurations, administrative settings, and workflows — through standard interfaces using built-in input types and valid sequences of actions, achieving an attacker advantage without requiring an implementation flaw.
 
-**Models and agents.** A model or agent that acts on natural-language input is software functionality like any other, and its designed function is to follow the instructions it is given. Prompt injection, jailbreaks and context poisoning therefore classify as #1 — abuse of that designed function through input it was designed to accept — not as #7, because natural-language instructions are not foreign executable content, and not as #2/#3, because no implementation flaw is required. The agent is the attacker's capability vector, not the actor (Axiom IV). The MITRE ATLAS mapping applies this reading across its techniques.
+**Models and agents.** A model or agent that acts on natural-language input is software functionality like any other, and its designed function is to follow the instructions it is given. Prompt injection, jailbreaks and context poisoning therefore classify as #1 — abuse of that designed function through input it was designed to accept — not as #7, because natural-language instructions are not foreign executable content, and not as #2/#3, because no implementation flaw is required. The agent is the attacker's capability vector, not the actor (Axiom IV). The MITRE ATLAS [15] mapping applies this reading across its techniques.
 
 **Boundary tests (normative):**
 
 - If an implementation flaw is required → #2 or #3.
-- If this step enables execution of FEC → record #1 for enablement and `→ #7` for execution (`#1 → #7`).
+- If this step enables execution of Foreign Executable Content (FEC, see #7) → record #1 for enablement and `→ #7` for execution (`#1 → #7`).
 - If the step is primarily credential use/presentation → #4.
 - If the step abuses a designed enrolment/registration function to obtain an identity or permissions outside its intended population or scope → #1; subsequent authentication as self is not a #4 step (R-CRED).
 - Natural-language instructions to a model or agent — prompt injection (direct or indirect), jailbreaks, RAG or context poisoning, agent tool abuse — are #1: the model's designed function acting on input it was designed to accept, no implementation flaw, no FEC.
@@ -451,7 +451,7 @@ The two layers are linked by strict semantic equivalence (below), so a single cl
 
 *Figure 5 — The two-layer naming convention. Each cluster carries the paired identifiers `#X` (strategic, human-first) and `TLCTC-XX` (operational, machine-readable). The strategic layer is where decisions are made — executive reporting, attack paths, key indicators; the operational layer is where implementation happens — per-cluster sub-threats, CWE weaknesses, CVE instances, controls and tooling, with incident feedback flowing back up.*
 
-The two-digit suffix `YY` is hierarchical: `TLCTC-XX.Y0` (tens digit) is a **sub-cluster** — a vector class within the cluster — and `TLCTC-XX.YZ` (ones digit ≠ 0) is a **refinement** within that sub-cluster, yielding up to 81 operational positions per cluster (strategic shorthand `#X.Y`, e.g. `#8.1` = `TLCTC-08.10`). Every sub-cluster must answer: *through which vector does the attacker reach the same generic vulnerability?* If the answer requires a different generic vulnerability, it belongs in a different cluster.
+The two-digit suffix `YY` is hierarchical: `TLCTC-XX.Y0` (tens digit) is a **sub-cluster** — a vector class within the cluster — and `TLCTC-XX.YZ` (ones digit ≠ 0) is a **refinement** within that sub-cluster, yielding up to 90 operational positions per cluster (9 sub-clusters and 81 refinements) (strategic shorthand `#X.Y`, e.g. `#8.1` = `TLCTC-08.10`). Every sub-cluster must answer: *through which vector does the attacker reach the same generic vulnerability?* If the answer requires a different generic vulnerability, it belongs in a different cluster.
 
 Four clusters have reference sub-cluster decompositions; the remaining six are left open for community refinement:
 
@@ -462,11 +462,11 @@ Four clusters have reference sub-cluster decompositions; the remaining six are l
 | **#8 Physical Attack** | `#8.1` mechanical (contact) · `#8.2` signal (no contact) |
 | **#10 Supply Chain Attack** | `#10.1` update · `#10.2` development · `#10.3` hardware |
 
-The `#2`/`#3` symmetry yields a complete 2×3 matrix (server/client × protocol/core/handler): any code exploit on a networked component maps to exactly one cell. This operational layer is where specific vulnerabilities (CVEs), techniques, and tooling attach beneath the stable strategic clusters. The four decompositions above are reference examples that demonstrate the method; the full and evolving sub-cluster catalogue — including proposals for the remaining six clusters — is maintained separately in the *TLCTC Operational Enumeration* companion document, which is community-extensible and deliberately not frozen with this core.
+The `#2`/`#3` symmetry yields a complete 2×3 matrix (server/client × protocol/core/handler): any implementation flaw on an interacting component — networked or intra-system (Axiom II, R-ROLE) — maps to exactly one cell. This operational layer is where specific vulnerabilities (CVEs), techniques, and tooling attach beneath the stable strategic clusters. The four decompositions above are reference examples that demonstrate the method; the full and evolving sub-cluster catalogue — including proposals for the remaining six clusters — is maintained separately in the *TLCTC Operational Enumeration* companion document, which is community-extensible and deliberately not frozen with this core.
 
 ## 5. The Ten Axioms
 
-The framework relies on non-negotiable axioms as constraints on interpretation. They prevent category errors and ensure that independent practitioners classify the same situation the same way, making analysis comparable, auditable, and operationally useful. Each axiom statement below is reproduced verbatim from the canonical framework dictionary (`tlctc-framework.v2.7.json`), with one clarifying sentence drawn from the canonical axioms section.
+The framework relies on non-negotiable axioms as constraints on interpretation. They prevent category errors and ensure that independent practitioners classify the same situation the same way, making analysis comparable, auditable, and operationally useful. Each axiom statement below is reproduced verbatim from the canonical framework dictionary (`tlctc-framework.v2.8.json`), with one clarifying sentence drawn from the canonical axioms section.
 
 The axioms fall into four groups: scope (I–II), separation (III–V), classification (VI–VIII), and sequence (IX–X).
 
@@ -482,7 +482,7 @@ The axioms fall into four groups: scope (I–II), separation (III–V), classifi
 
 *Figure 6 — The asset in context. The context stack — region, state, sector, owner organization, topology, type, product — defines the asset that is compromised, and actors apply the threats; neither is a classification input. The stack changes the specific vulnerabilities and controls at the operational level, never the clusters (Axiom I), and the actor never determines the cluster (Axiom IV). The cause–event–consequence line and the control placement are the same for every asset in every context.*
 
-**Axiom V — Control Failure Is Not a Threat.** Control failures are not threats. Control failure is control-risk; risk remains structured as Threat → Event/Incident → Consequences, and controls influence likelihood and impact but do not define the threat cluster.
+**Axiom V — Control Failure Is Not a Threat.** Control failures are not threats. Control failure is control-risk; risk remains structured as Threat → System Risk Event → Consequences, and controls influence likelihood and impact but do not define the threat cluster.
 
 **Axiom VI — One Step, One Generic Vulnerability, One Cluster.** For every generic vulnerability, there is one threat cluster (non-overlap). Every distinct attack step exploits exactly one generic vulnerability in the attack surface, and each generic vulnerability maps to exactly one cluster.
 
@@ -496,7 +496,7 @@ The axioms fall into four groups: scope (I–II), separation (III–V), classifi
 
 ## 6. Classification Rules
 
-The classification rules operationalize the axioms, resolving recurring boundary questions so that assignment remains reproducible. Each rule statement below is reproduced verbatim from the canonical framework dictionary (`tlctc-framework.v2.7.json`), together with its enforcement level. Most rules carry the enforcement level **must**; R-UNRES-7 is **should** and R-UNRES-6 is **may**. Two are machine-enforceable (R-EXEC, R-INTRA-9); the remainder are enforced through analyst judgment guided by the stated rule.
+The classification rules operationalize the axioms, resolving recurring boundary questions so that assignment remains reproducible. Each rule statement below is reproduced verbatim from the canonical framework dictionary (`tlctc-framework.v2.8.json`), together with its enforcement level. Most rules carry the enforcement level **must**; R-UNRES-7 is **should** and R-UNRES-6 is **may**. Two are machine-enforceable (R-EXEC, R-INTRA-9); the remainder are enforced through analyst judgment guided by the stated rule.
 
 The rules are presented in two groups: the seven core rules (R-EXEC, R-ROLE, R-SPECIFIC, R-SUPPLY, R-MITM, R-CRED, R-SCOPE), and eighteen extension rules: ten from v2.1 covering transit, intra-system boundaries, and unresolved steps, and eight from v2.8 covering replication groups. Together these twenty-five rules are the complete normative rule registry of v2.8. Rule IDs used in earlier documents but absent here are retired aliases that retain their original meaning: R-ABUSE, R-HUMAN and R-PHYSICAL from the v2.0 whitepaper, whose content is carried by the cluster definitions and boundary tests of Section 4, and R-FLOOD, R-CHANNEL and R-SUBSTRATE from v2.5, each now a clause of R-SPECIFIC. A rule ID is never reused with a different proposition.
 
@@ -572,7 +572,7 @@ R-SCOPE is the admission rule for the whole registry: every other rule presuppos
 
 ## 7. Attack-Path Notation
 
-A complete intrusion is expressed as an **attack path**: an ordered list of attack steps, each mapping to exactly one cluster (Axiom VI), connected by operators. A path is read left-to-right as best-estimate chronological progression. This section defines only the primitives needed to *read* a path; the formal grammar lives in the whitepaper §11.7 and the `grammar/` ABNF.
+A complete intrusion is expressed as an **attack path**: an ordered list of attack steps, each mapping to exactly one cluster (Axiom VI), connected by operators. A path is read left-to-right as best-estimate chronological progression. This section defines only the primitives needed to *read* a path; the formal grammar lives in handbook §11.7 and in `grammar/tlctc-attack-path.abnf`.
 
 ### 7.1 Sequence and Parallel
 
@@ -616,11 +616,11 @@ DCS_d = TTD_P90 / Δt      (detection)
 DCS_c = TTC_P90 / Δt      (containment)
 ```
 
-TTD and TTC are the defender's time-to-detect and time-to-contain distributions at that edge, read at the 90th percentile, so the score describes the slow tail an attacker can count on rather than an average that hides it. Where Δt is itself a distribution — a transition observed many times — it is read at a fast percentile (P10), setting the defender's slow tail against the attacker's fast one. A score below 1.0 means that the defender's slow tail is faster than the attacker's fast one; above 1.0, the step typically completes first. The score is a distributional target, not a guarantee for each incident: containment that takes 1 minute in nine incidents out of ten and 100 minutes in the tenth gives `DCS_c = 0.5` against a 2-minute transition, and the tenth incident still completes. Only `DCS_c < 1` targets stopping the transition: `DCS_d < 1` with `DCS_c > 1` means the step is typically seen but not stopped. DCS is defined for Δt > 0. A transition recorded as instantaneous (`Δt≈0s`, simultaneous or below the resolution of the evidence) leaves no time for a reactive control and is prevention-only: architecture, or a control already in place at that edge. For example, if an adversary moves `#4 → #1` in 10 minutes while detection takes 15 minutes at P90, DCS_d = 1.5 — a structural blind spot that analyst effort cannot close at that speed, only automation or architecture. The v2.5 form `DCS = MTTD / Δt` is the mean-based special case of DCS_d and remains valid where only means are available, which keeps earlier figures comparable. DCS belongs in the core because it is fundamentally a time relationship between attack velocity and defender action; its use as a control-effectiveness key control indicator (KCI) is a downstream result developed in the separate application and governance document.
+TTD and TTC are the defender's time-to-detect and time-to-contain distributions at that edge, read at the 90th percentile, so the score describes the slow tail an attacker can count on rather than an average that hides it. Where Δt is itself a distribution — a transition observed many times — it is read at a fast percentile (P10), setting the defender's slow tail against the attacker's fast one. A score below 1.0 means that the defender's slow tail is faster than the attacker's fast one; above 1.0, the step typically completes first. The score is a distributional target, not a guarantee for each incident: containment that takes 1 minute in nine incidents out of ten and 100 minutes in the tenth gives `DCS_c = 0.5` against a 2-minute transition, and the tenth incident still completes. Only `DCS_c < 1` targets stopping the transition: `DCS_d < 1` with `DCS_c > 1` means the step is typically seen but not stopped. DCS is defined for Δt > 0. A transition recorded as instantaneous (`Δt=~0s`, simultaneous or below the resolution of the evidence) leaves no time for a reactive control and is prevention-only: architecture, or a control already in place at that edge. For example, if an adversary moves `#4 → #1` in 10 minutes while detection takes 15 minutes at P90, DCS_d = 1.5 — a structural blind spot that analyst effort cannot close at that speed, only automation or architecture. The v2.5 form `DCS = MTTD / Δt` is the mean-based special case of DCS_d and remains valid where only means are available, which keeps earlier figures comparable. DCS belongs in the core because it is fundamentally a time relationship between attack velocity and defender action; its use as a control-effectiveness key control indicator (KCI) is a downstream result developed in the separate application and governance document.
 
 ### 7.3 Domain Boundary Operator
 
-The domain boundary operator makes a **responsibility-sphere transition** explicit. It annotates the boundary-crossing step (it is never a step on its own) and is required for the bridge clusters #8, #9, #10:
+The domain boundary operator makes a **responsibility-sphere transition** explicit. It annotates the boundary-crossing step (it is never a step on its own) and is required on the bridge clusters #8, #9, #10 in the full notation; compact shorthands such as `#9 → #4 → #1` omit it and summarise a path rather than record it:
 
 ```
 ||[context][@Source→@Target]||
@@ -634,7 +634,7 @@ The domain boundary operator makes a **responsibility-sphere transition** explic
 
 ### 7.4 Transit Operator (v2.1)
 
-The **transit operator** `⇒` marks a sphere that *carries or relays* the attack but is neither its source nor its target. It appears inside a domain boundary operator and never changes cluster classification. Chained transit reads **right-to-left** (the rightmost carrier delivers to the target):
+The **transit operator** `⇒` marks a sphere that *carries or relays* the attack but is neither its source nor its target. It appears inside a domain boundary operator and never changes cluster classification. The attack runs **left to right**, from the source through the carriers to the target; carrier proximity is read **right to left**, so the rightmost carrier is the one that delivers to the target:
 
 ```
 #9 ||[human][@Attacker⇒@SMSProvider→@Victim]||
@@ -716,8 +716,8 @@ A sequential subpath in parentheses is legal only with a multiplier: `(#1 → #7
 Pegasus network injection — a carrier relays the redirection (transit), Safari on the device is the exploited client (#3 with an internal privilege crossing), and the payload execution is #7:
 
 ```
-#5 ||[network][@NSO_Operator⇒@MobileCarrier→@Target]|| →[Δt≈0s]
-#3 ||[browser][@NSO(free247downloads.com)→@Target(Safari)]|| |[privilege][@user→@root]| →[Δt≈0s]
+#5 ||[network][@NSO_Operator⇒@MobileCarrier→@Target]|| →[Δt=~0s]
+#3 ||[browser][@NSO(free247downloads)→@Target(Safari)]|| |[privilege][@user→@root]| →[Δt=~0s]
 #7 + [DRE: C]
 ```
 
@@ -725,7 +725,7 @@ OAuth phishing — email and identity providers are topological intermediaries; 
 
 ```
 #9 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| →[Δt=hours]
-#4 ||[auth][@Attacker⇒@AzureAD.OAuth→@Target(CloudResources)]|| →[Δt≈0s]
+#4 ||[auth][@Attacker⇒@AzureAD(OAuth)→@Target(CloudResources)]|| →[Δt=~0s]
 #1 + [DRE: C]
 ```
 
@@ -737,9 +737,9 @@ This paper presents a framework, not a validated result, and several limitations
 
 **The operational layer is only partially developed.** Reference sub-cluster decompositions are provided for four clusters (#2, #3, #8, #10); the remaining six are analytically feasible but left open for community refinement and empirical validation (Section 4). The two-layer model is therefore complete at the strategic layer and deliberately incomplete at the operational layer.
 
-**Empirical validation is outstanding.** The reproducibility claim — that independent analysts, guided by the axioms and boundary tests, classify the same incident the same way — is testable but not yet tested at scale here. Inter-rater agreement studies and large mapping studies against public incident corpora are the natural next step and are deferred to companion work.
+**Empirical validation is outstanding.** The reproducibility claim — that independent analysts, guided by the axioms and boundary tests, classify the same incident the same way — is testable but not yet tested at scale here. Two corpus studies have applied the crosswalks at scale — a reading of 10,047 VCDB records through the VERIS crosswalk (`documentation/tlctc-veris-vcdb-study.md`) and of the 41 MITRE Attack Flow corpus flows (`documentation/tlctc-attack-flow-corpus-study.md`) — but they test the coverage of the mappings, not agreement between analysts; inter-rater agreement studies remain outstanding.
 
-**Attempts are outside the classification.** A cluster assignment asserts that the step succeeded and recorded its System Risk Event (Section 3.4). Much of what security operations and threat intelligence handle is attempts — blocked exploits, failed logins, filtered phishing — and v2.7 does not classify them as path steps. They remain usable as indicators against the control that stopped them, but a taxonomy of successful steps cannot by itself serve an attempt-level data set; that is a stated scope limit, not an oversight.
+**Attempts are outside the classification.** A cluster assignment asserts that the step succeeded and recorded its System Risk Event (Section 3.4). Much of what security operations and threat intelligence handle is attempts — blocked exploits, failed logins, filtered phishing — and the framework does not classify them as path steps. They remain usable as indicators against the control that stopped them, but a taxonomy of successful steps cannot by itself serve an attempt-level data set; that is a stated scope limit, not an oversight.
 
 **Scope is bounded by design.** This core deliberately excludes the control, indicator, and governance material (NIST CSF mapping, KRI/KCI/KPI, the full bow-tie control treatment), which belong to a separate application document; a reader seeking control guidance will not find it here.
 
@@ -760,7 +760,7 @@ The following one-line definitions cover the terms used in this paper so that it
 - **Business Impact (BI)** — the role assigned to the terminal BRE in a consequence chain, set by an organization's risk appetite; not a separate event type and context-dependent (one organization's terminal BI may be another's mid-chain BRE).
 - **Cause-side partition** — the four rows of the cause side of any risk event, produced by three questions asked in order (actor? intent? entitlement?): failure or external event, Error in Use, Abuse of Rights, Attack. Only the Attack row is in TLCTC scope; the ten clusters classify its steps (Section 3.5).
 - **DCS (Detection Coverage Score)** — a time ratio comparing the defender's time at an edge to the attacker's velocity across it, in two forms read at the 90th percentile: detection `DCS_d = TTD_P90 / Δt` and containment `DCS_c = TTC_P90 / Δt`; below 1.0 the defender's slow tail beats the attacker's fast one — a distributional target, not a per-incident guarantee — and only `DCS_c < 1` targets stopping the transition; defined for Δt > 0 (an instantaneous transition is prevention-only). The v2.5 `MTTD / Δt` is the mean-based special case. Used operationally as a control-effectiveness KCI (developed in the application doc).
-- **Δt / attack velocity** — the time interval between two adjacent steps, attached to the sequence operator (an edge property, not a step property). The set of Δt values expresses a path's velocity; transitions are grouped into classes VC-1 through VC-4.
+- **Δt / attack velocity** — the causal interval of a transition: the time between two adjacent events joined by a causal edge — two attack steps, or an event and the consequence it brings about — attached to the edge, not to a step. It bounds the window for detection and response. A normative edge carries no Δt, and a statutory deadline bounds a separate response process rather than being a Δt. The set of Δt values along the attack row expresses a path's velocity; transitions are grouped into classes VC-1 through VC-4.
 - **Domain** — a set of assets governed by a coherent control regime (policies, monitoring, enforcement, accountability); may be technical, organizational, or socio-technical (e.g. cyber/IT, physical security, human decision, vendor development).
 - **Domain boundary** — a point where responsibility spheres or control regimes change; crossing it moves the attack from one set of applicable controls to another, annotated with the `||...||` operator.
 - **DRE (Data Risk Event)** — an outcome event recording Loss of Confidentiality (C), Integrity (I), or Availability/Accessibility (A). DREs are recorded separately from cluster steps and never change a step's classification. The type codes form a refinement tree (§7.6): `Ii` (incorrect state) and `If` (misattributed state) refine `I`; `Av` (unavailable) and `Ac` (inaccessible) refine `A`; a parent code stays legal whenever the refinement is unknown.
@@ -813,14 +813,17 @@ The following adjacent frameworks are referenced in this paper for positioning. 
 
 14. MITRE Corporation. *Common Attack Pattern Enumeration and Classification (CAPEC).* Version 3.9. https://capec.mitre.org/
 
-## Appendix A. Changes from v2.6
+15. MITRE Corporation. *MITRE ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems.* https://atlas.mitre.org/ (the TLCTC mapping in `mappings/mitre-atlas/` is pinned to atlas-data release v2026.09)
 
-v2.7 aligns the consequence chain with the Layered Event Modelling method, under which a transition duration is defined only on causal edges; C4 and C5 answer an external review of the release candidate. Each change item is recorded under the same ID in the dictionary's `changes_from_v2_6` section. No cluster, axiom, rule or DRE code changes; every v2.6 classification remains valid.
+16. Kreinz, B. *Layered Event Modelling: Semantic Separation as a Precondition for Explicit Causal Analysis.* Version 1.0. Zenodo, 2026. https://doi.org/10.5281/zenodo.23438101
+
+## Appendix A. Changes from v2.7
+
+v2.8 is not classification-preserving: C1 moves certificate-validation weaknesses from #5 to #4. C2 widens where a normative edge may start, C3 adds the replication group to the notation, and C4 collects editorial corrections. Each item is recorded under the same ID in the dictionary's `changes_from_v2_7` section. The changes of v2.7 from v2.6, which aligned the consequence chain with Layered Event Modelling [16], are recorded in the v2.7 core paper and dictionary.
 
 | ID | Source | Change | Affects |
 | --- | --- | --- | --- |
-| C1 | Layered Event Modelling §6 | Δt is the causal interval of a transition and bounds the detection-and-response window; the System Compromise clause claims only the window for compromise detection | §3.4, Figure 3 |
-| C2 | Layered Event Modelling §§6, 10 | A BRE is reached by a causal edge (with Δt) or a normative edge (without); statutory deadlines bound the response process from awareness | §3.4, §9 |
-| C3 | Layered Event Modelling §10 | Dictionary `consequence_chain`: BRE definition, edge kinds, entry points incl. a BRE entered directly by a normative edge | §3.4 |
-| C4 | External review (2026-10-17) | DRE stopping rule restated around the record's present standing (checked against referent, scope, claimed origin or entitled agents), never the story of how it came to be so; closure at two splits stated as a decision | §7.6 |
-| C5 | External review (2026-10-17) | DCS read as a distributional target, not a per-incident guarantee; defined for Δt > 0, an instantaneous transition being prevention-only | §7.2, §9 |
+| C1 | Owner ruling (2026-12-08) | Peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking) is identity binding: a check missing or weak by design is #4, a designed check broken in code is #2/#3 → #4; in #5 it acts only as the compensating control for a path that cannot be controlled | §2, §4 (#4 and #5 boundary tests), §6 R-SPECIFIC |
+| C2 | Owner ruling (2026-11-15); Layered Event Modelling [16] §10 | A normative edge may start at any event that meets a norm's condition — a System Risk Event, a Data Risk Event or a preceding BRE (e.g. NIS2 Art. 23 at the SRE) | §3.4, §9 |
+| C3 | Replication notation proposal | Replication group `(subpath)×N`, `×~N`, `×?`, `×*`; rules R-REPL-1…8; the registry grows to 25 rules | §6.3, §7.8 |
+| C4 | Editorial review | Worked examples conform to the ABNF (`Δt=~`, sphere names without "."), which now admits several intra-system annotations on one step; Table 1 on VERIS 1.4.2; derivation steps 5 and 9; the #5 generic vulnerability in §3.3; 90 operational positions; Δt as the causal interval in §9; corpus studies in §8; references to MITRE ATLAS and Layered Event Modelling | §1.1, §2, §3.3, §4, §7, §8, §9, §10 |

@@ -26,9 +26,8 @@
         <text x="60" y="40" text-anchor="middle" font-size="9.5" fill="#6b7280">Clusters #1–10</text>
     </g>
 
-    <!-- Arrow: Threat → SRE -->
+    <!-- Arrow: Threat → SRE (a cause realising the event: no Δt, which belongs to transitions between events) -->
     <line x1="150" y1="76" x2="187" y2="76" stroke="#6b7280" stroke-width="1.8" marker-end="url(#chainArrow)"/>
-    <text x="168" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#6b7280">Δt</text>
 
     <!-- ======================== -->
     <!-- CONSEQUENCE SIDE         -->
@@ -93,8 +92,8 @@
     </g>
 
     <!-- BI annotation bracket -->
-    <path d="M 830 106 L 830 116 L 920 116 L 920 106" fill="none" stroke="#78650b" stroke-width="1" stroke-dasharray="3 2"/>
-    <text x="875" y="128" text-anchor="middle" font-size="8" font-style="italic" fill="#78650b">Risk Appetite boundary</text>
+    <path d="M 830 124 L 830 132 L 920 132 L 920 124" fill="none" stroke="#78650b" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="875" y="144" text-anchor="middle" font-size="8" font-style="italic" fill="#78650b">Risk Appetite boundary</text>
 
     <!-- ======================== -->
     <!-- 6 NIST FUNCTIONS LABELS  -->

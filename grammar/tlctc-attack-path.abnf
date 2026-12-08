@@ -49,7 +49,7 @@ COUNT           = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
 ; A STEP is either a classified cluster step or an unresolved-step operator.
 ; Unresolved steps MUST NOT carry a DRE_TAG (R-UNRES-5).
 STEP            = CLASSIFIED_STEP / UNRESOLVED_STEP
-CLASSIFIED_STEP = CLUSTER_REF [SP* BOUNDARY] [SP* INTRA_BOUNDARY] STEP_TRAILER
+CLASSIFIED_STEP = CLUSTER_REF [SP* BOUNDARY] *(SP* INTRA_BOUNDARY) STEP_TRAILER
 
 ; Shared trailer for step-level and group-level annotations/outcomes.
 ; A trailer MAY carry zero or more BRE_TAGs after an optional DRE_TAG —
@@ -58,7 +58,7 @@ CLASSIFIED_STEP = CLUSTER_REF [SP* BOUNDARY] [SP* INTRA_BOUNDARY] STEP_TRAILER
 STEP_TRAILER    = *(SP* STEP_ANN) [SP* DRE_TAG] *(SP* BRE_TAG)
 
 ; V2.1 Unresolved-Step Operators (see whitepaper §11.5.4)
-UNRESOLVED_STEP  = UNRESOLVED_TOKEN [SP* BOUNDARY] [SP* INTRA_BOUNDARY] *(SP* STEP_ANN)
+UNRESOLVED_STEP  = UNRESOLVED_TOKEN [SP* BOUNDARY] *(SP* INTRA_BOUNDARY) *(SP* STEP_ANN)
 UNRESOLVED_TOKEN = "?" / "…" / "..."                 ; ? = single; … / ... = gap (>=1 step)
 
 CLUSTER_REF     = STRATEGIC / OPERATIONAL

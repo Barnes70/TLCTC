@@ -77,14 +77,14 @@ function parsePath(text, opts = {}) {
   const classifiedStep = () => {
     clusterRef();
     attempt(() => { sp(); return boundary(); });
-    attempt(() => { sp(); return intra(); });
+    many(() => { sp(); return intra(); });
     trailer();
     return 'classified';
   };
   const unresolvedStep = () => {
     if (!(eat('?') || eat('…') || eat('...'))) fail('expected step');
     attempt(() => { sp(); return boundary(); });
-    attempt(() => { sp(); return intra(); });
+    many(() => { sp(); return intra(); });
     many(() => { sp(); return stepAnn(); });
     return 'unresolved';
   };

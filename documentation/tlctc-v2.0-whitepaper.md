@@ -131,7 +131,7 @@ Threat clusters are separate from threat actors. Actor identity (attribution, mo
 
 #### Axiom V — Control Failure Is Not a Threat
 
-Control failure is control-risk (deviation from a control objective / lack of effectiveness) and must not be treated as a threat category. Risk remains structured as Threat → Event/Incident → Consequences; controls influence likelihood and impact but do not define the threat cluster.
+Control failure is control-risk (deviation from a control objective / lack of effectiveness) and must not be treated as a threat category. Risk remains structured as Threat → System Risk Event → Consequences; controls influence likelihood and impact but do not define the threat cluster.
 
 ---
 
@@ -223,7 +223,7 @@ Imagine the complex world of information technology as a single object. This obj
 
 **8.** We must not forget that there are physical points of access and interaction through which intruders might come. Therefore, we have the threat cluster: **Physical Attack**
 
-**9.** And we should not forget about the human factor. We are susceptible to deception, manipulation, and misconduct. This human element leads us to the threat cluster: **Social Engineering**
+**9.** And we should not forget about the human factor. We are susceptible to deception and manipulation. This human element leads us to the threat cluster: **Social Engineering**
 
 **10.** Our software or hardware ecosystems are almost always linked with third-party software, hardware, or services. When an organization **accepts and relies on** such a third-party trust relationship (components, updates, providers), that trust can be leveraged by attackers. This leads to the last threat cluster: **Supply Chain Attack**
 
@@ -289,7 +289,7 @@ Each cluster below uses the same structure:
 **Boundary Tests (normative):**
 
 - If an implementation flaw is required → #2 or #3.
-- If this step enables execution of FEC → record #1 for enablement and `→ #7` for execution (`#1 → #7`).
+- If this step enables execution of Foreign Executable Content (FEC, see #7) → record #1 for enablement and `→ #7` for execution (`#1 → #7`).
 - If the step is primarily credential use/presentation → #4.
 - If the step abuses a designed enrolment/registration function to obtain an identity or permissions outside its intended population or scope → #1; subsequent authentication as self is not a #4 step (R-CRED).
 - Natural-language instructions to a model or agent — prompt injection (direct or indirect), jailbreaks, RAG or context poisoning, agent tool abuse — are #1: the model's designed function acting on input it was designed to accept, no implementation flaw, no FEC.
@@ -2203,7 +2203,7 @@ This section operationalizes **Axiom III** (Threats Are Causes, Not Outcomes). T
 
 - A control failure **MUST NOT** be modeled as a threat category.
 - Control failure is **control-risk** (a property of control design, implementation, or operational effectiveness) and is tracked on a separate dimension from threats.
-- Risk structure remains: **Threat → Event/Incident → Consequences**; controls influence likelihood and impact but do not define the threat cluster.
+- Risk structure remains: **Threat → System Risk Event → Consequences**; controls influence likelihood and impact but do not define the threat cluster.
 
 **Interpretation note:** If this boundary is violated, TLCTC loses comparability and becomes indistinguishable from common effect-oriented vocabularies that conflate "what happened" with "how it happened."
 
@@ -2953,13 +2953,13 @@ Attack paths can include explicit Δt annotations using TLCTC V2.0 Temporal Nota
 Basic Sequence:
 
 ```
-#9 →[24h] #4 →[10m] #1
+#9 →[Δt=24h] #4 →[Δt=10m] #1
 ```
 
 With Domain Boundaries:
 
 ```
-#9 →[days] #4 →[mins] #1 ||[dev][@Vendor→@Org]|| →[weeks] #10.2 →[0s] #7
+#9 →[Δt=days] #4 →[Δt=minutes] #1 →[Δt=weeks] TLCTC-10.02 ||[dev][@Vendor→@Org]|| →[Δt=0s] #7
 ```
 
 This notation enables precise velocity measurement per transition and DCS calculation per cluster transition.
@@ -3544,7 +3544,7 @@ Classification is binary: a step is either resolved to a definitive cluster (`#1
 
 **Gap in lateral movement:**
 ```
-#9 →[Δt=18h] #4 →[Δt=2m] #1 → … → #1 →[Δt=0s] + [DRE: Ac]
+#9 →[Δt=18h] #4 →[Δt=2m] #1 → … → #1 + [DRE: Ac]
 ```
 > *Initial access via phishing and credential theft is confirmed. The final encryption step (function abuse causing loss of accessibility) is confirmed. Between the initial foothold and the encryption event, one or more lateral movement steps occurred — likely involving additional credential theft (#4) and function abuse (#1) — but log coverage for that segment was destroyed by the attacker.*
 
@@ -3562,7 +3562,7 @@ Classification is binary: a step is either resolved to a definitive cluster (`#1
 
 **Entirely unknown prefix:**
 ```
-… → #4 ||[prod][@External→@Internal]|| → #1 → #7 →[Δt=0s] + [DRE: Ac]
+… → #4 ||[prod][@External→@Internal]|| → #1 → #7 + [DRE: Ac]
 ```
 > *Incident response identified the attack from the credential use stage onward: an external actor authenticated with valid domain admin credentials, abused administrative tools, and deployed ransomware. Everything preceding the boundary crossing — how the credentials were obtained, how the attacker reached the perimeter — is unknown. The gap may span multiple steps and weeks of attacker activity.*
 
@@ -3653,13 +3653,13 @@ COUNT         = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
 ; A STEP is either a classified cluster step or an unresolved-step operator.
 ; Unresolved steps MUST NOT carry a DRE_TAG (R-UNRES-5).
 STEP          = CLASSIFIED_STEP / UNRESOLVED_STEP
-CLASSIFIED_STEP = CLUSTER_REF [SP* BOUNDARY] [SP* INTRA_BOUNDARY] STEP_TRAILER
+CLASSIFIED_STEP = CLUSTER_REF [SP* BOUNDARY] *(SP* INTRA_BOUNDARY) STEP_TRAILER
 
 ; Shared trailer for step-level and group-level annotations/outcomes.
 STEP_TRAILER  = *(SP* STEP_ANN) [SP* DRE_TAG]
 
 ; V2.1 Unresolved-Step Operators (see §11.5.4)
-UNRESOLVED_STEP  = UNRESOLVED_TOKEN [SP* BOUNDARY] [SP* INTRA_BOUNDARY] *(SP* STEP_ANN)
+UNRESOLVED_STEP  = UNRESOLVED_TOKEN [SP* BOUNDARY] *(SP* INTRA_BOUNDARY) *(SP* STEP_ANN)
 UNRESOLVED_TOKEN = "?" / "…" / "..."                 ; ? = single; … / ... = gap (≥1 step)
 
 CLUSTER_REF   = STRATEGIC / OPERATIONAL
@@ -3872,8 +3872,8 @@ The notation is human-first. Visual clarity matters.
 #### 11.13.1 Pegasus Network Injection
 
 ```
-#5 ||[network][@NSO_Operator⇒@MobileCarrier→@Target]|| →[Δt≈0s]
-#3 ||[browser][@NSO(free247downloads.com)→@Target(Safari)]|| |[privilege][@user→@root]| →[Δt≈0s]
+#5 ||[network][@NSO_Operator⇒@MobileCarrier→@Target]|| →[Δt=~0s]
+#3 ||[browser][@NSO(free247downloads)→@Target(Safari)]|| |[privilege][@user→@root]| →[Δt=~0s]
 #7 + [DRE: C]
 ```
 
@@ -3883,8 +3883,8 @@ The notation is human-first. Visual clarity matters.
 
 ```
 #3 ||[messaging][@Attacker⇒@Apple(iMessage)→@Target]|| |[sandbox][@iMessage→@BlastDoor]| →
-#3 |[process][@BlastDoor→@WebKit.WebContent]| →
-#3 |[process][@WebKit.WebContent→@coretelephony]| |[privilege][@user→@root]| →
+#3 |[process][@BlastDoor→@WebKit(WebContent)]| →
+#3 |[process][@WebKit(WebContent)→@coretelephony]| |[privilege][@user→@root]| →
 #7 + [DRE: C]
 ```
 
@@ -3894,7 +3894,7 @@ The notation is human-first. Visual clarity matters.
 
 ```
 #9 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| →[Δt=hours]
-#4 ||[auth][@Attacker⇒@AzureAD.OAuth→@Target(CloudResources)]|| →[Δt≈0s]
+#4 ||[auth][@Attacker⇒@AzureAD(OAuth)→@Target(CloudResources)]|| →[Δt=~0s]
 #1 + [DRE: C]
 ```
 
@@ -3903,8 +3903,8 @@ The notation is human-first. Visual clarity matters.
 #### 11.13.4 SS7 Interception and Account Use
 
 ```
-#5 ||[signaling][@Attacker⇒@CarrierB(SS7)⇒@CarrierA→@Target]|| →[Δt≈0s]
-#4 →[Δt≈0s] #1 + [DRE: C]
+#5 ||[signaling][@Attacker⇒@CarrierB(SS7)⇒@CarrierA→@Target]|| →[Δt=~0s]
+#4 →[Δt=~0s] #1 + [DRE: C]
 ```
 
 *Chained transit is justified because two carriers each hold distinct control responsibility in the signaling path. Credential use remains `#4`, and follow-on misuse of legitimate application functions remains `#1`.*
@@ -3912,8 +3912,8 @@ The notation is human-first. Visual clarity matters.
 #### 11.13.5 VM Escape in Shared Cloud
 
 ```
-#2 |[hypervisor][@GuestVM→@Hypervisor]| →[Δt≈0s]
-#1 |[hypervisor][@Hypervisor→@VictimVM]| ||[cloud][@Attacker(Tenant)⇒@CloudProvider→@Victim(Tenant)]|| + [DRE: C]
+#2 |[hypervisor][@GuestVM→@Hypervisor]| →[Δt=~0s]
+#1 ||[cloud][@Attacker(Tenant)⇒@CloudProvider→@Victim(Tenant)]|| |[hypervisor][@Hypervisor→@VictimVM]| + [DRE: C]
 ```
 
 *The hypervisor flaw is a `#2` step. The later abuse of legitimate hypervisor or management functions is `#1`. The cloud provider is transit for the cross-tenant boundary, but not the threat category.*
@@ -3929,12 +3929,12 @@ The notation is human-first. Visual clarity matters.
 #### 11.13.7 Pegasus Photostream Delivery
 
 ```
-#1 ||[cloud][@Attacker(bogaardlisa803@gmail.com)⇒@Apple(iCloud.Photostream)→@Target(Photos)]|| →[Δt≈0s]
-#3 |[privilege][@user→@root]| →[Δt≈0s]
+#1 ||[cloud][@Attacker(iCloudAccount)⇒@Apple(iCloudPhotostream)→@Target(Photos)]|| →[Δt=~0s]
+#3 |[privilege][@user→@root]| →[Δt=~0s]
 #7 + [DRE: C]
 ```
 
-*The attacker abuses the designed auto-delivery scope of Apple's iCloud Photostream service to push crafted media to the target device. This is `#1` because Photostream functions as designed — no code flaw is exploited in the delivery mechanism itself. Apple's iCloud service is transit because its relay infrastructure sits between the attacker's iCloud account and the target's device. The `#3` step is the client-side parsing flaw in the Photos app. Note that `#1` at a transit boundary is structurally valid: the transit operator marks topology, the cluster marks cause, and the two are independent per SG-2.*
+*The attacker abuses the designed auto-delivery scope of Apple's iCloud Photostream service to push crafted media to the target device. This is `#1` because Photostream functions as designed — no code flaw is exploited in the delivery mechanism itself. Apple's iCloud service is transit because its relay infrastructure sits between the attacker's iCloud account (bogaardlisa803@gmail.com in the source report; sphere names admit no `@` or `.`, so the address stays in prose) and the target's device. The `#3` step is the client-side parsing flaw in the Photos app. Note that `#1` at a transit boundary is structurally valid: the transit operator marks topology, the cluster marks cause, and the two are independent per SG-2.*
 
 ---
 
@@ -4026,7 +4026,7 @@ The context vocabulary is extensible. The following defines the baseline profile
 | --- | --- | --- |
 | `sandbox` | Application or container isolation boundary | `@iMessage`, `@BlastDoor`, `@Chrome`, `@Docker` |
 | `privilege` | Privilege or authority boundary | `@user`, `@root`, `@admin`, `@SYSTEM`, `@Ring0` |
-| `process` | Process isolation boundary | `@WebKit.WebContent`, `@coretelephony`, `@renderer` |
+| `process` | Process isolation boundary | `@WebKit(WebContent)`, `@coretelephony`, `@renderer` |
 | `hypervisor` | Guest, host, or hypervisor isolation boundary | `@GuestVM`, `@Hypervisor`, `@Host` |
 
 Deferred from V2.1: `memory`-oriented notation. Hardware-enforced memory compartments and mitigation bypasses may warrant future treatment, but they are intentionally excluded to avoid mixing isolation domains with mitigation states.
@@ -4139,7 +4139,7 @@ When computing Δt across heterogeneous sources (e.g., IdP logs + EDR + SaaS aud
 
 - Analysts **SHOULD** account for clock skew and time zone normalization.
 - Timestamps **SHOULD** be recorded in UTC using ISO 8601 (e.g., `2025-12-14T10:03:00Z`).
-- If clock uncertainty materially affects Δt, the analyst **SHOULD** express Δt as a bound (e.g., `Δt<5m`) or an approximation (e.g., `Δt~5m`).
+- If clock uncertainty materially affects Δt, the analyst **SHOULD** express Δt as a bound (e.g., `Δt=<5m`) or an approximation (e.g., `Δt=~5m`).
 
 ---
 
@@ -4203,9 +4203,9 @@ If used, coarse tokens **SHOULD** be treated as a range descriptor rather than a
 
 The following value modifiers are **normative** and **MUST** be interpreted consistently:
 
-- Approximate: `Δt~15m` *(approximate; uncertainty not specified)*
-- Upper bound: `Δt<15m`
-- Lower bound: `Δt>15m`
+- Approximate: `Δt=~15m` *(approximate; uncertainty not specified)*
+- Upper bound: `Δt=<15m`
+- Lower bound: `Δt=>15m`
 - Range: `Δt=10m..20m`
 - Unknown: `Δt=?`
 
@@ -4213,8 +4213,8 @@ Examples:
 
 ```
 #9 →[Δt=days] #4
-#2 →[Δt<30s] #7
-#4 →[Δt~10m] #1
+#2 →[Δt=<30s] #7
+#4 →[Δt=~10m] #1
 #10 ||[update][@Vendor→@Org]|| →[Δt=2w] #7
 ```
 
@@ -4377,7 +4377,7 @@ If some Δt values are unknown:
 3. **Fast exploit-to-execution edge (seconds):**
 
    ```
-   #2 →[Δt<30s] #7
+   #2 →[Δt=<30s] #7
    ```
 4. **Concurrent persistence and payload execution, with a group-level DRE:**
 

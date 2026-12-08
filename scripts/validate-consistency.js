@@ -220,6 +220,13 @@ for (const [label, txt] of [['core paper', core], ['application paper', appTxt],
     if (v !== ver) note(`${label}: registry version pin "${m[0]}" != dictionary v${ver}`);
   }
 }
+// v2.8 Task 5: the papers name the dictionary they reproduce by file name; every such name must be
+// the current one (history names the older dictionaries by version, never by file name).
+for (const [label, txt] of [['core paper', core], ['application paper', appTxt]]) {
+  for (const m of txt.matchAll(/tlctc-framework\.v(\d+\.\d+)\.json/g)) {
+    if (m[1] !== ver) note(`${label}: names ${m[0]}, dictionary is v${ver}`);
+  }
+}
 const pin = glossary.match(/mirrors the canonical dictionary \(`tlctc-framework\.v(\d+\.\d+)\.json`\)/);
 if (!pin || pin[1] !== ver) note(`glossary: canonical-dictionary filename pin ${pin ? 'v' + pin[1] : 'missing'} != v${ver}`);
 if (exists(LEM_PATH)) {
