@@ -16,7 +16,7 @@ The v2.8 normative registry contains exactly **25 rules**: seven core rules and 
 | --- | --- | --- |
 | **R-EXEC** | FEC Execution | If FEC executes → `#7` MUST be recorded (plus enabling cluster) |
 | **R-ROLE** | `#2` vs `#3` | Server-role (accepts inbound) → `#2`; Client-role (consumes external) → `#3`; roles set by call direction at any interface, network not required |
-| **R-SPECIFIC** *(v2.6)* | Specific vs Residual | Capacity: volume exhaustion → `#6`, defect → `#2/#3`; Channel: defective channel control → `#5`, incidental defect → `#2/#3`; Substrate: physical property exploited → `#8`, readout only → `#2/#3` |
+| **R-SPECIFIC** *(v2.6)* | Specific vs Residual | Capacity: volume exhaustion → `#6`, defect → `#2/#3`; Channel: defective channel control → `#5`, incidental defect → `#2/#3`, peer authenticity → `#4` (v2.8); Substrate: physical property exploited → `#8`, readout only → `#2/#3` |
 | **R-SUPPLY** | TAE Placement | `#10` at Trust Acceptance Event where third-party trust is honored |
 | **R-MITM** | Position vs Action | Gaining position → enabling cluster; Interception/modification/relay → `#5` |
 | **R-CRED** | Acquisition vs Use | Acquisition → enabling cluster; Use → always `#4` (unless the identity is the presenter's own — self-issued enrolment is `#1`); separate steps |

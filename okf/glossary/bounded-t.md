@@ -8,7 +8,7 @@ tags:
 ---
 # Bounded Δt
 
-A minimum or maximum bound for Δt derived from known constraints when precise timestamps are unavailable. Notation: `Δt<15m` (upper bound), `Δt>15m` (lower bound), `Δt=10m..20m` (range).
+A minimum or maximum bound for Δt derived from known constraints when precise timestamps are unavailable. Notation: `Δt=<15m` (upper bound), `Δt=>15m` (lower bound), `Δt=10m..20m` (range); the modifier sits inside the value (handbook §12.2.3).
 
 **Reference:** Handbook §12.0.3, §12.2.3; Core paper §7.2
 

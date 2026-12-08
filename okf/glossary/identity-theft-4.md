@@ -17,4 +17,6 @@ A threat cluster where an attacker presents or uses authentication credentials (
 
 Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; credential use always maps to #4.
 
+**Peer authenticity *(v2.8)*:** certificate validation, chain of trust, hostname matching and expiry or revocation checking bind a presented identity to its authentic holder, so they are identity binding under `#4` (core Appendix A, C1). A check missing or weak by design is `#4`; a designed check broken in code is `#2`/`#3`, then `#4` at the presentation (R-CRED). Accepting a forged certificate as the server is a `#4` step; reading the traffic that follows is `#5` (R-MITM).
+
 **Related reading:** [AD → Domain Admin → Ransomware cascade](https://www.tlctc.net/ad-ransomware-tlctc-cascade.html), [CVE-2026-35414: 15-year-old OpenSSH cert flaw](https://www.tlctc.net/cve-2026-35414.html), [CrowdStrike 2025 Threat Hunting Report — TLCTC](https://www.tlctc.net/tlctc-crowdstrike-2025-analysis.html), [CrowdStrike 2025 Global Threat Report — TLCTC](https://www.tlctc.net/tlctc-crowdstrike-2025-report.html), [CrowdStrike 2025 Threat Report — Strategy & Velocity](https://www.tlctc.net/tlctc-crowdstrike-2025-threat-report.html), [Verizon DBIR 2025 — TLCTC](https://www.tlctc.net/tlctc-dbir-2025.html), [blog-MFAbypass.html](https://www.tlctc.net/blog-MFAbypass.html)

@@ -398,6 +398,25 @@ for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.8-appli
   if (!/System Risk Event/.test(entry('Normative Edge'))) note('glossary: Normative Edge entry lacks C2 (a normative edge may start at the SRE)');
 }
 
+// Glossary soundness on v2.8: C1 in the #4/#5 entries and the registry row, C2 spine with duty
+// branches (BRE₁ is a process event), C4 Δt modifiers inside the value, CSF functions per core §3.1.
+{
+  const g = glossary.replace(/\r/g, '');
+  const entry = (h) => (new RegExp(`^### ${h}[^\\n]*\\n([\\s\\S]*?)(?=^### |^## )`, 'm').exec(g) || [])[1] || '';
+  if (!/peer authenticity/i.test(entry('Identity Theft \\(#4\\)'))) note('glossary: Identity Theft (#4) entry lacks C1 (peer authenticity is identity binding)');
+  if (!/compensating control/i.test(entry('Man in the Middle \\(#5\\)'))) note('glossary: Man in the Middle (#5) entry lacks C1 (certificate validation only as compensating control)');
+  const specRow = (/^\| \*\*R-SPECIFIC\*\*[^\n]*$/m.exec(g) || [''])[0];
+  if (!/peer authenticity[^|]*#4/.test(specRow)) note('glossary: rule registry R-SPECIFIC row lacks peer authenticity → #4 (C1)');
+  const dtOut = g.match(/Δt[~<>≈]/g);
+  if (dtOut) note(`glossary: Δt modifier outside the value (${dtOut.length}×), write Δt=~15m, Δt=<15m, Δt=>15m (handbook §12.2.3)`);
+  if (/Under v2\.7 the duty/.test(g)) note('glossary: Event Chain Length speaks of v2.7 as the current version');
+  if (/\(BRE₁, normative\)/.test(g)) note('glossary: a duty is drawn as BRE₁; BRE₁ is a process/function event and duties branch off by normative edges');
+  if (/end-to-end communication protection/i.test(g)) note('glossary: #5 generic vulnerability paraphrased as end-to-end protection; canon: lack of sufficient control over the communication path');
+  if (!/R-SPECIFIC/.test(entry('Tie-Breaker Rules'))) note('glossary: Tie-Breaker Rules entry does not name R-SPECIFIC, the governing precedence since v2.6');
+  if (!/DETECT/.test(entry('Mitigating Controls'))) note('glossary: Mitigating Controls must name DETECT, RESPOND and RECOVER (core §3.1)');
+  if (!/Govern/i.test((/controls are organized using[^(]*NIST CSF[^(]*\(([^)]*)\)/i.exec(g) || ['', ''])[1])) note('glossary: Control entry lists the CSF functions without GOVERN');
+}
+
 // ───────────────────────── report ────────────────────────────────────────────
 console.log(`Consistency: ${clusterIds.length} clusters, ${fw.axioms.length} axioms, ${N} rules (${K} core + ${X} extension), DRE codes [${dre || '-'}]`);
 if (findings.length) {

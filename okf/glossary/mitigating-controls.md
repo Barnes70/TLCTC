@@ -8,6 +8,6 @@ tags:
 ---
 # Mitigating Controls
 
-In the Bow-Tie model: barriers on the right (effect) side that detect, contain, reduce impact, or enable recovery after the central event occurs. Corresponds to NIST CSF functions: RESPOND, RECOVER.
+In the Bow-Tie model: barriers on the right (effect) side that detect, contain, reduce impact, or enable recovery after the central event occurs. Corresponds to NIST CSF DETECT, RESPOND and RECOVER, which influence the consequences; GOVERN spans the whole bow-tie (core §3.1).
 
 **Reference:** Handbook §6.1 (Bow-Tie Structure); Core paper §3.4

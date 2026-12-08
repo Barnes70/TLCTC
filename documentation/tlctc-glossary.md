@@ -9,7 +9,7 @@
 
 > Reference lines cite the v2.8 core paper as *Core paper §n* and the v2.0 handbook, retained for its extended treatment, as *Handbook §n*. Where both are given, the core is authoritative and the handbook is the longer exposition.
 
-This glossary contains all defined terms of the TLCTC framework, organized alphabetically, including the v2.1 boundary extensions, the v2.6 consolidation rule R-SPECIFIC (which folds the v2.5 rules R-FLOOD, R-CHANNEL and R-SUBSTRATE), and industry terminology ("buzzwords") mapped to their correct TLCTC semantic context. Entries carried over from the V2.0/V2.1 whitepaper keep their whitepaper section cross-references. V2.1 additions are marked with *(V2.1)*; v2.5 additions with *(v2.5)*, v2.6 additions with *(v2.6)*, v2.7 additions with *(v2.7)*, v2.8 additions with *(v2.8)*. Industry terms commonly used in the field are marked with *(Industry Term)*. Rule IDs that are no longer part of the v2.8 normative registry are explicitly marked **(Deprecated alias)** or **(Retired alias)** — a retired ID keeps its original meaning and is never reused for a different proposition; the sole historical exception (the v2.1 draft R-INTRA numbering) is documented in the R-INTRA entry.
+This glossary contains all defined terms of the TLCTC framework, organized alphabetically, including the v2.1 boundary extensions, the v2.6 consolidation rule R-SPECIFIC (which folds the v2.5 rules R-FLOOD, R-CHANNEL and R-SUBSTRATE), the v2.7 causal and normative edges of the consequence chain, the v2.8 changes (peer authenticity as identity binding under `#4`, the normative edge from any event, replication groups), and industry terminology ("buzzwords") mapped to their correct TLCTC semantic context. Entries carried over from the V2.0/V2.1 whitepaper keep their whitepaper section cross-references. V2.1 additions are marked with *(V2.1)*; v2.5 additions with *(v2.5)*, v2.6 additions with *(v2.6)*, v2.7 additions with *(v2.7)*, v2.8 additions with *(v2.8)*. Industry terms commonly used in the field are marked with *(Industry Term)*. Rule IDs that are no longer part of the v2.8 normative registry are explicitly marked **(Deprecated alias)** or **(Retired alias)** — a retired ID keeps its original meaning and is never reused for a different proposition; the sole historical exception (the v2.1 draft R-INTRA numbering) is documented in the R-INTRA entry.
 
 ---
 
@@ -207,7 +207,7 @@ See also: Man in the Middle (#5), DNS Spoofing, SSL Stripping
 
 ### Bounded Δt
 
-A minimum or maximum bound for Δt derived from known constraints when precise timestamps are unavailable. Notation: `Δt<15m` (upper bound), `Δt>15m` (lower bound), `Δt=10m..20m` (range).
+A minimum or maximum bound for Δt derived from known constraints when precise timestamps are unavailable. Notation: `Δt=<15m` (upper bound), `Δt=>15m` (lower bound), `Δt=10m..20m` (range); the modifier sits inside the value (handbook §12.2.3).
 
 **Reference:** Handbook §12.0.3, §12.2.3; Core paper §7.2
 
@@ -398,7 +398,7 @@ In the Bow-Tie model: what results after the central event, including technical 
 
 ### Control
 
-A security measure implemented to mitigate threats, reduce vulnerabilities, or minimize the impact of security incidents. In the TLCTC framework, controls are organized using NIST CSF functions (Identify, Protect, Detect, Respond, Recover) and mapped to specific threat clusters. Controls are categorized as Local Controls (protecting specific systems) or Umbrella Controls (protecting groups of systems).
+A security measure implemented to mitigate threats, reduce vulnerabilities, or minimize the impact of security incidents. In the TLCTC framework, controls are organized using the six NIST CSF 2.0 functions (Govern, Identify, Protect, Detect, Respond, Recover) and mapped to specific threat clusters. Controls are categorized as Local Controls (protecting specific systems) or Umbrella Controls (protecting groups of systems).
 
 ### Control Design Effectiveness
 
@@ -735,7 +735,7 @@ See also: Cause-Side Partition, Abuse of Rights, System Failure, Operational Ris
 
 ### Estimated Δt
 
-An approximate Δt value derived from partial evidence when precise timestamps are unavailable. Notation: `Δt~15m`.
+An approximate Δt value derived from partial evidence when precise timestamps are unavailable. Notation: `Δt=~15m`; the modifier sits inside the value (handbook §12.2.3).
 
 **Reference:** Handbook §12.0.3, §12.2.3; Core paper §7.2
 
@@ -751,7 +751,7 @@ The subscript (a, b, etc.) distinguishes parallel regulatory branches triggered 
 
 ### Event Chain Length *(V2.0)*
 
-The number of events between the initial incident (E1) and the event at which a regulatory duty arises (E3x). Shorter chains mean a duty can arise sooner. Under v2.7 the duty itself is reached by a normative edge with no Δt, and its clock starts at awareness, not at the triggering event: the deadline bounds the response process from awareness. Example: NIS2 path (E1→E3b) = 2 events, early warning within 24h of becoming aware of a significant incident; GDPR path (E1→E2→E3a) = 3 events, notification within 72h of becoming aware of a personal-data breach. Understanding chain length helps CISOs structure incident response playbooks to meet multiple regulatory timelines from a single incident.
+The number of events between the initial incident (E1) and the event at which a regulatory duty arises (E3x). Shorter chains mean a duty can arise sooner. Since v2.7 the duty itself is reached by a normative edge with no Δt (since v2.8 from any event that meets the norm's condition, the SRE included), and its clock starts at awareness, not at the triggering event: the deadline bounds the response process from awareness. Example: NIS2 path (E1→E3b) = 2 events, early warning within 24h of becoming aware of a significant incident; GDPR path (E1→E2→E3a) = 3 events, notification within 72h of becoming aware of a personal-data breach. Understanding chain length helps CISOs structure incident response playbooks to meet multiple regulatory timelines from a single incident.
 
 ### Exploit Code
 
@@ -777,7 +777,7 @@ See also: Fast Velocity Class, SIEM, SOAR
 
 ### Event Chain
 
-A sequence of risk events in which each event either brings about the next (a causal edge, with a Δt) or meets a norm's condition or violates it (a normative edge, without one), following the consequence chain **SRE → DRE → BRE\***. The chain cascades from the System Risk Event (central event) through Data Risk Events to one or more Business Risk Events. BREs may themselves chain (`BRE₁ → BRE₂ → ... → BREₙ`), each causal transition having its own Δt, the interval that bounds the detection and intervention window in which all six NIST CSF functions apply. Example: System Compromise (SRE) → Data Breach involving PII (DRE [C]) → GDPR notification obligation (BRE₁, normative) + NIS2 incident report filed (BRE₂, a causal response bounded by the reporting deadline) → Regulatory fine (BRE₃). Understanding event chains is critical for designing Respond/Recover controls and regulatory compliance workflows.
+A sequence of risk events in which each event either brings about the next (a causal edge, with a Δt) or meets a norm's condition or violates it (a normative edge, without one), following the consequence chain **SRE → DRE → BRE\***. The chain cascades from the System Risk Event (central event) through Data Risk Events to one or more Business Risk Events. BREs may themselves chain (`BRE₁ → BRE₂ → ... → BREₙ`), each causal transition having its own Δt, the interval that bounds the detection and intervention window in which all six NIST CSF functions apply. Example: System Compromise (SRE) → Data Breach involving PII (DRE [C]) → online banking taken offline for containment (BRE₁, a process event) → customer churn (BRE₂). The duties branch off this spine by normative edges: the NIS2 reporting duty at the SRE once the incident is significant, the GDPR notification duty at the DRE, a DORA major-incident report at BRE₁. The reports filed are causal responses bounded by their deadlines; a fine for a missed deadline follows a violated norm (Legal Risk Event). Understanding event chains is critical for designing Respond/Recover controls and regulatory compliance workflows.
 
 **Reference:** Handbook §6.3.1 (The Consequence Chain), V1.9.1 §Data Risk Event Types, §Clarification on Central Event Position; Core paper §3.4
 
@@ -839,7 +839,7 @@ The static, universal component of the TLCTC JSON architecture containing threat
 
 The single root-level vulnerability category defining a cluster — the **strategic-level attack surface** towards a specific class of threats. For every generic vulnerability, there is exactly one TLCTC cluster (per Axiom VI). The generic vulnerability is what the threat cluster targets: it is the exposed surface that enables the attack vector and through which the attack path proceeds. Generic vulnerabilities are stable across technologies and implementations, persisting regardless of specific IT system types, software implementations, or evolving attack techniques. All specific vulnerabilities (CVEs) are instances of a generic vulnerability; all generic vulnerabilities map to exactly one threat cluster.
 
-The 10 generic vulnerabilities (attack surfaces) are: functional scope/trust (#1), server-side implementation flaws (#2), client-side implementation flaws (#3), identity-artifact binding (#4), lack of end-to-end communication protection (#5), finite capacity limitations (#6), designed execution capability (#7), physical accessibility (#8), human psychological factors (#9), and third-party trust dependencies (#10).
+The 10 generic vulnerabilities (attack surfaces) are: functional scope/trust (#1), server-side implementation flaws (#2), client-side implementation flaws (#3), identity-artifact binding (#4), lack of sufficient control over the communication path (#5), finite capacity limitations (#6), designed execution capability (#7), physical accessibility and physical-layer properties (#8), human psychological factors (#9), and third-party trust dependencies (#10).
 
 **Reference:** Handbook §4.2.2 (Global Definitions), §4.2.8 (Step 2), Axiom VI (§2); Core paper §9, §3.5, §5
 
@@ -892,6 +892,8 @@ A threat cluster where an attacker presents or uses authentication credentials (
 - **Use/Application:** The subsequent *use* of acquired credentials—regardless of acquisition method—always maps to #4 Identity Theft (Loss of Control / system compromise event)
 
 Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; credential use always maps to #4.
+
+**Peer authenticity *(v2.8)*:** certificate validation, chain of trust, hostname matching and expiry or revocation checking bind a presented identity to its authentic holder, so they are identity binding under `#4` (core Appendix A, C1). A check missing or weak by design is `#4`; a designed check broken in code is `#2`/`#3`, then `#4` at the presentation (R-CRED). Accepting a forged certificate as the server is a `#4` step; reading the traffic that follows is `#5` (R-MITM).
 
 **Related reading:** [AD → Domain Admin → Ransomware cascade](https://www.tlctc.net/ad-ransomware-tlctc-cascade.html), [CVE-2026-35414: 15-year-old OpenSSH cert flaw](https://www.tlctc.net/cve-2026-35414.html), [CrowdStrike 2025 Threat Hunting Report — TLCTC](https://www.tlctc.net/tlctc-crowdstrike-2025-analysis.html), [CrowdStrike 2025 Global Threat Report — TLCTC](https://www.tlctc.net/tlctc-crowdstrike-2025-report.html), [CrowdStrike 2025 Threat Report — Strategy & Velocity](https://www.tlctc.net/tlctc-crowdstrike-2025-threat-report.html), [Verizon DBIR 2025 — TLCTC](https://www.tlctc.net/tlctc-dbir-2025.html), [blog-MFAbypass.html](https://www.tlctc.net/blog-MFAbypass.html)
 
@@ -1112,7 +1114,7 @@ A threat cluster where an attacker abuses the inherent ability of a software env
 
 ### Man in the Middle (#5)
 
-A threat cluster where an attacker intercepts, eavesdrops on, modifies, or relays communication between two parties without their knowledge or consent, by exploiting a privileged position on the communication path. The generic vulnerability is the lack of sufficient control over the communication path, including the implicit trust placed in local networks and intermediate network infrastructure in standard IP networking. Position might be gained locally (shared Wi-Fi) or by leveraging control over existing network intermediaries.
+A threat cluster where an attacker intercepts, eavesdrops on, modifies, or relays communication between two parties without their knowledge or consent, by exploiting a privileged position on the communication path. The generic vulnerability is the lack of sufficient control over the communication path, including the implicit trust placed in local networks and intermediate network infrastructure in standard IP networking. Position might be gained locally (shared Wi-Fi) or by leveraging control over existing network intermediaries. Since v2.8 peer authenticity (certificate validation, hostname matching, revocation checking) is identity binding under `#4`; in `#5` it acts only as the compensating control for a path that cannot be controlled (core Appendix A, C1; R-SPECIFIC, channel clause).
 
 **Related reading:** [tlctc-mitm-encryption-scion.html](https://www.tlctc.net/tlctc-mitm-encryption-scion.html)
 
@@ -1122,7 +1124,7 @@ A velocity classification where attack progression occurs within hours. Typical 
 
 ### Mitigating Controls
 
-In the Bow-Tie model: barriers on the right (effect) side that detect, contain, reduce impact, or enable recovery after the central event occurs. Corresponds to NIST CSF functions: RESPOND, RECOVER.
+In the Bow-Tie model: barriers on the right (effect) side that detect, contain, reduce impact, or enable recovery after the central event occurs. Corresponds to NIST CSF DETECT, RESPOND and RECOVER, which influence the consequences; GOVERN spans the whole bow-tie (core §3.1).
 
 **Reference:** Handbook §6.1 (Bow-Tie Structure); Core paper §3.4
 
@@ -2028,7 +2030,7 @@ A structural property of TLCTC describing whether a threat cluster (or a concret
 
 ### Tie-Breaker Rules
 
-Precedence rules applied when a step appears to fit multiple clusters. Applied in order: (1) classify by initial generic vulnerability, (2) implementation flaw vs legitimate function misuse, (3) credential use always wins for the use step, (4) MitM starts at controlled position, (5) flooding is about capacity, (6) FEC execution must be explicit, (7) human/physical/third-party are not shortcuts, (8) document non-obvious decisions.
+Precedence rules applied when a step appears to fit multiple clusters. Since v2.6 the governing precedence is R-SPECIFIC (core §6.1): where one weakness fits both a specific generic vulnerability and a residual one (`#1`, or `#2`/`#3`), the specific wins — capacity → `#6`, channel control → `#5`, physical property → `#8`, and since v2.8 peer authenticity → `#4`. The handbook's older checklist remains as guidance, applied in order: (1) classify by initial generic vulnerability, (2) implementation flaw vs legitimate function misuse, (3) credential use always wins for the use step, (4) MitM starts at controlled position, (5) flooding is about capacity, (6) FEC execution must be explicit, (7) human/physical/third-party are not shortcuts, (8) document non-obvious decisions.
 
 **Reference:** Handbook §4.2.6 (Tie-Breaker / Precedence Rules); Core paper §6
 
@@ -2295,10 +2297,10 @@ See also: Exploiting Server (#2), SSRF, Implementation Flaw
 | **#2** | Exploiting Server | Server-side code implementation flaws | Internal |
 | **#3** | Exploiting Client | Client-side code implementation flaws | Internal |
 | **#4** | Identity Theft | Insufficient identity-artifact binding at the point of authentication | Internal |
-| **#5** | Man in the Middle | Lack of end-to-end communication protection | Internal |
+| **#5** | Man in the Middle | Lack of sufficient control over the communication path | Internal |
 | **#6** | Flooding Attack | Finite capacity limitations | Internal |
 | **#7** | Malware | Designed execution capability for untrusted content | Internal |
-| **#8** | Physical Attack | Physical accessibility/interference | Bridge |
+| **#8** | Physical Attack | Physical accessibility and exploitable physical-layer properties | Bridge |
 | **#9** | Social Engineering | Human psychological factors | Bridge |
 | **#10** | Supply Chain Attack | Third-party trust dependencies | Bridge |
 
@@ -2336,7 +2338,7 @@ The v2.8 normative registry contains exactly **25 rules**: seven core rules and 
 | --- | --- | --- |
 | **R-EXEC** | FEC Execution | If FEC executes → `#7` MUST be recorded (plus enabling cluster) |
 | **R-ROLE** | `#2` vs `#3` | Server-role (accepts inbound) → `#2`; Client-role (consumes external) → `#3`; roles set by call direction at any interface, network not required |
-| **R-SPECIFIC** *(v2.6)* | Specific vs Residual | Capacity: volume exhaustion → `#6`, defect → `#2/#3`; Channel: defective channel control → `#5`, incidental defect → `#2/#3`; Substrate: physical property exploited → `#8`, readout only → `#2/#3` |
+| **R-SPECIFIC** *(v2.6)* | Specific vs Residual | Capacity: volume exhaustion → `#6`, defect → `#2/#3`; Channel: defective channel control → `#5`, incidental defect → `#2/#3`, peer authenticity → `#4` (v2.8); Substrate: physical property exploited → `#8`, readout only → `#2/#3` |
 | **R-SUPPLY** | TAE Placement | `#10` at Trust Acceptance Event where third-party trust is honored |
 | **R-MITM** | Position vs Action | Gaining position → enabling cluster; Interception/modification/relay → `#5` |
 | **R-CRED** | Acquisition vs Use | Acquisition → enabling cluster; Use → always `#4` (unless the identity is the presenter's own — self-issued enrolment is `#1`); separate steps |
