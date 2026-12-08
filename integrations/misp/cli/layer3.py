@@ -42,6 +42,8 @@ def item_kind(item) -> str:
     if "step_id" in item and "cluster" in item:
         to_strategic(item["cluster"])
         return "step"
+    if item.get("mode") == "replicated":
+        raise Layer3Error("replication group (TLCTC v2.8) is not supported by the MISP converter; see README")
     raise Layer3Error(f"unknown sequence item shape (keys: {sorted(item.keys())})")
 
 

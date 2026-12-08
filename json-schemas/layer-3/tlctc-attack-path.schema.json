@@ -309,10 +309,24 @@
           "type": "array",
           "minItems": 1,
           "description": "The replicated subpath, in order. Classified steps or parallel groups only; no unresolved steps, no nested replication groups.",
-          "items": { "oneOf": [ { "$ref": "#/definitions/attack_step" }, { "$ref": "#/definitions/parallel_group" } ] }
+          "items": { "oneOf": [ { "$ref": "#/definitions/attack_step" }, { "$ref": "#/definitions/classified_parallel_group" } ] }
         },
         "delta_t_to_next": { "$ref": "#/definitions/delta_t" },
         "notes": { "type": "string", "minLength": 1 },
+        "extensions": { "type": "object" }
+      }
+    },
+    "classified_parallel_group": {
+      "description": "(v2.8) A parallel group inside a replication group: classified members only (R-REPL-2, no unresolved step). A body of one such group is the JSON form of (#1 + #7)×N.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "steps"],
+      "properties": {
+        "mode": { "const": "parallel" },
+        "group_id": { "$ref": "#/definitions/step_id" },
+        "steps": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/attack_step_in_parallel" } },
+        "delta_t_to_next": { "$ref": "#/definitions/delta_t" },
+        "notes": { "type": "string" },
         "extensions": { "type": "object" }
       }
     },

@@ -1,6 +1,6 @@
 ---
 name: tlctc-classify
-description: Classify cyber security incidents, CVEs, threat-intelligence reports, red-team write-ups, and vendor advisories using the TLCTC v2.8 taxonomy (10 cause-oriented threat clusters, 10 axioms, 17 R-* classification rules incl. the R-SCOPE scope gate and R-SPECIFIC, System Risk Event doctrine, DRE refinement tree, consequence chain, attack-path notation with Δt velocity and boundary operators). Use whenever the user asks to analyze, classify, deconstruct, or build attack paths for security documents, or references "TLCTC", "threat clusters", "attack path", "#1"–"#10" cluster IDs, or "TLCTC-XX.YY" identifiers.
+description: Classify cyber security incidents, CVEs, threat-intelligence reports, red-team write-ups, and vendor advisories using the TLCTC v2.8 taxonomy (10 cause-oriented threat clusters, 10 axioms, 25 R-* classification rules incl. the R-SCOPE scope gate and R-SPECIFIC, System Risk Event doctrine, DRE refinement tree, consequence chain, attack-path notation with Δt velocity and boundary operators). Use whenever the user asks to analyze, classify, deconstruct, or build attack paths for security documents, or references "TLCTC", "threat clusters", "attack path", "#1"–"#10" cluster IDs, or "TLCTC-XX.YY" identifiers.
 license: CC-BY-4.0
 ---
 
@@ -683,7 +683,7 @@ The central event of the Cyber Bow-Tie is the **System Risk Event (SRE)**: the p
 
 The chain is `SRE → DRE → BRE*`, and every node is a risk event. The links it records are causal transitions or normative standings, and only causal transitions carry a Δt. This section changes no classification: it governs how you describe what follows a step, never which cluster a step gets.
 
-- **Business Risk Event (BRE):** A discrete business-level event on the consequence side, reached from a Data Risk Event or a preceding Business Risk Event by a causal edge (it is brought about, after a Δt) or by a normative edge (a duty arises or a norm is violated, with no Δt of its own), or entered directly at an entry point of the chain. BREs may chain; an organization's risk appetite designates the terminal BRE as its Business Impact, a role a BRE can hold rather than a separate event type. Examples: notification filed (causal); outage declared (causal); fine imposed (causal: a regulator's act after a violation); notification duty arises (normative).
+- **Business Risk Event (BRE):** A discrete business-level event on the consequence side, reached by a causal edge from a Data Risk Event or a preceding Business Risk Event (it is brought about, after a Δt), or by a normative edge from any event that meets a norm's condition — a System Risk Event, a Data Risk Event or a preceding Business Risk Event — (a duty arises or a norm is violated, with no Δt of its own), or entered directly at an entry point of the chain. BREs may chain; an organization's risk appetite designates the terminal BRE as its Business Impact, a role a BRE can hold rather than a separate event type. Examples: notification filed (causal); outage declared (causal); fine imposed (causal: a regulator's act after a violation); notification duty arises (normative).
 - **Causal edge:** One event brings about the next. The edge carries a Δt, the causal interval between the two events, which bounds the window in which detection and response can act (operationalised as DCS_d = TTD_P90 / Δt and DCS_c = TTC_P90 / Δt). The chain can break only at a causal edge.
 - **Normative edge:** An occurrent meets the condition of a norm (a statute, regulation, contract or policy), so that a duty arises, or stands as its violation, and so becomes a BRE: a notification duty arising, a reporting deadline missed. Nothing propagates and no Δt is defined. A statutory deadline is not a Δt on this edge: it bounds a separate causal response process whose clock starts at awareness (e.g. 72 hours from awareness under GDPR Art. 33).
 - **Reading the Detection Coverage Score:** the score is a distributional target, not a per-incident guarantee: a P90 defender time below a P10 transition can still leave slow incidents uncontained. It is defined for Δt > 0; a transition recorded as instantaneous is prevention-only.
@@ -1289,7 +1289,7 @@ Begin every analysis with:
 ---
 ## JSON Export (Optional)
 {
-  "framework_version": "2.7",
+  "framework_version": "2.8",
   "attack_path": "#9 ||[human][@External→@Org]|| →[Δt=2h] #4 →[Δt=5m] #1 →[Δt=5s] #7 + [DRE: Ac]",
   "clusters_involved": ["#9", "#4", "#1", "#7"],
   "bridge_crossings": [

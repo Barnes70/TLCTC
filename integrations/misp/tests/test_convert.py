@@ -4,14 +4,17 @@ import uuid
 from pathlib import Path
 
 from cli.convert import CONVERTER_NS, Options, build_info, convert, dumps, extract_urls
-from cli.layer3 import classified_clusters, entry_cluster, load_layer3
+from cli.layer3 import Layer3Error, classified_clusters, entry_cluster, load_layer3
 from cli.resources import Resources
 from cli.validate import validate_event
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "json-schemas" / "layer-3" / "examples"
 ATTACK_PATHS = ROOT / "attack-paths"
-ALL_FILES = sorted(ATTACK_PATHS.glob("*.json")) + sorted(EXAMPLES.glob("*.json"))
+EVERY_FILE = sorted(ATTACK_PATHS.glob("*.json")) + sorted(EXAMPLES.glob("*.json"))
+# v2.8 replication groups are not converted (README): those records are tested for rejection.
+REPLICATED = [p for p in EVERY_FILE if '"mode": "replicated"' in p.read_text(encoding="utf-8")]
+ALL_FILES = [p for p in EVERY_FILE if p not in REPLICATED]
 RES = Resources.load()
 
 
@@ -34,6 +37,15 @@ def attr(obj, relation):
 
 def attrs(obj, relation):
     return [a for a in obj["Attribute"] if a["object_relation"] == relation]
+
+
+class TestReplicationRejected(unittest.TestCase):
+    def test_replicated_records_are_rejected_by_name(self):
+        self.assertTrue(REPLICATED, "the corpus carries a v2.8 replication example")
+        for p in REPLICATED:
+            with self.subTest(file=p.name):
+                with self.assertRaisesRegex(Layer3Error, "replication group"):
+                    conv(p)
 
 
 class TestCorpus(unittest.TestCase):

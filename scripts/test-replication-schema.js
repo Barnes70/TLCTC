@@ -42,3 +42,13 @@ test('rejects unresolved and nested items, and a group without notes', () => {
   const g = group({ kind: 'unknown' }); delete g.notes;
   assert.ok(!validate(record(g)));
 });
+
+test('rejects an unresolved member inside an inner parallel group (R-REPL-2; final review I-1)', () => {
+  const inner = { mode: 'parallel', steps: [{ step_id: 'g1', cluster: '#1' }, { step_id: 'u1', status: 'unresolved', unresolved_type: 'single', notes: 'x' }] };
+  assert.ok(!validate(record(group({ kind: 'unknown' }, [inner, { step_id: 'g2', cluster: '#7', fec_executed: true }]))));
+});
+
+test('a body of one parallel group is the JSON form of (#1 + #7)×N and stays legal', () => {
+  const inner = { mode: 'parallel', steps: [{ step_id: 'g1', cluster: '#1' }, { step_id: 'g2', cluster: '#7', fec_executed: true }] };
+  assert.ok(validate(record(group({ kind: 'exact', count: 3 }, [inner]))), JSON.stringify(validate.errors));
+});

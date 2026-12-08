@@ -355,6 +355,37 @@ for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.8-appli
   if (q1 < 0 || !/residual/i.test(t.slice(fence, q1))) note(`${name}: no residual-cluster guard (R-SPECIFIC) before Q1 of the decision tree`);
 }
 
+// ───────────────────────── 14. final review (v2.8) ──────────────────────────────
+// build-pdfs renders each paper onto its own PDF and never onto a frozen deposit; the skill,
+// its command and edition READMEs speak v2.8 (BRE definition as C2); the threat-modeling tool
+// follows C1; blocked attempts are KCI evidence, never near misses (owner 2026-12-08).
+{
+  const pdfs = (JSON.parse(read('package.json')).scripts || {})['build-pdfs'] || '';
+  for (const m of pdfs.matchAll(/build-pdf\.js (\S+)\.md (\S+)\.pdf/g)) {
+    if (m[1] !== m[2]) note(`package.json build-pdfs: ${m[1]}.md renders onto ${m[2]}.pdf`);
+    if (/tlctc-v2\.[0-7]-|tlctc-layered-event-modelling/.test(m[2])) note(`package.json build-pdfs: writes the frozen deposit ${m[2]}.pdf`);
+  }
+  const skillFiles = ['plugins/tlctc/skills/tlctc-classify/SKILL.md', 'integrations/clawhub/tlctc-classify/SKILL.md', 'integrations/well-known/skills/tlctc-classify/SKILL.md'];
+  for (const f of skillFiles) {
+    if (!fs.existsSync(path.join(ROOT, f))) { note(`${f}: missing`); continue; }
+    const t = read(f);
+    if (/reached from a Data Risk Event or a preceding Business Risk Event by a causal edge/.test(t)) note(`${f}: BRE definition is the v2.7 sentence (C2)`);
+    if (/"framework_version": "2\.[0-7]"/.test(t)) note(`${f}: export template declares an older framework_version`);
+    if (!new RegExp(`\\b${fw.rules.length} R-\\*`).test(t.split('\n').slice(0, 6).join('\n'))) note(`${f}: description does not state ${fw.rules.length} R-* rules`);
+  }
+  for (const f of ['plugins/tlctc/commands/tlctc-analyze.md', 'integrations/clawhub/README.md', 'integrations/well-known/README.md']) {
+    const t = read(f);
+    if (/TLCTC v2\.[0-7] (taxonomy|analysis system|framework)|\*\*TLCTC v2\.[0-7]\*\*/.test(t)) note(`${f}: names an older TLCTC version as current`);
+  }
+  const tm = read('tools/threat-modeling.html');
+  for (const bad of ['proper certificate/path validation', 'missing certificate validation', 'no hostname verification', 'TLCTC v2.6 attack path notation']) {
+    if (tm.includes(bad)) note(`tools/threat-modeling.html: "${bad}" (C1 / version)`);
+  }
+  for (const [label, t] of [['application paper', appTxt], ['glossary', glossary]]) {
+    if (/blocked[^.]{0,40}near.?miss/i.test(t)) note(`${label}: a blocked attempt is labelled a near miss; it is KCI evidence (owner 2026-12-08)`);
+  }
+}
+
 // ───────────────────────── report ────────────────────────────────────────────
 console.log(`Consistency: ${clusterIds.length} clusters, ${fw.axioms.length} axioms, ${N} rules (${K} core + ${X} extension), DRE codes [${dre || '-'}]`);
 if (findings.length) {

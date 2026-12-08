@@ -2,7 +2,7 @@
 
 [ClawHub](https://github.com/openclaw/clawhub) is the public skill registry for
 [OpenClaw](https://docs.openclaw.ai). This folder holds the ClawHub edition of the
-`tlctc-classify` skill: the complete TLCTC v2.7 analysis system (10 axioms, 10 clusters,
+`tlctc-classify` skill: the complete TLCTC v2.8 analysis system (10 axioms, 10 clusters,
 17 R-* rules, SRE doctrine, DRE refinement tree, consequence chain, attack-path notation) as one `SKILL.md`.
 
 ```
