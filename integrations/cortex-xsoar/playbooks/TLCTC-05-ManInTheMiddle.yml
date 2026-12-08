@@ -4,13 +4,14 @@ name: TLCTC-05 Man in the Middle
 description: |
   Master playbook for cluster #5 — Man in the Middle.
 
-  Generic vulnerability: trust in an intermediate channel. ARP/DNS poisoning,
-  rogue AP, certificate spoofing, network relay (T1557 family).
+  Generic vulnerability: lack of sufficient control over the communication path.
+  ARP/DNS poisoning, rogue AP, network relay (T1557 family). A forged certificate
+  accepted by a client is a #4 step before the interception (v2.8).
 
   Direct Response:
     - Identify the rogue intermediary (rogue AP, ARP poisoner, malicious proxy)
     - Re-segment / 802.1X enforce / kick from network
-    - Validate TLS pinning and certificate chain integrity
+    - Validate TLS pinning and certificate chain integrity (compensating control)
     - Rotate any credentials/cookies that may have been intercepted
 fromversion: 6.2.0
 starttaskid: "0"

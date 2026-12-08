@@ -16457,20 +16457,22 @@
       "sourceCwes": [
         "CWE-295"
       ],
-      "derivedMappingExpression": "#5",
-      "primaryCluster": "#5",
+      "derivedMappingExpression": "#4 | #2 → #4 | #3 → #4",
+      "primaryCluster": "#4",
       "clusterSet": [
-        "#5"
+        "#4",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-295",
           "status": "ok",
-          "expression": "#5",
-          "verdict": "Allowed"
+          "expression": "#4 | #2 → #4 | #3 → #4",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -19005,20 +19007,22 @@
       "sourceCwes": [
         "CWE-295"
       ],
-      "derivedMappingExpression": "#5",
-      "primaryCluster": "#5",
+      "derivedMappingExpression": "#4 | #2 → #4 | #3 → #4",
+      "primaryCluster": "#4",
       "clusterSet": [
-        "#5"
+        "#4",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-295",
           "status": "ok",
-          "expression": "#5",
-          "verdict": "Allowed"
+          "expression": "#4 | #2 → #4 | #3 → #4",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -22565,20 +22569,22 @@
       "sourceCwes": [
         "CWE-295"
       ],
-      "derivedMappingExpression": "#5",
-      "primaryCluster": "#5",
+      "derivedMappingExpression": "#4 | #2 → #4 | #3 → #4",
+      "primaryCluster": "#4",
       "clusterSet": [
-        "#5"
+        "#4",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-295",
           "status": "ok",
-          "expression": "#5",
-          "verdict": "Allowed"
+          "expression": "#4 | #2 → #4 | #3 → #4",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -42233,20 +42239,22 @@
       "sourceCwes": [
         "CWE-295"
       ],
-      "derivedMappingExpression": "#5",
-      "primaryCluster": "#5",
+      "derivedMappingExpression": "#4 | #2 → #4 | #3 → #4",
+      "primaryCluster": "#4",
       "clusterSet": [
-        "#5"
+        "#4",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-295",
           "status": "ok",
-          "expression": "#5",
-          "verdict": "Allowed"
+          "expression": "#4 | #2 → #4 | #3 → #4",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },

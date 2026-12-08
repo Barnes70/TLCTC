@@ -93,8 +93,8 @@ Each mapping carries a confidence verdict:
 
 | Verdict | Count | Meaning |
 |---------|-------|---------|
-| **Allowed** | 722 | High confidence — CWE is specific enough for unambiguous classification |
-| **Allowed-with-Review** | 59 | Cluster genuinely depends on a use-context that varies between CVE instances — review at instance level (includes the 22 `enabling-condition` credential-protection CWEs) |
+| **Allowed** | 714 | High confidence — CWE is specific enough for unambiguous classification |
+| **Allowed-with-Review** | 67 | Cluster genuinely depends on a use-context that varies between CVE instances — review at instance level (includes the 22 `enabling-condition` credential-protection CWEs) |
 | **Discouraged** | 174 | CWE is too abstract or generic for reliable mapping (umbrella CWE) OR is a code-quality / maintainability / consequence-only observation with no defensible threat cluster |
 | **Prohibited** | 57 | CWE is a category/view/list/deprecated entry, not a concrete weakness |
 
@@ -104,8 +104,8 @@ Counts as of the 2026-12-08 authorization and authentication re-audits, on the 2
 
 - **1,012** total CWE entries
 - **34** unique mapping values
-- **289** context-dependent mappings
-- **722** high-confidence (`Allowed`) mappings
+- **297** context-dependent mappings
+- **714** high-confidence (`Allowed`) mappings
 
 ### Cluster Distribution
 
@@ -115,7 +115,7 @@ Counts as of the 2026-12-08 authorization and authentication re-audits, on the 2
 | `N/A` | 199 | Not directly mappable (Discouraged or Prohibited) |
 | `#2` | 182 | Server-side implementation flaw |
 | `#1` | 131 | Abuse of designed functions (includes prompt injection, CWE-1427) |
-| `#5` | 28 | Man in the Middle / communication path (R-SPECIFIC, channel) |
+| `#5` | 20 | Man in the Middle / communication path: channel encryption, algorithm negotiation (R-SPECIFIC, channel) |
 | `#6` | 27 | Flooding / resource exhaustion (R-SPECIFIC, capacity) |
 | `#4` | 33 | Identity theft — point-of-use credential binding (includes the CWE 5.0 session family, CWE-1462 to 1467, and mechanisms that by design accept spoofable, replayable or client-modifiable credentials: CWE-291, 293, 294, 302, 350, 836, 1390) |
 | `enabling-condition` | 22 | Acquisition-side credential storage/protection/lifecycle weakness — operative cluster set by the acquisition vector per R-CRED (v2.3.1), not #4 |
@@ -133,7 +133,7 @@ Counts as of the 2026-12-08 authorization and authentication re-audits, on the 2
 | `#5 \| #4` | 2 | Crypto algorithm weakness (channel vs credential context) |
 | `#2 \| #3 \| #2 → #7 \| #3 → #7` | 2 | Data-only vs reaching code evaluation: template injection (CWE-1336), unvalidated generative AI output (CWE-1426) |
 | `#1 \| #2 \| #3` | 12 | Authorization, access control and missing authentication: restriction never designed (`#1`) vs designed check missing or broken in server or client code (CWE-862, 863, 283, 284, 285, 424, 425, 612, 638, 939, 288, 306) |
-| `#4 \| #2 → #4 \| #3 → #4` | 2 | Spoofed identity data or a missing authentication step: accepted by design (`#4`) vs designed verification broken in code, then the forged credential used (CWE-290, 304) |
+| `#4 \| #2 → #4 \| #3 → #4` | 10 | Certificate validation (CWE-295, 296, 297, 298, 299, 370, 593, 599; v2.8, until v2.7 `#5`), spoofed identity data or a missing authentication step: accepted by design (`#4`) vs designed verification broken in code, then the forged credential used (CWE-290, 304) |
 | `#1 \| #2 \| #3 \| #4` | 1 | Improper Authentication (parent CWE-287): all readings above; classify at the child |
 | `#1 → #4` | 1 | Reflection: the authenticating party computes the response, the attacker presents it (CWE-301) |
 | `#2 → #4 \| #3 → #4` | 1 | Authentication algorithm implemented incorrectly, then the wrongly accepted credential used (CWE-303) |

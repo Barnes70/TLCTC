@@ -30,13 +30,16 @@ Q2: Is this a CODE IMPLEMENTATION FLAW?
     │   is the defective logic ITSELF a security control whose failure
     │   constitutes another cluster's generic vulnerability?
     │   If so, that cluster wins; Q2 is the residual test, not the first one.
-    │     • communication-path control (cert validation, chain of trust,
-    │       hostname match, expiry/revocation, channel encryption,
-    │       algorithm negotiation)              → #5   (R-SPECIFIC, channel; skip to Q4)
+    │     • communication-path control (channel encryption, algorithm
+    │       negotiation)                         → #5   (R-SPECIFIC, channel; skip to Q4)
     │     • capacity/throttling control          → #6   (R-SPECIFIC, capacity; skip to Q5)
     │   The defect must be CONSTITUTIVE of the control, not incidental to it:
     │   memory corruption in a TLS parser is still Q2 → #2|#3, because the
     │   exploited generic vulnerability there is the code flaw, not the control.
+    │   Peer authenticity (cert validation, chain of trust, hostname match,
+    │   expiry/revocation) is NOT a path control but identity binding (v2.8):
+    │   missing or weak by design → Q3 (#4); a designed check broken in code
+    │   → YES here, then #4 for the presentation (#2 → #4 | #3 → #4; NOTE 3).
     │
     ├── YES → Does the flaw exist in server-side or client-side code?
     │         ├── Server → #2 Exploiting Server
@@ -55,7 +58,8 @@ Q3: Is this a POINT-OF-USE authentication / identity-binding weakness?
     (the authentication or session mechanism accepts a credential without
      verifying the presenter is its authentic holder — session fixation/
      expiration, single-factor auth, no lockout on auth attempts, predictable
-     session/token IDs, acceptance of default/hard-coded/weak credentials)
+     session/token IDs, acceptance of default/hard-coded/weak credentials,
+     a certificate accepted without validating its holder — v2.8)
     ├── YES → #4 Identity Theft
     └── NO ↓
 
@@ -92,26 +96,33 @@ Q3: Is this a POINT-OF-USE authentication / identity-binding weakness?
     authentication/session mechanism's own acceptance of a credential remain #4.
 
 Q4: Is this a COMMUNICATION PATH weakness?
-    (missing encryption in transit, certificate validation failure, channel security)
+    (missing or weak encryption in transit, downgradeable algorithm negotiation,
+     channel security; certificate validation is #4 since v2.8, see NOTE 3)
     ├── YES → #5 Man in the Middle
     └── NO ↓
 
-    NOTE 3 — This question is reachable from the Q2 guard (R-SPECIFIC, channel).
-    Peer-authenticity controls are communication-path controls even though
-    the weakness reads as "the code failed to validate": per the channel clause of R-SPECIFIC the
-    generic vulnerability is the lack of sufficient control over the
-    communication path (#5), not the code flaw (#2/#3). This covers
-    CWE-295/296/297/298/299/370 and the OpenSSL-specific CWE-593/599, and
-    aligns them with CWE-940/757/300/311/319, which were already #5.
-    Incidental defects in the same code path stay #2|#3 — e.g. a memory-safety
-    or parsing bug in a TLS implementation, where the exploited generic
-    vulnerability is the code flaw and the control is merely its location.
+    NOTE 3 — Certificate validation (rewritten 2026-12-08 for v2.8; owner
+    ruling, core Appendix A C1). This question is reachable from the Q2 guard
+    (R-SPECIFIC, channel) for channel encryption and algorithm negotiation
+    only. Peer authenticity — certificate validation, chain of trust, hostname
+    matching, expiry or revocation checking — decides whether the presenter is
+    the authentic holder of the certificate it presents: that is identity
+    binding, the #4 generic vulnerability. A check missing or weak by design →
+    #4 (Q3); a designed check broken in code → #2/#3 by R-ROLE, and the
+    presentation of the certificate it wrongly accepts a separate #4 (R-CRED).
+    CWE-295/296/297/298/299/370 and the OpenSSL-specific CWE-593/599 are
+    therefore #4 | #2 → #4 | #3 → #4 (until v2.7: #5). On a path that cannot
+    be controlled the check is part of the compensating control for #5; when
+    it fails, the interception that follows is a separate #5 step (R-MITM).
+    CWE-940/757/300/311/319 stay #5. Incidental defects in the same code path
+    stay #2|#3 — e.g. a memory-safety or parsing bug in a TLS implementation.
 
-    NOTE 4 — R-SPECIFIC (channel) vs NOTE 1 (CWE-593). "Authentication bypass" in a
-    channel-security CWE means PEER authenticity (is the far end who it
-    claims to be), not identity authentication of a principal. NOTE 1's
-    #1 ruling governs the latter only. CWE-593 defeats certificate
-    verification by construction, so R-SPECIFIC (channel) applies → #5.
+    NOTE 4 — "Authentication bypass" in a certificate CWE (CWE-593) means PEER
+    authenticity: is the far end who it claims to be. Since v2.8 that is the
+    same question as NOTE 1 — a credential (the certificate) is presented —
+    so NOTE 1's readings apply: by design → #4, designed check broken in
+    code → #2/#3 → #4. CWE-593 defeats a designed verification through the
+    order of API calls; the CWE id alone does not decide which reading holds.
 
 Q5: Is this a RESOURCE EXHAUSTION or CAPACITY weakness?
     (uncontrolled resource consumption, asymmetric resource usage, missing rate limiting)
@@ -254,7 +265,7 @@ Before finalizing a CWE mapping, verify:
 
 - [ ] **Concrete weakness** — Not a category, view, list, or deprecated entry (else Prohibited)
 - [ ] **Specific enough** — Can determine a single generic vulnerability (or explicit alternatives)
-- [ ] **Q2 guard applied** — Before classifying as a code flaw, confirm the defective logic is not itself a communication-path control (`#5`, R-SPECIFIC, channel) or a capacity/throttling control (`#6`, R-SPECIFIC, capacity). Q2 is the residual test
+- [ ] **Q2 guard applied** — Before classifying as a code flaw, confirm the defective logic is not itself a communication-path control (`#5`, R-SPECIFIC, channel: channel encryption, algorithm negotiation; certificate validation is identity binding, `#4`, since v2.8) or a capacity/throttling control (`#6`, R-SPECIFIC, capacity). Q2 is the residual test
 - [ ] **Q7 guard applied** — `#8` requires that a physical-layer *property* be the exploited generic vulnerability (R-SPECIFIC, substrate). "The flaw is in hardware" is not sufficient, and attacker proximity is not the test
 - [ ] **Role considered** — If code flaw, is it server or client? If unclear, mark `#2 | #3`
 - [ ] **R-EXEC respected** — If the weakness enables foreign code execution, `→ #7` is included (e.g., code injection, deserialization, template injection, RFI, dynamic class loading from untrusted source)

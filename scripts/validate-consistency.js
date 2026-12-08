@@ -257,6 +257,26 @@ if (exists(LEM_PATH)) {
   if (!/^- .*certificate validation[^\n]*→ #4/m.test(sec('#4'))) note('core paper: no #4 boundary test carries certificate validation (v2.8 S1)');
 }
 
+// v2.8 Task 8: the mappings follow the ruling. The certificate-validation CWE family maps to
+// #4 | #2 → #4 | #3 → #4 in the mapping and the explorer, and no decision-tree guard sends
+// certificate validation to #5.
+{
+  const CERT = ['CWE-295', 'CWE-296', 'CWE-297', 'CWE-298', 'CWE-299', 'CWE-370', 'CWE-593', 'CWE-599'];
+  const TRIAD = '#4 | #2 → #4 | #3 → #4';
+  const cwe = JSON.parse(read('mappings/mitre-cwe/tlctc-cwe.json')).mappings;
+  const explorer = read('tools/cwe-explorer.html');
+  for (const id of CERT) {
+    const e = cwe.find((x) => x.cweId === id);
+    if (!e || e.tlctcMapping !== TRIAD) note(`mappings/mitre-cwe: ${id} maps to ${e ? e.tlctcMapping : '(missing)'}, expected ${TRIAD} (v2.8 S1)`);
+    const x = new RegExp(`"cwe_id": "${id}",[\\s\\S]*?"tlctc_mapping": "([^"]*)"`).exec(explorer);
+    if (!x || x[1] !== TRIAD) note(`tools/cwe-explorer.html: ${id} maps to ${x ? x[1] : '(missing)'}, expected ${TRIAD} (v2.8 S1)`);
+  }
+  for (const f of ['mappings/mitre-cwe/decision-tree.md', 'mappings/mitre-attack-enterprise/decision-tree.md']) {
+    const guard = /GUARD \(R-SPECIFIC[\s\S]*?→ #5/.exec(read(f));
+    if (guard && /cert/i.test(guard[0])) note(`${f}: the R-SPECIFIC channel guard still sends certificate validation to #5 (v2.8 S1)`);
+  }
+}
+
 // ───────────────────────── 11. replication groups (v2.8 S3) ─────────────────
 // Owner decisions 2026-12-08: four multiplier states, count once, replication groups only.
 // The rule family, both grammar copies, the core section and the glossary travel together.

@@ -4487,7 +4487,7 @@
       "path": "/mappings/cwe/cluster-4.md",
       "type": "mapping-set",
       "title": "CWE weaknesses → #4 Identity Theft",
-      "description": "46 CWE weaknesses entries mapped to TLCTC #4 Identity Theft.",
+      "description": "54 CWE weaknesses entries mapped to TLCTC #4 Identity Theft.",
       "resource": "tlctc:mapping:cwe:cluster-4",
       "tags": [
         "mapping",
@@ -4499,7 +4499,7 @@
       "path": "/mappings/cwe/cluster-5.md",
       "type": "mapping-set",
       "title": "CWE weaknesses → #5 Man in the Middle",
-      "description": "30 CWE weaknesses entries mapped to TLCTC #5 Man in the Middle.",
+      "description": "22 CWE weaknesses entries mapped to TLCTC #5 Man in the Middle.",
       "resource": "tlctc:mapping:cwe:cluster-5",
       "tags": [
         "mapping",
