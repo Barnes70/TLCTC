@@ -309,6 +309,52 @@ if (exists(LEM_PATH)) {
   }
 }
 
+// ───────────────────────── 13. gate findings (v2.8 Gemini 4 Neon gate) ───────────
+// The core §6 introduction states which rules are should / may and which are machine-enforceable;
+// both lists must equal the dictionary's. The current papers name the current paper files only.
+{
+  const intro = (/^## 6\.[^\n]*\n([\s\S]*?)\n### 6\.1/m.exec(core) || [])[1] || '';
+  const idsIn = (re) => { const m = re.exec(intro); return m ? (m[1].match(/R-[A-Z]+(?:-\d+)?/g) || []) : null; };
+  const me = fw.rules.filter((r) => r.machine_enforceable).map((r) => r.rule_id);
+  const soft = fw.rules.filter((r) => r.enforcement_level !== 'must').map((r) => r.rule_id);
+  const meIn = idsIn(/machine-enforceable \(([^)]*)\)/);
+  if (!meIn || !sameSet(meIn, me)) note(`core paper §6 intro: machine-enforceable rules [${meIn}] != dictionary [${me}]`);
+  const softIn = idsIn(/enforcement level \*\*must\*\*;([^.]*)\./);
+  if (!softIn || !sameSet(softIn, soft)) note(`core paper §6 intro: should/may rules [${softIn}] != dictionary [${soft}]`);
+  for (const [label, txt] of [['core paper', core], ['application paper', appTxt], ['glossary', glossary], ['handbook', read('documentation/tlctc-v2.0-whitepaper.md')]]) {
+    for (const m of txt.matchAll(/tlctc-v(\d+\.\d+)-(core|application)\.md/g)) {
+      if (m[1] !== ver) note(`${label}: names ${m[0]}, the current paper is tlctc-v${ver}-${m[2]}.md`);
+    }
+  }
+}
+
+// Both grammar copies are RFC 5234: repetition is a prefix (*SP, never SP*), a parallel group
+// has at least one "+", and annotation values cannot contain the closing bracket.
+{
+  const hbText = read('documentation/tlctc-v2.0-whitepaper.md');
+  const hbGrammar = ((/### 11\.7 Formal Grammar[\s\S]*?```\r?\n([\s\S]*?)```/.exec(hbText) || [])[1] || '').replace(/\r/g, '');
+  for (const [name, text] of [['grammar/tlctc-attack-path.abnf', read('grammar/tlctc-attack-path.abnf').replace(/\r/g, '')], ['handbook §11.7', hbGrammar]]) {
+    const rules = text.split('\n').map((l) => l.replace(/;.*$/, '').replace(/"[^"]*"/g, '""')).join('\n');
+    if (!rules.trim()) { note(`${name}: grammar block not found`); continue; }
+    const post = rules.match(/[A-Za-z_)\]]\*/g);
+    if (post) note(`${name}: postfix repetition (${post.length}×, e.g. "${post[0]}"), RFC 5234 repetition is a prefix (*SP)`);
+    for (const p of ['PAR_GROUP', 'CLASSIFIED_PAR']) {
+      const line = (new RegExp(`^${p}\\s*=(.*)$`, 'm').exec(rules) || [])[1] || '';
+      if (!/1\*\(\*SP ""/.test(line)) note(`${name}: ${p} must require at least one "+" (1*)`);
+    }
+    if (/=\s*1\*\(?VCHAR\)?/.test(rules)) note(`${name}: an annotation value is 1*VCHAR, which admits "]"`);
+  }
+}
+
+// Decision trees that test #1 at Q1 must first route the specific causes (R-SPECIFIC: #1, #2
+// and #3 are residual), or a designed-by-design certificate gap stops at #1 (v2.8 gate).
+for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.8-application.md'], ['ATT&CK decision tree', 'mappings/mitre-attack-enterprise/decision-tree.md']]) {
+  const t = read(rel).replace(/\r/g, '');
+  const q1 = t.search(/^Q1[: ]/m);
+  const fence = t.lastIndexOf('```', q1);
+  if (q1 < 0 || !/residual/i.test(t.slice(fence, q1))) note(`${name}: no residual-cluster guard (R-SPECIFIC) before Q1 of the decision tree`);
+}
+
 // ───────────────────────── report ────────────────────────────────────────────
 console.log(`Consistency: ${clusterIds.length} clusters, ${fw.axioms.length} axioms, ${N} rules (${K} core + ${X} extension), DRE codes [${dre || '-'}]`);
 if (findings.length) {

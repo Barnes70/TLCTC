@@ -93,6 +93,16 @@ test('documentation notation blocks conform to the grammar (core, handbook, appl
   assert.deepStrictEqual(failures, []);
 });
 
+test('gate fixes: groups need an operator, annotations attach to ×* only (ABNF 1*, Gemini v2.8 gate)', () => {
+  bad('(#1) → #7');                 // a parenthesised single step is no group
+  bad('((#1 + #7))×2');             // a replication body needs an edge
+  bad('(#1 → #7)×5[Δt=~1h]');       // per-generation tempo belongs to ×* only
+  ok('(#1 → #7)×5 [conf=low]');     // a step annotation stays legal in the trailer
+  ok('(#2 → #7)×*[Δt=~1h/gen][gen=~5]');
+  bad('(#2 → #7)×* [Δt=~1h/gen]');   // generation annotations attach directly to ×*
+  ok('(#1 + #7)×3');
+});
+
 test('several intra-system annotations may follow one step (handbook R-INTRA-8 compressed form)', () => {
   ok('#3 |[sandbox][@A→@B]| |[privilege][@user→@root]| → #7');
   ok('#3 ||[messaging][@Attacker⇒@Apple(iMessage)→@Target]|| |[sandbox][@iMessage→@BlastDoor]| |[process][@BlastDoor→@WebKit]|');

@@ -92,19 +92,28 @@ function parsePath(text, opts = {}) {
 
   const multiplier = () => {
     if (!(eat('×') || eat('x'))) fail('expected multiplier');
-    if (!(eat('*') || eat('?'))) {
+    const recursive = eat('*');
+    if (!recursive && !eat('?')) {
       eat('~');
       const n = word((c) => /[0-9]/.test(c || ''), 'replication count');
       if (/^0/.test(n) || Number(n) < 2) fail('replication count must be 2 or more');
     }
-    many(() => { sp(); return attempt(dtAnn) || stepAnn(); });
+    // per-generation tempo and generation count annotate ×* only, directly after it (core §7.8);
+    // GEN_ANN = DT_ANN / "[gen=" ["~"] (1*DIGIT / "?") "]"
+    const genAnn = () => {
+      need('[gen='); eat('~');
+      if (!eat('?')) word((c) => /[0-9]/.test(c || ''), 'generation count');
+      need(']'); return true;
+    };
+    if (recursive) many(() => attempt(dtAnn) || attempt(genAnn));
     return true;
   };
 
-  // "(" STEP *("+" STEP) ")" — returns the kinds of its steps; no trailer.
+  // "(" STEP 1*("+" STEP) ")" — returns the kinds of its steps; no trailer.
   const parBody = () => {
     need('('); sp();
     const kinds = [step()];
+    sp(); need('+'); if (peek(' [DRE:') || peek('[DRE:')) fail('DRE tag'); sp(); kinds.push(step());
     many(() => { sp(); need('+'); if (peek(' [DRE:') || peek('[DRE:')) fail('DRE tag'); sp(); kinds.push(step()); return true; });
     sp(); need(')');
     return kinds;
@@ -119,8 +128,11 @@ function parsePath(text, opts = {}) {
   const seqBody = () => {
     need('('); sp();
     const item = () => attempt(classifiedStep) || innerParGroup();
-    item();
-    many(() => { sp(); arrow(); attempt(() => { sp(); return dtAnn(); }); sp(); return item(); });
+    const single = attempt(classifiedStep);
+    if (!single) innerParGroup();
+    const link = () => { sp(); arrow(); attempt(() => { sp(); return dtAnn(); }); sp(); return item(); };
+    if (!single) link(); // a body opening with a parallel group needs an edge: ((#1 + #7))×2 is no group
+    many(link);
     sp(); need(')');
     return true;
   };

@@ -22,7 +22,7 @@ topology: "internal"
 
 **Attacker’s View:** “I abuse my position between communicating parties.”
 
-**Developer’s View:** “I must ensure confidentiality and integrity of data in transit: strong E2E protection, proper certificate/path validation, and designs that assume uncontrolled networks are hostile.”
+**Developer’s View:** “I must ensure confidentiality and integrity of data in transit: strong E2E protection, path validation with certificate validation as the compensating control where I cannot control the path, and designs that assume uncontrolled networks are hostile.”
 
 **Boundary Tests (normative):**
 
@@ -30,7 +30,7 @@ topology: "internal"
 - If the primary act is credential use after capture → #4 for the use step.
 - If the defective logic is itself a communication-path control (channel encryption, algorithm negotiation) → #5, not #2/#3 (R-SPECIFIC, channel).
 - Peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking) is identity binding, classified under #4. On a path that cannot be controlled it is part of the compensating control for #5; when it fails, the interception that follows is a separate #5 step (R-MITM).
-- If the defect is incidental to that control rather than constitutive of it (e.g. memory corruption in a TLS parser) → #2/#3 per R-ROLE.
+- If the defect is incidental to a communication-path control rather than constitutive of it (e.g. memory corruption in a TLS parser) → #2/#3 per R-ROLE.
 
 **Examples (position acquisition, non-normative):**
 

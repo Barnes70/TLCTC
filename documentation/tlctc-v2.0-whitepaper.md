@@ -393,7 +393,7 @@ Each cluster below uses the same structure:
 
 **Attacker’s View:** “I abuse my position between communicating parties.”
 
-**Developer’s View:** “I must ensure confidentiality and integrity of data in transit: strong E2E protection, proper certificate/path validation, and designs that assume uncontrolled networks are hostile.”
+**Developer’s View:** “I must ensure confidentiality and integrity of data in transit: strong E2E protection, path validation with certificate validation as the compensating control where I cannot control the path, and designs that assume uncontrolled networks are hostile.”
 
 **Boundary Tests (normative):**
 
@@ -401,7 +401,7 @@ Each cluster below uses the same structure:
 - If the primary act is credential use after capture → #4 for the use step.
 - If the defective logic is itself a communication-path control (channel encryption, algorithm negotiation) → #5, not #2/#3 (R-SPECIFIC, channel).
 - Peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking) is identity binding, classified under #4. On a path that cannot be controlled it is part of the compensating control for #5; when it fails, the interception that follows is a separate #5 step (R-MITM).
-- If the defect is incidental to that control rather than constitutive of it (e.g. memory corruption in a TLS parser) → #2/#3 per R-ROLE.
+- If the defect is incidental to a communication-path control rather than constitutive of it (e.g. memory corruption in a TLS parser) → #2/#3 per R-ROLE.
 
 **Examples (position acquisition, non-normative):**
 
@@ -3630,9 +3630,9 @@ The following ABNF specifies the **textual** TLCTC attack path notation. Whitesp
 > **Machine-ingestable mirror:** the grammar below is also published as a standalone RFC 5234 artifact at [`grammar/tlctc-attack-path.abnf`](../grammar/tlctc-attack-path.abnf) for tooling integration (parser generators, linters, pre-commit validators, SIEM ingest checks, editor syntax highlighting). This section remains the normative prose specification; the `.abnf` file tracks it verbatim.
 
 ```
-PATH          = PHASE *(SP* EDGE SP* PHASE)
+PATH          = PHASE *(*SP EDGE *SP PHASE)
 
-EDGE          = (ARROW / ARROW_ASCII) [SP* DT_ANN]
+EDGE          = (ARROW / ARROW_ASCII) [*SP DT_ANN]
 ARROW         = "→"
 ARROW_ASCII   = "->"
 
@@ -3640,31 +3640,37 @@ PHASE         = STEP / PAR_GROUP / REPL_GROUP
 
 ; A PAR_GROUP MAY carry trailing annotations and a DRE_TAG applied to the
 ; group as a whole (e.g., "(#1 + #7) + [DRE: Ac]" — see §12.3.4).
-PAR_GROUP     = "(" SP* STEP *(SP* "+" SP* STEP) SP* ")" STEP_TRAILER
+PAR_GROUP     = "(" *SP STEP 1*(*SP "+" *SP STEP) *SP ")" STEP_TRAILER
 
 ; v2.8 replication group (core §7.8; R-REPL-1..8): one homogeneous subpath
 ; instantiated many times. A sequential subpath in parentheses is legal only
 ; with a MULTIPLIER; groups do not nest and contain no unresolved step.
 ; "x" is the ASCII alias of "×"; counts 0 and 1 are not replication.
 ; ×N exact, ×~N estimate, ×? count unknown, ×* self-propagation.
+; Only ×* carries annotations of its own, written directly after it
+; (×*[Δt=~12h/gen][gen=~5]); a parenthesised single step without a
+; multiplier is no group, and a body opening with a parallel group
+; needs at least one EDGE.
 REPL_GROUP    = REPL_BODY MULTIPLIER STEP_TRAILER
-REPL_BODY     = "(" SP* REPL_ITEM *(SP* EDGE SP* REPL_ITEM) SP* ")"
-              / "(" SP* CLASSIFIED_STEP 1*(SP* "+" SP* CLASSIFIED_STEP) SP* ")"
+REPL_BODY     = "(" *SP CLASSIFIED_STEP *(*SP EDGE *SP REPL_ITEM) *SP ")"
+              / "(" *SP CLASSIFIED_PAR 1*(*SP EDGE *SP REPL_ITEM) *SP ")"
+              / "(" *SP CLASSIFIED_STEP 1*(*SP "+" *SP CLASSIFIED_STEP) *SP ")"
 REPL_ITEM     = CLASSIFIED_STEP / CLASSIFIED_PAR
-CLASSIFIED_PAR= "(" SP* CLASSIFIED_STEP *(SP* "+" SP* CLASSIFIED_STEP) SP* ")" STEP_TRAILER
-MULTIPLIER    = ("×" / "x") (["~"] COUNT / "?" / "*") *(SP* (DT_ANN / STEP_ANN))
+CLASSIFIED_PAR= "(" *SP CLASSIFIED_STEP 1*(*SP "+" *SP CLASSIFIED_STEP) *SP ")" STEP_TRAILER
+MULTIPLIER    = ("×" / "x") (["~"] COUNT / "?" / "*" *GEN_ANN)
 COUNT         = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
+GEN_ANN       = DT_ANN / "[gen=" ["~"] (1*DIGIT / "?") "]"   ; ×* only: tempo per generation, generation count
 
 ; A STEP is either a classified cluster step or an unresolved-step operator.
 ; Unresolved steps MUST NOT carry a DRE_TAG (R-UNRES-5).
 STEP          = CLASSIFIED_STEP / UNRESOLVED_STEP
-CLASSIFIED_STEP = CLUSTER_REF [SP* BOUNDARY] *(SP* INTRA_BOUNDARY) STEP_TRAILER
+CLASSIFIED_STEP = CLUSTER_REF [*SP BOUNDARY] *(*SP INTRA_BOUNDARY) STEP_TRAILER
 
 ; Shared trailer for step-level and group-level annotations/outcomes.
-STEP_TRAILER  = *(SP* STEP_ANN) [SP* DRE_TAG]
+STEP_TRAILER  = *(*SP STEP_ANN) [*SP DRE_TAG]
 
 ; V2.1 Unresolved-Step Operators (see §11.5.4)
-UNRESOLVED_STEP  = UNRESOLVED_TOKEN [SP* BOUNDARY] *(SP* INTRA_BOUNDARY) *(SP* STEP_ANN)
+UNRESOLVED_STEP  = UNRESOLVED_TOKEN [*SP BOUNDARY] *(*SP INTRA_BOUNDARY) *(*SP STEP_ANN)
 UNRESOLVED_TOKEN = "?" / "…" / "..."                 ; ? = single; … / ... = gap (≥1 step)
 
 CLUSTER_REF   = STRATEGIC / OPERATIONAL
@@ -3685,17 +3691,19 @@ INTRA_TYPE     = "sandbox" / "privilege" / "process" / "hypervisor"
 
 STEP_ANN      = "[" ANN_KEY "=" ANN_VAL "]" / "[inferred]"
 ANN_KEY       = 1*(ALPHA / DIGIT / "_" / "-")
-ANN_VAL       = 1*(VCHAR)     ; no closing bracket "]"
+ANN_VAL       = 1*(%x21-5C / %x5E-7E)   ; VCHAR without the closing bracket "]"
 
 DT_ANN        = "[" "Δt" "=" DT_VAL "]"
-DT_VAL        = 1*(VCHAR)     ; e.g., 2h, 5m, instant, fast, ?, ~15m
+DT_VAL        = 1*(%x21-5C / %x5E-7E)   ; e.g., 2h, 5m, instant, fast, ?, ~15m
 
-DRE_TAG       = "+" SP* "[DRE:" SP* DRE_LIST "]"
-DRE_LIST      = DRE_LET *(SP* "," SP* DRE_LET)
-DRE_LET       = "C" / "I" / "A" / "Av" / "Ac"
+DRE_TAG       = "+" *SP "[DRE:" *SP DRE_LIST "]"
+DRE_LIST      = DRE_LET *(*SP "," *SP DRE_LET)
+DRE_LET       = "C" / "Ii" / "If" / "I" / "Av" / "Ac" / "A"
+              ; refinement tree (core §7.6): Ii/If refine I, Av/Ac refine A;
+              ; two-letter codes listed before their parent for greedy matching.
 
 2DIG          = DIGIT DIGIT
-SP            = %x20
+SP            = %x20    ; a line break inside a displayed example is presentation and reads as SP
 ALPHA         = %x41-5A / %x61-7A
 DIGIT         = %x30-39
 VCHAR         = %x21-7E

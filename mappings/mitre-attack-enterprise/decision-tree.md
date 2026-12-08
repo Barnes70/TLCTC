@@ -15,9 +15,16 @@ Before classifying, establish two things:
 
 ## The Decision Tree
 
-Walk through these questions **in order**. Stop at the first match.
+Walk through these questions **in order**. Stop at the first match — after the guard: #1, #2 and #3 are residual clusters (core R-SPECIFIC), so a technique whose weakness fits a specific generic vulnerability goes to that question first.
 
 ```
+GUARD before Q1–Q3 (R-SPECIFIC: #1, #2 and #3 are residual):
+    credential, token or key presented as an identity → Q4 (#4);
+    certificate validation missing or weak by design → Q4 (#4);
+    channel control → Q5 (#5); capacity exhausted by volume → Q6 (#6);
+    physical property of the substrate → Q8 (#8);
+    subverted trust artifact accepted → Q10 (#10)
+
 Q1: Is the attacker abusing a DESIGNED function/feature/API/configuration,
     with NO code flaw and NO foreign binary required?
     ├── YES → #1 Abuse of Functions
