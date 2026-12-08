@@ -8,7 +8,7 @@ tags:
 ---
 # Attack Path
 
-The sequence of applied Attack Vectors in a cyber incident, representing an ordered sequence of Attack Steps describing a complete attack scenario. Basic notation uses `#X → #Y → #Z` (e.g., `#9→#3→#7`). Attack paths may include velocity annotations showing the time between steps (e.g., `#9→[24h]#4→[12m]#1`), domain boundary markers using the `||` operator, parallel steps, and Data Risk Event tags.
+The sequence of applied Attack Vectors in a cyber incident, representing an ordered sequence of Attack Steps describing a complete attack scenario. Basic notation uses `#X → #Y → #Z` (e.g., `#9→#3→#7`). Attack paths may include velocity annotations showing the time between steps (e.g., `#9 →[Δt=24h] #4 →[Δt=12m] #1`), domain boundary markers using the `||` operator, parallel steps, and Data Risk Event tags.
 
 **Reference:** Handbook §4.2.2 (Global Definitions), §11.0 (Path Semantics); Core paper §9, §7
 

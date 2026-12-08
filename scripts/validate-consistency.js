@@ -386,6 +386,18 @@ for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.8-appli
   }
 }
 
+// ───────────────────────── 15. glossary on v2.8 (owner 2026-12-08) ──────────────────
+// KRI = events/incidents incl. near misses; exposure and blocked attempts are KCIs; a Near Miss
+// entry exists; the Normative Edge entry carries C2 (the edge may start at the SRE).
+{
+  const entry = (h) => (new RegExp(`^### ${h}[^\\n]*\\n([\\s\\S]*?)(?=^### |^## )`, 'm').exec(glossary.replace(/\r/g, '')) || [])[1] || '';
+  const kri = entry('KRI \\(Key Risk Indicator\\)');
+  if (!/near miss/i.test(kri) || /unpatched critical vulnerabilities[^.]*indicates/i.test(kri)) note('glossary: KRI entry must count realised events incl. near misses, not exposure (owner 2026-12-08)');
+  if (!/blocked/i.test(entry('KCI \\(Key Control Indicator\\)'))) note('glossary: KCI entry must place blocked attempts and exposure figures (owner 2026-12-08)');
+  if (!/incident without real impact/i.test(entry('Near Miss'))) note('glossary: no Near Miss entry ("incident without real impact")');
+  if (!/System Risk Event/.test(entry('Normative Edge'))) note('glossary: Normative Edge entry lacks C2 (a normative edge may start at the SRE)');
+}
+
 // ───────────────────────── report ────────────────────────────────────────────
 console.log(`Consistency: ${clusterIds.length} clusters, ${fw.axioms.length} axioms, ${N} rules (${K} core + ${X} extension), DRE codes [${dre || '-'}]`);
 if (findings.length) {

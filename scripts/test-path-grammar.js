@@ -108,3 +108,12 @@ test('several intra-system annotations may follow one step (handbook R-INTRA-8 c
   ok('#3 ||[messaging][@Attacker⇒@Apple(iMessage)→@Target]|| |[sandbox][@iMessage→@BlastDoor]| |[process][@BlastDoor→@WebKit]|');
   bad('#3 |[memory][@A→@B]|');
 });
+
+test('glossary inline notations conform to the grammar (v2.8)', () => {
+  const fs = require('fs');
+  const g = fs.readFileSync(require('path').join(__dirname, '..', 'documentation', 'tlctc-glossary.md'), 'utf8');
+  const spans = [...g.matchAll(/`([^`\n]+)`/g)].map((m) => m[1])
+    .filter((t) => /^(#\d|\(#|TLCTC-\d|\?|…)/.test(t) && /→|->/.test(t));
+  assert.ok(spans.length > 40, 'glossary notations found');
+  for (const t of spans) ok(t);
+});

@@ -1,11 +1,15 @@
 ---
 type: "term"
 title: "KRI (Key Risk Indicator)"
-description: "A leading indicator demonstrating the potential for a future cyber threat."
+description: "A strategy layer indicator that counts realised risk events per cause."
 resource: "tlctc:term:kri-key-risk-indicator"
 tags:
   - "glossary"
 ---
 # KRI (Key Risk Indicator)
 
-A leading indicator demonstrating the potential for a future cyber threat. KRIs show possible risks before a threat occurs and must be observed in a meaningful timeframe. Example: "Number of unpatched critical vulnerabilities older than 7 days" indicates how processes handle critical vulnerabilities, helping identify, understand, and prioritize security efforts to prevent incidents.
+A strategy-layer indicator that counts realised risk events per cause. In TLCTC a cluster's KRI counts its events and incidents: the effective compromises with impact, together with the near misses (incidents without real impact), judged against thresholds derived from risk appetite. A KRI counts events; it does not measure exposure or control state. A figure such as "number of unpatched critical vulnerabilities older than 7 days" is often called a KRI in industry, but in TLCTC it is a KCI, because it states how well a control objective is met; attempts that a preventive control stopped are likewise KCI evidence (core §3.4).
+
+**Reference:** Application paper §10, §11
+
+See also: Near Miss, KCI (Key Control Indicator), Risk Appetite

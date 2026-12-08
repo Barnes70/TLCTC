@@ -3,7 +3,7 @@
   "okf_spec_version": "0.1",
   "tlctc_version": "2.8",
   "generator": "scripts/build-okf.js",
-  "document_count": 456,
+  "document_count": 457,
   "type_counts": {
     "attack-path": 61,
     "axiom": 10,
@@ -20,7 +20,7 @@
     "rule": 25,
     "sphere": 9,
     "sre": 1,
-    "term": 269
+    "term": 270
   },
   "documents": [
     {
@@ -2789,7 +2789,7 @@
       "path": "/glossary/kri-key-risk-indicator.md",
       "type": "term",
       "title": "KRI (Key Risk Indicator)",
-      "description": "A leading indicator demonstrating the potential for a future cyber threat.",
+      "description": "A strategy layer indicator that counts realised risk events per cause.",
       "resource": "tlctc:term:kri-key-risk-indicator",
       "tags": [
         "glossary"
@@ -3011,6 +3011,16 @@
       "title": "MITRE ATT&CK",
       "description": "A globally accessible knowledge base of adversary tactics and techniques based on real world observations.",
       "resource": "tlctc:term:mitre-att-ck",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
+      "path": "/glossary/near-miss.md",
+      "type": "term",
+      "title": "Near Miss",
+      "description": "In risk management, an incident without real impact: the risk event occurred — a System Risk Event, in most cases with a triggered Data Risk Event — but no business impact (Business Risk Event) followed, because a later control held or the attacker went no further.",
+      "resource": "tlctc:term:near-miss",
       "tags": [
         "glossary"
       ]
@@ -3979,7 +3989,7 @@
       "path": "/glossary/temporal-notation.md",
       "type": "term",
       "title": "Temporal Notation",
-      "description": "The V2.0 extension to standard attack path notation that explicitly annotates time intervals between threat cluster transitions (Δt) using the format →[time] .",
+      "description": "The V2.0 extension to standard attack path notation that explicitly annotates time intervals between threat cluster transitions (Δt) using the format →[Δt=value] ; an estimate or bound goes inside the value ( Δt=~5m , Δt=<10m , Δt= 2h ).",
       "resource": "tlctc:term:temporal-notation",
       "tags": [
         "glossary"

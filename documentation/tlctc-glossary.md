@@ -98,7 +98,7 @@ A perspective included in each TLCTC threat cluster definition that describes ho
 
 ### Attack Path
 
-The sequence of applied Attack Vectors in a cyber incident, representing an ordered sequence of Attack Steps describing a complete attack scenario. Basic notation uses `#X → #Y → #Z` (e.g., `#9→#3→#7`). Attack paths may include velocity annotations showing the time between steps (e.g., `#9→[24h]#4→[12m]#1`), domain boundary markers using the `||` operator, parallel steps, and Data Risk Event tags.
+The sequence of applied Attack Vectors in a cyber incident, representing an ordered sequence of Attack Steps describing a complete attack scenario. Basic notation uses `#X → #Y → #Z` (e.g., `#9→#3→#7`). Attack paths may include velocity annotations showing the time between steps (e.g., `#9 →[Δt=24h] #4 →[Δt=12m] #1`), domain boundary markers using the `||` operator, parallel steps, and Data Risk Event tags.
 
 **Reference:** Handbook §4.2.2 (Global Definitions), §11.0 (Path Semantics); Core paper §9, §7
 
@@ -109,7 +109,7 @@ The sequence of applied Attack Vectors in a cyber incident, representing an orde
 
 ### Attack Path Notation
 
-The standardized format for describing cyber attack sequences using TLCTC clusters. Format uses: `→` for sequential steps, `+` for parallel execution, `[time]` for temporal intervals, and `||[context][@Source→@Target]||` for domain boundaries. Example: `#9→[24h]#4→[12m]#1 ||[dev][@Vendor→@Org]|| →[weeks]#10.2→[0s]#7`.
+The standardized format for describing cyber attack sequences using TLCTC clusters. Format uses: `→` for sequential steps, `(#X + #Y)` for parallel execution, `→[Δt=value]` for the interval between steps (modifiers inside the value: `Δt=~5m`, `Δt=<10m`), `||[context][@Source→@Target]||` for domain boundaries, `+ [DRE: …]` for Data Risk Events, and *(v2.8)* `(…)×N` for replication groups. Example: `#10 ||[dev][@Vendor→@Org]|| →[Δt=0s] #7 →[Δt=12m] #4 →[Δt=1h] #1`. The formal grammar is `grammar/tlctc-attack-path.abnf` (RFC 5234), mirrored in handbook §11.7.
 
 **Related reading:** [CVE-2020-17103 — patch closed an effect, not a cluster](https://www.tlctc.net/cve-2020-17103.html), [20 annotated attack paths (Ransomware, BEC, OT, ...)](https://www.tlctc.net/tlctc-attack-path-examples.html), [Dual-layer notation — TLCTC-XX.YY enumeration](https://www.tlctc.net/tlctc-enumeration.html), [TLCTC v2.5 monster prompt — CTI & Forensic](https://www.tlctc.net/tlctc-prompt-cti.html)
 
@@ -960,6 +960,12 @@ This architecture separates universal framework definitions from specific attack
 
 A metric that measures the operational performance of security controls, verifying that intended actions are taken at the appropriate frequency. KCIs provide insights on the ability to apply correct controls correctly, highlighting process weaknesses and tool effectiveness. Example: "Frequency of patch deployments per day" or "Scan verification of implemented patches" for a control requiring critical systems to be patched within 24 hours.
 
+In TLCTC, KCIs sit in the cells of the cluster × function matrix and come in two forms. **Technical KCIs** measure control state and coverage: exposure figures such as unpatched critical vulnerabilities past the patch window, and the attempts the preventive controls blocked — a blocked attempt records no SRE and is control-side evidence, not a risk event (core §3.4). **Procedural KCIs** measure process performance against an SLA, such as mean time to patch (KPI facet).
+
+**Reference:** Application paper §10
+
+See also: KRI (Key Risk Indicator), Near Miss
+
 **Related reading:** [CVE-2020-17103 — patch closed an effect, not a cluster](https://www.tlctc.net/cve-2020-17103.html), [The Commit Is the CVE — silent fixes & the patch-gap collapse](https://www.tlctc.net/silent-fix-window.html)
 
 ### KPI (Key Performance Indicator)
@@ -968,7 +974,11 @@ A measurable value demonstrating the outcome and performance of security process
 
 ### KRI (Key Risk Indicator)
 
-A leading indicator demonstrating the potential for a future cyber threat. KRIs show possible risks before a threat occurs and must be observed in a meaningful timeframe. Example: "Number of unpatched critical vulnerabilities older than 7 days" indicates how processes handle critical vulnerabilities, helping identify, understand, and prioritize security efforts to prevent incidents.
+A strategy-layer indicator that counts realised risk events per cause. In TLCTC a cluster's KRI counts its events and incidents: the effective compromises with impact, together with the near misses (incidents without real impact), judged against thresholds derived from risk appetite. A KRI counts events; it does not measure exposure or control state. A figure such as "number of unpatched critical vulnerabilities older than 7 days" is often called a KRI in industry, but in TLCTC it is a KCI, because it states how well a control objective is met; attempts that a preventive control stopped are likewise KCI evidence (core §3.4).
+
+**Reference:** Application paper §10, §11
+
+See also: Near Miss, KCI (Key Control Indicator), Risk Appetite
 
 ### Keylogger *(Industry Term)*
 
@@ -1147,6 +1157,14 @@ A controlled point on a communication path that enables interception, observatio
 
 ## N
 
+### Near Miss *(v2.8)*
+
+In risk management, an incident without real impact: the risk event occurred — a System Risk Event, in most cases with a triggered Data Risk Event — but no business impact (Business Risk Event) followed, because a later control held or the attacker went no further. Example: a phishing lure leads a user to disclose a password, which is reported and reset before anyone presents it — `#9 + [DRE: C]` with no `#4` step (R-CRED). Near misses are counted in the cluster's KRI together with the incidents that had impact. An attempt that a preventive control stopped is not one: it records no SRE, is no event, and is KCI evidence (core §3.4).
+
+**Reference:** Application paper §10
+
+See also: KRI (Key Risk Indicator), KCI (Key Control Indicator), System Risk Event (SRE), Data Risk Event (DRE)
+
 ### NIST CSF (Cybersecurity Framework)
 
 The National Institute of Standards and Technology Cybersecurity Framework providing guidelines for managing cybersecurity risk. The TLCTC framework integrates with NIST CSF by mapping the 10 threat clusters to the five core functions (Identify, Protect, Detect, Respond, Recover) and the GOVERN function in CSF 2.0. TLCTC proposes formal adoption of the 10 clusters as the standard taxonomy for Threat Identification in the ID.RA (Risk Assessment) category.
@@ -1166,11 +1184,11 @@ The EU directive establishing cybersecurity risk management and incident reporti
 
 See also: DORA, Regulatory Trigger Point, Event Chain Length, Eₙ Event Notation
 
-### Normative Edge *(v2.7)*
+### Normative Edge *(v2.7; widened in v2.8)*
 
-An edge on the consequence chain along which an occurrent meets the condition of a norm — a statute, regulation, contract or policy — so that a duty arises, or stands as its violation, and so becomes a Business Risk Event: a notification duty arising, a reporting deadline missed. Nothing propagates along it and no Δt is defined: a statutory deadline (e.g. 72 hours from awareness under GDPR Art. 33) bounds a separate causal response process, not the edge. Distinguished from a causal edge, which carries a Δt and can be interrupted.
+An edge on the consequence chain along which an occurrent meets the condition of a norm — a statute, regulation, contract or policy — so that a duty arises, or stands as its violation, and so becomes a Business Risk Event: a notification duty arising, a reporting deadline missed. Nothing propagates along it and no Δt is defined: a statutory deadline (e.g. 72 hours from awareness under GDPR Art. 33) bounds a separate causal response process, not the edge. Distinguished from a causal edge, which carries a Δt and can be interrupted. Since v2.8 (change C2) a normative edge may start at any event that meets the norm's condition — a System Risk Event, a Data Risk Event or a preceding Business Risk Event: a NIS2 reporting duty arises at the System Risk Event once the incident is significant, whether or not data moved, and a GDPR notification duty at the Data Risk Event. The duties branch off the chain; the spine runs SRE → DRE → BRE.
 
-**Reference:** Core paper §3.4; dictionary `consequence_chain` (v2.7)
+**Reference:** Core paper §3.4, Appendix A (C2); dictionary `consequence_chain`
 
 See also: Business Risk Event (BRE), Event Chain, Attack Velocity (Δt)
 
@@ -1590,7 +1608,7 @@ Understanding regulatory trigger points enables CISOs to build precise IR playbo
 
 ### Replication Group *(v2.8)*
 
-A parenthesised attack subpath followed by a multiplier, recording that the same cluster sequence was instantiated many times: `×N` (exact), `×~N` (estimate), `×?` (count unknown) or `×*` (self-propagation, a worm); `x` is the ASCII alias. A sequential subpath in parentheses is legal only with a multiplier; groups do not nest and contain no unresolved step. The group counts once in statistics and the multiplier is a separate scale dimension. Example: `#1 → (#1 → #7)×~2000 + [DRE: Ac]`. See also: R-REPL, Parallel Operator.
+A parenthesised attack subpath followed by a multiplier, recording that the same cluster sequence was instantiated many times: `×N` (exact), `×~N` (estimate), `×?` (count unknown) or `×*` (self-propagation, a worm); `x` is the ASCII alias. A sequential subpath in parentheses is legal only with a multiplier; groups do not nest and contain no unresolved step. The group counts once in statistics and the multiplier is a separate scale dimension. Only `×*` carries annotations of its own, written directly after it (`×*[Δt=~12h/gen]`, `×*[gen=~5]`); a single step in parentheses without a multiplier is not a group. In Layer-3 JSON a group is a `replication_group` item whose inner parallel groups hold classified steps only. Example: `#1 → (#1 → #7)×~2000 + [DRE: Ac]`. See also: R-REPL, Parallel Operator.
 
 **Reference:** core paper §7.8; handbook §11.19
 
@@ -1971,11 +1989,12 @@ See also: TTP, Sub-Threat, MITRE ATT&CK, Operational Layer, Weakness
 
 ### Temporal Notation *(V2.0)*
 
-The V2.0 extension to standard attack path notation that explicitly annotates time intervals between threat cluster transitions (Δt) using the format `→[time]`. Time units include seconds (s), minutes (m), hours (h), days, weeks, months. Examples:
+The V2.0 extension to standard attack path notation that explicitly annotates time intervals between threat cluster transitions (Δt) using the format `→[Δt=value]`; an estimate or bound goes inside the value (`Δt=~5m`, `Δt=<10m`, `Δt=>2h`). Time units include seconds (s), minutes (m), hours (h), days (d), weeks, months. Examples:
 
-- Basic: `#9→[24h]#4→[12m]#1`
-- With domain boundaries: `#9→[days]#4→[mins]#1 ||[dev][@Vendor→@Org]|| →[weeks]#10.2→[0s]#7`
-- With parallel execution: `#9→[30s]#7→[2m]#4→[15m](#1+#7)`
+- Basic: `#9 →[Δt=24h] #4 →[Δt=12m] #1`
+- With a domain boundary: `#10 ||[dev][@Vendor→@Org]|| →[Δt=0s] #7 →[Δt=2h] #4 →[Δt=15m] #1`
+- With parallel execution (genuinely independent steps): `(#6 + #2) →[Δt=5m] #7`
+- With a replication group *(v2.8)*: `#2 →[Δt=1m] (#2 → #7)×*[Δt=~12h/gen]`
 
 Enables precise velocity analysis, detection coverage score calculation, and realistic assessment of control effectiveness against time-sensitive attacks.
 
