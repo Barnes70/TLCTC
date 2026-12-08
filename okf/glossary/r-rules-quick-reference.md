@@ -1,14 +1,14 @@
 ---
 type: "term"
 title: "R-* Rules Quick Reference"
-description: "The v2.8 normative registry contains exactly 17 rules : seven core rules and ten v2.1 extension rules."
+description: "The v2.8 normative registry contains exactly 25 rules : seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8)."
 resource: "tlctc:term:r-rules-quick-reference"
 tags:
   - "glossary"
 ---
 # R-* Rules Quick Reference
 
-The v2.8 normative registry contains exactly **17 rules**: seven core rules and ten v2.1 extension rules. This table mirrors the canonical dictionary (`tlctc-framework.v2.8.json`); summaries are condensed, the dictionary statement governs.
+The v2.8 normative registry contains exactly **25 rules**: seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8). This table mirrors the canonical dictionary (`tlctc-framework.v2.8.json`); summaries are condensed, the dictionary statement governs.
 
 **Core rules (7):**
 
@@ -22,7 +22,7 @@ The v2.8 normative registry contains exactly **17 rules**: seven core rules and 
 | **R-CRED** | Acquisition vs Use | Acquisition → enabling cluster; Use → always `#4` (unless the identity is the presenter's own — self-issued enrolment is `#1`); separate steps |
 | **R-SCOPE** *(v2.5)* | Attack vs Abuse of Rights | Actor? Intent? Entitlement covering this action? → in-grant intended action = Abuse of Rights (OpRisk, no cluster, no SRE); unentitled → Attack row, clusters apply |
 
-**v2.1 extension rules (10):**
+**v2.1 and v2.8 extension rules (18):**
 
 | Rule | Distinguishes | Key Decision |
 | --- | --- | --- |
@@ -36,6 +36,14 @@ The v2.8 normative registry contains exactly **17 rules**: seven core rules and 
 | **R-UNRES-7** *(V2.1)* | Resolution Obligation | Every `?`/`…` is an open analytical task → resolve when evidence arrives |
 | **R-UNRES-8** *(V2.1)* | Prose Required | Paths containing `?`/`…` MUST have prose annotation explaining gap |
 | **R-UNRES-9** *(V2.1)* | Classification Threshold | If any cluster can be defended → use `#X [conf=low]`, not `?` |
+| **R-REPL-1** *(v2.8)* | Structure vs Impact | Multiplier records propagation, never an impact measure |
+| **R-REPL-2** *(v2.8)* | Homogeneity | One cluster sequence, many targets; no `?`/`…`, no nesting |
+| **R-REPL-3** *(v2.8)* | Statistics | Replicated subpath counts once; multiplier is a separate scale |
+| **R-REPL-4** *(v2.8)* | Annotation vs Classification | Replication never changes cluster classification |
+| **R-REPL-5** *(v2.8)* | Honest Multiplicity | Exact `×N` only with evidence; else `×~N` or `×?` |
+| **R-REPL-6** *(v2.8)* | Boundary Re-application | Boundary operators re-apply per instance and per generation |
+| **R-REPL-7** *(v2.8)* | Recursion Threshold | `×*` only when each instance becomes a new attacker origin |
+| **R-REPL-8** *(v2.8)* | Prose Recommended | Paths with a replication group SHOULD explain mechanism and count |
 
 **Deprecated / withdrawn rule IDs (do not cite as normative):**
 

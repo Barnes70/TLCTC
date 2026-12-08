@@ -498,7 +498,7 @@ The axioms fall into four groups: scope (I–II), separation (III–V), classifi
 
 The classification rules operationalize the axioms, resolving recurring boundary questions so that assignment remains reproducible. Each rule statement below is reproduced verbatim from the canonical framework dictionary (`tlctc-framework.v2.7.json`), together with its enforcement level. Most rules carry the enforcement level **must**; R-UNRES-7 is **should** and R-UNRES-6 is **may**. Two are machine-enforceable (R-EXEC, R-INTRA-9); the remainder are enforced through analyst judgment guided by the stated rule.
 
-The rules are presented in two groups: the seven core rules (R-EXEC, R-ROLE, R-SPECIFIC, R-SUPPLY, R-MITM, R-CRED, R-SCOPE), and the ten v2.1 extension rules covering transit, intra-system boundaries, and unresolved steps. Together these seventeen rules are the complete normative rule registry of v2.8. Rule IDs used in earlier documents but absent here are retired aliases that retain their original meaning: R-ABUSE, R-HUMAN and R-PHYSICAL from the v2.0 whitepaper, whose content is carried by the cluster definitions and boundary tests of Section 4, and R-FLOOD, R-CHANNEL and R-SUBSTRATE from v2.5, each now a clause of R-SPECIFIC. A rule ID is never reused with a different proposition.
+The rules are presented in two groups: the seven core rules (R-EXEC, R-ROLE, R-SPECIFIC, R-SUPPLY, R-MITM, R-CRED, R-SCOPE), and eighteen extension rules: ten from v2.1 covering transit, intra-system boundaries, and unresolved steps, and eight from v2.8 covering replication groups. Together these twenty-five rules are the complete normative rule registry of v2.8. Rule IDs used in earlier documents but absent here are retired aliases that retain their original meaning: R-ABUSE, R-HUMAN and R-PHYSICAL from the v2.0 whitepaper, whose content is carried by the cluster definitions and boundary tests of Section 4, and R-FLOOD, R-CHANNEL and R-SUBSTRATE from v2.5, each now a clause of R-SPECIFIC. A rule ID is never reused with a different proposition.
 
 ### 6.1 Core Rules
 
@@ -551,6 +551,24 @@ R-SCOPE is the admission rule for the whole registry: every other rule presuppos
 **R-UNRES-9** (must). Binary rule: if any cluster can be defended — even weakly — use '#X [conf=low]', not '?'. Reserve '?'/'…' for genuine 'we know something happened, we don't know what' situations.
 
 *Note: R-UNRES numbering is intentionally non-contiguous — R-UNRES-1 and R-UNRES-4 were consolidated into adjacent rules during the v2.1 drafting and are deliberately absent. The seven R-UNRES rules are therefore 2, 3, 5, 6, 7, 8, and 9, which together with R-TRANSIT-3, R-INTRA-7, and R-INTRA-9 make up the ten v2.1 extension rules.*
+
+### 6.3 v2.8 Replication Rules
+
+**R-REPL-1** (must). The replication multiplier is cause-side structure: it records how the attack propagated, never an impact measurement. Victim or host counts as consequences belong to the consequence side.
+
+**R-REPL-2** (must). A replication group requires homogeneous instances — one cluster sequence, many targets. It contains no unresolved step and no nested replication group. Heterogeneous spread MUST be expressed as separate paths or a pattern study.
+
+**R-REPL-3** (must, machine-enforceable). For cluster statistics a replicated subpath counts once; the multiplier is reported as a separate scale dimension, never added to cluster or transition counts.
+
+**R-REPL-4** (must). Replication never changes cluster classification. Each step inside a group is classified exactly as it would be outside it.
+
+**R-REPL-5** (must). Multiplicity MUST be honest: exact '×N' only with evidentiary support; otherwise '×~N' (estimate) or '×?' (replication evidenced, count unknown).
+
+**R-REPL-6** (must). Boundary operators inside a replication group re-apply per instance, and per generation under '×*'.
+
+**R-REPL-7** (must). '×*' MUST only be used when each instance becomes a new attacker origin (self-propagation). Operator-driven repeated deployment is '×N', '×~N' or '×?', however large the count.
+
+**R-REPL-8** (should). Any path containing a replication group SHOULD carry a prose annotation explaining the propagation mechanism and the basis for the multiplicity.
 
 ## 7. Attack-Path Notation
 
@@ -673,7 +691,27 @@ The **unresolved-step operators** are `?` (exactly one step occurred, cluster un
 #3 →[Δt=0s] #7 →[Δt=4h] ? →[Δt=<10m] #4 → #1
 ```
 
-### 7.8 Worked Examples
+### 7.8 Replication Groups (v2.8)
+
+A **replication group** writes one subpath that was instantiated many times: `(subpath)×N`. The multiplier has four states:
+
+| Multiplier | Meaning | Use when |
+| --- | --- | --- |
+| `×N` | exactly N instances (N ≥ 2) | the count is evidenced (R-REPL-5) |
+| `×~N` | about N instances | the count is an estimate |
+| `×?` | many instances, count unknown | replication is evidenced, the count is not |
+| `×*` | self-propagation | each instance becomes a new attacker origin (R-REPL-7) |
+
+`x` is the ASCII alias of `×`. Fan-out (`×N`, `×~N`, `×?`) is one origin reaching many targets — an operator pushing an encryptor through a management plane. Recursion (`×*`) is every instance re-entering the subpath against new targets — a worm. A recursive group may carry its per-generation tempo and its generation count as annotations, `×*[Δt=~12h/gen]` or `×*[gen=~5]`:
+
+```
+#9 ||[human][@External→@Org]|| →[Δt=24h] #7 →[Δt=5m] #4 →[Δt=15m] #1 → (#1 → #7)×~2000 + [DRE: Ac]
+#2 →[Δt=0s] #7 + [DRE: Ac] → (#2 → #7)×*[Δt=~minutes] + [DRE: Ac]
+```
+
+A sequential subpath in parentheses is legal only with a multiplier: `(#1 → #7)` alone is an error, while `(#1 + #7)` remains a parallel group. Groups do not nest and contain no `?` or `…`, and the instances must be homogeneous — one cluster sequence, many targets (R-REPL-2). The multiplier is cause-side structure, not an impact measure (R-REPL-1); replication never changes classification (R-REPL-4), and boundary operators inside a group re-apply per instance and per generation (R-REPL-6). A group counts once in cluster statistics, and its multiplier is reported as a separate scale dimension (R-REPL-3), so a worm of 300,000 hosts does not swamp the statistics. Retry against one target is not replication: it stays an annotation such as `#4 [attempts=10000]`. In Layer-3 JSON a group is a `replication_group` sequence item (`"mode": "replicated"`) with a `multiplier` object and required `notes` (R-REPL-8); the worked example is `json-schemas/layer-3/examples/wannacry-2017.json`.
+
+### 7.9 Worked Examples
 
 Pegasus network injection — a carrier relays the redirection (transit), Safari on the device is the exploited client (#3 with an internal privilege crossing), and the payload execution is #7:
 

@@ -84,7 +84,7 @@ else {
 
 // ───────────────────────── 3. rules ──────────────────────────────────────────
 const ruleIds = fw.rules.map((r) => r.rule_id);
-const extIds = ruleIds.filter((id) => /^R-(TRANSIT|INTRA|UNRES)-/.test(id));
+const extIds = ruleIds.filter((id) => /^R-(TRANSIT|INTRA|UNRES|REPL)-/.test(id));
 const coreIds = ruleIds.filter((id) => !extIds.includes(id));
 const N = ruleIds.length, K = coreIds.length, X = extIds.length;
 
@@ -248,6 +248,22 @@ if (exists(LEM_PATH)) {
     if (/certificate/i.test(line.split('→ #5')[0])) note('core paper: a #5 boundary test still sends certificate validation to #5 (v2.8 S1)');
   }
   if (!/^- .*certificate validation[^\n]*→ #4/m.test(sec('#4'))) note('core paper: no #4 boundary test carries certificate validation (v2.8 S1)');
+}
+
+// ───────────────────────── 11. replication groups (v2.8 S3) ─────────────────
+// Owner decisions 2026-12-08: four multiplier states, count once, replication groups only.
+// The rule family, both grammar copies, the core section and the glossary travel together.
+{
+  const repl = ruleIds.filter((id) => /^R-REPL-\d+$/.test(id));
+  if (repl.join(',') !== 'R-REPL-1,R-REPL-2,R-REPL-3,R-REPL-4,R-REPL-5,R-REPL-6,R-REPL-7,R-REPL-8') note(`dictionary: R-REPL family is [${repl.join(', ')}], expected R-REPL-1..8 (v2.8 S3)`);
+  const abnf = read('grammar/tlctc-attack-path.abnf');
+  const hb = read('documentation/tlctc-v2.0-whitepaper.md');
+  for (const [name, text] of [['grammar/tlctc-attack-path.abnf', abnf], ['handbook §11.7', hb]]) {
+    if (!/PHASE\s*= STEP \/ PAR_GROUP \/ REPL_GROUP/.test(text)) note(`${name}: PHASE has no REPL_GROUP alternative (v2.8 S3)`);
+    if (!/MULTIPLIER\s*= /.test(text)) note(`${name}: MULTIPLIER production missing (v2.8 S3)`);
+  }
+  if (!/^### 7\.\d+ Replication Groups/m.test(core)) note('core paper: §7 has no Replication Groups section (v2.8 S3)');
+  if (!/^### R-REPL /m.test(glossary)) note('glossary: no R-REPL entry (v2.8 S3)');
 }
 
 // ───────────────────────── report ────────────────────────────────────────────

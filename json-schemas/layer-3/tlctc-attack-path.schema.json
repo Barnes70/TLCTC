@@ -281,12 +281,48 @@
         "extensions": { "type": "object" }
       }
     },
+    "replication_group": {
+      "description": "(v2.8) Replication group, core §7 and rules R-REPL-1..8: one homogeneous subpath instantiated many times from one origin (fan-out, kind exact/approximate/unknown) or re-entered by every instance (self-propagation, kind recursive). It counts once in cluster statistics; the multiplier is a separate scale field (R-REPL-3). Groups do not nest and contain no unresolved steps; notes are required (R-REPL-8).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "multiplier", "steps", "notes"],
+      "properties": {
+        "mode": { "const": "replicated" },
+        "group_id": { "$ref": "#/definitions/step_id" },
+        "multiplier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["exact", "approximate", "unknown", "recursive"], "description": "exact ×N, approximate ×~N, unknown ×?, recursive ×*" },
+            "count": { "type": "integer", "minimum": 2, "description": "Instances (exact) or the estimate (approximate)." },
+            "generation_delta_t": { "$ref": "#/definitions/delta_t", "description": "Per-generation tempo of a recursive group." },
+            "generations": { "type": "string", "pattern": "^~?\\d+$", "description": "Optional generation count or estimate of a recursive group, e.g. '~5'." }
+          },
+          "allOf": [
+            { "if": { "properties": { "kind": { "enum": ["exact", "approximate"] } } }, "then": { "required": ["count"] } },
+            { "if": { "properties": { "kind": { "enum": ["unknown", "recursive"] } } }, "then": { "not": { "required": ["count"] } } },
+            { "if": { "properties": { "kind": { "const": "recursive" } } }, "else": { "not": { "anyOf": [{ "required": ["generation_delta_t"] }, { "required": ["generations"] }] } } }
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The replicated subpath, in order. Classified steps or parallel groups only; no unresolved steps, no nested replication groups.",
+          "items": { "oneOf": [ { "$ref": "#/definitions/attack_step" }, { "$ref": "#/definitions/parallel_group" } ] }
+        },
+        "delta_t_to_next": { "$ref": "#/definitions/delta_t" },
+        "notes": { "type": "string", "minLength": 1 },
+        "extensions": { "type": "object" }
+      }
+    },
     "sequence_item": {
-      "description": "A single attack step, a parallel group, or (V2.1) an unresolved step representing forensic uncertainty.",
+      "description": "A single attack step, a parallel group, (V2.1) an unresolved step representing forensic uncertainty, or (v2.8) a replication group.",
       "oneOf": [
         { "$ref": "#/definitions/attack_step" },
         { "$ref": "#/definitions/parallel_group" },
-        { "$ref": "#/definitions/unresolved_step" }
+        { "$ref": "#/definitions/unresolved_step" },
+        { "$ref": "#/definitions/replication_group" }
       ]
     }
   }

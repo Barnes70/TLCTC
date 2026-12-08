@@ -3631,11 +3631,24 @@ EDGE          = (ARROW / ARROW_ASCII) [SP* DT_ANN]
 ARROW         = "→"
 ARROW_ASCII   = "->"
 
-PHASE         = STEP / PAR_GROUP
+PHASE         = STEP / PAR_GROUP / REPL_GROUP
 
 ; A PAR_GROUP MAY carry trailing annotations and a DRE_TAG applied to the
 ; group as a whole (e.g., "(#1 + #7) + [DRE: Ac]" — see §12.3.4).
 PAR_GROUP     = "(" SP* STEP *(SP* "+" SP* STEP) SP* ")" STEP_TRAILER
+
+; v2.8 replication group (core §7.8; R-REPL-1..8): one homogeneous subpath
+; instantiated many times. A sequential subpath in parentheses is legal only
+; with a MULTIPLIER; groups do not nest and contain no unresolved step.
+; "x" is the ASCII alias of "×"; counts 0 and 1 are not replication.
+; ×N exact, ×~N estimate, ×? count unknown, ×* self-propagation.
+REPL_GROUP    = REPL_BODY MULTIPLIER STEP_TRAILER
+REPL_BODY     = "(" SP* REPL_ITEM *(SP* EDGE SP* REPL_ITEM) SP* ")"
+              / "(" SP* CLASSIFIED_STEP 1*(SP* "+" SP* CLASSIFIED_STEP) SP* ")"
+REPL_ITEM     = CLASSIFIED_STEP / CLASSIFIED_PAR
+CLASSIFIED_PAR= "(" SP* CLASSIFIED_STEP *(SP* "+" SP* CLASSIFIED_STEP) SP* ")" STEP_TRAILER
+MULTIPLIER    = ("×" / "x") (["~"] COUNT / "?" / "*") *(SP* (DT_ANN / STEP_ANN))
+COUNT         = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
 
 ; A STEP is either a classified cluster step or an unresolved-step operator.
 ; Unresolved steps MUST NOT carry a DRE_TAG (R-UNRES-5).
@@ -3723,6 +3736,7 @@ VCHAR         = %x21-7E
 | `||[ctx][@A→@B]||` | Binary inter-organizational boundary | V2.0 |
 | `||[ctx][@A⇒@T→@B]||` | Transit boundary | V2.1 |
 | `|[type][@X→@Y]|` | Intra-system boundary | V2.1 |
+| `(#X → #Y)×N` | Replication group (`×N`, `×~N`, `×?`, `×*`) | v2.8 |
 | `?` | Single unresolved step | V2.1 |
 | `…` / `...` | Unresolved gap (≥1 step) | V2.1 |
 
@@ -4002,6 +4016,7 @@ The context vocabulary is extensible. The following defines the baseline profile
 | `#` | TLCTC cluster prefix |
 | `?` | Single unresolved step |
 | `…` | Unresolved gap (one or more steps) |
+| `×` | Replication multiplier (ASCII `x`); v2.8 |
 
 ---
 
@@ -4015,6 +4030,28 @@ The context vocabulary is extensible. The following defines the baseline profile
 | `hypervisor` | Guest, host, or hypervisor isolation boundary | `@GuestVM`, `@Hypervisor`, `@Host` |
 
 Deferred from V2.1: `memory`-oriented notation. Hardware-enforced memory compartments and mitigation bypasses may warrant future treatment, but they are intentionally excluded to avoid mixing isolation domains with mitigation states.
+
+---
+
+### 11.19 Replication Groups *(v2.8)*
+
+A **replication group** writes one subpath that was instantiated many times: `(subpath)×N`. It is the only structural addition since V2.1; the normative definition is core paper §7.8, the rules are R-REPL-1…8 (core §6.3), and the production is `REPL_GROUP` in §11.7.
+
+| Multiplier | Meaning | Use when |
+| --- | --- | --- |
+| `×N` | exactly N instances (N ≥ 2) | the count is evidenced (R-REPL-5) |
+| `×~N` | about N instances | the count is an estimate |
+| `×?` | many instances, count unknown | replication is evidenced, the count is not |
+| `×*` | self-propagation | each instance becomes a new attacker origin (R-REPL-7) |
+
+`x` is the ASCII alias of `×`. Fan-out (`×N`, `×~N`, `×?`) is one origin reaching many targets; recursion (`×*`) is every instance re-entering the subpath. A recursive group may carry a per-generation tempo and a generation count as annotations: `×*[Δt=~12h/gen]`, `×*[gen=~5]`.
+
+```
+#9 ||[human][@External→@Org]|| →[Δt=24h] #7 →[Δt=5m] #4 →[Δt=15m] #1 → (#1 → #7)×~2000 + [DRE: Ac]
+#2 →[Δt=0s] #7 + [DRE: Ac] → (#2 → #7)×*[Δt=~minutes] + [DRE: Ac]
+```
+
+Constraints: a sequential subpath in parentheses is legal only with a multiplier (`(#1 → #7)` alone is an error; `(#1 + #7)` stays a parallel group); groups do not nest; a group contains no `?` or `…` (R-REPL-2). Retry against one target is not replication — use an annotation such as `#4 [attempts=10000]` (§11.5.1). Statistics count a group once and report the multiplier as a separate scale (R-REPL-3). In Layer-3 JSON the group is a `replication_group` sequence item (`"mode": "replicated"`, a `multiplier` object with `kind` exact/approximate/unknown/recursive, required `notes`); see `json-schemas/layer-3/examples/wannacry-2017.json`. The rationale, alternatives considered and the adoption ledger are in `documentation/tlctc-replication-notation-proposal.md`.
 
 ---
 

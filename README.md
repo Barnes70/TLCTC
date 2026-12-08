@@ -16,7 +16,7 @@ TLCTC v2.7 is the current citable version: the v2.3 consolidation freeze of the 
 
 | Document | Role |
 |---|---|
-| [**Core Paper**](documentation/tlctc-v2.7-core.md) ([PDF](documentation/tlctc-v2.7-core.pdf)) | **The canonical definition** of the framework: derivation, 10 clusters, 10 axioms, 17 classification rules, attack-path notation, glossary, references. Citable (see How to Cite). |
+| [**Core Paper**](documentation/tlctc-v2.8-core.md) ([PDF](documentation/tlctc-v2.8-core.pdf)) | **The canonical definition** of the framework: derivation, 10 clusters, 10 axioms, 25 classification rules, attack-path notation, glossary, references. Citable (see How to Cite). |
 | [**Application Paper**](documentation/tlctc-v2.7-application.md) ([PDF](documentation/tlctc-v2.7-application.pdf), [DOI](https://doi.org/10.5281/zenodo.22697636)) | Companion for putting the taxonomy to work: classification procedure, worked examples, NIST CSF mapping, controls, KRI/KCI/KPI. Takes the core as given. Separately citable (DOI). |
 | [**White Paper**](documentation/tlctc-v2.0-whitepaper.md) ([web](https://www.tlctc.net/tlctc-v2.0-whitepaper.html)) | The extended practitioner handbook: full notation grammar (§11), boundary catalogs, decision procedures, anti-patterns, and worked detail beyond the core. Conforms to the core; filename kept for link stability. |
 | [**Layered Event Modelling**](documentation/tlctc-layered-event-modelling.md) ([PDF](documentation/tlctc-layered-event-modelling.pdf), [web](https://www.tlctc.net/tlctc-layered-event-modelling.html), [DOI](https://doi.org/10.5281/zenodo.23438101)) | The method paper (v1.0): semantic separation across five structures, six edge types, Δt only on causal edges. TLCTC is its worked instantiation; it quotes the canon and defines no TLCTC object. Separately citable. Its home from v1.0 on is [Barnes70/layered-event-modelling](https://github.com/Barnes70/layered-event-modelling) (formalisation: [Barnes70/lem-lean](https://github.com/Barnes70/lem-lean)); the copy here is the v1.0 release that TLCTC v2.7 cites. |
@@ -524,7 +524,8 @@ tlctc/
 │   │   ├── tlctc-framework.v2.3.json         # V2.3 frozen record (retained for 2.3.x classifications)
 │   │   ├── tlctc-framework.v2.5.json         # V2.5.1 frozen record (retained for 2.5.x classifications)
 │   │   ├── tlctc-framework.v2.6.json         # V2.6 frozen record (retained for 2.6 classifications; records and mappings reference it)
-│   │   └── tlctc-framework.v2.7.json         # V2.7 canonical dictionary: clusters, axioms, 17 rules, DRE tree, cause-side partition, SRE types, FEC boundary, consequence chain
+│   │   ├── tlctc-framework.v2.7.json         # V2.7 dictionary (frozen record)
+│   │   └── tlctc-framework.v2.8.json         # V2.8 canonical dictionary: clusters, axioms, 25 rules, DRE tree, cause-side partition, SRE types, FEC boundary, consequence chain
 │   ├── layer-2/                              # Reference Registry (Context)
 │   │   ├── tlctc-reference.schema.json       # Schema for reference registries
 │   │   └── example-registry.json             # Example org-specific registry

@@ -92,6 +92,14 @@ window.TLCTC_CANON = {
   "R-UNRES-6": "Boundary operators ('||...||', '⇒', '|...|') MAY appear adjacent to '?'/'…' — boundaries are independently observable.",
   "R-UNRES-7": "Every '?'/'…' is an open analytical task. Progressively replace with classified steps as evidence matures.",
   "R-UNRES-8": "Any path containing '?'/'…' MUST carry a prose annotation explaining what is unresolved and why.",
-  "R-UNRES-9": "Binary rule: if any cluster can be defended — even weakly — use '#X [conf=low]', not '?'. Reserve '?'/'…' for genuine 'we know something happened, we don't know what' situations."
+  "R-UNRES-9": "Binary rule: if any cluster can be defended — even weakly — use '#X [conf=low]', not '?'. Reserve '?'/'…' for genuine 'we know something happened, we don't know what' situations.",
+  "R-REPL-1": "The replication multiplier is cause-side structure: it records how the attack propagated, never an impact measurement. Victim or host counts as consequences belong to the consequence side.",
+  "R-REPL-2": "A replication group requires homogeneous instances — one cluster sequence, many targets. It contains no unresolved step and no nested replication group. Heterogeneous spread MUST be expressed as separate paths or a pattern study.",
+  "R-REPL-3": "For cluster statistics a replicated subpath counts once; the multiplier is reported as a separate scale dimension, never added to cluster or transition counts.",
+  "R-REPL-4": "Replication never changes cluster classification. Each step inside a group is classified exactly as it would be outside it.",
+  "R-REPL-5": "Multiplicity MUST be honest: exact '×N' only with evidentiary support; otherwise '×~N' (estimate) or '×?' (replication evidenced, count unknown).",
+  "R-REPL-6": "Boundary operators inside a replication group re-apply per instance, and per generation under '×*'.",
+  "R-REPL-7": "'×*' MUST only be used when each instance becomes a new attacker origin (self-propagation). Operator-driven repeated deployment is '×N', '×~N' or '×?', however large the count.",
+  "R-REPL-8": "Any path containing a replication group SHOULD carry a prose annotation explaining the propagation mechanism and the basis for the multiplicity."
  }
 };

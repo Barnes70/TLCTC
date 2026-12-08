@@ -80,7 +80,16 @@
   // Positions: { kind: 'steps' | 'unresolved', steps, dt }. A step whose cluster is not
   // #1–#10, and a group with no classified member, are not classified: they break the chain.
   function positions(record) {
-    const seq = (record && Array.isArray(record.path_sequence)) ? record.path_sequence : [];
+    const raw = (record && Array.isArray(record.path_sequence)) ? record.path_sequence : [];
+    // v2.8 replication group: its subpath stands in the sequence once (R-REPL-3); the
+    // group's delta_t_to_next leaves the group from its last member.
+    const seq = raw.flatMap((item) => {
+      if (!item || item.mode !== 'replicated' || !Array.isArray(item.steps)) return [item];
+      const members = item.steps.slice();
+      const last = members.length - 1;
+      if (last >= 0 && item.delta_t_to_next != null) members[last] = Object.assign({}, members[last], { delta_t_to_next: item.delta_t_to_next });
+      return members;
+    });
     return seq.map((item) => {
       if (!item || item.status === 'unresolved') return { kind: 'unresolved', steps: [], dt: item && item.delta_t_to_next };
       if (Array.isArray(item.steps)) {
@@ -129,6 +138,16 @@
       if (DRE_PARENT[o]) set.add(DRE_PARENT[o]);
     }
     return [...set].sort();
+  }
+
+  // v2.8 replication groups as a separate scale dimension (R-REPL-3): never added to counts.
+  function replicationScale(record) {
+    const seq = (record && Array.isArray(record.path_sequence)) ? record.path_sequence : [];
+    return seq.filter((it) => it && it.mode === 'replicated' && it.multiplier).map((it) => {
+      const out = { group_id: it.group_id || null, kind: it.multiplier.kind };
+      if (it.multiplier.count != null) out.count = it.multiplier.count;
+      return out;
+    });
   }
 
   function classifiedSteps(record) {
@@ -231,6 +250,6 @@
   return {
     CLUSTER_IDS, DRE_CODES, VC_CLASSES,
     normCluster, vcOf, parseDelta, formatSeconds, quantile, incidentKey, positions, recordTransitions, entryExit,
-    dreCodes, classifiedSteps, filterRecords, aggregate, summarizeDeltas, sortedCells, toStatsJson, toTransitionsCsv,
+    dreCodes, classifiedSteps, replicationScale, filterRecords, aggregate, summarizeDeltas, sortedCells, toStatsJson, toTransitionsCsv,
   };
 }));

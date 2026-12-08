@@ -46,6 +46,7 @@ const TOKENS = [
   ['parallel', /^\+/],
   ['open', /^\(/],
   ['close', /^\)/],
+  ['mult', /^[×x](?:\*|\?|~?\d+)(?:\[[^\]]*\])*/], // v2.8 replication multiplier, only right after ')'
   ['boundary', /^\|\|[^|]*\|\|/],             // ||[context][@a→@b]||
   ['intra', /^\|\[[^\]]*\]\[[^\]]*\]\|/],     // |[type][@a→@b]|
   ['velocity', /^(?:→|->|—>)?\s*\[[^\]]*\]/], // [Δt=…] or [~3d]
@@ -82,6 +83,7 @@ function parseFrom(text) {
   const seq = [];        // positions: { clusters:[], dre:[] }
   let depth = 0;
   let pending = null;    // current position being built
+  let last = null;       // kind of the previous token
   const flush = () => { if (pending) { seq.push(pending); pending = null; } };
 
   while (s.length) {
@@ -92,8 +94,10 @@ function parseFrom(text) {
     for (const [kind, re] of TOKENS) {
       const t = re.exec(s);
       if (!t) continue;
+      if (kind === 'mult' && last !== 'close') break; // an 'x' in prose, not a multiplier
       matched = true;
       s = s.slice(t[0].length);
+      last = kind;
 
       if (kind === 'cluster') {
         if (depth === 0) { flush(); pending = { clusters: [], dre: [] }; }
@@ -111,6 +115,10 @@ function parseFrom(text) {
         flush(); depth++; pending = { clusters: [], dre: [] };
       } else if (kind === 'close') {
         depth = Math.max(0, depth - 1);
+      } else if (kind === 'arrow' && depth > 0 && pending) {
+        pending.seq = true;   // a sequential subpath: only legal in a replication group
+      } else if (kind === 'mult' && pending) {
+        pending.repl = true;
       }
       break;
     }
@@ -128,6 +136,15 @@ function assembleFromSteps(items) {
   const seq = [];
   for (const it of items || []) {
     if (!it || typeof it !== 'object') continue;
+    if (it.mode === 'replicated') { // v2.8: one position, counted once (R-REPL-3)
+      const pos = { clusters: [], dre: [], repl: true };
+      for (const m of it.steps || []) {
+        for (const x of (m.steps || [m])) { if (x.cluster) pos.clusters.push(x.cluster); if (x.outcomes) pos.dre.push(...x.outcomes); }
+        if (m.steps && m.outcomes) pos.dre.push(...m.outcomes);
+      }
+      seq.push(pos);
+      continue;
+    }
     const nested = it.steps || it.parallel_steps;
     if (Array.isArray(nested)) {
       const pos = { clusters: [], dre: [...(it.outcomes || [])] };
@@ -151,7 +168,7 @@ function assembleFromSteps(items) {
 // ------------------------------------------------------------------- compare
 
 const fmt = (p) =>
-  (p.clusters.length > 1 ? `(${p.clusters.join(' + ')})` : p.clusters[0]) +
+  (p.repl ? `(${p.clusters.join(' → ')})×` : p.clusters.length > 1 ? `(${p.clusters.join(' + ')})` : p.clusters[0]) +
   (p.dre.length ? ` + [DRE: ${[...p.dre].sort().join(', ')}]` : '');
 
 // The DRE refinement tree (core §7.6): a parent code stays legal wherever the
@@ -182,7 +199,7 @@ function compare(notation, steps) {
     if (!b) { problems.push(`  position ${i + 1}: steps end, notation has ${fmt(a)}`); continue; }
     if (a.clusters.includes('?') || b.clusters.includes('?')) continue; // unresolved: don't compare
 
-    if (a.clusters.join('|') !== b.clusters.join('|')) {
+    if (a.clusters.join('|') !== b.clusters.join('|') || !!a.repl !== !!b.repl) {
       problems.push(`  position ${i + 1}: notation ${fmt(a)}   !=   steps ${fmt(b)}`);
       continue;
     }

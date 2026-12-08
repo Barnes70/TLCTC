@@ -4,6 +4,7 @@
 **Framework version:** TLCTC v2.1 (notation baseline)
 **Document version:** v0.1 — conceptual proposal, draft for peer review
 **Status:** Idea-stage. Nothing in this document is normative. No grammar, schema, or whitepaper change is made by this proposal.
+**Adoption (2026-12-08):** adopted in TLCTC v2.8 — core paper §6.3 (R-REPL-1…8) and §7.8, handbook §11.7 and §11.19, `grammar/tlctc-attack-path.abnf` (`REPL_GROUP`), Layer-3 `replication_group`. The owner decisions: four multiplier states (`×N`, `×~N`, `×?`, `×*`) with the generation count as an annotation (`×*[gen=~5]`) and `x` as ASCII alias; count once, scale separate; replication groups only (no nesting, no `?`/`…` inside a group). The text below is kept as written and remains the rationale document.
 **Intended audience:** Standards and framework bodies (NIST, MITRE, CISA, ENISA, NCSCs/CERTs) and the TLCTC community
 **License:** CC BY 4.0
 **Core thesis:** Keep the operator inventory small. Real-world attacks replicate; the notation should eventually be able to say so — with at most one new structural concept.

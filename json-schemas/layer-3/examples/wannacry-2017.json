@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "incident_id": "WANNACRY-RANSOMWORM-2017",
+    "analyst_confidence": "high",
+    "tlctc_version": "2.8",
+    "framework_ref": "tlctc-framework.v2.8.json",
+    "created_at": "2026-12-08T00:00:00Z",
+    "notes": "WannaCry ransomware worm (12 May 2017). Worked example for the v2.8 replication group (core §7; R-REPL-1..8). The worm reached hosts over SMBv1 (TCP 445) with the EternalBlue exploit for CVE-2017-0144 (fixed by Microsoft in MS17-010, March 2017), ran its payload, encrypted data and scanned local and random internet addresses for further vulnerable hosts, re-entering the same two steps on each new host. Attack path: #2 →[Δt=0s] #7 + [DRE: Ac] → (#2 → #7)×*[Δt=~minutes] + [DRE: Ac]. Replication rationale (R-REPL-7, R-REPL-8): each infected host becomes a new attacker origin that scans and exploits on its own, so the recursion marker ×* applies; operator-driven deployment would be ×N. The group counts once in cluster statistics (R-REPL-3); the tens of thousands of hosts reported affected are scale, not extra steps. Sources: Microsoft Security Bulletin MS17-010 (14 March 2017); CISA Alert TA17-132A, Indicators Associated With WannaCry Ransomware (2017); UK National Audit Office, Investigation: WannaCry cyber attack and the NHS (2017)."
+  },
+  "path_sequence": [
+    {
+      "step_id": "s1-eternalblue-smb",
+      "cluster": "#2",
+      "delta_t_to_next": "instant",
+      "notes": "EternalBlue sends crafted SMBv1 packets to an exposed Windows host and triggers a memory-corruption flaw in the SMB server (CVE-2017-0144). The SMB service is in server role for this interaction, so the implementation flaw is #2 (R-ROLE)."
+    },
+    {
+      "step_id": "s2-payload-execution",
+      "cluster": "#7",
+      "fec_executed": true,
+      "outcomes": ["Ac"],
+      "delta_t_to_next": "~minutes",
+      "notes": "The worm's payload runs on the compromised host, encrypts user data and starts scanning for further SMBv1 hosts. R-EXEC: foreign executable content executed, so #7 with fec_executed: true. DRE: Ac — the data is present but unusable."
+    },
+    {
+      "mode": "replicated",
+      "group_id": "g1-worm-propagation",
+      "multiplier": { "kind": "recursive", "generation_delta_t": "~minutes" },
+      "notes": "Self-propagation: every infected host repeats the exploit and the execution against new targets (×*, R-REPL-7). Boundary and DRE annotations apply per instance (R-REPL-6, proposal §4.2).",
+      "steps": [
+        {
+          "step_id": "g1-s1-eternalblue-smb",
+          "cluster": "#2",
+          "delta_t_to_next": "instant",
+          "notes": "Same flaw as s1, exploited from a newly infected host."
+        },
+        {
+          "step_id": "g1-s2-payload-execution",
+          "cluster": "#7",
+          "fec_executed": true,
+          "outcomes": ["Ac"],
+          "notes": "Same payload as s2 on the next host."
+        }
+      ]
+    }
+  ]
+}

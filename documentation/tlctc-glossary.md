@@ -1513,6 +1513,23 @@ Original statement: If the attacker's advantage comes from unauthorized physical
 
 **Reference:** Handbook §4.2.5 (R-PHYSICAL); superseded by core paper §4 (#8 boundary tests) and R-SPECIFIC, substrate clause (core §6.1)
 
+### R-REPL (Replication Group Rules) *(v2.8)*
+
+The v2.8 normative registry carries eight R-REPL rules governing the replication group `(subpath)×N` (core §7.8):
+
+| Rule | Summary |
+|---|---|
+| **R-REPL-1** | The multiplier is cause-side structure, never an impact measurement. |
+| **R-REPL-2** | Homogeneous instances only — one cluster sequence, many targets; no unresolved step, no nested group. |
+| **R-REPL-3** | A replicated subpath counts once in statistics; the multiplier is a separate scale dimension. |
+| **R-REPL-4** | Replication never changes cluster classification. |
+| **R-REPL-5** | Exact `×N` only with evidence; otherwise `×~N` or `×?`. |
+| **R-REPL-6** | Boundary operators re-apply per instance, and per generation under `×*`. |
+| **R-REPL-7** | `×*` only for self-propagation (each instance a new attacker origin). |
+| **R-REPL-8** | A path with a replication group SHOULD carry a prose annotation on mechanism and multiplicity. |
+
+**Reference:** core paper §6.3, §7.8; handbook §11.19
+
 ### R-ROLE (Server vs Client Determination)
 
 Global mapping rule: If the vulnerable component accepts and handles inbound requests relative to the attacker, classify as `#2 Exploiting Server`. If the vulnerable component consumes external responses/content relative to the attacker, classify as `#3 Exploiting Client`. Roles are established by call direction at **any** interface, including intra-system privilege interfaces (syscall, hypercall, IPC, driver IOCTL) — a network is not a precondition. A kernel handling a crafted syscall from a lower-privileged process is in server-role (`#2`). Per R-INTRA-7, the boundary crossing itself remains an observability annotation and MUST NOT be treated as a classification input.
@@ -1554,6 +1571,12 @@ The specific event type in a TLCTC event chain that activates a regulatory notif
 - **Incident-triggered regulations** (e.g., NIS2 Art. 23): Activate at E1 (Significant Incident / System Compromise) — regardless of whether PII is involved
 
 Understanding regulatory trigger points enables CISOs to build precise IR playbooks mapping specific RS container actions to logical triggers rather than generic "reporting checklists". See also: Propagated PR, Event Chain Length.
+
+### Replication Group *(v2.8)*
+
+A parenthesised attack subpath followed by a multiplier, recording that the same cluster sequence was instantiated many times: `×N` (exact), `×~N` (estimate), `×?` (count unknown) or `×*` (self-propagation, a worm); `x` is the ASCII alias. A sequential subpath in parentheses is legal only with a multiplier; groups do not nest and contain no unresolved step. The group counts once in statistics and the multiplier is a separate scale dimension. Example: `#1 → (#1 → #7)×~2000 + [DRE: Ac]`. See also: R-REPL, Parallel Operator.
+
+**Reference:** core paper §7.8; handbook §11.19
 
 ### Responsibility Sphere
 
@@ -2270,7 +2293,7 @@ See also: Exploiting Server (#2), SSRF, Implementation Flaw
 
 ### R-* Rules Quick Reference
 
-The v2.8 normative registry contains exactly **17 rules**: seven core rules and ten v2.1 extension rules. This table mirrors the canonical dictionary (`tlctc-framework.v2.8.json`); summaries are condensed, the dictionary statement governs.
+The v2.8 normative registry contains exactly **25 rules**: seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8). This table mirrors the canonical dictionary (`tlctc-framework.v2.8.json`); summaries are condensed, the dictionary statement governs.
 
 **Core rules (7):**
 
@@ -2284,7 +2307,7 @@ The v2.8 normative registry contains exactly **17 rules**: seven core rules and 
 | **R-CRED** | Acquisition vs Use | Acquisition → enabling cluster; Use → always `#4` (unless the identity is the presenter's own — self-issued enrolment is `#1`); separate steps |
 | **R-SCOPE** *(v2.5)* | Attack vs Abuse of Rights | Actor? Intent? Entitlement covering this action? → in-grant intended action = Abuse of Rights (OpRisk, no cluster, no SRE); unentitled → Attack row, clusters apply |
 
-**v2.1 extension rules (10):**
+**v2.1 and v2.8 extension rules (18):**
 
 | Rule | Distinguishes | Key Decision |
 | --- | --- | --- |
@@ -2298,6 +2321,14 @@ The v2.8 normative registry contains exactly **17 rules**: seven core rules and 
 | **R-UNRES-7** *(V2.1)* | Resolution Obligation | Every `?`/`…` is an open analytical task → resolve when evidence arrives |
 | **R-UNRES-8** *(V2.1)* | Prose Required | Paths containing `?`/`…` MUST have prose annotation explaining gap |
 | **R-UNRES-9** *(V2.1)* | Classification Threshold | If any cluster can be defended → use `#X [conf=low]`, not `?` |
+| **R-REPL-1** *(v2.8)* | Structure vs Impact | Multiplier records propagation, never an impact measure |
+| **R-REPL-2** *(v2.8)* | Homogeneity | One cluster sequence, many targets; no `?`/`…`, no nesting |
+| **R-REPL-3** *(v2.8)* | Statistics | Replicated subpath counts once; multiplier is a separate scale |
+| **R-REPL-4** *(v2.8)* | Annotation vs Classification | Replication never changes cluster classification |
+| **R-REPL-5** *(v2.8)* | Honest Multiplicity | Exact `×N` only with evidence; else `×~N` or `×?` |
+| **R-REPL-6** *(v2.8)* | Boundary Re-application | Boundary operators re-apply per instance and per generation |
+| **R-REPL-7** *(v2.8)* | Recursion Threshold | `×*` only when each instance becomes a new attacker origin |
+| **R-REPL-8** *(v2.8)* | Prose Recommended | Paths with a replication group SHOULD explain mechanism and count |
 
 **Deprecated / withdrawn rule IDs (do not cite as normative):**
 

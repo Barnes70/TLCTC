@@ -1,6 +1,6 @@
 # glossary
 
-265 document(s).
+267 document(s).
 
 - [Abuse of Functions (#1)](/glossary/abuse-of-functions-1.md) — `term`
 - [Abuse of Rights](/glossary/abuse-of-rights.md) — `term`
@@ -177,6 +177,7 @@
 - [R-INTRA (Intra-System Boundary Rules)](/glossary/r-intra-intra-system-boundary-rules.md) — `term`
 - [R-MITM (Position vs Action)](/glossary/r-mitm-position-vs-action.md) — `term`
 - [R-PHYSICAL (Physical Domain Isolation) **](/glossary/r-physical-physical-domain-isolation.md) — `term`
+- [R-REPL (Replication Group Rules)](/glossary/r-repl-replication-group-rules.md) — `term`
 - [R-ROLE (Server vs Client Determination)](/glossary/r-role-server-vs-client-determination.md) — `term`
 - [R-* Rules Quick Reference](/glossary/r-rules-quick-reference.md) — `term`
 - [R-SCOPE (Entitlement Scope Boundary)](/glossary/r-scope-entitlement-scope-boundary.md) — `term`
@@ -188,6 +189,7 @@
 - [RCE (Remote Code Execution)](/glossary/rce-remote-code-execution.md) — `term`
 - [Realtime Velocity Class](/glossary/realtime-velocity-class.md) — `term`
 - [Regulatory Trigger Point](/glossary/regulatory-trigger-point.md) — `term`
+- [Replication Group](/glossary/replication-group.md) — `term`
 - [Responsibility Sphere](/glossary/responsibility-sphere.md) — `term`
 - [RFID Skimming](/glossary/rfid-skimming.md) — `term`
 - [Risk Appetite / Risk Tolerance](/glossary/risk-appetite-risk-tolerance.md) — `term`

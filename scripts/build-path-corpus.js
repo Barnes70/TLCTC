@@ -37,6 +37,9 @@ for (const { dir, source } of SOURCES) {
       console.error(`build-path-corpus: ${rel} does not parse: ${e.message}`); process.exit(1);
     }
     if (!Array.isArray(j.path_sequence)) { console.error(`build-path-corpus: ${rel} has no path_sequence`); process.exit(1); }
+    // v2.8: the tools render a replication group as a parallel group, so records that use one
+    // stay out of the tool corpus until the tools learn the notation (Task 4 ruling).
+    if (j.path_sequence.some((it) => it && it.mode === 'replicated')) { console.log(`build-path-corpus: ${rel} skipped (replication group)`); continue; }
     const m = j.metadata || {};
     records.push({
       file: rel, source,

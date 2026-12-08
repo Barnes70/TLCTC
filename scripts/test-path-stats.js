@@ -214,3 +214,25 @@ test('bundled corpus: every adjacent position pair is either a transition or dro
   assert.equal(agg.total + agg.dropped, expected);
   assert.ok(agg.total > 250, `sanity: ${agg.total} transitions`);
 });
+
+test('v2.8 replication group counts once (R-REPL-3); the multiplier is a separate scale field', () => {
+  const rec = {
+    file: 'synthetic.json',
+    metadata: { incident_id: 'REPL' },
+    path_sequence: [
+      { step_id: 'a', cluster: '#2', delta_t_to_next: 'instant' },
+      { step_id: 'b', cluster: '#7', delta_t_to_next: '~5m' },
+      { mode: 'replicated', group_id: 'g', notes: 'x', multiplier: { kind: 'approximate', count: 2000 },
+        steps: [{ step_id: 'g1', cluster: '#2', delta_t_to_next: 'instant' }, { step_id: 'g2', cluster: '#7' }] },
+    ],
+  };
+  assert.deepEqual(S.classifiedSteps(rec).map((s) => s.cluster), ['#2', '#7', '#2', '#7']);
+  const t = S.recordTransitions(rec).list.map((x) => `${x.from}>${x.to}`);
+  assert.deepEqual(t, ['#2>#7', '#7>#2', '#2>#7']);
+  assert.deepEqual(S.replicationScale(rec), [{ group_id: 'g', kind: 'approximate', count: 2000 }]);
+});
+
+test('tool corpus carries no replication group until the tools render one (v2.8 Task 4 ruling)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'data', 'path-corpus.js'), 'utf8');
+  assert.ok(!src.includes('"mode":"replicated"'), 'a replicated record reached tools/data/path-corpus.js');
+});

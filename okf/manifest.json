@@ -3,7 +3,7 @@
   "okf_spec_version": "0.1",
   "tlctc_version": "2.8",
   "generator": "scripts/build-okf.js",
-  "document_count": 444,
+  "document_count": 454,
   "type_counts": {
     "attack-path": 61,
     "axiom": 10,
@@ -17,10 +17,10 @@
     "intra-boundary-type": 4,
     "mapping-set": 30,
     "partition": 1,
-    "rule": 17,
+    "rule": 25,
     "sphere": 9,
     "sre": 1,
-    "term": 265
+    "term": 267
   },
   "documents": [
     {
@@ -3376,6 +3376,16 @@
       ]
     },
     {
+      "path": "/glossary/r-repl-replication-group-rules.md",
+      "type": "term",
+      "title": "R-REPL (Replication Group Rules)",
+      "description": "The v2.8 normative registry carries eight R REPL rules governing the replication group (subpath)×N (core §7.8): | Rule | Summary | | | | | R REPL 1 | The multiplier is cause side structure, never an impact measurement.",
+      "resource": "tlctc:term:r-repl-replication-group-rules",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
       "path": "/glossary/r-role-server-vs-client-determination.md",
       "type": "term",
       "title": "R-ROLE (Server vs Client Determination)",
@@ -3389,7 +3399,7 @@
       "path": "/glossary/r-rules-quick-reference.md",
       "type": "term",
       "title": "R-* Rules Quick Reference",
-      "description": "The v2.8 normative registry contains exactly 17 rules : seven core rules and ten v2.1 extension rules.",
+      "description": "The v2.8 normative registry contains exactly 25 rules : seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8).",
       "resource": "tlctc:term:r-rules-quick-reference",
       "tags": [
         "glossary"
@@ -3481,6 +3491,16 @@
       "title": "Regulatory Trigger Point",
       "description": "The specific event type in a TLCTC event chain that activates a regulatory notification or compliance obligation.",
       "resource": "tlctc:term:regulatory-trigger-point",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
+      "path": "/glossary/replication-group.md",
+      "type": "term",
+      "title": "Replication Group",
+      "description": "A parenthesised attack subpath followed by a multiplier, recording that the same cluster sequence was instantiated many times: ×N (exact), ×~N (estimate), ×?",
+      "resource": "tlctc:term:replication-group",
       "tags": [
         "glossary"
       ]
@@ -4693,6 +4713,102 @@
         "taxonomy",
         "rule",
         "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-1.md",
+      "type": "rule",
+      "title": "R-REPL-1",
+      "description": "The replication multiplier is cause-side structure: it records how the attack propagated, never an impact measurement.",
+      "resource": "tlctc:rule:R-REPL-1",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-2.md",
+      "type": "rule",
+      "title": "R-REPL-2",
+      "description": "A replication group requires homogeneous instances — one cluster sequence, many targets.",
+      "resource": "tlctc:rule:R-REPL-2",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-3.md",
+      "type": "rule",
+      "title": "R-REPL-3",
+      "description": "For cluster statistics a replicated subpath counts once; the multiplier is reported as a separate scale dimension, never added to cluster or transition counts.",
+      "resource": "tlctc:rule:R-REPL-3",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-4.md",
+      "type": "rule",
+      "title": "R-REPL-4",
+      "description": "Replication never changes cluster classification.",
+      "resource": "tlctc:rule:R-REPL-4",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-5.md",
+      "type": "rule",
+      "title": "R-REPL-5",
+      "description": "Multiplicity MUST be honest: exact '×N' only with evidentiary support; otherwise '×~N' (estimate) or '×?' (replication evidenced, count unknown).",
+      "resource": "tlctc:rule:R-REPL-5",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-6.md",
+      "type": "rule",
+      "title": "R-REPL-6",
+      "description": "Boundary operators inside a replication group re-apply per instance, and per generation under '×*'.",
+      "resource": "tlctc:rule:R-REPL-6",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-7.md",
+      "type": "rule",
+      "title": "R-REPL-7",
+      "description": "'×*' MUST only be used when each instance becomes a new attacker origin (self-propagation).",
+      "resource": "tlctc:rule:R-REPL-7",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "must"
+      ]
+    },
+    {
+      "path": "/rules/r-repl-8.md",
+      "type": "rule",
+      "title": "R-REPL-8",
+      "description": "Any path containing a replication group SHOULD carry a prose annotation explaining the propagation mechanism and the basis for the multiplicity.",
+      "resource": "tlctc:rule:R-REPL-8",
+      "tags": [
+        "taxonomy",
+        "rule",
+        "should"
       ]
     },
     {
