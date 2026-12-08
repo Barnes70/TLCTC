@@ -363,7 +363,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -2364,7 +2364,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -3277,7 +3277,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -3738,7 +3738,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -3870,7 +3870,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -6958,20 +6958,22 @@
       "sourceCwes": [
         "CWE-424"
       ],
-      "derivedMappingExpression": "#1",
+      "derivedMappingExpression": "#1 | #2 | #3",
       "primaryCluster": "#1",
       "clusterSet": [
-        "#1"
+        "#1",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-424",
           "status": "ok",
-          "expression": "#1",
-          "verdict": "Allowed"
+          "expression": "#1 | #2 | #3",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -8354,19 +8356,20 @@
       "sourceCwes": [
         "CWE-647"
       ],
-      "derivedMappingExpression": "#1",
-      "primaryCluster": "#1",
+      "derivedMappingExpression": "#2 | #3",
+      "primaryCluster": "#2",
       "clusterSet": [
-        "#1"
+        "#2",
+        "#3"
       ],
       "confidence": "Allowed",
       "derivationStatus": "ok",
-      "contextResolvedBy": "cwe-unambiguous",
+      "contextResolvedBy": "unresolved",
       "sourceCweTrace": [
         {
           "cwe": "CWE-647",
           "status": "ok",
-          "expression": "#1",
+          "expression": "#2 | #3",
           "verdict": "Allowed"
         }
       ]
@@ -8545,7 +8548,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -9166,20 +9169,22 @@
       "sourceCwes": [
         "CWE-425"
       ],
-      "derivedMappingExpression": "#1",
+      "derivedMappingExpression": "#1 | #2 | #3",
       "primaryCluster": "#1",
       "clusterSet": [
-        "#1"
+        "#1",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-425",
           "status": "ok",
-          "expression": "#1",
-          "verdict": "Allowed"
+          "expression": "#1 | #2 | #3",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -9883,7 +9888,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -11159,7 +11164,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -11453,7 +11458,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -11751,7 +11756,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -13549,7 +13554,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -14821,7 +14826,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -17026,7 +17031,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -17207,7 +17212,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -17234,7 +17239,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -18629,7 +18634,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -18791,7 +18796,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -19562,7 +19567,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -24188,7 +24193,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -24215,7 +24220,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -27775,7 +27780,7 @@
         {
           "cwe": "CWE-285",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -27792,20 +27797,21 @@
       "sourceCwes": [
         "CWE-782"
       ],
-      "derivedMappingExpression": "#1",
+      "derivedMappingExpression": "#1 | #2",
       "primaryCluster": "#1",
       "clusterSet": [
-        "#1"
+        "#1",
+        "#2"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-782",
           "status": "ok",
-          "expression": "#1",
-          "verdict": "Allowed"
+          "expression": "#1 | #2",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -27987,20 +27993,22 @@
       "sourceCwes": [
         "CWE-425"
       ],
-      "derivedMappingExpression": "#1",
+      "derivedMappingExpression": "#1 | #2 | #3",
       "primaryCluster": "#1",
       "clusterSet": [
-        "#1"
+        "#1",
+        "#2",
+        "#3"
       ],
-      "confidence": "Allowed",
+      "confidence": "Allowed-with-Review",
       "derivationStatus": "ok",
       "contextResolvedBy": "cwe-unambiguous",
       "sourceCweTrace": [
         {
           "cwe": "CWE-425",
           "status": "ok",
-          "expression": "#1",
-          "verdict": "Allowed"
+          "expression": "#1 | #2 | #3",
+          "verdict": "Allowed-with-Review"
         }
       ]
     },
@@ -28870,7 +28878,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -29055,7 +29063,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -30075,7 +30083,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -30244,7 +30252,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -33975,7 +33983,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -35677,7 +35685,7 @@
         {
           "cwe": "CWE-285",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -37139,7 +37147,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -38508,7 +38516,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -38591,7 +38599,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -38645,7 +38653,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -39183,19 +39191,21 @@
         "CWE-178",
         "CWE-287"
       ],
-      "derivedMappingExpression": "#1",
-      "primaryCluster": "#1",
+      "derivedMappingExpression": "#2 | #3",
+      "primaryCluster": "#2",
       "clusterSet": [
-        "#1"
+        "#2",
+        "#3"
       ],
       "confidence": "Allowed",
       "derivationStatus": "mixed",
-      "contextResolvedBy": "cwe-unambiguous",
+      "contextResolvedBy": "product-heuristic",
+      "contextHeuristicNotes": "Network security appliance OS.",
       "sourceCweTrace": [
         {
           "cwe": "CWE-178",
           "status": "ok",
-          "expression": "#1",
+          "expression": "#2 | #3",
           "verdict": "Allowed"
         },
         {
@@ -40087,7 +40097,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -40228,7 +40238,7 @@
         {
           "cwe": "CWE-284",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]
@@ -42078,7 +42088,7 @@
         {
           "cwe": "CWE-285",
           "status": "cwe-too-abstract",
-          "expression": "#1",
+          "expression": "#1 | #2 | #3",
           "verdict": "Discouraged"
         }
       ]

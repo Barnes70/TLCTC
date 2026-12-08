@@ -156,7 +156,11 @@ Q9: Is this a LOGIC, CONFIGURATION, or SCOPE weakness?
     missing check on one path) → implementation flaw, #2/#3 by R-ROLE (Q2).
     The CWE id alone cannot decide this: both entries are Class-level and list
     design and implementation modes of introduction, so they map to
-    #1 | #2 | #3 (Allowed-with-Review).
+    #1 | #2 | #3 (Allowed-with-Review). The same split applies to the
+    missing-check family (CWE-283, 284, 285, 424, 425, 612, 638, 939;
+    CWE-782 #1 | #2). A designed check evaluated wrongly (IDOR CWE-639, 566;
+    CWE-551, 647, 178, 187) is #2 | #3. Permission, privilege-assignment,
+    default and exposure entries stay #1 (designed scope or configuration).
 ```
 
 ## The Role Disambiguation: #2 vs. #3

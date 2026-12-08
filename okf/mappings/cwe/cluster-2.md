@@ -1,7 +1,7 @@
 ---
 type: "mapping-set"
 title: "CWE weaknesses → #2 Exploiting Server"
-description: "480 CWE weaknesses entries mapped to TLCTC #2 Exploiting Server."
+description: "486 CWE weaknesses entries mapped to TLCTC #2 Exploiting Server."
 resource: "tlctc:mapping:cwe:cluster-2"
 tags:
   - "mapping"
@@ -12,7 +12,7 @@ tags:
 
 > Source: MITRE CWE → TLCTC mapping (`mappings/mitre-cwe/`). AI-generated, human-reviewed; experimental.
 
-Mapped entries: **480**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md).
+Mapped entries: **486**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md).
 
 | CWE | Name | TLCTC | Verdict | Rationale |
 |---|---|---|---|---|
@@ -148,6 +148,7 @@ Mapped entries: **480**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md)
 | CWE-175 | Improper Handling of Mixed Encoding | #2 | Allowed | Server-side parser flaw — mixed encodings in a single input stream (UTF-8 + Windows-1252 fragments) cause sanitizer/consumer to interpret bytes differently. Decision tree Q2 -> #2. |
 | CWE-176 | Improper Handling of Unicode Encoding | #2 | Allowed | Improper Unicode handling — surrogate pairs, normalization forms, or homoglyphs bypass sanitizers that operated on a different normalization. Decision tree Q2 -> #2. |
 | CWE-177 | Improper Handling of URL Encoding (Hex Encoding) | #2 | Allowed | URL/percent-encoding handling flaw — case variation, double-encoding, or partial decoding lets attacker payloads slip past validators. Decision tree Q2 -> #2. |
+| CWE-178 | Improper Handling of Case Sensitivity | #2 \| #3 | Allowed | A case-sensitivity mismatch between a check and the code that consumes the value lets a casing variant pass the check. A comparison defect in implemented logic: #2/#3 by R-ROLE (cf. CWE-595/597, re-clustered 2026-05-05). Re-audited 2026-12-08 (was #1, Allowed). |
 | CWE-179 | Incorrect Behavior Order: Early Validation | #2 | Allowed | Validation runs at the wrong stage of input processing (e.g., before canonicalization), so post-canonicalization the value is no longer what was validated. Decision tree Q2 -> #2 (server-role validation logic flaw). |
 | CWE-180 | Incorrect Behavior Order: Validate Before Canonicalize | #2 | Allowed | Validation precedes canonicalization — validator sees the raw form while the consumer sees the canonical form. Decision tree Q2 -> #2. |
 | CWE-181 | Incorrect Behavior Order: Validate Before Filter | #2 | Allowed | Validation precedes filtering — filter modifies the value after validation already approved it. Decision tree Q2 -> #2. |
@@ -155,6 +156,7 @@ Mapped entries: **480**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md)
 | CWE-183 | Permissive List of Allowed Inputs | #2 \| #3 | Allowed-with-Review | Allowlist that admits unsafe inputs becomes the validation flaw enabling injection-style exploits in server-role (#2) or client-role (#3) code per R-ROLE. |
 | CWE-184 | Incomplete List of Disallowed Inputs | #2 \| #3 | Allowed-with-Review | Incomplete denylist leaves residual unsafe inputs that drive injection/exploit attempts in server-role (#2) or client-role (#3) code per R-ROLE. |
 | CWE-185 | Incorrect Regular Expression | #2 \| #3 | Allowed | Implementation flaw. Regular expressions are used heavily in both Server (#2) and Client (#3) logic. |
+| CWE-187 | Partial String Comparison | #2 \| #3 | Allowed | A check compares only part of a string, so a value matching the prefix passes. A comparison defect in implemented logic: #2/#3 by R-ROLE (cf. CWE-595/597, re-clustered 2026-05-05). Re-audited 2026-12-08 (was #1, Allowed). |
 | CWE-188 | Reliance on Data/Memory Layout | #2 \| #3 | Allowed | Reliance on data/memory layout (struct alignment, register packing) — when assumptions break, memory corruption follows. Memory-safety code implementation flaw. Server-role (#2) or client-role (#3) per R-ROLE. |
 | CWE-190 | Integer Overflow or Wraparound | #2 \| #3 | Allowed | Integer overflow or wraparound: a calculation exceeds the range of its type and wraps, typically feeding a size, index or loop bound. Arithmetic/numeric code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-191 | Integer Underflow (Wrap or Wraparound) | #2 \| #3 | Allowed | Arithmetic/numeric code implementation flaw (overflow, underflow, sign issue, precision). Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
@@ -270,11 +272,13 @@ Mapped entries: **480**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md)
 | CWE-543 | Use of Singleton Pattern Without Synchronization in a Multithreaded Context | #2 \| #3 | Allowed | Singleton pattern without synchronization in multi-threaded context. Concurrency/race-condition code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-546 | Suspicious Comment | #2 | Allowed | Server-side information-leak variant — sensitive data exposed via suspicious comments in shipped source code (TODO, password, API key). Per Axiom III the leak is the consequence; the cause is the implementation flaw in the emitting function. Decision tree Q2 -> #2. |
 | CWE-550 | Server-generated Error Message Containing Sensitive Information | #2 | Allowed | Server-side information-leak variant — sensitive data exposed via server-generated error pages with stack traces or configuration. Per Axiom III the leak is the consequence; the cause is the implementation flaw in the emitting function. Decision tree Q2 -> #2. |
+| CWE-551 | Incorrect Behavior Order: Authorization Before Parsing and Canonicalization | #2 \| #3 | Allowed | Authorization runs before parsing and canonicalization, so the value checked differs from the value executed. A designed check evaluated in the wrong order is an implementation flaw: #2/#3 by R-ROLE. Re-audited 2026-12-08 (was #1, Allowed). |
 | CWE-554 | ASP.NET Misconfiguration: Not Using Input Validation Framework | #2 \| #3 | Allowed-with-Review | Skipping the validation framework leaves request inputs unfiltered, enabling server-role (#2) or client-role (#3) injection/exploit per R-ROLE. |
 | CWE-558 | Use of getlogin() in Multithreaded Application | #2 | Allowed | Use of getlogin() in a multi-threaded application — getlogin returns the login of the controlling terminal, which is shared and racy. Decision tree Q2 -> #2. |
 | CWE-560 | Use of umask() with chmod-style Argument | #2 | Allowed | Use of umask() with chmod-style argument — developer passes 0644 thinking it sets that mode, but umask interprets it as the mask, producing 0133 (the inverse). Decision tree Q2 -> #2. |
 | CWE-562 | Return of Stack Variable Address | #2 \| #3 | Allowed | Returning the address of a stack variable — caller dereferences a stale stack frame. Memory-safety code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-564 | Use of Hibernate with HQL/SQL Query String Containing External Input | #2 | Allowed | Server-side SQL injection in Hibernate/HQL — attacker payload alters the HQL query semantics. Decision tree Q2 -> #2. |
+| CWE-566 | Authorization Bypass Through User-Controlled SQL Primary Key | #2 \| #3 | Allowed | A user-controlled primary key in the SQL WHERE clause decides which rows are returned, so the object-level check fails (IDOR, child of CWE-639). A designed restriction the code fails to enforce: #2/#3 by R-ROLE. SQL here is data, not FEC (no #7). Re-audited 2026-12-08 (was #1, Allowed). |
 | CWE-567 | Unsynchronized Access to Shared Data in a Multithreaded Context | #2 \| #3 | Allowed | Unsynchronized access to shared data in multi-threaded context. Concurrency/race-condition code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-587 | Assignment of a Fixed Address to a Pointer | #2 \| #3 | Allowed | Assigning a fixed (often null or magic) address to a pointer — dereference accesses a controlled location. Memory-safety code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-588 | Attempt to Access Child of a Non-structure Pointer | #2 \| #3 | Allowed | Access of a child member through a non-structure pointer (e.g., dereferencing a void* as a struct) — type-confusion-class memory error. Memory-safety code implementation flaw. Server-role (#2) or client-role (#3) per R-ROLE. |
@@ -298,10 +302,12 @@ Mapped entries: **480**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md)
 | CWE-626 | Null Byte Interaction Error (Poison Null Byte) | #2 \| #3 | Allowed | Null-byte interaction error (poison null byte) — language/API mismatch in null-terminator handling. Affects PHP/C boundaries (#2) and Java/JNI (#2 or #3). Code implementation flaw — server-role (#2) or client-role (#3) per R-ROLE. |
 | CWE-627 | Dynamic Variable Evaluation | #2 | Allowed | Dynamic variable evaluation (PHP $$var, register_globals) — attacker query parameter sets a variable name the program then dereferences. Decision tree Q2 -> #2. |
 | CWE-628 | Function Call with Incorrectly Specified Arguments | #2 | Allowed | Function call with incorrectly specified arguments — wrong literal, wrong constant, wrong flag passed at the call site. Decision tree Q2 -> #2. |
+| CWE-639 | Authorization Bypass Through User-Controlled Key | #2 \| #3 | Allowed | Authorization decision uses a user-controlled key (record ID) and the object-level check fails (IDOR). The system was designed to restrict records to their owners and the code fails to enforce it: an implementation flaw, #2 in a server-role component, #3 in a client-role component (R-ROLE; handbook avoidance note: IDOR is #2, not #1). Re-audited 2026-12-08 (was #1, Allowed). |
 | CWE-641 | Improper Restriction of Names for Files and Other Resources | #2 | Allowed | Server-side filename / resource-name validation flaw — names with traversal sequences or special characters bypass the restriction. Decision tree Q2 -> #2. |
 | CWE-643 | Improper Neutralization of Data within XPath Expressions | #2 | Allowed | Server-side XPath injection — attacker payload modifies the XPath query semantics, exfiltrating XML store contents. Decision tree Q2 -> #2. |
 | CWE-644 | Improper Neutralization of HTTP Headers for Scripting Syntax | #2 | Allowed | Server-side HTTP header injection — unsanitized newlines in response headers enable header smuggling and response splitting. Decision tree Q2 -> #2. |
 | CWE-646 | Reliance on File Name or Extension of Externally-Supplied File | #2 | Allowed | Server-side file-upload check that trusts the externally-supplied filename or extension instead of inspecting content. Decision tree Q2 -> #2. |
+| CWE-647 | Use of Non-Canonical URL Paths for Authorization Decisions | #2 \| #3 | Allowed | Authorization decisions compare the URL as typed instead of its canonical form, so path-equivalent variants pass the check. A designed check with a defective comparison is an implementation flaw: #2/#3 by R-ROLE (cf. CWE-595/597). Re-audited 2026-12-08 (was #1, Allowed). |
 | CWE-651 | Exposure of WSDL File Containing Sensitive Information | #2 | Allowed | WSDL file exposes sensitive endpoint/parameter information that aids reconnaissance and exploitation. Decision tree Q2 -> #2. |
 | CWE-652 | Improper Neutralization of Data within XQuery Expressions | #2 | Allowed | Server-side XQuery injection — attacker payload modifies XQuery semantics, exfiltrating XML store contents. Decision tree Q2 -> #2. |
 | CWE-662 | Improper Synchronization | #2 | Discouraged | Parent class for synchronization flaws (race conditions, lock errors). Specific cases at child CWEs. Decision tree Q2 -> #2 (server-role default). |

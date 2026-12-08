@@ -12,9 +12,9 @@
     "mixed": 37
   },
   "by_confidence": {
-    "Allowed": 985,
+    "Allowed": 981,
     "n/a": 542,
-    "Allowed-with-Review": 41
+    "Allowed-with-Review": 45
   },
   "ransomware": {
     "total_known_ransomware_cves": 313,
@@ -22,9 +22,9 @@
   },
   "by_primary_cluster": {
     "all_ok": {
-      "#1": 166,
+      "#1": 165,
       "#10": 15,
-      "#2": 552,
+      "#2": 553,
       "#3": 218,
       "#4": 11,
       "#5": 12,
@@ -32,9 +32,9 @@
       "#9": 3
     },
     "strong_confidence_only": {
-      "#1": 166,
+      "#1": 165,
       "#10": 15,
-      "#2": 552,
+      "#2": 553,
       "#3": 218,
       "#4": 11,
       "#5": 12,
@@ -418,7 +418,7 @@
       "2024-12": 4,
       "2025-01": 1,
       "2025-02": 6,
-      "2025-03": 5,
+      "2025-03": 4,
       "2025-04": 2,
       "2025-05": 4,
       "2025-06": 7,
@@ -472,7 +472,7 @@
       "2024-12": 9,
       "2025-01": 11,
       "2025-02": 14,
-      "2025-03": 20,
+      "2025-03": 21,
       "2025-04": 8,
       "2025-05": 20,
       "2025-06": 6,
@@ -539,11 +539,11 @@
   },
   "context_resolution": {
     "by_method": {
-      "product-heuristic": 374,
-      "unresolved": 794,
-      "cwe-unambiguous": 400
+      "product-heuristic": 375,
+      "unresolved": 795,
+      "cwe-unambiguous": 398
     },
     "heuristic_resolved_count": 358,
-    "r_role_unresolved_count": 246
+    "r_role_unresolved_count": 247
   }
 }
