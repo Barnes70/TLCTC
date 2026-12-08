@@ -1,7 +1,7 @@
 ---
 type: "mapping-set"
 title: "CWE weaknesses → #2 Exploiting Server"
-description: "486 CWE weaknesses entries mapped to TLCTC #2 Exploiting Server."
+description: "488 CWE weaknesses entries mapped to TLCTC #2 Exploiting Server."
 resource: "tlctc:mapping:cwe:cluster-2"
 tags:
   - "mapping"
@@ -12,7 +12,7 @@ tags:
 
 > Source: MITRE CWE → TLCTC mapping (`mappings/mitre-cwe/`). AI-generated, human-reviewed; experimental.
 
-Mapped entries: **486**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md).
+Mapped entries: **488**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md).
 
 | CWE | Name | TLCTC | Verdict | Rationale |
 |---|---|---|---|---|
@@ -201,6 +201,8 @@ Mapped entries: **486**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md)
 | CWE-253 | Incorrect Check of Function Return Value | #2 \| #3 | Allowed | Incorrect check of function return value (treating partial-success as success, ignoring -1 from system calls). Code implementation flaw — server-role (#2) or client-role (#3) per R-ROLE. |
 | CWE-274 | Improper Handling of Insufficient Privileges | #2 | Discouraged | Parent class for insufficient-privilege error-handling flaws. Specific cases classify at child CWEs. Decision tree Q2 -> #2. |
 | CWE-280 | Improper Handling of Insufficient Permissions or Privileges | #2 \| #3 | Allowed | Error-handling code implementation flaw — failure to detect/propagate the condition leaves the program in an undefined or insecure state. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
+| CWE-289 | Authentication Bypass by Alternate Name | #2 \| #3 | Allowed | An alternate name for the same actor or resource passes an authentication check that compares only one form of the name. A designed check with a defective comparison is an implementation flaw: #2/#3 by R-ROLE (cf. CWE-647, 178, 595/597). Re-audited 2026-12-08 (was #1; ruling-1 retired). |
+| CWE-303 | Incorrect Implementation of Authentication Algorithm | #2 → #4 \| #3 → #4 | Allowed | The authentication algorithm is implemented incorrectly (skipped step, wrong values compared, weak inputs accepted). A designed verification broken in code is an implementation flaw at an authentication decision point: #2/#3 by R-ROLE; presenting the credential it wrongly accepts is a separate #4 (owner ruling 2026-11-20 on broken signature checks; R-CRED), possibly within one request. Re-audited 2026-12-08 (was #1; ruling-1 retired). |
 | CWE-351 | Insufficient Type Distinction | #2 \| #3 | Allowed | Insufficient type distinction lets attacker substitute one object type for another, causing the consumer to misinterpret content (type confusion). Memory-safety code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-353 | Missing Support for Integrity Check | #2 \| #3 | Allowed | Code implementation flaw (#2/#3) where integrity checking (HMAC, signatures, checksums) was not implemented in the software. The coding omission enables tampering. |
 | CWE-354 | Improper Validation of Integrity Check Value | #2 \| #3 | Allowed | Code implementation flaw (#2/#3) in the logic that validates integrity values (HMAC, checksums, signatures). The validation code itself contains bugs. |

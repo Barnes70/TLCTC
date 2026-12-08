@@ -59,12 +59,28 @@ Q3: Is this a POINT-OF-USE authentication / identity-binding weakness?
     ├── YES → #4 Identity Theft
     └── NO ↓
 
-    NOTE 1 — Authentication-LOGIC bypass is NOT this question.
-    Per Axiom X / R-CRED, credential acquisition follows the enabling cluster
-    and credential APPLICATION is always #4. But a flaw in the authentication
-    function's logic itself (e.g., bypass via spoofed parameter, missing check,
-    wrong comparison) is abuse of the auth function and maps to #1 (Q9 below).
-    CWE-287 Improper Authentication and similar bypass-class CWEs → #1.
+    NOTE 1 — Authentication bypass (rewritten 2026-12-08; replaces "ruling-1",
+    which sent every authentication-logic bypass to #1). Per Axiom X / R-CRED,
+    acquisition or forgery of a credential follows the enabling cluster and
+    presenting it is always #4. First ask whether a credential is presented:
+      • No credential presented; the check is missing or skipped (alternate
+        path, unauthenticated critical function): the authorization split —
+        never designed → #1 (Q9); designed, but the code fails → #2/#3 (Q2).
+        CWE-288, CWE-306: #1 | #2 | #3. A defective comparison of a designed
+        check: #2 | #3 (CWE-289).
+      • A credential is presented and accepted, and the mechanism by design
+        does not bind it to its holder (spoofable IP, Referer or reverse DNS,
+        client-modifiable state, replayable data, the password hash as the
+        credential, a weak mechanism) → #4 (this question).
+        CWE-291, 293, 294, 302, 350, 836, 1390: #4.
+      • A designed verification is broken in code and accepts a forged
+        credential (skipped signature check, wrong comparison) → #2/#3 → #4:
+        the defect is the implementation flaw, the presentation is #4
+        (owner ruling 2026-11-20). CWE-303: #2 → #4 | #3 → #4.
+      • The authenticating party computes the credential for the attacker
+        (reflection) → #1 → #4 (CWE-301).
+    The CWE id alone often cannot decide: CWE-290 and CWE-304 are
+    #4 | #2 → #4 | #3 → #4, and the parent CWE-287 is #1 | #2 | #3 | #4.
 
     NOTE 2 — Credential STORAGE / PROTECTION / LIFECYCLE is NOT #4 (v2.3.1).
     Under the retightened v2.3.1 #4 definition (point-of-use identity-artifact
