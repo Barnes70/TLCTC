@@ -22,7 +22,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const DICT = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.7.json');
+const DICT = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json');
 const OUT = path.join(ROOT, 'integrations/misp/taxonomies/tlctc/machinetag.json');
 
 const NAMESPACE_DNS = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';

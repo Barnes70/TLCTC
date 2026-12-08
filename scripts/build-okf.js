@@ -21,8 +21,8 @@ const OUT = path.join(ROOT, 'okf');
 
 // ───────────────────────── source paths ──────────────────────────────────────
 const SRC = {
-  framework: 'json-schemas/layer-1/tlctc-framework.v2.7.json',
-  core: 'documentation/tlctc-v2.7-core.md',
+  framework: 'json-schemas/layer-1/tlctc-framework.v2.8.json',
+  core: 'documentation/tlctc-v2.8-core.md',
   registry: 'json-schemas/layer-2/example-registry.json',
   whitepaper: 'documentation/tlctc-v2.0-whitepaper.md',
   glossary: 'documentation/tlctc-glossary.md',

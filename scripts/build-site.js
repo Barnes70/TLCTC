@@ -91,8 +91,8 @@ function run(cmd, cmdArgs, cwd, env) {
 // ───────────────────────── 1. mirrors ────────────────────────────────────────
 log('1. mirrors');
 const PAPERS = [
-  { md: 'documentation/tlctc-v2.7-core.md', pdf: 'documentation/tlctc-v2.7-core.pdf', stablePdf: 'tlctc-whitepaper.pdf', html: 'tlctc-whitepaper.html' },
-  { md: 'documentation/tlctc-v2.7-application.md', pdf: 'documentation/tlctc-v2.7-application.pdf', stablePdf: 'tlctc-application.pdf', html: 'tlctc-application.html' },
+  { md: 'documentation/tlctc-v2.8-core.md', pdf: 'documentation/tlctc-v2.8-core.pdf', stablePdf: 'tlctc-whitepaper.pdf', html: 'tlctc-whitepaper.html' },
+  { md: 'documentation/tlctc-v2.8-application.md', pdf: 'documentation/tlctc-v2.8-application.pdf', stablePdf: 'tlctc-application.pdf', html: 'tlctc-application.html' },
   { md: 'documentation/tlctc-glossary.md', pdf: 'documentation/tlctc-glossary.pdf', stablePdf: 'tlctc-glossary.pdf', html: 'tlctc-glossary.html' },
   // The practitioner handbook keeps its historical filename. Its PDF is built by scripts/build-pdf.js like
   // the papers (the release cut does the same); html-build.js renders only its HTML page.

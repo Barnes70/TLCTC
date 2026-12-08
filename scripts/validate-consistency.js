@@ -28,7 +28,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const readJSON = (rel) => JSON.parse(read(rel));
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
-const fw = readJSON('json-schemas/layer-1/tlctc-framework.v2.7.json');
+const fw = readJSON('json-schemas/layer-1/tlctc-framework.v2.8.json');
 const findings = [];
 const note = (s) => findings.push(s);
 const sameSet = (a, b) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
@@ -102,7 +102,7 @@ const em = /extension rules \((\d+)\):\*\*/.exec(glossary);
 if (em && Number(em[1]) !== X) note(`glossary: "extension rules (${em[1]})", registry has ${X}`);
 for (const id of ruleIds) if (!new RegExp(`\\*\\*${id}\\*\\*`).test(glossary)) note(`glossary quick reference: ${id} missing`);
 
-const core = read('documentation/tlctc-v2.7-core.md');
+const core = read('documentation/tlctc-v2.8-core.md');
 for (const id of ruleIds) if (!new RegExp(`\\*\\*${id}\\*\\*`).test(core)) note(`core paper: rule ${id} not defined in bold`);
 for (const r of fw.rules) if (!core.includes(r.statement)) note(`core paper: rule ${r.rule_id} statement not reproduced verbatim`);
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -125,8 +125,8 @@ for (const [id, c] of Object.entries(fw.clusters)) {
 // A Δt exists only on causal transitions; a BRE is reached by a causal or a
 // normative edge. These phrases said otherwise and must not come back.
 const CHAIN_DOCS = [
-  'documentation/tlctc-v2.7-core.md',
-  'documentation/tlctc-v2.7-application.md',
+  'documentation/tlctc-v2.8-core.md',
+  'documentation/tlctc-v2.8-application.md',
   'documentation/tlctc-glossary.md',
   'documentation/tlctc-v2.0-whitepaper.md',
   'documentation/tlctc-layered-event-modelling.md',
@@ -211,7 +211,7 @@ else {
 // Documents that claim to be the current version must name the dictionary's
 // version; provenance tags (*(v2.6)*, "since v2.6") are not matched here.
 const ver = fw.metadata.tlctc_version;
-const appTxt = exists('documentation/tlctc-v2.7-application.md') ? read('documentation/tlctc-v2.7-application.md') : '';
+const appTxt = exists('documentation/tlctc-v2.8-application.md') ? read('documentation/tlctc-v2.8-application.md') : '';
 for (const [label, txt] of [['core paper', core], ['application paper', appTxt], ['glossary', glossary]]) {
   for (const m of txt.matchAll(/(?:v(\d+\.\d+) normative registry|normative rule registry of v(\d+\.\d+)|TLCTC v(\d+\.\d+) core paper)/g)) {
     const v = m[1] || m[2] || m[3];
@@ -222,8 +222,10 @@ const pin = glossary.match(/mirrors the canonical dictionary \(`tlctc-framework\
 if (!pin || pin[1] !== ver) note(`glossary: canonical-dictionary filename pin ${pin ? 'v' + pin[1] : 'missing'} != v${ver}`);
 if (exists(LEM_PATH)) {
   const lemTxt = read(LEM_PATH);
-  if (!lemTxt.includes(`TLCTC framework specification v${ver}`)) note(`LEM paper: missing "TLCTC framework specification v${ver}"`);
-  if (!lemTxt.includes(`version ${ver}. Zenodo`)) note(`LEM paper: missing "version ${ver}. Zenodo"`);
+  // LEM v1.0 is a frozen deposit that cites core v2.7; it is pinned to the version it cites, not the current dictionary.
+  const LEM_CITES = '2.7';
+  if (!lemTxt.includes(`TLCTC framework specification v${LEM_CITES}`)) note(`LEM paper: missing "TLCTC framework specification v${LEM_CITES}"`);
+  if (!lemTxt.includes(`version ${LEM_CITES}. Zenodo`)) note(`LEM paper: missing "version ${LEM_CITES}. Zenodo"`);
 }
 
 // ───────────────────────── report ────────────────────────────────────────────

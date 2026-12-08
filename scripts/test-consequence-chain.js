@@ -1,5 +1,5 @@
 'use strict';
-// Tests for the v2.7 consequence-chain canon (change items C1–C3).
+// Tests for the consequence-chain canon (v2.7 change items C1–C5; v2.8 change record changes_from_v2_7).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -10,7 +10,7 @@ const addFormats = require('ajv-formats');
 const ROOT = path.resolve(__dirname, '..');
 const load = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const schema = load('json-schemas/layer-1/tlctc-framework.schema.json');
-const fw = load('json-schemas/layer-1/tlctc-framework.v2.7.json');
+const fw = load('json-schemas/layer-1/tlctc-framework.v2.8.json');
 
 function compile() {
   const ajv = new Ajv({ allErrors: true, strict: false });
@@ -18,9 +18,14 @@ function compile() {
   return ajv.compile(schema);
 }
 
-test('v2.7 dictionary validates against the schema', () => {
+test('v2.8 dictionary validates against the schema', () => {
   const v = compile();
   assert.ok(v(fw), JSON.stringify(v.errors, null, 2));
+});
+
+test('v2.7 dictionary still validates (frozen record)', () => {
+  const v = compile();
+  assert.ok(v(load('json-schemas/layer-1/tlctc-framework.v2.7.json')), JSON.stringify(v.errors, null, 2));
 });
 
 test('v2.6 dictionary still validates (schema change is additive)', () => {
@@ -58,9 +63,12 @@ test('compromise no longer claims the detection window for its type alone (C1)',
   assert.match(d, /causal Δt/);
 });
 
-test('change record is changes_from_v2_6 with C1–C5', () => {
-  assert.strictEqual(fw.changes_from_v2_5, undefined);
-  assert.deepStrictEqual(fw.changes_from_v2_6.map((c) => c.id), ['C1', 'C2', 'C3', 'C4', 'C5']);
+test('v2.8 change record is changes_from_v2_7; the v2.7 record keeps C1–C5', () => {
+  assert.strictEqual(fw.metadata.tlctc_version, '2.8');
+  assert.strictEqual(fw.changes_from_v2_6, undefined);
+  assert.ok(Array.isArray(fw.changes_from_v2_7));
+  const v27 = load('json-schemas/layer-1/tlctc-framework.v2.7.json');
+  assert.deepStrictEqual(v27.changes_from_v2_6.map((c) => c.id), ['C1', 'C2', 'C3', 'C4', 'C5']);
 });
 
 test('the DRE stopping rule reads the record\'s present standing, never the story (C4)', () => {
