@@ -64,9 +64,9 @@ clawhub login                        # prints a one-time code + URL; approve wit
 clawhub whoami
 
 npm run validate-skills
-clawhub skill publish integrations/clawhub/tlctc-classify --version 2.7.1 --dry-run
-clawhub skill publish integrations/clawhub/tlctc-classify --version 2.7.1 \
-  --changelog "Skill fixes (2026-11-20), framework still v2.7: Axiom X wording; reflected XSS is #2 -> #7; MFA fatigue is #1 -> #9 -> #4 (successes only); R-SPECIFIC ahead of the flaw-vs-function tie-breaker; self-issued proviso in the decision tree; #1 vs #2 discriminator; JSON template fixed."
+clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.0 --dry-run
+clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.0 \
+  --changelog "Framework v2.8 (2026-12-08): certificate validation (peer authenticity) is #4 identity binding, a designed check broken in code is #2/#3 -> #4, #5 only as the compensating control on an uncontrollable path; a normative BRE edge may start at any event, the SRE included (NIS2 at the SRE, GDPR at the DRE); replication groups (xN, x~N, x?, x*) with rules R-REPL-1..8, 25 rules in total; editorial fixes."
 ```
 
 Checked 2026-09-27 with clawhub CLI 0.23.3: the dry run reports
