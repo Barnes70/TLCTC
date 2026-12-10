@@ -20,6 +20,10 @@ first submission; bump on every later change).
 - **2026-12-10:** adulau asked on #348 whether a misp-galaxy would fit better; we agreed and asked
   whether to keep #348 as a minimal tag vocabulary or close it. Galaxy built (see §3), checked by
   Gemini 4 Neon (blind design + review), fork branch `Barnes70/misp-galaxy:tlctc` prepared.
+- **2026-12-10:** adulau: "create the galaxy and close this PR". Galaxy PR opened as
+  [MISP/misp-galaxy#1355](https://github.com/MISP/misp-galaxy/pull/1355) (branch `tlctc`, 0010832);
+  #348 closed with a link to it. The taxonomy files here stay as the source of record; the
+  misp-taxonomies fork branch is retired.
 
 Later updates go on the same branch: regenerate here (`npm run build-misp`), copy
 `integrations/misp/taxonomies/tlctc/machinetag.json` with `git show main:…` (LF), update the
