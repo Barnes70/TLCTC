@@ -5,6 +5,7 @@ Brings TLCTC v2.6 into MISP as three pieces that work together:
 | Piece | Path | Upstream target |
 |---|---|---|
 | Taxonomy `tlctc` | `taxonomies/tlctc/machinetag.json` (generated) | [MISP/misp-taxonomies](https://github.com/MISP/misp-taxonomies) |
+| Galaxy `tlctc` | `galaxy/galaxies/tlctc.json`, `galaxy/clusters/tlctc.json` (generated) | [MISP/misp-galaxy](https://github.com/MISP/misp-galaxy) |
 | Object templates `tlctc-attack-path`, `tlctc-attack-step` | `objects/*/definition.json` | [MISP/misp-objects](https://github.com/MISP/misp-objects) |
 | Converter Layer 3 → MISP event | `cli/` (Python 3.10+, stdlib only) | this repository |
 
@@ -46,6 +47,29 @@ Tagging rules that follow from the framework:
   lives on the step object (`boundary-context/-source/-target/-transit`), not in a tag.
 - **No cluster for Abuse of Rights.** An intended in-grant action is operational
   risk (R-SCOPE): it produces no `tlctc:` tag; record the DRE only.
+
+## Galaxy
+
+Proposed 2026-12-10 after the maintainer asked on misp-taxonomies#348 for a galaxy instead of
+the taxonomy. `npm run build-misp-galaxy` (`scripts/build-misp-galaxy.js`, `--check` in
+`npm run validate`) writes both files from the v2.8 dictionary and the ATT&CK Enterprise v20
+mapping:
+
+- ten values `Abuse of Functions - #1` … `Supply Chain Attack - #10` (MISP's "name - id"
+  convention; the canonical `#1 Abuse of Functions` is a synonym). Description = the
+  definition; `meta` carries `external_id` (`#1`), `operational_root_id`, `generic_vulnerability`,
+  `attackers_view`, `topology`, `synonyms`, `refs` (all verbatim from the dictionary).
+- `related-to` links to MISP's `mitre-attack-pattern` galaxy: one per technique whose TLCTC
+  mapping names the cluster anywhere (sole, alternative or sequence step; `#10.x` counts as
+  `#10`; `N/A` gets none). 993 links. Technique UUIDs come from the pin
+  `galaxy/pins/mitre-attack-pattern.json` (refresh with `--pin <misp-galaxy clone>`).
+- No `kill_chain_order`: TLCTC clusters are not phases (Axiom IX), and internal/bridge is a
+  topology, not a sequence.
+- UUIDs: version 5 over `NAMESPACE_URL`, names under `https://www.tlctc.net/misp-galaxy/tlctc`;
+  stable, distinct from the taxonomy's.
+- Format: `jq --sort-keys`; `related` sorted by `dest-uuid`, list meta sorted, so a
+  PyMISPGalaxies `Cluster.save()` reproduces the file byte for byte (its CI test).
+- Bump `GALAXY_VERSION` on every change after the first merge, or MISP ignores the update.
 
 ## Objects
 

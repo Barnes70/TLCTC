@@ -17,6 +17,10 @@ first submission; bump on every later change).
   step reorders the whole manifest on Windows only (case-sensitive sort), same content.
   MISP CI is "action required" (maintainer approval for a first-time contributor).
 
+- **2026-12-10:** adulau asked on #348 whether a misp-galaxy would fit better; we agreed and asked
+  whether to keep #348 as a minimal tag vocabulary or close it. Galaxy built (see §3), checked by
+  Gemini 4 Neon (blind design + review), fork branch `Barnes70/misp-galaxy:tlctc` prepared.
+
 Later updates go on the same branch: regenerate here (`npm run build-misp`), copy
 `integrations/misp/taxonomies/tlctc/machinetag.json` with `git show main:…` (LF), update the
 `tlctc` entry in `MANIFEST.json` by hand (description + version), commit, push; merge
@@ -83,6 +87,24 @@ References: https://www.tlctc.net · https://github.com/Barnes70/TLCTC · https:
 BODY
 )
 ```
+
+## 3. MISP/misp-galaxy
+
+Files: `galaxy/galaxies/tlctc.json` → `galaxies/tlctc.json`, `galaxy/clusters/tlctc.json` →
+`clusters/tlctc.json`, plus the README index entry. Clone `C:/Users/bkrei/Downloads/misp-galaxy`
+(`core.autocrlf=false`, `upstream` remote), branch `tlctc`.
+
+1. `npm run build-misp-galaxy` here; if misp-galaxy updated ATT&CK, re-pin first
+   (`node scripts/build-misp-galaxy.js --pin ../misp-galaxy`) and bump `GALAXY_VERSION`.
+2. Copy the two files into the clone; `cd tools && PYTHONUTF8=1 python update_README_with_index.py`,
+   then `sed -i 's/\r$//' ../README.md` (Python writes CRLF on Windows); the diff must be the one
+   `tlctc` section.
+3. `PATH=~/bin:$PATH PYTHONUTF8=1 bash validate_all.sh` (commit first: it fails on a dirty tree)
+   must end with "If you see this message, all is probably well."
+4. CI also runs PyMISPGalaxies from its GitHub main: `Cluster.save()` must reproduce
+   `clusters/tlctc.json` byte for byte. The PyPI release drops `category`/`sub_category` from
+   galaxies, so a local galaxy round-trip with it fails for every galaxy (r3spond too); only the
+   cluster round-trip is meaningful locally.
 
 ## Running the upstream checks on Windows (Git Bash)
 
