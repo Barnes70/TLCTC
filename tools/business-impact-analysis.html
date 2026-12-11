@@ -198,16 +198,35 @@ const CLASS_STYLE = {
 const STORAGE_KEY = 'tlctc-bia-v1';
 const OUTLINE_KEY = 'tlctc-bia-v1-outline';
 
+const CIA_ROWS = [
+    { code: 'C', name: 'Confidentiality', property: 'disclosure', color: '#ef4444',
+      note: 'Disclosed to a party not entitled to it.' },
+    { code: 'I', name: 'Integrity', property: 'correctness & provenance', color: '#f59e0b',
+      note: 'Incorrect, incomplete, or of false origin (refines to Ii / If in Advanced).' },
+    { code: 'A', name: 'Availability', property: 'presence & usability', color: '#3b82f6',
+      note: 'Gone, unreachable, or present but unusable over time (refines to Av / Ac in Advanced).' },
+];
+
 const TABS = [
-    { id: 'start',    label: 'Start',    icon: 'flag' },
-    { id: 'business',    label: 'Business',    icon: 'workflow',  role: 'business' },
-    { id: 'bia',         label: 'BIA',         icon: 'gauge',     role: 'business' },
-    { id: 'risk',        label: 'Risk & compliance', icon: 'scale', role: 'risk' },
-    { id: 'information', label: 'Information', icon: 'book-open', role: 'information' },
-    { id: 'it',          label: 'IT services', icon: 'server',    role: 'it' },
-    { id: 'register',    label: 'Risk events', icon: 'waypoints', role: 'risk' },
-    { id: 'report',      label: 'Report',      icon: 'file-text' },
-    { id: 'help',        label: 'How to',      icon: 'life-buoy' },
+    { id: 'start',       label: 'Start',             icon: 'flag' },
+    { id: 'business',    label: 'Business',          icon: 'workflow',  role: 'business' },
+    { id: 'bia',         label: 'BIA',               icon: 'gauge',     role: 'business' },
+    { id: 'risk',        label: 'Risk & compliance', icon: 'scale',     role: 'risk' },
+    { id: 'information', label: 'Information',       icon: 'book-open', role: 'information' },
+    { id: 'it',          label: 'IT services',       icon: 'server',    role: 'it' },
+    { id: 'register',    label: 'Risk events',       icon: 'waypoints', role: 'risk' },
+    { id: 'report',      label: 'Report',            icon: 'file-text' },
+    { id: 'help',        label: 'How to',            icon: 'life-buoy' },
+];
+
+const LIGHT_TABS = [
+    { id: 'start',    label: 'Start',       icon: 'flag' },
+    { id: 'business', label: 'Business',    icon: 'workflow' },
+    { id: 'bia',      label: 'BIA',         icon: 'gauge' },
+    { id: 'it',       label: 'Info & IT',   icon: 'server' },
+    { id: 'register', label: 'Risk events', icon: 'waypoints' },
+    { id: 'report',   label: 'Report',      icon: 'file-text' },
+    { id: 'help',     label: 'How to',      icon: 'life-buoy' },
 ];
 
 // Who maintains which layer
@@ -260,7 +279,7 @@ const BANK_IT = {
           ],
           systems: [
               { name: 'Core banking system', type: 'application', roles: ['server'], stores: ['Customer master', 'Product and price catalogue', 'Accounts and balances', 'Loans and collateral'], runsOn: ['Mainframe'], calls: ['General ledger'] },
-              { name: 'Statement and output management', type: 'application', stores: ['Customer statements'], processes: ['Accounts and balances'], runsOn: [PC], calls: ['Core banking system'] },
+              { name: 'Statement and output management', type: 'application', stores: ['Customer statements'], copy: ['Accounts and balances'], runsOn: [PC], calls: ['Core banking system'] },
           ],
           supports: [
               ['Deposit', 'Product management'], ['Deposit', 'Onboarding', ['Conclude account contract', 'Open account']], ['Deposit', 'Order instruction'],
@@ -313,7 +332,7 @@ const BANK_IT = {
               { name: 'Client lifecycle management (KYC)', type: 'application', roles: ['server'], stores: ['KYC and due diligence files', 'Compliance rulebooks'], processes: ['Customer master'], runsOn: [PC], calls: ['Sanctions and PEP screening'] },
               { name: 'Sanctions and PEP screening', type: 'application', roles: ['server', 'external'], stores: ['Sanctions and screening lists'], processes: ['Payment orders', 'KYC and due diligence files'], runsOn: [PC], calls: ['Screening list provider'] },
               { name: 'Screening list provider', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Sanctions and screening lists'] },
-              { name: 'Transaction monitoring (AML)', type: 'application', stores: ['AML alerts and reports'], processes: ['Accounts and balances', 'Payment orders'], runsOn: [PC], calls: ['Core banking system'] },
+              { name: 'Transaction monitoring (AML)', type: 'application', stores: ['AML alerts and reports'], copy: ['Accounts and balances', 'Payment orders'], runsOn: [PC], calls: ['Core banking system'] },
           ],
           supports: [
               ['Deposit', 'Onboarding', ['Identify and verify customer']],
@@ -348,7 +367,7 @@ const BANK_IT = {
           systems: [
               { name: 'FX trading platform', type: 'application', roles: ['server'], stores: ['FX deals and positions', 'FX limits and agreements'], runsOn: [PC], calls: ['Market data platform', 'Confirmation matching service', 'Payment hub'] },
               { name: 'Confirmation matching service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['FX confirmations'] },
-              { name: 'ALM and liquidity system', type: 'application', stores: ['Liquidity and funding', 'ALM and capital'], processes: ['Accounts and balances', 'Loans and collateral', 'General ledger'], runsOn: [PC], calls: ['Core banking system', 'General ledger', 'Market data platform'] },
+              { name: 'ALM and liquidity system', type: 'application', stores: ['Liquidity and funding', 'ALM and capital'], copy: ['Accounts and balances', 'Loans and collateral', 'General ledger'], runsOn: [PC], calls: ['Core banking system', 'General ledger', 'Market data platform'] },
           ],
           supports: [
               ['FX trading', 'Product management'], ['FX trading', 'Onboarding'], ['FX trading', 'Order instruction'],
@@ -389,7 +408,7 @@ const BANK_IT = {
               ['Depositary control', ['fund rules', 'depositary control report']],
           ],
           systems: [
-              { name: 'Depositary control system', type: 'application', stores: ['Depositary control'], processes: ['Fund custody', 'Fund accounting'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
+              { name: 'Depositary control system', type: 'application', stores: ['Depositary control'], copy: ['Fund custody', 'Fund accounting'], runsOn: [PC], calls: ['Securities settlement and custody system'] },
               { name: 'Securities settlement and custody system', type: 'application', roles: ['server'], stores: ['Custody accounts and positions', 'Custody network', 'Settlement instructions', 'Fund custody'], processes: ['Issue settlement'], runsOn: [PC], calls: ['SWIFT gateway', 'Central securities depositories (CSDs)', 'Core banking system'] },
               { name: 'Central securities depositories (CSDs)', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Settlement instructions', 'Custody accounts and positions'] },
           ],
@@ -411,7 +430,7 @@ const BANK_IT = {
           systems: [
               { name: 'Corporate actions platform', type: 'application', roles: ['server'], stores: ['Corporate action events', 'Entitlements and elections'], processes: ['Custody accounts and positions'], runsOn: [PC], calls: ['Corporate action data vendor feed', 'Securities settlement and custody system', 'Core banking system', 'SWIFT gateway', 'Withholding tax engine'] },
               { name: 'Corporate action data vendor feed', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], transmits: ['Corporate action events'] },
-              { name: 'Class action claims service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Class action claims'], processes: ['Securities orders and trades', 'Custody accounts and positions'] },
+              { name: 'Class action claims service', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], stores: ['Class action claims'], copy: ['Securities orders and trades', 'Custody accounts and positions'] },
           ],
           supports: [
               ['Corporate actions — income', 'Onboarding'], ['Corporate actions — income', 'Order instruction'],
@@ -528,7 +547,7 @@ const BANK_IT = {
           data: [['Insider and watch lists', ['insider list', 'watch list', 'conflict register', 'market sounding record']]],
           systems: [
               { name: 'Control room system', type: 'application', stores: ['Insider and watch lists'], runsOn: [PC] },
-              { name: 'Trade surveillance', type: 'application', processes: ['Securities orders and trades', 'Insider and watch lists'], stores: ['AML alerts and reports'], runsOn: [PC], calls: ['Order management system'] },
+              { name: 'Trade surveillance', type: 'application', copy: ['Securities orders and trades', 'Insider and watch lists'], stores: ['AML alerts and reports'], runsOn: [PC], calls: ['Order management system'] },
           ],
           supports: [
               ['Investment banking', 'Onboarding', ['Check conflicts and wall-cross']], ['Investment banking', 'Order instruction', ['Sound out investors']], ['Investment banking', 'Position keeping', ['Keep insider and watch lists']],
@@ -543,8 +562,8 @@ const BANK_IT = {
           ],
           systems: [
               { name: 'General ledger', type: 'application', stores: ['General ledger'], runsOn: [PC] },
-              { name: 'Regulatory reporting platform', type: 'application', stores: ['Regulatory reports'], processes: ['General ledger'], runsOn: [PC], calls: ['General ledger'] },
-              { name: 'Transaction reporting hub', type: 'application', roles: ['commPath'], stores: ['Transaction reports'], processes: ['Securities orders and trades', 'FX deals and positions'], runsOn: [PC], calls: ['Approved reporting mechanism and trade repository'] },
+              { name: 'Regulatory reporting platform', type: 'application', stores: ['Regulatory reports'], copy: ['General ledger'], runsOn: [PC], calls: ['General ledger'] },
+              { name: 'Transaction reporting hub', type: 'application', roles: ['commPath'], stores: ['Transaction reports'], copy: ['Securities orders and trades', 'FX deals and positions'], runsOn: [PC], calls: ['Approved reporting mechanism and trade repository'] },
               { name: 'Approved reporting mechanism and trade repository', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Transaction reports'] },
           ],
           supports: [
@@ -564,7 +583,7 @@ const BANK_IT = {
           ],
           systems: [
               { name: 'CRM', type: 'application', roles: ['server'], stores: ['Prospects and campaigns', 'Client relationships'], runsOn: [PC] },
-              { name: 'Marketing automation', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], processes: ['Prospects and campaigns'] },
+              { name: 'Marketing automation', type: 'service', sphere: '@Vendor', roles: ['server', 'external'], copy: ['Prospects and campaigns'] },
           ],
           supports: [
               ['Deposit', 'Acquisition'], ['Payments', 'Acquisition'], ['Lending', 'Acquisition'], ['FX trading', 'Acquisition'], ['Securities trading', 'Acquisition'],
@@ -739,7 +758,7 @@ const FUND_IT = {
               ['Board records', ['board minutes']],
           ],
           systems: [
-              { name: 'Risk and compliance system', type: 'application', stores: ['Risk and limits', 'Compliance', 'Delegation and oversight', 'Board records'], processes: ['Fund accounting'], runsOn: [FH], calls: ['Fund accounting system'] },
+              { name: 'Risk and compliance system', type: 'application', stores: ['Risk and limits', 'Compliance', 'Delegation and oversight', 'Board records'], copy: ['Fund accounting'], runsOn: [FH], calls: ['Fund accounting system'] },
           ],
           supports: [
               ['Fund management company', 'Overall management'], ['Fund management company', 'Risk management'], ['Fund management company', 'Compliance'], ['Fund management company', 'Delegation and outsourcing'],
@@ -754,7 +773,7 @@ const FUND_IT = {
           ],
           systems: [
               { name: 'Document management system', type: 'application', stores: ['Fund documents'], runsOn: [FH] },
-              { name: 'Regulatory reporting tool', type: 'application', stores: ['Regulatory reports'], processes: ['Fund accounting'], runsOn: [FH], calls: ['Fund accounting system'] },
+              { name: 'Regulatory reporting tool', type: 'application', stores: ['Regulatory reports'], copy: ['Fund accounting'], runsOn: [FH], calls: ['Fund accounting system'] },
               { name: 'Fund data publication platform', type: 'service', sphere: '@External', roles: ['server'], transmits: ['Fund accounting', 'Fund documents'] },
           ],
           supports: [['Investment funds', 'Product management'], ['Investment funds', 'Acquisition'], ['Investment funds', 'Reporting']] },
@@ -1529,7 +1548,7 @@ Markers:  Payments [critical]  ·  a stage on a process: Daily close [pos]  ·  
 
 function loadModel() {
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return B.normalise(JSON.parse(raw)); } catch (e) { /* fall through */ }
-    return B.emptyModel();
+    return B.emptyModel('light');
 }
 function saveModel(m) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(m)); } catch (e) { console.warn('Failed to save', e); } }
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -1595,6 +1614,8 @@ function Icon({ name, size = 16, className = '' }) {
     return <span ref={ref} className="inline-flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }} />;
 }
 
+// Opened from disk (file://), site-absolute paths resolve to the drive root: use the live site instead.
+const SITE_ROOT = location.protocol === 'file:' ? 'https://www.tlctc.net' : '';
 const NAV_GROUPS = [
     { id: 'analysis', label: 'Analysis', icon: 'scan-search', links: [
         { href: 'threat-modeling.html', label: 'Threat Modeling', icon: 'file-search' },
@@ -1797,40 +1818,51 @@ function Field({ label, children, hint }) {
 // What a risk classification is in this tool, and how each layer represents it — live values.
 function ClassificationExplainer({ model }) {
     const org = model.org;
+    const isLight = org.mode === 'light';
     const ref = B.WINDOW_LABELS[org.availabilityRef || '1w'];
-    const rows = [
+    const rows = isLight ? [
+        ['Business · process / function', 'BRE₁ — function × information × C · I · A', 'Rated by the business: what happens to the function. Availability as a time profile, classified after ' + ref + ' of outage.', 'class pill · profile bar · MTPD / RTO'],
+        ['Information', '— catalogue object', 'Derived: the maximum, per code, over every function that uses it.', 'C · I · A'],
+        ['IT system', 'SRE — compromise (attack) or failure (operational)', 'Derived: authoritative information passes C · I · A; read-only copies pass C only; hosting (runs on) passes C · I · A; access control (IAM) takes the worst of all systems.', 'C · I · A · SRE in the register'],
+    ] : [
         ['Business · process / function', 'BRE₁ — function × information × code', 'Rated by the business: the class of what happens to the function. Av / Ac as a time profile, classified after ' + ref + ' of outage.', 'class pill · profile bar · MTPD / RTO'],
-        ['Business · duties', 'Duty BRE — a norm applies or is violated', 'Set by compliance: the regulatory impact. Reached by a normative edge, never by a duration.', 'pill on the obligation · § on the rated events'],
-        ['Information', '— a catalogue object, no event of its own', 'Derived: the maximum, per code, over the functions that use it.', 'five codes'],
+        ['Business · duties (S5)', 'Duty BRE — a norm applies or is violated', 'Set by compliance: the regulatory impact. Reached by a normative edge, never by a duration. Travels side-by-side (§) onto information, data, systems and SREs without being merged into the BIA class.', 'pill on obligation · § badge beside BIA'],
+        ['Information', '— a catalogue object, no event of its own', 'Derived: the maximum, per code, over the functions that use it, plus § regulatory impact side-by-side.', 'five codes (+ §)'],
         ['Data', 'DRE — a record loses a property (C, Ii, If, Av, Ac)', 'Derived: the maximum over the information it realises — the worst consequence the data event can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · DRE in the register'],
-        ['System', 'SRE — compromise (attack) or failure (operational)', 'Derived: the maximum over the data it holds and what runs on it; availability also over the functions it implements and the systems calling it. The SRE class is the worst over all codes: the worst a compromise or failure can reach.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · SRE in the register'],
-        ['IT service', '— a grouping', 'Derived: the worst of its data and its systems; availability also of the functions it supports (process link). An access-control service (IAM): the worst of every IT service.', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
+        ['System', 'SRE — compromise (attack) or failure (operational)', 'Derived: authoritative data (stores/processes/transmits) passes all five codes; read-only copies pass C only (I/A only from own functions); runs-on passes all five; implements & API calls pass Av/Ac only; access control (IAM) takes the worst of all services/systems and passes it to its host.', (org.itView === 'CIIAA' ? 'five codes' : 'C · I · A') + ' · SRE in the register'],
+        ['IT service', '— a grouping', 'Derived: the worst of its data and its systems; availability also of the functions it supports. An access-control service (IAM) takes the worst of every IT service.', org.itView === 'CIIAA' ? 'five codes' : 'C · I · A'],
     ];
     return (
         <div className="space-y-2 text-[12.5px]">
-            <p className="text-muted-foreground leading-relaxed max-w-4xl"><strong className="text-foreground">A risk classification is the class of the worst business consequence an event can reach</strong>, on your scale {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={org} compact /></span>)}. Only business events are rated — by the people who run the process. Every event below them takes its class from what it can reach: a data event from the business information it holds, a system event from the data it handles and — for availability — the functions it implements. That is why the classification of a system answers <em>what an attacker — or a failure — can do to the business here</em>.</p>
+            <p className="text-muted-foreground leading-relaxed max-w-4xl"><strong className="text-foreground">A risk classification is the class of the worst business consequence an event can reach</strong>, on your scale {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={org} compact /></span>)}. Only business events are rated — by the people who run the process. Every event below them takes its class from what it can reach. That is why the classification of a system answers <em>what an attacker — or a failure — can do to the business here</em>.</p>
             <div className="overflow-x-auto"><table className="w-full">
                 <thead className="border-b border-border"><tr>{['Layer', 'Event', 'Its classification', 'Represented as'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
                 <tbody>{rows.map(r => <tr key={r[0]} className="border-b border-border/60">{r.map((c, i) => <td key={i} className={`td align-top ${i === 0 ? 'font-medium whitespace-nowrap' : 'text-muted-foreground'}`}>{c}</td>)}</tr>)}</tbody>
             </table></div>
             <ul className="text-[11.5px] text-muted-foreground space-y-0.5 list-disc pl-5">
                 <li>Rules: the maximum is inherited as the default. An override raises it (cumulation) or lowers it (distribution: the object touches only part of what it inherits from), always with a reason and never for a control; a lowering holds only for the inherited value it was made against. Class {org.threshold} or worse is intolerable and sets the MTPD in a time profile.</li>
-                <li>Confidentiality and integrity reach a system or IT service only through the data it actually handles. Implementing or supporting a function passes on availability only: if it is down, the function stops.</li>
-                <li>One exception, per IT service: an access-control service (identity and access management, privileged access, key management) takes the worst of every IT service, all five codes — whoever controls access can read, change and act as anyone. The BIA stops there: it does not decompose to configuration items (ITIL CI level). Which system guards which, and the controls on each event, belong to the risk event inventory.</li>
-                <li>Availability is classified after {ref} of outage (Settings) — A is the worse of Av and Ac there; the profile, MTPD and RTO keep the whole time course.</li>
-                <li>The IT layers show {org.itView === 'CIIAA' ? 'all five codes' : 'C · I · A (I = the worse of Ii and If)'} — one switch drills down; nothing is lost, the refinements are stored.</li>
-                <li>Events follow Layered Event Modelling: system → data → business, each a risk event of its own. Causal edges carry the consequence; normative edges attach duties.</li>
+                <li>Authoritative data (stores, processes, transmits) passes all codes; a <strong>read-only copy</strong> passes <strong>C</strong> only (disclosure affects everyone, whereas its outage or corruption hits only its own downstream functions). Implementing a function or calling an API passes availability only (Av, Ac).</li>
+                <li>Access control (IAM, privileged access, key management): takes the worst of every protected service/system (all five codes) across the service, its systems, its hosting platform (runs on) and its SRE-C reach.</li>
+                <li>Scoped causal edges in the risk event register: System Failure (SRE-F) reaches C, Ii, Av and Ac (never If: a failure does not forge the origin of data), and host/API failure edges carry Av/Ac only; an attack on a called API disrupts caller availability (SRE-C → SRE-F, Av/Ac). Abuse of Rights has no SRE and enters directly at the DRE (R-SCOPE).</li>
+                <li>Regulatory impact (S5) travels side-by-side as a <strong>§</strong> badge — never merged into the BIA class (S2), yet visible on every IT system where a norm (e.g. banking secrecy, GDPR) sets a stricter protection need than the operational process impact.</li>
+                <li>Availability is classified after {ref} of outage (Settings); the profile, MTPD and RTO keep the whole time course, and events with impact in later windows always remain in the register.</li>
             </ul>
         </div>
     );
 }
 
-function LayerStrip() {
-    const layers = [
+function LayerStrip({ mode }) {
+    const isLight = mode === 'light';
+    const layers = isLight ? [
+        { icon: 'workflow', role: 'business', title: '1 · Business — BIA (C · I · A)', text: 'Processes, functions and the information they use. Rate C, I and A (one time profile for A) on classes A–E.' },
+        { icon: 'book-open', role: 'information', title: '2 · Information catalogue', text: 'Each business information object automatically inherits the highest C · I · A class of every function using it.' },
+        { icon: 'server', role: 'it', title: '3 · IT systems', text: 'Link information directly to IT systems (authoritative vs. read-only copy), add hosting and IAM — systems inherit C · I · A and MTPD/RTO.' },
+        { icon: 'waypoints', role: 'risk', title: '4 · Risk events (auto)', text: 'SRE → DRE → BRE₁ chains are generated automatically from your model, ready to inspect or export.' },
+    ] : [
         { icon: 'workflow', role: 'business', title: 'Business layer — BIA', text: 'Services (critical ones flagged), processes, functions. Each function × business information × CIIAA code is a business risk event, rated A–E.' },
         { icon: 'book-open', role: 'information', title: 'Information layer', text: 'The catalogue of business information. Each object inherits, per code, the highest class of every function that uses it.' },
         { icon: 'database', role: 'it', title: 'Data layer — per IT service', text: 'Data objects realise business information and inherit its classes.' },
-        { icon: 'server', role: 'it', title: 'System layer — per IT service', text: 'Systems inherit from the data they hold — and from every system running on them.' },
+        { icon: 'server', role: 'it', title: 'System layer — per IT service', text: 'Systems inherit from authoritative data, read-only copies (C), runs-on hosts, APIs (Av/Ac) and access control (IAM).' },
     ];
     return (
         <div className="grid md:grid-cols-4 gap-3">
@@ -1838,7 +1870,7 @@ function LayerStrip() {
                 <div key={i} className="relative rounded-lg border border-border bg-background/60 p-3 flex flex-col">
                     <div className="flex items-center gap-2 font-semibold text-sm"><Icon name={l.icon} size={16} className="text-primary" />{l.title}</div>
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed flex-1">{l.text}</p>
-                    <div className="mt-2"><RoleTag role={l.role} /></div>
+                    {!isLight && <div className="mt-2"><RoleTag role={l.role} /></div>}
                     {i < 3 && <span className="hidden md:flex absolute -right-[13px] top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-primary text-primary-foreground items-center justify-center"><Icon name="arrow-right" size={14} /></span>}
                 </div>
             ))}
@@ -1846,7 +1878,10 @@ function LayerStrip() {
     );
 }
 
-function StartTab({ model, update, replaceModel, setTab, progressItems }) {
+function StartTab({ model, update, replaceModel, setTab, setMode, progressItems }) {
+    const isLight = model.org.mode === 'light';
+    const advInfo = useMemo(() => B.hasAdvancedFeatures(model), [model]);
+    const activeTabs = isLight ? LIGHT_TABS : TABS;
     const [text, setText] = useState(() => { try { return localStorage.getItem(OUTLINE_KEY) || ''; } catch (e) { return ''; } });
     const [flash, setFlash] = useState(null);
     useEffect(() => { try { localStorage.setItem(OUTLINE_KEY, text); } catch (e) { /* ignore */ } }, [text]);
@@ -1857,7 +1892,7 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
     const apply = () => {
         const { model: m } = B.mergeOutline(model, parsed.tree);
         replaceModel(m);
-        setFlash(`Added ${preview.products} product(s)/group(s), ${preview.processes} process(es), ${preview.functions} function(s), ${preview.information} information object(s).`);
+        setFlash({ msg: `Added ${preview.products} product(s)/group(s), ${preview.processes} process(es), ${preview.functions} function(s), ${preview.information} information object(s).` });
     };
     // the products a template offers; the ones left out are not loaded (nor their IT services)
     const tplTrees = useMemo(() => Object.fromEntries(TEMPLATES.map(t => [t.id, B.parseOutline(t.outline).tree])), []);
@@ -1887,7 +1922,10 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
             if (!r.textEdited) { r.text = txt; r.textEdited = true; }
         }
         replaceModel(m);
-        setFlash(`${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s)${itRes ? `; IT layer: ${itRes.added.itServices} IT service(s), ${itRes.added.dataObjects} data object(s), ${itRes.added.systems} system(s), ${itRes.added.links} process link(s)` : ''}${obRes && obRes.added ? `; ${obRes.added} obligation(s) — compliance sets their regulatory impact` : ''}. Ratings are empty — your organization rates its own processes.`);
+        setFlash({
+            msg: `${t.label}: added ${added.processes} process(es), ${added.functions} function(s), ${added.information} information object(s)${itRes ? `; IT layer: ${itRes.added.itServices} IT service(s), ${itRes.added.dataObjects} data object(s), ${itRes.added.systems} system(s), ${itRes.added.links} process link(s)` : ''}${obRes && obRes.added ? `; ${obRes.added} obligation(s)` : ''}. Ratings are empty — your organization rates its own processes.`,
+            offerAdvanced: isLight && ((itRes && itRes.added.itServices > 0) || (obRes && obRes.added > 0)),
+        });
     };
     const done = progressItems.filter(i => i.done).length;
     const rated = progressItems.find(i => i.id === 'rated');
@@ -1895,21 +1933,56 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
     return (
         <div className="space-y-4">
             <Section title="Start with the business, end with the systems" icon="layers">
+                <div className="grid md:grid-cols-2 gap-3 mb-4">
+                    <button onClick={() => setMode('light')} className={`text-left rounded-xl border p-3 transition-all ${isLight ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'border-border hover:border-primary/60'}`}>
+                        <div className="flex items-center gap-2">
+                            <Icon name="zap" size={16} className="text-primary" />
+                            <span className="font-semibold text-sm">Light mode</span>
+                            <span className="text-[10.5px] rounded-full px-2 py-0.5 bg-primary/10 text-primary font-semibold">Fast start · C · I · A</span>
+                            {isLight && <span className="ml-auto text-xs text-primary font-semibold flex items-center gap-1"><Icon name="check-circle-2" size={13} /> Active</span>}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                            For a first BIA or compact team: rate <strong>C · I · A</strong> (one time profile for A), link information straight to <strong>IT systems</strong> (authoritative vs. read-only copy, hosting, IAM), and generate <strong>SRE → DRE → BRE₁</strong> risk events automatically. Same JSON model — switch to Advanced anytime with zero migration.
+                        </p>
+                    </button>
+                    <button onClick={() => setMode('advanced')} className={`text-left rounded-xl border p-3 transition-all ${!isLight ? 'border-primary ring-2 ring-primary/30 bg-primary/5' : 'border-border hover:border-primary/60'}`}>
+                        <div className="flex items-center gap-2">
+                            <Icon name="layers" size={16} className="text-primary" />
+                            <span className="font-semibold text-sm">Advanced mode</span>
+                            <span className="text-[10.5px] rounded-full px-2 py-0.5 bg-secondary text-muted-foreground font-semibold">Full LEM · CIIAA · S5</span>
+                            {!isLight && <span className="ml-auto text-xs text-primary font-semibold flex items-center gap-1"><Icon name="check-circle-2" size={13} /> Active</span>}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                            For regulated / enterprise architectures: all five <strong>CIIAA</strong> codes (Ii/If, Av/Ac), <strong>data objects &amp; IT services</strong> with enabling checks, API calls, <strong>Risk &amp; compliance</strong> (obligations with normative edges &amp; § propagation, KRIs, appetite), critical-infra flags, mature quantification and cluster/failure-cause tuning.
+                        </p>
+                    </button>
+                </div>
+                {isLight && advInfo.any && (
+                    <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center gap-2">
+                        <Icon name="info" size={14} />
+                        <span>This model also contains Advanced details ({advInfo.details.join(' · ')}). Nothing is lost in Light mode.</span>
+                        <button onClick={() => setMode('advanced')} className="ml-auto font-semibold underline">Open in Advanced →</button>
+                    </div>
+                )}
                 <p className="text-sm text-muted-foreground mb-3 leading-relaxed max-w-4xl">
-                    A Business Impact Analysis asks one question per process: <em className="text-foreground">what would it cost us if the information this function works with were disclosed, wrong, of false origin, gone, or there but unusable?</em> Those five outcomes are the Data Risk Event codes of Layered Event Modelling
-                    {' '}{DRE_ROWS.map(r => <span key={r.code} className="mx-0.5"><CodeChip code={r.code} /></span>)} — <strong className="text-foreground">CIIAA</strong>.
-                    You rate each on classes {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={model.org} compact /></span>)} ({B.CLASSES.map(c => `${c} ${scaleLabel(model.org, c)}`).join(', ')}); the data and system layers inherit the result.
+                    {isLight ? (
+                        <>A Business Impact Analysis asks one question per function: <em className="text-foreground">what would it cost us if this information were disclosed, wrong/forged, or unavailable?</em> Rate {CIA_ROWS.map(r => <span key={r.code} className="mx-0.5"><CodeChip code={r.code} /></span>)} on classes {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={model.org} compact /></span>)} — your IT systems inherit the result and the risk event register builds itself.</>
+                    ) : (
+                        <>A Business Impact Analysis asks one question per process: <em className="text-foreground">what would it cost us if the information this function works with were disclosed, wrong, of false origin, gone, or there but unusable?</em> Those five outcomes are the Data Risk Event codes of Layered Event Modelling {' '}{DRE_ROWS.map(r => <span key={r.code} className="mx-0.5"><CodeChip code={r.code} /></span>)} — <strong className="text-foreground">CIIAA</strong>. You rate each on classes {B.CLASSES.map(c => <span key={c} className="mx-0.5"><ClassPill cls={c} org={model.org} compact /></span>)} ({B.CLASSES.map(c => `${c} ${scaleLabel(model.org, c)}`).join(', ')}); the data and system layers inherit the result.</>
+                    )}
                 </p>
-                <LayerStrip />
+                <LayerStrip mode={model.org.mode} />
                 <details className="mt-3 rounded-lg border border-border p-3">
                     <summary className="cursor-pointer text-sm font-semibold flex items-center gap-1.5"><Icon name="ruler" size={15} className="text-primary" /> Risk classification — what it is here, and how each layer represents it</summary>
                     <div className="mt-2"><ClassificationExplainer model={model} /></div>
                 </details>
-                <button onClick={() => setTab('risk')} className="mt-3 w-full text-left rounded-lg border border-dashed border-border hover:border-primary p-3 text-sm text-muted-foreground flex flex-wrap items-center gap-2">
-                    <Icon name="scale" size={16} className="text-primary" />
-                    <span><strong className="text-foreground">Per product / service, beside the layers:</strong> the business model that decides which norms apply, risk management (appetite, KRIs, the BIA rolled up) and compliance (obligations with their regulatory impact).</span>
-                    <span className="ml-auto flex gap-1"><RoleTag role="risk" /><RoleTag role="compliance" /></span>
-                </button>
+                {!isLight && (
+                    <button onClick={() => setTab('risk')} className="mt-3 w-full text-left rounded-lg border border-dashed border-border hover:border-primary p-3 text-sm text-muted-foreground flex flex-wrap items-center gap-2">
+                        <Icon name="scale" size={16} className="text-primary" />
+                        <span><strong className="text-foreground">Per product / service, beside the layers:</strong> the business model that decides which norms apply, risk management (appetite, KRIs, the BIA rolled up) and compliance (obligations with their regulatory impact).</span>
+                        <span className="ml-auto flex gap-1"><RoleTag role="risk" /><RoleTag role="compliance" /></span>
+                    </button>
+                )}
             </Section>
 
             <div className="grid lg:grid-cols-5 gap-4">
@@ -1929,7 +2002,13 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
                             {parsed.errors.length > 8 && <li>… {parsed.errors.length - 8} more</li>}
                         </ul>
                     )}
-                    {flash && <div className="mt-2 text-xs rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-3 py-2 flex items-start gap-2"><Icon name="check-circle-2" size={14} /> <span>{flash}</span></div>}
+                    {flash && (
+                        <div className="mt-2 text-xs rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-3 py-2 flex flex-wrap items-start gap-2">
+                            <Icon name="check-circle-2" size={14} />
+                            <span className="flex-1">{flash.msg}</span>
+                            {flash.offerAdvanced && <button onClick={() => setMode('advanced')} className="font-semibold underline whitespace-nowrap">Switch to Advanced →</button>}
+                        </div>
+                    )}
                 </Section>
 
                 <div className="lg:col-span-2 space-y-4">
@@ -1993,14 +2072,29 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
                         </div>
                     </Section>
 
-                    <Section title="2 · Progress" icon="list-checks" right={<span className="text-xs text-muted-foreground">{done}/{progressItems.length} done · <button onClick={() => setTab('help')} className="text-primary underline">how to, per role</button></span>}>
+                    <Section title="2 · Progress" icon="list-checks" right={<span className="text-xs text-muted-foreground">{done}/{progressItems.length} done · <button onClick={() => setTab('help')} className="text-primary underline">{isLight ? 'quick guide' : 'how to, per role'}</button></span>}>
                         {rated && (
                             <div className="mb-3">
                                 <div className="flex justify-between text-[11px] text-muted-foreground mb-1"><span>Ratings</span><span>{rated.detail}</span></div>
                                 <div className="h-2 rounded-full bg-secondary overflow-hidden"><div className="h-full bg-primary transition-all" style={{ width: `${Math.round((rated.ratio || 0) * 100)}%` }} /></div>
                             </div>
                         )}
-                        {Object.keys(ROLES).map(role => {
+                        {isLight ? (
+                            <ul className="space-y-0.5">
+                                {progressItems.map(it => (
+                                    <li key={it.id}>
+                                        <button className="w-full text-left flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-accent" onClick={() => setTab(it.tab)}>
+                                            <span className={it.done ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}><Icon name={it.done ? 'check-circle-2' : 'circle'} size={16} /></span>
+                                            <span className="flex-1 min-w-0">
+                                                <span className={`text-sm ${it.done ? 'text-muted-foreground' : 'font-medium'}`}>{it.label}</span>
+                                                {it.detail && <span className="block text-[11px] text-muted-foreground">{it.detail}</span>}
+                                            </span>
+                                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 whitespace-nowrap">{(activeTabs.find(t => t.id === it.tab) || { label: it.tab }).label} →</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : Object.keys(ROLES).map(role => {
                             const its = progressItems.filter(i => i.role === role);
                             if (!its.length) return null;
                             return (
@@ -2015,7 +2109,7 @@ function StartTab({ model, update, replaceModel, setTab, progressItems }) {
                                                         <span className={`text-sm ${it.done ? 'text-muted-foreground' : 'font-medium'}`}>{it.label}</span>
                                                         {it.detail && <span className="block text-[11px] text-muted-foreground">{it.detail}</span>}
                                                     </span>
-                                                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 whitespace-nowrap">{TABS.find(t => t.id === it.tab).label} →</span>
+                                                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground mt-1 whitespace-nowrap">{(activeTabs.find(t => t.id === it.tab) || { label: it.tab }).label} →</span>
                                                 </button>
                                             </li>
                                         ))}
@@ -2294,13 +2388,13 @@ function ProcessSystems({ model, update, proc, fns }) {
         <>
             <ProcessLinkBlock proc={proc} fns={fns} update={update} field="services" idKey="serviceId" items={model.itServices}
                 icon="boxes" glyph="▦" title="Supported by — IT services"
-                hint="The IT services that deliver this process's functions. The service and every system in it inherit the functions' classes; their compromise or failure reaches the data those functions work with. Where a service is too coarse, name single systems below."
+                hint="The IT services that deliver this process's functions. The service and its matching systems inherit the functions' availability (Av, Ac) only; C and I come solely through data. Where a service is too coarse, name single systems below."
                 sub={x => { const n = model.systems.filter(y => y.itServiceId === x.id).length; return `${n} system${n === 1 ? '' : 's'}`; }}
                 note={(l, setEnabling) => <EnablingNote model={model} entry={enab.find(e => e.serviceId === l.serviceId)} link={l} setEnabling={setEnabling} />}
                 addLabel="+ supported by IT service…" empty="No IT services yet — the IT Architect adds them on IT services." />
             <ProcessLinkBlock proc={proc} fns={fns} update={update} field="systems" idKey="systemId" items={model.systems}
                 icon="server" glyph="⛁" title="Implemented by — systems (application layer)"
-                hint="Single systems that implement this process's functions. They inherit the functions' classes, and their compromise or failure reaches the data those functions work with."
+                hint="Single systems that implement this process's functions. They inherit the functions' availability (Av, Ac) only; C and I come solely through data."
                 sub={x => x.itServiceId ? svcName(x.itServiceId) : null}
                 note={(l, setEnabling) => { const sid = sysSvc(l.systemId); return sid && !(proc.services || []).some(x => x.serviceId === sid) ? <EnablingNote model={model} entry={enab.find(e => e.serviceId === sid)} link={l} setEnabling={setEnabling} /> : null; }}
                 addLabel="+ implemented by system…" empty="No systems yet — the IT Architect adds them on IT services."
@@ -2396,7 +2490,7 @@ function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
                         {fns.map(f => <button key={f.id} className="w-full text-left text-sm rounded-md border border-border px-2 py-1 hover:border-primary flex justify-between" onClick={() => onSelect({ type: 'function', id: f.id })}><span>{f.name}</span><span className="text-[11px] text-muted-foreground">{f.uses.length} info</span></button>)}
                     </div>
                 </div>
-                <ProcessSystems model={model} update={update} proc={node} fns={fns} />
+                {model.org.mode !== 'light' && <ProcessSystems model={model} update={update} proc={node} fns={fns} />}
                 <button className="app-btn app-btn-primary app-btn-sm" onClick={() => goRate(id)} disabled={!fns.length}><Icon name="gauge" size={13} /> Rate this process</button>
             </div>
         );
@@ -2436,7 +2530,7 @@ function NodeEditor({ model, selected, update, onSelect, summaries, goRate }) {
                     if (!f.uses.some(x => x.infoId === info.id)) f.uses.push({ infoId: info.id, usage: 'use' });
                 })} />
             </div>
-            <FunctionServices model={model} fnId={id} />
+            {model.org.mode !== 'light' && <FunctionServices model={model} fnId={id} />}
             <button className="app-btn app-btn-primary app-btn-sm" onClick={() => goRate(proc.id)} disabled={!node.uses.length}><Icon name="gauge" size={13} /> Rate</button>
         </div>
     );
@@ -2683,6 +2777,165 @@ function RatingEditor({ model, sel, update, onClose, onSelectCode, onNext, links
     );
 }
 
+function LightRatingEditor({ model, sel, update, onClose, onSelectCode, onNext, setMode }) {
+    const fn = model.functions.find(f => f.id === sel.functionId);
+    const info = model.information.find(i => i.id === sel.infoId);
+    if (!fn || !info) return null;
+    const proc = model.processes.find(p => p.id === fn.processId);
+    const code = sel.code; // 'C' | 'I' | 'A'
+    const row = CIA_ROWS.find(r => r.code === code) || CIA_ROWS[0];
+    const v = B.readCiaRating(model, fn.id, info.id, code);
+    const [unlockSplit, setUnlockSplit] = useState(false);
+    useEffect(() => { setUnlockSplit(false); }, [sel.functionId, sel.infoId, sel.code]);
+    const locked = v.split && !unlockSplit;
+    const generated = B.eventText(code, fn.name, info.name);
+    const text = v.textEdited ? v.text : generated;
+    const lint = B.lintEventText(text);
+    const prof = code === 'A';
+    const org = model.org;
+    const write = (patch) => update(m => B.writeCiaRating(m, fn.id, info.id, code, patch));
+    const mtpd = prof && v.cls !== 'NR' ? B.mtpdIndex(v.profile, org.threshold) : null;
+    const defRto = prof && v.cls !== 'NR' ? B.defaultRto(v.profile, org.threshold) : null;
+    const otherInfo = fn.uses.filter(u => u.infoId !== info.id);
+    const copyToOthers = () => update(m => {
+        let n = 0;
+        for (const u of otherInfo) {
+            if (B.readCiaRating(m, fn.id, u.infoId, code).done) continue;
+            B.writeCiaRating(m, fn.id, u.infoId, code, prof ? { cls: v.cls === 'NR' ? 'NR' : null, profile: { ...v.profile }, rto: v.rto } : { cls: v.cls });
+            n++;
+        }
+        setTimeout(() => alert(`Copied to ${n} unrated information object(s) of “${fn.name}”.`), 0);
+    });
+    return (
+        <aside className="w-full xl:w-[440px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+            <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                    <div className="text-[11px] text-muted-foreground truncate">{proc.name} › <span className="text-foreground font-medium">{fn.name}</span></div>
+                    <div className="text-sm font-semibold truncate"><Icon name="file" size={13} className="inline mr-1 text-muted-foreground" />{info.name}</div>
+                </div>
+                <button onClick={onClose} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+            </div>
+            <div className="flex gap-1.5">
+                {CIA_ROWS.map(c => {
+                    const rv = B.readCiaRating(model, fn.id, info.id, c.code);
+                    return (
+                        <button key={c.code} onClick={() => onSelectCode(c.code)}
+                                className={`flex-1 rounded-md border py-1.5 flex flex-col items-center gap-0.5 ${c.code === code ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-primary/60'}`}>
+                            <CodeChip code={c.code} />
+                            <span className="h-3 flex items-center text-[9.5px]">{rv.split ? <span className="text-amber-600 font-semibold">≠ split</span> : rv.done ? <Icon name="check" size={11} className="text-emerald-600" /> : <span className="text-muted-foreground">open</span>}</span>
+                        </button>
+                    );
+                })}
+            </div>
+            <div className="rounded-lg border-l-4 pl-3 py-1" style={{ borderColor: row.color }}>
+                <div className="text-sm font-semibold">{row.code} — {row.name}</div>
+                <p className="text-[11px] text-muted-foreground leading-snug">{row.note}</p>
+            </div>
+            {v.split && (
+                <div className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200 space-y-1.5">
+                    <div className="font-semibold flex items-center gap-1.5"><Icon name="git-branch" size={13} /> Refined separately in Advanced</div>
+                    <div>{code === 'I' ? `Ii: ${(v.parts.Ii && v.parts.Ii.cls) || '—'} · If: ${(v.parts.If && v.parts.If.cls) || '—'}` : `Av and Ac have different time profiles.`}</div>
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                        {setMode && <button className="app-btn app-btn-outline app-btn-sm" onClick={() => setMode('advanced')}>Edit split in Advanced →</button>}
+                        {locked && <button className="text-[11px] underline" onClick={() => setUnlockSplit(true)}>Overwrite both here</button>}
+                    </div>
+                </div>
+            )}
+            <fieldset disabled={locked} className={`space-y-3 ${locked ? 'opacity-60' : ''}`}>
+                <Field label="Business risk event (BRE₁ — what happens to the process)">
+                    <textarea className="input-ctrl text-sm" rows={2} value={text} onChange={e => write({ text: e.target.value, textEdited: true })} />
+                </Field>
+                <div className="flex items-center gap-2 -mt-2">
+                    {v.textEdited && <button className="text-[11px] text-primary underline" onClick={() => write({ text: '', textEdited: false })}>Reset to generated</button>}
+                    {!v.textEdited && <span className="text-[11px] text-muted-foreground">Generated — rewrite in your own words if needed.</span>}
+                </div>
+                {lint.length > 0 && (
+                    <div className="text-[11px] rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 px-2 py-1.5 flex gap-1.5">
+                        <Icon name="info" size={13} />
+                        <span>“{lint.join('”, “')}” names a cause or actor. Describe what happens to the process; causes live on the system layer below.</span>
+                    </div>
+                )}
+                {!prof && (
+                    <Field label="Impact class">
+                        <ClassSelect value={v.cls} org={org} onChange={val => write({ cls: val })} />
+                    </Field>
+                )}
+                {prof && (
+                    <div className="space-y-2">
+                        <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" checked={v.cls === 'NR'} onChange={e => write({ cls: e.target.checked ? 'NR' : null })} />
+                            Not relevant for this function
+                        </label>
+                        {v.cls !== 'NR' && (
+                            <>
+                                <div className="lbl">Impact if the information is unavailable or unusable for …</div>
+                                <ProfileEditor profile={v.profile} org={org} threshold={org.threshold} onChange={p => write({ cls: null, profile: Object.fromEntries(Object.entries(p).filter(([, x]) => x)) })} />
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Field label={`MTPD (first window ≥ class ${org.threshold})`}><div className="tabular-nums text-sm py-1.5">{B.mtpdLabel(mtpd)}</div></Field>
+                                    <Field label="RTO (recovery time objective)">
+                                        <select className="input-ctrl py-1" value={v.rto || ''} onChange={e => write({ rto: e.target.value || null })} disabled={mtpd == null || mtpd >= B.WINDOWS.length}>
+                                            <option value="">{defRto ? `default: ${B.rtoLabel(defRto)}` : '—'}</option>
+                                            <option value="<1h">&lt; 1 h</option>
+                                            {B.WINDOWS.filter((w, i) => mtpd != null && i < mtpd).map(w => <option key={w} value={w}>{B.WINDOW_LABELS[w]}</option>)}
+                                        </select>
+                                    </Field>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                )}
+                <Field label="Why this class (rationale)"><textarea className="input-ctrl text-sm" rows={2} value={v.rationale} placeholder="e.g. customers affected, regulatory or contractual impact" onChange={e => write({ rationale: e.target.value })} /></Field>
+                <div>
+                    <div className="lbl mb-1">Impact types (optional)</div>
+                    <div className="flex flex-wrap gap-1.5">
+                        {B.TAGS.map(t => {
+                            const on = v.tags.includes(t);
+                            return <button key={t} onClick={() => write({ tags: on ? v.tags.filter(y => y !== t) : [...v.tags, t] })}
+                                           className={`text-[11px] rounded-full border px-2 py-0.5 ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:border-primary'}`}>{t}</button>;
+                        })}
+                    </div>
+                </div>
+            </fieldset>
+            <div className="flex flex-wrap gap-2 pt-1 border-t border-border">
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={copyToOthers} disabled={!otherInfo.length || !v.done || locked}>
+                    <Icon name="copy" size={13} /> Copy to other information
+                </button>
+                <button className="app-btn app-btn-primary app-btn-sm ml-auto" onClick={onNext}><Icon name="skip-forward" size={13} /> Next open</button>
+            </div>
+        </aside>
+    );
+}
+
+function LightBiaCell({ model, fn, info, code, selected, onOpen, update }) {
+    const v = B.readCiaRating(model, fn.id, info.id, code);
+    const prof = code === 'A';
+    const st = v.cls && CLASS_STYLE[v.cls];
+    const splitMark = v.split && <span className="absolute -top-1 -right-1 z-10 text-[8.5px] leading-none font-bold rounded-full bg-amber-500 text-white px-1 py-0.5 pointer-events-none" title="Refined separately in Advanced (click to inspect)">≠</span>;
+    const base = `grid-cell h-8 w-full rounded-md border flex items-center justify-center text-[11px] font-semibold ${selected ? 'ring-2 ring-primary' : ''}`;
+    if (prof || v.split) {
+        return (
+            <button className={`${base} relative ${v.done ? 'border-transparent' : 'border-dashed border-border'} px-1`} onClick={onOpen}
+                    style={!prof && st ? { backgroundColor: st.bg, color: st.fg } : {}}>
+                {splitMark}
+                {prof ? (v.cls === 'NR' ? <ClassPill cls="NR" org={model.org} compact /> : Object.keys(v.profile || {}).length ? <ProfileWithClass profile={v.profile} org={model.org} threshold={model.org.threshold} /> : <span className="text-muted-foreground">+</span>)
+                    : (v.cls ? <span>{v.cls}</span> : <span className="text-muted-foreground">+</span>)}
+            </button>
+        );
+    }
+    return (
+        <div className={`${base} relative ${v.done ? 'border-transparent' : 'border-dashed border-border'}`} style={st ? { backgroundColor: st.bg, color: st.fg } : {}}>
+            <select className="absolute inset-0 w-full h-full text-[11px] font-semibold" style={{ color: st ? st.fg : undefined }}
+                    value={v.cls || ''} title="Pick a class — or open the editor for the event text and rationale"
+                    onFocus={onOpen}
+                    onChange={e => { const val = e.target.value || null; update(m => B.writeCiaRating(m, fn.id, info.id, code, { cls: val })); }}>
+                <option value="">+</option>
+                {B.CLASSES.map(c => <option key={c} value={c}>{c} · {scaleLabel(model.org, c)}</option>)}
+                <option value="NR">n/r</option>
+            </select>
+        </div>
+    );
+}
+
 function BiaCell({ model, fn, info, code, selected, onOpen, update, links }) {
     const r = model.ratings[B.ratingKey(fn.id, info.id, code)];
     const duties = (links && links.byRating[B.ratingKey(fn.id, info.id, code)]) || [];
@@ -2715,10 +2968,10 @@ function BiaCell({ model, fn, info, code, selected, onOpen, update, links }) {
     );
 }
 
-// an aggregated (read-only) code cell: the maximum below it; Av/Ac as the per-window maximum
+// an aggregated (read-only) code cell: the maximum below it; Av/Ac/A as the per-window maximum
 function AggCell({ v, code, org, title }) {
     if (!v || !v.cls) return <div className="h-8 flex items-center justify-center text-muted-foreground/50 text-xs">—</div>;
-    const prof = B.isProfileCode(code) && v.cls !== 'NR' && v.profile && Object.keys(v.profile).length;
+    const prof = (B.isProfileCode(code) || code === 'A') && v.cls !== 'NR' && v.profile && Object.keys(v.profile).length;
     return (
         <div className="h-8 flex items-center justify-center" title={title}>
             {prof ? <ProfileWithClass profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
@@ -2733,7 +2986,10 @@ const BIA_LEVELS = [
     { id: 'all', label: 'Information', icon: 'list-tree' },
 ];
 
-function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProcess, links, setTab }) {
+function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProcess, links, setTab, setMode }) {
+    const isLight = model.org.mode === 'light';
+    const activeCodes = isLight ? B.CIA_CODES : B.CODES;
+    const headerRows = isLight ? CIA_ROWS : DRE_ROWS;
     const [productId, setProductId] = useState('');
     const [onlyOpen, setOnlyOpen] = useState(false);
     const [onlyCrit, setOnlyCrit] = useState(false);
@@ -2741,9 +2997,11 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
     const org = model.org;
     const [q, setQ] = useState('');
     const [sel, setSel] = useState(null);
+    useEffect(() => { setSel(null); }, [isLight]);
     const [collapsed, setCollapsed] = useState(() => new Set());
     const [level, setLevelState] = useState('all');
     const fnSum = useMemo(() => B.functionSummary(model), [model]);
+    const sumCode = (summary, c) => !summary ? null : isLight ? B.rollupCIA(summary.codes, org.availabilityRef)[c] : summary.codes[c];
 
     // product → process → function → information, filtered; empty branches drop out
     const tree = useMemo(() => {
@@ -2762,7 +3020,7 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                         const info = model.information.find(i => i.id === u.infoId);
                         if (!info) continue;
                         if (ql && ![p.name, pr.name, f.name, info.name].some(s => s.toLowerCase().includes(ql))) continue;
-                        if (onlyOpen && B.CODES.every(c => B.ratingDone(model.ratings[B.ratingKey(f.id, info.id, c)]))) continue;
+                        if (onlyOpen && (isLight ? B.CIA_CODES.every(c => B.readCiaRating(model, f.id, info.id, c).done) : B.CODES.every(c => B.ratingDone(model.ratings[B.ratingKey(f.id, info.id, c)])))) continue;
                         infos.push(info);
                     }
                     if (infos.length) fns.push({ f, infos });
@@ -2772,7 +3030,7 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
             if (procs.length) out.push({ p, procs });
         }
         return out;
-    }, [model, productId, focusProcess, onlyOpen, onlyCrit, q, crit]);
+    }, [model, productId, focusProcess, onlyOpen, onlyCrit, q, crit, isLight]);
 
     const counts = useMemo(() => {
         let fns = 0; let rows = 0;
@@ -2799,11 +3057,12 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
     const nextOpen = () => {
         // first open cell after the current one, in reading order (collapsed branches included); wraps once
         const cells = [];
-        for (const { p, procs } of tree) for (const { pr, fns } of procs) for (const { f, infos } of fns) for (const info of infos) for (const c of B.CODES) cells.push({ p, pr, f, info, c });
+        for (const { p, procs } of tree) for (const { pr, fns } of procs) for (const { f, infos } of fns) for (const info of infos) for (const c of activeCodes) cells.push({ p, pr, f, info, c });
         const start = sel ? cells.findIndex(x => x.f.id === sel.functionId && x.info.id === sel.infoId && x.c === sel.code) : -1;
         for (let i = 1; i <= cells.length; i++) {
             const x = cells[(start + i) % cells.length];
-            if (!B.ratingDone(model.ratings[B.ratingKey(x.f.id, x.info.id, x.c)])) { openCell(x.p, x.pr, x.f, x.info, x.c); return; }
+            const done = isLight ? B.readCiaRating(model, x.f.id, x.info.id, x.c).done : B.ratingDone(model.ratings[B.ratingKey(x.f.id, x.info.id, x.c)]);
+            if (!done) { openCell(x.p, x.pr, x.f, x.info, x.c); return; }
         }
         alert('Everything in this view is rated.');
     };
@@ -2813,9 +3072,14 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
             <Icon name={isClosed(k) ? 'chevron-right' : 'chevron-down'} size={14} />
         </button>
     );
-    const Progress = ({ s }) => s ? <span className={`text-[10.5px] font-normal tabular-nums ${s.rated === s.total && s.total ? 'text-emerald-600' : 'text-muted-foreground'}`}>{s.rated}/{s.total}</span> : null;
+    const Progress = ({ s }) => {
+        if (!s) return null;
+        const r = isLight ? Math.round(s.rated * 3 / 5) : s.rated;
+        const t = isLight ? Math.round(s.total * 3 / 5) : s.total;
+        return <span className={`text-[10.5px] font-normal tabular-nums ${s.rated === s.total && s.total ? 'text-emerald-600' : 'text-muted-foreground'}`}>{r}/{t}</span>;
+    };
     const MtpdCell = ({ m }) => <td className="px-2 text-xs tabular-nums whitespace-nowrap text-center">{m == null ? <span className="text-muted-foreground/50">—</span> : B.mtpdLabel(m)}</td>;
-    const aggTitle = (what) => `Highest class over every information of this ${what} (Av/Ac: per window)`;
+    const aggTitle = (what) => `Highest class over every information of this ${what} (${isLight ? 'A' : 'Av/Ac'}: per window)`;
 
     const focusName = focusProcess && (model.processes.find(p => p.id === focusProcess) || {}).name;
     const rowsOut = [];
@@ -2829,7 +3093,7 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                         <span className="text-xs font-bold uppercase tracking-wider text-primary">{p.kind === 'generic' ? '◇ ' : ''}{p.name}</span>
                         <CriticalBadge on={p.critical} size="xs" /><Progress s={ps} /></span>
                 </td>
-                {B.CODES.map(c => <td key={c} className="px-1">{ps && <AggCell v={ps.codes[c]} code={c} org={org} title={aggTitle('product')} />}</td>)}
+                {activeCodes.map(c => <td key={c} className="px-1">{ps && <AggCell v={sumCode(ps, c)} code={c} org={org} title={aggTitle('product')} />}</td>)}
                 <MtpdCell m={ps && ps.mtpd} />
             </tr>
         );
@@ -2846,7 +3110,7 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                             {pr.owner ? <span className="text-[11px] text-muted-foreground truncate">· {pr.owner}</span> : <span className="text-[11px] text-amber-600">· no owner</span>}
                             <Progress s={s} /></span>
                     </td>
-                    {B.CODES.map(c => <td key={c} className="px-1">{s && <AggCell v={s.codes[c]} code={c} org={org} title={aggTitle('process')} />}</td>)}
+                    {activeCodes.map(c => <td key={c} className="px-1">{s && <AggCell v={sumCode(s, c)} code={c} org={org} title={aggTitle('process')} />}</td>)}
                     <MtpdCell m={s && s.mtpd} />
                 </tr>
             );
@@ -2864,7 +3128,7 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                                 <span className="text-[10.5px] text-muted-foreground">{f.uses.length} info</span>
                                 <Progress s={fs} /></span>
                         </td>
-                        {B.CODES.map(c => <td key={c} className="px-1"><AggCell v={fs.codes[c]} code={c} org={org} title={aggTitle('function') + (fs.codes[c].setBy.length ? ' — set by ' + fs.codes[c].setBy.map(id => (model.information.find(i => i.id === id) || {}).name).join(', ') : '')} /></td>)}
+                        {activeCodes.map(c => { const cv = sumCode(fs, c); return <td key={c} className="px-1"><AggCell v={cv} code={c} org={org} title={aggTitle('function') + (cv && cv.setBy && cv.setBy.length ? ' — set by ' + cv.setBy.map(id => (model.information.find(i => i.id === id) || {}).name).join(', ') : '')} /></td>; })}
                         <MtpdCell m={fs.mtpd} />
                     </tr>
                 );
@@ -2875,11 +3139,17 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                     rowsOut.push(
                         <tr key={f.id + '|' + info.id} className={`bia-row ${isSelRow ? 'sel-row' : ''}`}>
                             <td className="px-2 py-0.5"><span className="flex items-center gap-1.5 pl-[4.25rem] text-[13px] text-muted-foreground"><Icon name="file" size={12} className="flex-shrink-0" />{info.name}</span></td>
-                            {B.CODES.map(c => (
+                            {activeCodes.map(c => (
                                 <td key={c} className="px-1 py-1">
-                                    <BiaCell model={model} fn={f} info={info} code={c} update={update} links={links}
-                                             selected={isSelRow && sel.code === c}
-                                             onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
+                                    {isLight ? (
+                                        <LightBiaCell model={model} fn={f} info={info} code={c} update={update}
+                                                      selected={isSelRow && sel.code === c}
+                                                      onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
+                                    ) : (
+                                        <BiaCell model={model} fn={f} info={info} code={c} update={update} links={links}
+                                                 selected={isSelRow && sel.code === c}
+                                                 onOpen={() => setSel({ functionId: f.id, infoId: info.id, code: c })} />
+                                    )}
                                 </td>
                             ))}
                             <MtpdCell m={rowMtpd} />
@@ -2903,7 +3173,7 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                     <input className="input-ctrl py-1 pl-7 w-56" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} />
                 </div>
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} /> only rows with open ratings</label>
-                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical functions</label>
+                {!isLight && <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical functions</label>}
                 <button className="app-btn app-btn-primary app-btn-sm ml-auto" onClick={nextOpen} disabled={!tree.length}><Icon name="skip-forward" size={13} /> Next open rating</button>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
@@ -2916,17 +3186,17 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                         </button>
                     ))}
                 </span>
-                <span>{counts.fns} function(s) · {counts.rows} rows. Grey rows show the <strong>highest</strong> class below them (Av/Ac per window) — rate on the information rows.</span>
-                <span className="ml-auto flex flex-wrap items-center gap-1.5">{B.CLASSES.map(c => <ClassPill key={c} cls={c} org={org} compact />)}<ClassPill cls="NR" org={org} compact /><span className="whitespace-nowrap">Av/Ac: 1 h · 4 h · 1 d · 3 d · 1 w</span></span>
+                <span>{counts.fns} function(s) · {counts.rows} rows. Grey rows show the <strong>highest</strong> class below them ({isLight ? 'A' : 'Av/Ac'} per window) — rate on the information rows.</span>
+                <span className="ml-auto flex flex-wrap items-center gap-1.5">{B.CLASSES.map(c => <ClassPill key={c} cls={c} org={org} compact />)}<ClassPill cls="NR" org={org} compact /><span className="whitespace-nowrap">{isLight ? 'A' : 'Av/Ac'}: 1 h · 4 h · 1 d · 3 d · 1 w</span></span>
             </div>
             <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
                 <div className="card p-0 flex-1 min-w-0 overflow-auto max-h-[calc(100vh-12rem)] bia-scroll">
                     {!tree.length ? <div className="p-4"><Empty icon="gauge">{model.functions.length ? 'Nothing matches the filter.' : 'No functions with information yet — start on the Start or Business tab.'}</Empty></div> : (
-                        <table className="w-full text-sm border-separate border-spacing-0" style={{ minWidth: 820 }}>
+                        <table className="w-full text-sm border-separate border-spacing-0" style={{ minWidth: isLight ? 640 : 820 }}>
                             <thead className="sticky top-0 z-20 bg-card shadow-[0_1px_0_hsl(var(--border))]">
                                 <tr>
                                     <th className="th bg-card">Product › process › function › information</th>
-                                    {DRE_ROWS.map(d => <th key={d.code} className={`th bg-card text-center ${B.isProfileCode(d.code) ? 'w-[120px]' : 'w-[92px]'}`} title={`${d.name}: ${d.definition}`}><CodeChip code={d.code} /><div className="normal-case tracking-normal font-normal text-[10px] leading-tight mt-0.5">{d.name.replace('Loss of ', '')}</div></th>)}
+                                    {headerRows.map(d => <th key={d.code} className={`th bg-card text-center ${(B.isProfileCode(d.code) || d.code === 'A') ? 'w-[130px]' : 'w-[96px]'}`} title={`${d.name}: ${d.definition || d.note || ''}`}><CodeChip code={d.code} /><div className="normal-case tracking-normal font-normal text-[10px] leading-tight mt-0.5">{d.name.replace('Loss of ', '')}</div></th>)}
                                     <th className="th bg-card text-center w-[64px]" title={`First window whose class reaches ${org.threshold}`}>MTPD</th>
                                 </tr>
                             </thead>
@@ -2934,7 +3204,9 @@ function BiaTab({ model, update, summaries, prodSum, focusProcess, setFocusProce
                         </table>
                     )}
                 </div>
-                {sel && <RatingEditor model={model} sel={sel} update={update} links={links} setTab={setTab} onClose={() => setSel(null)} onSelectCode={(c) => setSel({ ...sel, code: c })} onNext={nextOpen} />}
+                {sel && (isLight
+                    ? <LightRatingEditor model={model} sel={sel} update={update} setMode={setMode} onClose={() => setSel(null)} onSelectCode={(c) => setSel({ ...sel, code: c })} onNext={nextOpen} />
+                    : <RatingEditor model={model} sel={sel} update={update} links={links} setTab={setTab} onClose={() => setSel(null)} onSelectCode={(c) => setSel({ ...sel, code: c })} onNext={nextOpen} />)}
             </div>
         </div>
     );
@@ -3222,20 +3494,33 @@ function RiskTab({ model, update, prodSum, setTab, links }) {
 
 // columns of an IT-layer table: [{ code, get(x) → value }]
 function itColumns(org) {
-    if (org.itView === 'CIIAA') return B.CODES.map(c => ({ code: c, get: (x) => x.codes[c] }));
+    if (org.mode !== 'light' && org.itView === 'CIIAA') return B.CODES.map(c => ({ code: c, get: (x) => x.codes[c] }));
     return B.CIA.map(p => ({ code: p.code, get: (x) => B.rollupCIA(x.codes, org.availabilityRef)[p.code] }));
 }
 
+function RegBadge({ regCls, regBy, cls }) {
+    if (!regCls) return null;
+    const stricter = B.sev(regCls) > B.sev(cls);
+    const title = `Regulatory impact (S5): ${regCls}${regBy && regBy.length ? ' — ' + regBy.join(', ') : ''}. Kept separate from BIA class${stricter ? '; sets a stricter protection need' : ''}.`;
+    return (
+        <span className={`inline-flex items-center rounded px-1 py-[1px] text-[9.5px] font-bold leading-none whitespace-nowrap ${stricter ? 'bg-amber-500 text-white' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`} title={title}>
+            §{stricter ? ' ' + regCls : ''}
+        </span>
+    );
+}
+
 function InheritedCell({ v, code, org }) {
-    if (!v || !v.cls) return <span className="text-muted-foreground text-xs">—</span>;
-    const prof = (B.isProfileCode(code) || code === 'A') && v.cls !== 'NR';
+    if (!v || (!v.cls && !v.regCls)) return <span className="text-muted-foreground text-xs">—</span>;
+    const prof = (B.isProfileCode(code) || code === 'A') && v.cls && v.cls !== 'NR';
     const ProfileBar = prof ? ProfileWithClass : ProfileBarPlain;
+    const reg = <RegBadge regCls={v.regCls} regBy={v.regBy} cls={v.cls} />;
     if (v.parts && v.via && Object.keys(v.parts).length > 1) {
-        const title = Object.entries(v.parts).map(([c, x]) => `${c}: ${x && x.cls ? x.cls : '—'}`).join(' · ');
+        const title = Object.entries(v.parts).map(([c, x]) => `${c}: ${x && x.cls ? x.cls : '—'}${x && x.regCls ? ` (§ ${x.regCls})` : ''}`).join(' · ');
         return (
             <span className="inline-flex flex-col items-center gap-0.5" title={title}>
                 <span className="inline-flex items-center gap-1">
-                    {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
+                    {v.cls ? (prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />) : <span className="text-muted-foreground text-xs">—</span>}
+                    {reg}
                     <OverrideMarks v={v} rolled />
                 </span>
                 {v.via.length > 0 && <span className="text-[9.5px] leading-none text-muted-foreground">{'via ' + v.via.join(' + ')}</span>}
@@ -3244,7 +3529,8 @@ function InheritedCell({ v, code, org }) {
     }
     return (
         <span className="inline-flex items-center gap-1">
-            {prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />}
+            {v.cls ? (prof ? <ProfileBar profile={v.profile} org={org} threshold={org.threshold} /> : <ClassPill cls={v.cls} org={org} compact />) : <span className="text-muted-foreground text-xs">—</span>}
+            {reg}
             <OverrideMarks v={v} />
         </span>
     );
@@ -3450,6 +3736,7 @@ function InformationTab({ model, update, infoInh, setTab }) {
 // ═══════════════════════════════════════════════════════════════════
 
 function sourceName(model, src) {
+    if (!src || !src.includes(':')) return 'ƒ ' + nameOfFunction(model, src);
     const [kind, id] = src.split(':');
     if (kind === 'info') return (model.information.find(i => i.id === id) || {}).name || '?';
     if (kind === 'data') return '▤ ' + ((model.dataObjects.find(d => d.id === id) || {}).name || '?');
@@ -3469,7 +3756,7 @@ const worstOfCodes = (x) => B.worstOf(B.CODES.map(c => x.codes[c].cls));
 
 function InheritedBlock({ model, codes, override, onOverride }) {
     const org = model.org;
-    if (org.itView !== 'CIIAA') {
+    if (org.mode === 'light' || org.itView !== 'CIIAA') {
         const roll = B.rollupCIA(codes, org.availabilityRef);
         return (
             <div className="space-y-2">
@@ -3697,7 +3984,7 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                         <label className="flex items-start gap-2 text-sm rounded-md border border-border px-2 py-1.5 cursor-pointer">
                             <input type="checkbox" className="mt-0.5" checked={!!selSvc.accessControl} onChange={e => update(m => { const x = m.itServices.find(s => s.id === selSvc.id); if (e.target.checked) x.accessControl = true; else delete x.accessControl; })} />
                             <span><strong>Access control for every IT service</strong> <span className="text-muted-foreground">(identity and access management, privileged access, key management)</span>
-                                <span className="block text-[11px] text-muted-foreground">Whoever controls it can read, change and act as anyone everywhere: it takes the worst of every IT service, all five codes. At IT-service level only — which system guards which belongs to the risk event inventory, not the BIA.</span></span>
+                                <span className="block text-[11px] text-muted-foreground">Whoever controls it can read, change and act as anyone everywhere: this service, its systems, their hosting platforms (runs on) and its SRE-C reach take the worst of every protected service, all five codes.</span></span>
                         </label>
                         <div>
                             <div className="lbl mb-1">Supports — business layer</div>
@@ -3772,7 +4059,8 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                             <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
                         </div>
                         <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">System · system layer</div>
-                        {sysInh[selSys.id].cycle && <div className="text-[11px] rounded-md bg-red-500/10 text-red-700 dark:text-red-300 px-2 py-1.5">This system sits in a runs-on cycle. Inheritance ignores the closing link — fix the chain.</div>}
+                        {sysInh[selSys.id].cycle && <div className="text-[11px] rounded-md bg-red-500/10 text-red-700 dark:text-red-300 px-2 py-1.5">This system sits in a runs-on cycle — fix the hosting chain (fixed-point maximum is shown).</div>}
+                        {sysInh[selSys.id].callsCycle && <div className="text-[11px] rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1.5">Mutual API call cycle detected — availability is resolved to a fixed-point maximum across both systems.</div>}
                         <div className="grid grid-cols-2 gap-2">
                             <Field label="IT service"><select className="input-ctrl py-1" value={selSys.itServiceId || ''} onChange={e => setSys(s => { s.itServiceId = e.target.value || null; })}><option value="">— unassigned</option>{model.itServices.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
                             <Field label="Owner"><input className="input-ctrl py-1" value={selSys.owner} onChange={e => setSys(s => { s.owner = e.target.value; })} /></Field>
@@ -3780,17 +4068,25 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
                             <Field label="Operated by"><select className="input-ctrl py-1" value={selSys.sphere} onChange={e => setSys(s => { s.sphere = e.target.value; })}>{B.SPHERES.map(t => <option key={t}>{t}</option>)}</select></Field>
                         </div>
                         <Field label="In my words"><textarea className="input-ctrl text-sm" rows={2} value={selSys.desc} onChange={e => setSys(s => { s.desc = e.target.value; })} /></Field>
+                        <label className="flex items-start gap-2 text-xs rounded-md border border-border px-2 py-1.5 cursor-pointer">
+                            <input type="checkbox" className="mt-0.5" checked={!!selSys.accessControl || !!sysInh[selSys.id].accessControl}
+                                   disabled={!selSys.accessControl && !!sysInh[selSys.id].accessControl}
+                                   onChange={e => setSys(s => { if (e.target.checked) s.accessControl = true; else delete s.accessControl; })} />
+                            <span><strong>Access control (IAM / PAM / KMS)</strong>
+                                <span className="block text-[10.5px] text-muted-foreground">{!selSys.accessControl && sysInh[selSys.id].accessControl ? 'Inherited from its access-control IT service: takes the worst C · I · A of all protected services.' : 'Inherits C · I · A across all protected systems and services, and passes it down to its host.'}</span></span>
+                        </label>
                         <div>
                             <div className="lbl mb-1">Data on this system</div>
                             <div className="space-y-1 mb-1.5">
                                 {selSys.data.map(l => (
                                     <div key={l.dataId} className="flex items-center gap-1.5">
                                         <span className="flex-1 text-sm truncate"><Icon name="database" size={12} className="inline mr-1 text-muted-foreground" />{dataName(l.dataId)}</span>
-                                        <select className="input-ctrl py-0.5 w-28 text-xs" value={l.role} onChange={e => setSys(s => { s.data.find(y => y.dataId === l.dataId).role = e.target.value; })}>{B.INFO_ROLES.map(r => <option key={r}>{r}</option>)}</select>
+                                        <select className="input-ctrl py-0.5 w-36 text-xs" value={l.role} onChange={e => setSys(s => { s.data.find(y => y.dataId === l.dataId).role = e.target.value; })}>{B.INFO_ROLES.map(r => <option key={r} value={r}>{B.INFO_ROLE_LABELS[r] || r}</option>)}</select>
                                         <button className="text-muted-foreground hover:text-red-600" onClick={() => setSys(s => { s.data = s.data.filter(y => y.dataId !== l.dataId); })}><Icon name="x" size={14} /></button>
                                     </div>
                                 ))}
                             </div>
+                            <p className="text-[10.5px] text-muted-foreground mb-1.5"><strong>copy (read-only)</strong> inherits Confidentiality (C) only — downstream analytics, AML or reporting copies do not inherit live trading/core MTPD or integrity.</p>
                             <select className="input-ctrl py-1 text-sm" value="" onChange={e => { const v = e.target.value; if (v) setSys(s => { s.data.push({ dataId: v, role: 'stores' }); }); }}>
                                 <option value="">+ add data object…</option>
                                 {model.itServices.concat([{ id: '', name: 'Unassigned' }]).map(sv => {
@@ -3889,13 +4185,252 @@ function ItTab({ model, update, dataInh, sysInh, svcSum }) {
     );
 }
 
+function LightItTab({ model, update, infoInh, sysInh, setMode }) {
+    const crit = useCrit();
+    const org = model.org;
+    const [sel, setSel] = useState(null); // { type: 'system' | 'info', id }
+    const [newSysName, setNewSysName] = useState('');
+    const dataById = useMemo(() => new Map(model.dataObjects.map(d => [d.id, d])), [model.dataObjects]);
+    const infoName = (id) => (model.information.find(i => i.id === id) || {}).name || '?';
+    const sysName = (id) => (model.systems.find(s => s.id === id) || {}).name || '?';
+    const systemsForInfo = (infoId) => model.systems.filter(s => s.data.some(l => { const d = dataById.get(l.dataId); return d && d.realises.includes(infoId); }));
+    const unmappedInfo = model.information.filter(i => !systemsForInfo(i.id).length);
+
+    const addSystem = (name) => {
+        const s = { id: B.newId('s'), name: (name || '').trim() || 'New IT system', desc: '', type: 'application', owner: '', sphere: '@Org', itServiceId: null, data: [], runsOn: [], calls: [], failureCauses: {}, roles: Object.fromEntries(B.SYSTEM_ROLE_ATTRS.map(a => [a.id, false])), override: {} };
+        update(m => { m.systems.push(s); });
+        setNewSysName('');
+        setSel({ type: 'system', id: s.id });
+    };
+    const linkInfoToSys = (sysId, infoId, role = 'stores') => {
+        update(m => {
+            const d = B.ensureDataForInfo(m, infoId);
+            const s = m.systems.find(x => x.id === sysId);
+            if (s && !s.data.some(l => l.dataId === d.id)) s.data.push({ dataId: d.id, role });
+        });
+    };
+    const selSys = sel && sel.type === 'system' && model.systems.find(s => s.id === sel.id);
+    const selInfo = sel && sel.type === 'info' && model.information.find(i => i.id === sel.id);
+    const setSys = (f) => update(m => f(m.systems.find(s => s.id === sel.id)));
+
+    const sortedSys = model.systems.slice().sort((a, b) => B.sev(worstOfCodes(sysInh[b.id])) - B.sev(worstOfCodes(sysInh[a.id])) || a.name.localeCompare(b.name));
+    const sortedInfo = model.information.slice().sort((a, b) => B.sev(worstOfCodes(infoInh[b.id])) - B.sev(worstOfCodes(infoInh[a.id])) || a.name.localeCompare(b.name));
+    const sysInfoIds = (s) => new Set(s.data.flatMap(l => (dataById.get(l.dataId) || { realises: [] }).realises));
+
+    return (
+        <div className="space-y-4">
+            <div className="card p-3 text-sm text-muted-foreground flex flex-wrap gap-2 items-start">
+                <span className="text-primary mt-0.5"><Icon name="server" size={16} /></span>
+                <span className="flex-1">
+                    <strong className="text-foreground">Light mode — Information → IT systems directly:</strong> each business information object inherits its highest <strong className="text-foreground">C · I · A</strong> from the BIA. Add your IT systems and pick the information each one holds (<code className="text-xs">stores / processes / transmits</code> pass all three; <code className="text-xs">copy (read-only)</code> passes <strong>C</strong> only). Under the hood, 1:1 data objects are maintained automatically so switching to Advanced works seamlessly.
+                </span>
+                <button className="app-btn app-btn-outline app-btn-sm" onClick={() => setMode('advanced')}>Need IT services &amp; data objects? Advanced →</button>
+            </div>
+
+            {unmappedInfo.length > 0 && (
+                <div className="card p-3">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span className="text-sm font-semibold flex items-center gap-1.5"><Icon name="alert-circle" size={14} className="text-amber-600" /> {unmappedInfo.length} business information object(s) not on any IT system yet</span>
+                        {!selSys && model.systems.length > 0 && <span className="text-xs text-muted-foreground">Select a system below, then click an information chip to link it.</span>}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                        {unmappedInfo.map(i => (
+                            <button key={i.id}
+                                    onClick={() => selSys ? linkInfoToSys(selSys.id, i.id) : setSel({ type: 'info', id: i.id })}
+                                    title={selSys ? `Add “${i.name}” to “${selSys.name}”` : `Inspect “${i.name}”`}
+                                    className="text-xs rounded-md border border-border px-2 py-0.5 hover:border-primary flex items-center gap-1">
+                                <Icon name={selSys ? 'plus' : 'book-open'} size={11} />{i.name}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
+                <div className="flex-1 min-w-0 space-y-4">
+                    <div className="card p-0 overflow-x-auto">
+                        <div className="px-3 py-2 flex flex-wrap items-center gap-2 border-b border-border">
+                            <span className="font-semibold text-sm flex items-center gap-1.5"><Icon name="server" size={15} className="text-primary" /> IT systems ({model.systems.length})</span>
+                            <div className="flex gap-1.5 ml-auto">
+                                <input className="input-ctrl py-1 w-48 text-xs" placeholder="New IT system name" value={newSysName} onChange={e => setNewSysName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && newSysName.trim()) addSystem(newSysName); }} />
+                                <button className="app-btn app-btn-primary app-btn-sm" onClick={() => addSystem(newSysName)}><Icon name="plus" size={12} /> System</button>
+                            </div>
+                        </div>
+                        {!sortedSys.length ? <div className="p-4"><Empty icon="server">No IT systems yet — add your applications, platforms or infrastructure above.</Empty></div> : (
+                            <table className="w-full text-sm" style={{ minWidth: 720 }}>
+                                <thead className="border-b border-border">
+                                    <tr>
+                                        <th className="th">IT system</th>
+                                        <th className="th">Type · information · hosting</th>
+                                        {itColumns(org).map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}
+                                        <th className="th">MTPD</th>
+                                        <th className="th">RTO</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {sortedSys.map(s => {
+                                        const y = sysInh[s.id];
+                                        const mt = sysMtpd(y, org.threshold);
+                                        const nInfo = sysInfoIds(s).size;
+                                        return (
+                                            <tr key={s.id} className={`bia-row cursor-pointer border-b border-border/60 ${sel && sel.type === 'system' && sel.id === s.id ? 'sel-row' : ''}`} onClick={() => setSel({ type: 'system', id: s.id })}>
+                                                <td className="td font-medium">
+                                                    <span className="inline-flex items-center gap-1.5">{s.name}
+                                                        {y.accessControl && <span className="text-[9.5px] rounded px-1 py-[1px] bg-primary/15 text-primary font-semibold" title="Access control (IAM): inherits C · I · A across all systems">IAM</span>}
+                                                        <CriticalBadge on={crit.system[s.id] && crit.system[s.id].critical} inherited size="xs" />
+                                                    </span>
+                                                </td>
+                                                <td className="td text-[11px] text-muted-foreground">
+                                                    {s.type} · {s.sphere}
+                                                    <span className="block">{nInfo} info{s.runsOn.length ? ` · runs on ${s.runsOn.map(sysName).join(', ')}` : ''}{y.supports.length ? ` · carries ${y.supports.length}` : ''}</span>
+                                                </td>
+                                                {itColumns(org).map(col => <td key={col.code} className="td text-center"><InheritedCell v={col.get(y)} code={col.code} org={org} /></td>)}
+                                                <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
+                                                <td className="td text-xs tabular-nums whitespace-nowrap">{B.rtoLabel(sysRto(y, org.threshold))}</td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
+
+                    <div className="card p-0 overflow-x-auto">
+                        <div className="px-3 py-2 flex items-center gap-2 border-b border-border">
+                            <span className="font-semibold text-sm flex items-center gap-1.5"><Icon name="book-open" size={15} className="text-primary" /> Business information ({model.information.length})</span>
+                        </div>
+                        {!sortedInfo.length ? <div className="p-4"><Empty icon="book-open">No business information yet — describe functions on Start or Business.</Empty></div> : (
+                            <table className="w-full text-sm" style={{ minWidth: 700 }}>
+                                <thead className="border-b border-border">
+                                    <tr>
+                                        <th className="th">Business information</th>
+                                        <th className="th">On IT systems</th>
+                                        {itColumns(org).map(d => <th key={d.code} className="th text-center"><CodeChip code={d.code} /></th>)}
+                                        <th className="th">MTPD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {sortedInfo.map(i => {
+                                        const y = infoInh[i.id];
+                                        const mt = sysMtpd(y, org.threshold);
+                                        const syss = systemsForInfo(i.id);
+                                        return (
+                                            <tr key={i.id} className={`bia-row cursor-pointer border-b border-border/60 ${sel && sel.type === 'info' && sel.id === i.id ? 'sel-row' : ''}`} onClick={() => setSel({ type: 'info', id: i.id })}>
+                                                <td className="td font-medium">{i.name}{i.owner && <span className="block text-[10.5px] font-normal text-muted-foreground">{i.owner}</span>}</td>
+                                                <td className="td text-xs text-muted-foreground">{syss.length ? syss.map(s => '⛁ ' + s.name).join(', ') : <span className="text-amber-600">not linked</span>}</td>
+                                                {itColumns(org).map(col => <td key={col.code} className="td text-center"><InheritedCell v={col.get(y)} code={col.code} org={org} /></td>)}
+                                                <td className="td text-xs tabular-nums whitespace-nowrap">{mt === 99 ? '—' : B.mtpdLabel(mt)}</td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
+                </div>
+
+                {selSys && (
+                    <aside className="w-full xl:w-[440px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                        <div className="flex items-start justify-between gap-2">
+                            <input className="input-ctrl font-semibold" value={selSys.name} onChange={e => setSys(s => { s.name = e.target.value; })} />
+                            <button onClick={() => { if (confirm(`Delete the system “${selSys.name}”?`)) { update(m => { m.systems = m.systems.filter(s => s.id !== selSys.id); m.systems.forEach(s => { s.runsOn = s.runsOn.filter(t => t !== selSys.id); s.calls = (s.calls || []).filter(t => t !== selSys.id); }); m.processes.forEach(p => { p.systems = (p.systems || []).filter(l => l.systemId !== selSys.id); }); }); setSel(null); } }} className="app-btn app-btn-outline app-btn-sm !text-red-600" title="Delete"><Icon name="trash-2" size={13} /></button>
+                            <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                            <Field label="Type"><select className="input-ctrl py-1" value={selSys.type} onChange={e => setSys(s => { s.type = e.target.value; })}>{B.SYSTEM_TYPES.map(t => <option key={t}>{t}</option>)}</select></Field>
+                            <Field label="Operated by"><select className="input-ctrl py-1" value={selSys.sphere} onChange={e => setSys(s => { s.sphere = e.target.value; })}>{B.SPHERES.map(t => <option key={t}>{t}</option>)}</select></Field>
+                            <Field label="Owner"><input className="input-ctrl py-1" value={selSys.owner} placeholder="Role or unit" onChange={e => setSys(s => { s.owner = e.target.value; })} /></Field>
+                            <div className="flex items-end pb-1">
+                                <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+                                    <input type="checkbox" checked={!!selSys.accessControl || !!sysInh[selSys.id].accessControl}
+                                           disabled={!selSys.accessControl && !!sysInh[selSys.id].accessControl}
+                                           onChange={e => setSys(s => { if (e.target.checked) s.accessControl = true; else delete s.accessControl; })} />
+                                    <span><strong>Access control (IAM)</strong></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Information on this system</div>
+                            <div className="space-y-1 mb-1.5">
+                                {selSys.data.map(l => {
+                                    const d = dataById.get(l.dataId);
+                                    const label = d ? (d.realises.length === 1 ? infoName(d.realises[0]) : `${d.name} (${d.realises.map(infoName).join(', ')})`) : '?';
+                                    return (
+                                        <div key={l.dataId} className="flex items-center gap-1.5">
+                                            <span className="flex-1 text-sm truncate" title={label}><Icon name="file" size={12} className="inline mr-1 text-muted-foreground" />{label}</span>
+                                            <select className="input-ctrl py-0.5 w-36 text-xs" value={l.role} onChange={e => setSys(s => { s.data.find(y => y.dataId === l.dataId).role = e.target.value; })}>{B.INFO_ROLES.map(r => <option key={r} value={r}>{B.INFO_ROLE_LABELS[r] || r}</option>)}</select>
+                                            <button className="text-muted-foreground hover:text-red-600" onClick={() => setSys(s => { s.data = s.data.filter(y => y.dataId !== l.dataId); })}><Icon name="x" size={14} /></button>
+                                        </div>
+                                    );
+                                })}
+                                {!selSys.data.length && <div className="text-xs text-muted-foreground italic">No information linked yet.</div>}
+                            </div>
+                            <select className="input-ctrl py-1 text-sm" value="" onChange={e => { const v = e.target.value; if (v) linkInfoToSys(selSys.id, v); }}>
+                                <option value="">+ add business information…</option>
+                                {model.information.filter(i => !sysInfoIds(selSys).has(i.id)).map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
+                            </select>
+                            <p className="text-[10.5px] text-muted-foreground mt-1">Use <strong>copy (read-only)</strong> for reporting, analytics or AML systems so they inherit Confidentiality (C) only.</p>
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Runs on (hosting / platform)</div>
+                            <div className="flex flex-wrap gap-1.5">
+                                {model.systems.filter(s => s.id !== selSys.id).map(s => {
+                                    const on = selSys.runsOn.includes(s.id);
+                                    return <button key={s.id} onClick={() => setSys(z => { z.runsOn = on ? z.runsOn.filter(t => t !== s.id) : [...z.runsOn, s.id]; })}
+                                                   className={`text-xs rounded-md border px-2 py-0.5 ${on ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:border-primary'}`}>{s.name}</button>;
+                                })}
+                                {model.systems.length < 2 && <span className="text-xs text-muted-foreground italic">Add a host platform or server to link runs-on inheritance.</span>}
+                            </div>
+                            {sysInh[selSys.id].supports.length > 0 && <div className="text-[11px] text-muted-foreground mt-1">Carries: {sysInh[selSys.id].supports.map(sysName).join(', ')}</div>}
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Inherited classification (C · I · A)</div>
+                            <InheritedBlock model={model} codes={sysInh[selSys.id].codes} override={selSys.override}
+                                            onOverride={(c, next) => setSys(s => { if (next) s.override[c] = next; else delete s.override[c]; })} />
+                            <div className="text-xs mt-1.5">MTPD <strong>{(() => { const mt = sysMtpd(sysInh[selSys.id], org.threshold); return mt === 99 ? '—' : B.mtpdLabel(mt); })()}</strong> · RTO <strong>{B.rtoLabel(sysRto(sysInh[selSys.id], org.threshold))}</strong></div>
+                        </div>
+                    </aside>
+                )}
+
+                {selInfo && (
+                    <aside className="w-full xl:w-[440px] flex-shrink-0 card p-4 space-y-3 self-start xl:sticky xl:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+                        <div className="flex items-start justify-between gap-2">
+                            <input className="input-ctrl font-semibold" value={selInfo.name} onChange={e => update(m => { m.information.find(x => x.id === selInfo.id).name = e.target.value; })} />
+                            <button onClick={() => setSel(null)} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary" title="Close"><Icon name="x" size={18} /></button>
+                        </div>
+                        <div className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Business information</div>
+                        <Field label="Information owner"><input className="input-ctrl py-1" value={selInfo.owner} placeholder="Role or unit" onChange={e => update(m => { m.information.find(x => x.id === selInfo.id).owner = e.target.value; })} /></Field>
+                        <Field label="In my words"><textarea className="input-ctrl text-sm" rows={2} value={selInfo.desc} placeholder="What this business information is" onChange={e => update(m => { m.information.find(x => x.id === selInfo.id).desc = e.target.value; })} /></Field>
+                        <div>
+                            <div className="lbl mb-1">Inherited classification (C · I · A)</div>
+                            <InheritedBlock model={model} codes={infoInh[selInfo.id].codes} override={selInfo.override}
+                                            onOverride={(c, next) => update(m => { const x = m.information.find(y => y.id === selInfo.id); if (next) x.override[c] = next; else delete x.override[c]; })} />
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Link to an IT system</div>
+                            <select className="input-ctrl py-1 text-sm" value="" onChange={e => { if (e.target.value) linkInfoToSys(e.target.value, selInfo.id); }}>
+                                <option value="">+ add to IT system…</option>
+                                {model.systems.filter(s => !systemsForInfo(selInfo.id).some(x => x.id === s.id)).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                            </select>
+                        </div>
+                        <div>
+                            <div className="lbl mb-1">Used by {infoInh[selInfo.id].usedBy.length} function(s)</div>
+                            <ul className="text-xs space-y-0.5">{infoInh[selInfo.id].usedBy.map(fid => <li key={fid}>· {nameOfFunction(model, fid)}</li>)}</ul>
+                        </div>
+                    </aside>
+                )}
+            </div>
+        </div>
+    );
+}
+
 // ═══════════════════════════════════════════════════════════════════
 // RISK EVENTS TAB — the register: SRE → DRE → BRE₁ → duty BREs, with every event's chain
 // ═══════════════════════════════════════════════════════════════════
 
 const LAYERS = [
     { id: 'SRE',  label: 'SRE',          long: 'System risk events',   icon: 'server',   color: '#475569', hint: 'Per system: System Compromise (reached through the cluster rows) and System Failure (operational risk, no cluster).' },
-    { id: 'DRE',  label: 'DRE',          long: 'Data risk events',     icon: 'database', color: '#0891b2', hint: 'Per data object × code with a class: the record loses a property. Business information not yet realised by data stands in.' },
+    { id: 'DRE',  label: 'DRE',          long: 'Data risk events',     icon: 'database', color: '#0891b2', hint: 'Per data object × code with impact: the record loses a property. Business information not yet realised by data stands in.' },
     { id: 'BRE1', label: 'BRE₁',         long: 'Process events',       icon: 'gauge',    color: '#2563eb', hint: 'The rated business risk events of the BIA: what happens to the function.' },
     { id: 'DUTY', label: 'BRE · duties', long: 'Duty business events', icon: 'landmark', color: '#b45309', hint: 'Obligations: a duty arises or a norm is violated — normative edges, no Δt.' },
 ];
@@ -3908,8 +4443,9 @@ function EventBadge({ e }) {
 
 function EventClass({ e, org }) {
     if (e.layer === 'DUTY') return e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-[10px] text-amber-600">impact?</span>;
-    if (e.profile && Object.keys(e.profile).length && e.cls !== 'NR') return <ProfileWithClass profile={e.profile} org={org} threshold={org.threshold} />;
-    return e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-muted-foreground">—</span>;
+    const reg = e.regCls ? <RegBadge regCls={e.regCls} regBy={e.regBy} cls={e.cls} /> : null;
+    if (e.profile && Object.keys(e.profile).length && e.cls !== 'NR') return <span className="inline-flex items-center gap-1"><ProfileWithClass profile={e.profile} org={org} threshold={org.threshold} />{reg}</span>;
+    return <span className="inline-flex items-center gap-1">{e.cls ? <ClassPill cls={e.cls} org={org} compact /> : <span className="text-muted-foreground">—</span>}{reg}</span>;
 }
 
 function EventTitle({ e, model, compact }) {
@@ -3946,7 +4482,7 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
                                             <button className="w-full text-left flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-accent text-xs" onClick={() => onSelect(x.key)}>
                                                 <EventBadge e={x} />
                                                 <span className="flex-1 min-w-0 truncate"><EventTitle e={x} model={model} compact /></span>
-                                                {direct && <span className={`text-[9.5px] rounded px-1 ${ed.kind === 'normative' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-red-500/10 text-red-700 dark:text-red-300'}`}>{ed.kind === 'normative' ? '§ normative' : 'causal'}{ed.note ? ' · ' + ed.note : ''}</span>}
+                                                {direct && <span className={`text-[9.5px] rounded px-1 ${ed.kind === 'normative' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-red-500/10 text-red-700 dark:text-red-300'}`}>{ed.kind === 'normative' ? '§ normative' : 'causal'}{ed.note ? ' · ' + ed.note : ''}{ed.scope ? ' [' + ed.scope.join('/') + ']' : ''}</span>}
                                                 <EventClass e={x} org={org} />
                                             </button>
                                         </li>
@@ -3979,12 +4515,14 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
             {e.layer === 'SRE' && (() => {
                 const r = B.eventReach(model, reg, e.key);
                 const names = (ids, list) => ids.map(id => (list.find(x => x.id === id) || {}).name).filter(Boolean);
+                const reachCodes = B.CODES.concat(['I', 'A']).filter(c => r.worst[c]);
                 return (
                     <div className="rounded-lg bg-secondary/60 p-2.5 text-xs space-y-1">
-                        <div className="font-semibold">{e.kind === 'compromise' ? 'What an attacker who compromises it can reach' : 'What its failure reaches'}</div>
+                        <div className="font-semibold flex items-center gap-1.5">{e.kind === 'compromise' ? 'What an attacker who compromises it can reach' : 'What its failure reaches'}{r.viaAccessControl && <span className="text-[9.5px] rounded px-1.5 py-0.5 bg-primary/15 text-primary font-semibold">cross-cutting IAM</span>}</div>
+                        {r.viaAccessControl && <div className="text-[11px] text-muted-foreground">Controls access across all protected services — reaches C, I and A everywhere without cluttering the graph with N×M individual edges.</div>}
                         {!r.bre ? <div className="text-muted-foreground">No rated business event downstream yet — map its data or the functions it implements.</div> : <>
                             <div>{r.dre} data event(s) · {r.bre} process event(s) in {r.functions.length} function(s), {r.processes.length} process(es), {r.products.length} product(s): <span className="text-muted-foreground">{names(r.products, model.products).join(', ')}</span></div>
-                            <div className="flex flex-wrap items-center gap-2">{B.CODES.filter(c => r.worst[c]).map(c => <span key={c} className="inline-flex items-center gap-1"><CodeChip code={c} /><ClassPill cls={r.worst[c]} org={model.org} compact /></span>)}</div>
+                            <div className="flex flex-wrap items-center gap-2">{reachCodes.map(c => <span key={c} className="inline-flex items-center gap-1"><CodeChip code={c} /><ClassPill cls={r.worst[c]} org={model.org} compact /></span>)}{r.regCls && <RegBadge regCls={r.regCls} cls={r.cls} />}</div>
                             {r.duties.length > 0 && <div className="text-amber-700 dark:text-amber-300">Duties: {r.duties.map(d => d.name.split(':')[0]).join(' · ')}</div>}
                         </>}
                     </div>
@@ -3996,7 +4534,7 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
                     <div className="flex flex-wrap gap-1">
                         {B.systemClusters(clusters).map(c => <span key={c.id} title={c.why} className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'border-primary/50 text-foreground' : 'border-border text-muted-foreground/60 line-through'}`}>{c.id} {c.name}</span>)}
                     </div>
-                    <p className="text-[10.5px] text-muted-foreground mt-1.5">Proposed from the system's attributes; switch rows on the system in <button className="text-primary underline" onClick={() => setTab('it')}>IT services</button>. Every successful cluster step records this SRE.</p>
+                    <p className="text-[10.5px] text-muted-foreground mt-1.5">Proposed from the system's attributes; switch rows on the system in <button className="text-primary underline" onClick={() => setTab('it')}>{org.mode === 'light' ? 'Info & IT' : 'IT services'}</button>. Every successful cluster step records this SRE.</p>
                 </div>
             )}
             {e.layer === 'SRE' && e.kind === 'failure' && (
@@ -4005,7 +4543,7 @@ function ChainPanel({ model, reg, ekey, onSelect, onClose, setTab }) {
                     <div className="flex flex-wrap gap-1">
                         {B.systemFailureCauses(model.systems.find(s => s.id === e.systemId)).map(c => <span key={c.id} title={c.why} className={`text-[11px] rounded-md border px-1.5 py-0.5 ${c.on ? 'border-slate-500/60 text-foreground' : 'border-border text-muted-foreground/60 line-through'}`}>{c.name}</span>)}
                     </div>
-                    <p className="text-[10.5px] text-muted-foreground mt-1.5">System Failure serves no attacker's objective. It passes the same gate into the data layer — only if data is affected. Switch causes on the system in <button className="text-primary underline" onClick={() => setTab('it')}>IT services</button>.</p>
+                    <p className="text-[10.5px] text-muted-foreground mt-1.5">System Failure serves no attacker's objective. It passes the same gate into the data layer — only if data is affected. Switch causes on the system in <button className="text-primary underline" onClick={() => setTab('it')}>{org.mode === 'light' ? 'Info & IT' : 'IT services'}</button>.</p>
                 </div>
             )}
             {e.layer === 'DRE' && <p className="text-[11px] text-muted-foreground">Also reachable without any SRE: <strong>Abuse of Rights</strong> (an entitled party acting within its grant — the chain starts here, R-SCOPE) and <strong>Error in Use</strong>.</p>}
@@ -4026,10 +4564,12 @@ function RegisterTab({ model, reg, setTab, update }) {
     const [onlyCrit, setOnlyCrit] = useState(false);
     const [q, setQ] = useState('');
     const [sel, setSel] = useState(null);
+    const isLight = org.mode === 'light';
+    const visibleLayers = isLight && !reg.duty.length ? LAYERS.filter(l => l.id !== 'DUTY') : LAYERS;
     const lists = { SRE: reg.sre, DRE: reg.dre, BRE1: reg.bre, DUTY: reg.duty };
     const ql = q.trim().toLowerCase();
-    const rows = LAYERS.filter(l => !layer || l.id === layer).flatMap(l => lists[l.id])
-        .filter(e => !onlyHigh || B.atLeast(e.cls, org.threshold))
+    const rows = visibleLayers.filter(l => !layer || l.id === layer).flatMap(l => lists[l.id])
+        .filter(e => !onlyHigh || B.atLeast(B.effectiveCls(e), org.threshold))
         .filter(e => !onlyCrit || e.critical)
         .filter(e => !ql || [e.ref, e.name, e.code, e.product, e.system].some(x => x && String(x).toLowerCase().includes(ql)));
     const today = new Date().toISOString().slice(0, 10);
@@ -4042,26 +4582,26 @@ function RegisterTab({ model, reg, setTab, update }) {
     ) : <span className="text-muted-foreground/50">—</span>;
     return (
         <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="risk" /> The risk event register: every event of the consequence chain, derived from what the three architects mapped and the BIA rated.</div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                {LAYERS.map((l, i) => {
+            {!isLight && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><RoleTag role="risk" /> The risk event register: every event of the consequence chain, derived from what the three architects mapped and the BIA rated.</div>}
+            <div className={`grid grid-cols-2 ${visibleLayers.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-2`}>
+                {visibleLayers.map((l, i) => {
                     const list = lists[l.id];
-                    const worst = B.worstOf(list.map(e => e.cls));
-                    const high = list.filter(e => B.atLeast(e.cls, org.threshold)).length;
+                    const worst = B.worstOf(list.map(e => B.effectiveCls(e)));
+                    const high = list.filter(e => B.atLeast(B.effectiveCls(e), org.threshold)).length;
                     return (
                         <button key={l.id} onClick={() => setLayer(layer === l.id ? '' : l.id)} title={l.hint}
                                 className={`relative rounded-lg border p-3 text-left ${layer === l.id ? 'ring-1 ring-primary border-primary' : 'border-border hover:border-primary'}`}>
                             <div className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: l.color }}><Icon name={l.icon} size={15} /> {l.label}</div>
                             <div className="text-[11px] text-muted-foreground">{l.long}</div>
                             <div className="flex items-end gap-2 mt-1.5"><span className="text-2xl font-bold">{list.length}</span>{worst && <ClassPill cls={worst} org={org} compact />}<span className="text-[10.5px] text-muted-foreground mb-1">{high} ≥ {org.threshold}</span></div>
-                            {i < 3 && <span className="hidden lg:flex absolute -right-[13px] top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-card border border-border items-center justify-center text-muted-foreground" title={i < 2 ? 'causal' : 'normative'}><Icon name="arrow-right" size={11} /></span>}
+                            {i < visibleLayers.length - 1 && <span className="hidden lg:flex absolute -right-[13px] top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-card border border-border items-center justify-center text-muted-foreground" title={i < 2 ? 'causal' : 'normative'}><Icon name="arrow-right" size={11} /></span>}
                         </button>
                     );
                 })}
             </div>
             <div className="card p-3 text-[12px] text-muted-foreground flex gap-2 items-start">
                 <span className="text-primary mt-0.5"><Icon name="waypoints" size={15} /></span>
-                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ (a system reaches the data it holds and — availability only — the data of the functions it implements; compromise and failure pass to what runs on a system; a failure passes to every system calling its API); <strong className="text-foreground">normative</strong> edges branch a duty off the event that meets its condition — the SRE, the DRE or the BRE₁, as the obligation says. No Δt is recorded yet. Entry points without a cluster: System Failure (SRE), Abuse of Rights (at the DRE), Error in Use (any), a norm that newly applies (BRE). Classes on SRE and DRE are the worst consequence they can reach; the BRE₁ class is the rating; a duty carries its regulatory impact.</span>
+                <span><strong className="text-foreground">Causal</strong> edges run SRE → DRE → BRE₁ with code-scoped propagation: System Compromise reaches all codes of authoritative data (and C of read-only copies); System Failure reaches C, Ii, Av and Ac (never If), and C of read-only copies; API calls and host failures carry availability (Av, Ac) only; access control (IAM) reaches C, I and A across all protected services. <strong className="text-foreground">Abuse of Rights</strong> has no SRE and enters directly at the DRE (R-SCOPE).{!isLight && <> <strong className="text-foreground">Normative</strong> edges branch duties off SRE, DRE or BRE₁; regulatory impact (§) travels side-by-side.</>}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
@@ -4069,13 +4609,12 @@ function RegisterTab({ model, reg, setTab, update }) {
                     <input className="input-ctrl py-1 pl-7 w-56" placeholder="Search the register" value={q} onChange={e => setQ(e.target.value)} />
                 </div>
                 <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyHigh} onChange={e => setOnlyHigh(e.target.checked)} /> only class {org.threshold} or worse</label>
-                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical</label>
+                {!isLight && <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyCrit} onChange={e => setOnlyCrit(e.target.checked)} /> only critical</label>}
                 {layer && <button className="text-xs text-primary underline" onClick={() => setLayer('')}>all layers</button>}
-                <span className="w-px h-5 bg-border mx-1" />
-                <ItViewSwitch org={org} update={update} note="DREs per C · I · A" />
+                {!isLight && <><span className="w-px h-5 bg-border mx-1" /><ItViewSwitch org={org} update={update} note="DREs per C · I · A" /></>}
                 <span className="ml-auto flex gap-2">
-                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-register-${today}.csv`, '﻿' + B.toCsv(B.riskRegisterRows(model, reg), RISK_REGISTER_COLUMNS), 'text/csv;charset=utf-8')}><Icon name="sheet" size={13} /> Register as CSV</button>
-                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-edges-${today}.csv`, '﻿' + B.toCsv(reg.edges.map(x => ({ from: ref(x.from), to: ref(x.to), kind: x.kind, note: x.note })), [{ key: 'from', label: 'From' }, { key: 'to', label: 'To' }, { key: 'kind', label: 'Edge' }, { key: 'note', label: 'Note' }]), 'text/csv;charset=utf-8')}><Icon name="git-fork" size={13} /> Edges as CSV</button>
+                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-register-${today}.csv`, '\ufeff' + B.toCsv(B.riskRegisterRows(model, reg), RISK_REGISTER_COLUMNS), 'text/csv;charset=utf-8')}><Icon name="sheet" size={13} /> Register as CSV</button>
+                    <button className="app-btn app-btn-outline app-btn-sm" onClick={() => download(`risk-event-edges-${today}.csv`, '\ufeff' + B.toCsv(reg.edges.map(x => ({ from: ref(x.from), to: ref(x.to), kind: x.kind, scope: (x.scope || []).join('/'), note: x.note })), [{ key: 'from', label: 'From' }, { key: 'to', label: 'To' }, { key: 'kind', label: 'Edge' }, { key: 'scope', label: 'Scope' }, { key: 'note', label: 'Note' }]), 'text/csv;charset=utf-8')}><Icon name="git-fork" size={13} /> Edges as CSV</button>
                 </span>
             </div>
             <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
@@ -4111,7 +4650,7 @@ function RegisterTab({ model, reg, setTab, update }) {
 
 const RISK_REGISTER_COLUMNS = [
     { key: 'ref', label: 'Ref' }, { key: 'layer', label: 'Layer' }, { key: 'type', label: 'Type / code' }, { key: 'event', label: 'Risk event' },
-    { key: 'cls', label: 'Class' }, { key: 'mtpd', label: 'MTPD' }, { key: 'critical', label: 'Critical' }, { key: 'clusters', label: 'Cause side (clusters / failure causes)' },
+    { key: 'cls', label: 'Class' }, { key: 'regCls', label: 'Regulatory impact (§)' }, { key: 'mtpd', label: 'MTPD' }, { key: 'critical', label: 'Critical' }, { key: 'clusters', label: 'Cause side (clusters / failure causes)' },
     { key: 'itService', label: 'IT service' }, { key: 'owner', label: 'Owner' }, { key: 'from', label: 'Reached from' }, { key: 'to', label: 'Leads to' }, { key: 'key', label: 'Key' },
 ];
 
@@ -4134,18 +4673,37 @@ function download(name, text, type) {
     URL.revokeObjectURL(a.href);
 }
 
-// What a set of functions depends on, down the layers: information → data → systems (+ what they run on) → IT services
+// What a set of functions depends on, aligned with criticality(): authoritative data,
+// implemented functions (systems & IT services), transitive runsOn + API calls, and access-control (IAM).
 function footprint(model, fnIds) {
     const fset = new Set(fnIds);
     const infos = new Set();
     for (const f of model.functions) if (fset.has(f.id)) for (const u of f.uses) infos.add(u.infoId);
     const data = model.dataObjects.filter(d => d.realises.some(i => infos.has(i)));
     const dset = new Set(data.map(d => d.id));
-    const sys = new Set(model.systems.filter(s => s.data.some(l => dset.has(l.dataId))).map(s => s.id));
-    let grew = true;
-    while (grew) { grew = false; for (const s of model.systems) if (sys.has(s.id)) for (const t of s.runsOn) if (!sys.has(t)) { sys.add(t); grew = true; } }
+    const impl = B.implementedFunctions(model);
+    const sys = new Set(model.systems.filter(s =>
+        s.data.some(l => l.role !== 'copy' && dset.has(l.dataId)) ||
+        (impl.get(s.id) || []).some(e => fset.has(e.functionId))
+    ).map(s => s.id));
+    const expand = () => {
+        let grew = true;
+        while (grew) {
+            grew = false;
+            for (const s of model.systems) if (sys.has(s.id)) for (const t of s.runsOn.concat(s.calls || [])) if (!sys.has(t)) { sys.add(t); grew = true; }
+        }
+    };
+    expand();
+    const svcFns = B.serviceFunctions(model);
+    const svc = new Set(data.map(d => d.itServiceId).concat([...sys].map(id => (model.systems.find(s => s.id === id) || {}).itServiceId)).filter(Boolean));
+    for (const sv of model.itServices) if ((svcFns.get(sv.id) || []).some(e => fset.has(e.functionId))) svc.add(sv.id);
+    if (sys.size || svc.size) {
+        for (const sv of model.itServices) if (sv.accessControl) svc.add(sv.id);
+        for (const s of model.systems) if (B.isAccessControlSystem(model, s)) sys.add(s.id);
+        expand();
+        for (const s of model.systems) if (sys.has(s.id) && s.itServiceId) svc.add(s.itServiceId);
+    }
     const systems = model.systems.filter(s => sys.has(s.id));
-    const svc = new Set(data.map(d => d.itServiceId).concat(systems.map(s => s.itServiceId)).filter(Boolean));
     return { infos: model.information.filter(i => infos.has(i.id)), data, systems, services: model.itServices.filter(s => svc.has(s.id)) };
 }
 
@@ -4263,7 +4821,7 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                         <div key={l.id} className="rounded-lg border border-border p-2.5"><div className="text-xs font-semibold" style={{ color: l.color }}>{l.label} · {l.long}</div><div className="flex items-center gap-2 mt-1"><span className="text-xl font-bold">{list.length}</span>{w && <ClassPill cls={w} org={org} compact />}<span className="text-[10.5px] text-muted-foreground">{list.filter(e => B.atLeast(e.cls, org.threshold)).length} ≥ {org.threshold}</span></div></div>
                     ); })}
                 </div>
-                {(() => { const top = rreg.sre.concat(rreg.dre, rreg.bre, rreg.duty).filter(e => B.atLeast(e.cls, org.threshold)); return !top.length ? <p className="text-xs text-muted-foreground">No event reaches class {org.threshold} yet.</p> : (
+                {(() => { const top = rreg.sre.concat(rreg.dre, rreg.bre, rreg.duty).filter(e => B.atLeast(B.effectiveCls(e), org.threshold)); return !top.length ? <p className="text-xs text-muted-foreground">No event reaches class {org.threshold} yet.</p> : (
                     <div className="overflow-x-auto"><table className="w-full text-[12.5px]">
                         <thead className="border-b border-border"><tr>{['Ref', 'Risk event', 'Class', 'MTPD', 'Reached from', 'Leads to'].map(h => <th key={h} className="th">{h}</th>)}</tr></thead>
                         <tbody>{top.map(e => (
@@ -4279,22 +4837,24 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                 ); })()}
             </Section>
 
-            <Section title="Products / services — risk and compliance" icon="scale" right={<span className="flex gap-1"><RoleTag role="risk" /><RoleTag role="compliance" /></span>}>
-                <div className="overflow-x-auto"><table className="w-full text-sm">
-                    <thead className="border-b border-border whitespace-nowrap"><tr><th className="th">Product / service</th><th className="th">Risk owner · appetite</th><th className="th">BIA rolled up</th><th className="th">MTPD</th><th className="th text-center">≥ {org.threshold}</th><th className="th">Business model</th><th className="th text-center">Obligations</th><th className="th">Regulatory impact</th></tr></thead>
-                    <tbody>{model.products.slice().sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'product' ? -1 : 1) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0)).map(p => { const s = prodSum[p.id]; return (
-                        <tr key={p.id} className="border-b border-border/60 align-top">
-                            <td className="td font-medium">{p.name} <CriticalBadge on={p.critical} size="xs" />{p.kind === 'generic' && <div className="text-[10.5px] text-muted-foreground">generic group</div>}</td>
-                            <td className="td text-xs">{p.risk.owner || <span className="text-amber-600">—</span>}{p.risk.appetite && <div className="text-[10.5px] text-muted-foreground max-w-[260px]">{p.risk.appetite}</div>}{p.risk.kris.filter(k => k.name).map(k => <div key={k.id} className="text-[10.5px] text-muted-foreground">KRI {k.name}{k.tolerance ? ` · tolerance ${k.tolerance}` : ''}{k.value ? ` · now ${k.value}` : ''}</div>)}</td>
-                            <td className="td min-w-[300px]"><SumCodes codes={s.codes} org={org} /></td>
-                            <td className="td text-xs tabular-nums whitespace-nowrap">{B.mtpdLabel(s.mtpd)}</td>
-                            <td className={`td text-center text-xs ${s.intolerable ? 'text-red-600 font-semibold' : 'text-muted-foreground'}`}>{s.intolerable}</td>
-                            <td className="td text-[11px] text-muted-foreground">{[p.businessModel.markets, p.businessModel.clients, p.businessModel.licence].filter(Boolean).join(' · ') || '—'}</td>
-                            <td className="td text-center text-xs">{s.obligations}</td>
-                            <td className="td">{s.worstImpact ? <ClassPill cls={s.worstImpact} org={org} /> : <span className="text-xs text-muted-foreground">—</span>}</td>
-                        </tr>); })}</tbody>
-                </table></div>
-            </Section>
+            {!org.mode || org.mode !== 'light' ? (
+                <Section title="Products / services — risk and compliance" icon="scale" right={<span className="flex gap-1"><RoleTag role="risk" /><RoleTag role="compliance" /></span>}>
+                    <div className="overflow-x-auto"><table className="w-full text-sm">
+                        <thead className="border-b border-border whitespace-nowrap"><tr><th className="th">Product / service</th><th className="th">Risk owner · appetite</th><th className="th">BIA rolled up</th><th className="th">MTPD</th><th className="th text-center">≥ {org.threshold}</th><th className="th">Business model</th><th className="th text-center">Obligations</th><th className="th">Regulatory impact</th></tr></thead>
+                        <tbody>{model.products.slice().sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'product' ? -1 : 1) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0)).map(p => { const s = prodSum[p.id]; return (
+                            <tr key={p.id} className="border-b border-border/60 align-top">
+                                <td className="td font-medium">{p.name} <CriticalBadge on={p.critical} size="xs" />{p.kind === 'generic' && <div className="text-[10.5px] text-muted-foreground">generic group</div>}</td>
+                                <td className="td text-xs">{p.risk.owner || <span className="text-amber-600">—</span>}{p.risk.appetite && <div className="text-[10.5px] text-muted-foreground max-w-[260px]">{p.risk.appetite}</div>}{p.risk.kris.filter(k => k.name).map(k => <div key={k.id} className="text-[10.5px] text-muted-foreground">KRI {k.name}{k.tolerance ? ` · tolerance ${k.tolerance}` : ''}{k.value ? ` · now ${k.value}` : ''}</div>)}</td>
+                                <td className="td min-w-[300px]"><SumCodes codes={s.codes} org={org} /></td>
+                                <td className="td text-xs tabular-nums whitespace-nowrap">{B.mtpdLabel(s.mtpd)}</td>
+                                <td className={`td text-center text-xs ${s.intolerable ? 'text-red-600 font-semibold' : 'text-muted-foreground'}`}>{s.intolerable}</td>
+                                <td className="td text-[11px] text-muted-foreground">{[p.businessModel.markets, p.businessModel.clients, p.businessModel.licence].filter(Boolean).join(' · ') || '—'}</td>
+                                <td className="td text-center text-xs">{s.obligations}</td>
+                                <td className="td">{s.worstImpact ? <ClassPill cls={s.worstImpact} org={org} /> : <span className="text-xs text-muted-foreground">—</span>}</td>
+                            </tr>); })}</tbody>
+                    </table></div>
+                </Section>
+            ) : null}
 
             {oblReg.length > 0 && (
                 <Section title="Obligation register" icon="landmark" right={<RoleTag role="compliance" />}>
@@ -4370,14 +4930,18 @@ function ReportTab({ model, rreg, summaries, prodSum, links, infoInh, dataInh, s
                 {model.information.length > classifiedInfo.length && <p className="text-[11px] text-muted-foreground mt-2">{model.information.length - classifiedInfo.length} business information object(s) neither classified nor critical are not listed.</p>}
             </Section>
 
-            <Section title="IT services" icon="layers" right={<RoleTag role="it" />}>
-                <LayerRows title="IT service" rows={svcRows} inh={svcSum} org={org} sub={s => `${svcSum[s.id].data.length} data objects · ${svcSum[s.id].systems.length} systems${s.owner ? ' · ' + s.owner : ''}`} />
-            </Section>
+            {org.mode !== 'light' && (
+                <>
+                    <Section title="IT services" icon="layers" right={<RoleTag role="it" />}>
+                        <LayerRows title="IT service" rows={svcRows} inh={svcSum} org={org} sub={s => `${svcSum[s.id].data.length} data objects · ${svcSum[s.id].systems.length} systems${s.owner ? ' · ' + s.owner : ''}`} />
+                    </Section>
 
-            <Section title="Data layer — data objects" icon="database" right={<RoleTag role="it" />}>
-                <LayerRows title="Data object" rows={model.dataObjects.map(d => ({ ...d, critical: crit.data[d.id].critical })).sort(byWorst(dataInh, crit.data))} inh={dataInh} org={org}
-                           sub={d => `${svcName(d.itServiceId)} · realises ${d.realises.map(id => (model.information.find(i => i.id === id) || {}).name).join(', ') || '—'}`} />
-            </Section>
+                    <Section title="Data layer — data objects" icon="database" right={<RoleTag role="it" />}>
+                        <LayerRows title="Data object" rows={model.dataObjects.map(d => ({ ...d, critical: crit.data[d.id].critical })).sort(byWorst(dataInh, crit.data))} inh={dataInh} org={org}
+                                   sub={d => `${svcName(d.itServiceId)} · realises ${d.realises.map(id => (model.information.find(i => i.id === id) || {}).name).join(', ') || '—'}`} />
+                    </Section>
+                </>
+            )}
 
             <Section title="System layer — systems" icon="server" right={<RoleTag role="it" />}>
                 <LayerRows title="System" rows={model.systems.map(s => ({ ...s, critical: crit.system[s.id].critical })).sort(byWorst(sysInh, crit.system))} inh={sysInh} org={org}
@@ -4516,11 +5080,44 @@ const WORKFLOW = [
     ['compliance', 'Business model and obligations per product'],
 ];
 
-function HelpTab({ setTab, progressItems }) {
+function HelpTab({ model, setTab, setMode, progressItems }) {
+    const isLight = model && model.org.mode === 'light';
     const [role, setRole] = useState('business');
     const h = HOW_TO[role];
-    const tabLabel = (id) => (TABS.find(t => t.id === id) || {}).label || id;
+    const tabLabel = (id) => ((isLight ? LIGHT_TABS : TABS).find(t => t.id === id) || TABS.find(t => t.id === id) || {}).label || id;
     const mine = progressItems.filter(i => i.role === role);
+    if (isLight) {
+        const steps = [
+            ['start', 'Describe products, processes, functions and the business information they use in your own words (or load a template).'],
+            ['bia', 'Rate each function × information on C · I · A (and one time profile 1 h … 1 w for Availability) on classes A–E.'],
+            ['it', 'Add your IT systems and link the information each one handles. Use "copy (read-only)" for analytics/reporting/AML copies so they inherit C only; link hosting (runs on) and tick IAM where applicable.'],
+            ['register', 'Inspect the automatically generated risk event chains (SRE → DRE → BRE₁) and export CSV / JSON from Report.'],
+        ];
+        return (
+            <div className="space-y-4">
+                <Section title="Quick guide — Light mode" icon="zap" right={<button onClick={() => setMode('advanced')} className="app-btn app-btn-outline app-btn-sm">Switch to Advanced (full 5-role guide) →</button>}>
+                    <p className="text-sm text-muted-foreground mb-3">Light mode focuses on the core chain: <strong>BIA (C · I · A) → Information → IT systems → Risk events</strong>. Everything is saved in the exact same JSON schema — switch to Advanced anytime to refine Ii/If &amp; Av/Ac, add IT services, data objects, API calls, or Risk &amp; Compliance obligations.</p>
+                    <ol className="space-y-2.5">
+                        {steps.map(([t, txt], i) => (
+                            <li key={i} className="flex gap-2.5 text-sm">
+                                <span className="flex-shrink-0 h-5 w-5 rounded-full text-[11px] font-bold flex items-center justify-center bg-primary text-primary-foreground">{i + 1}</span>
+                                <span className="flex-1">{txt} <button onClick={() => setTab(t)} className="text-primary text-xs underline whitespace-nowrap">→ {tabLabel(t)}</button></span>
+                            </li>
+                        ))}
+                    </ol>
+                </Section>
+                <Section title="Your checks, live" icon="list-checks">
+                    <ul className="space-y-1.5">{progressItems.map(it => (
+                        <li key={it.id} className="flex gap-1.5 text-[12.5px]">
+                            <Icon name={it.done ? 'check-circle-2' : 'circle'} size={14} className={it.done ? 'text-emerald-600 mt-0.5' : 'text-amber-500 mt-0.5'} />
+                            <span className="flex-1">{it.label}{it.detail && <span className="block text-[11px] text-muted-foreground">{it.detail}</span>}</span>
+                            {it.tab && <button onClick={() => setTab(it.tab)} className="text-primary text-[11px] underline self-start">open</button>}
+                        </li>
+                    ))}</ul>
+                </Section>
+            </div>
+        );
+    }
     return (
         <div className="space-y-4">
             <Section title="Who does what, in which order" icon="route">
@@ -4594,7 +5191,7 @@ function HelpTab({ setTab, progressItems }) {
     );
 }
 
-function SettingsDrawer({ model, update, onClose }) {
+function SettingsDrawer({ model, update, setMode, onClose }) {
     const org = model.org;
     const setOrg = (f) => update(m => f(m.org));
     return (
@@ -4604,6 +5201,13 @@ function SettingsDrawer({ model, update, onClose }) {
                     <h2 className="font-display font-bold text-lg flex items-center gap-2"><Icon name="settings" size={18} /> Settings</h2>
                     <button onClick={onClose} className="app-btn h-8 w-8 p-0 rounded-full hover:bg-secondary"><Icon name="x" size={18} /></button>
                 </div>
+                <Field label="Workspace mode" hint="Same data model — switch freely without losing data. Light uses C · I · A and links information directly to IT systems; Advanced unlocks CIIAA, IT services, data objects, API calls and Risk & Compliance.">
+                    <div className="inline-flex rounded-lg border border-border p-0.5">
+                        {[['light', 'Light (C · I · A)'], ['advanced', 'Advanced (Full LEM · CIIAA · S5)']].map(([id, label]) => (
+                            <button key={id} onClick={() => setMode(id)} className={`px-3 py-1 rounded-md text-xs font-semibold ${(org.mode || 'advanced') === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>{label}</button>
+                        ))}
+                    </div>
+                </Field>
                 <div className="grid grid-cols-3 gap-3">
                     <div className="col-span-2"><Field label="Organization"><input className="input-ctrl" value={org.name} onChange={e => setOrg(o => { o.name = e.target.value; })} /></Field></div>
                     <Field label="Currency"><input className="input-ctrl" value={org.currency} onChange={e => setOrg(o => { o.currency = e.target.value; })} /></Field>
@@ -4682,19 +5286,30 @@ function App() {
 
     const update = useCallback((f) => setModel(prev => { const m = clone(prev); f(m); return m; }), []);
     const replaceModel = useCallback((m) => setModel(m), []);
+    const setMode = useCallback((nextMode) => {
+        const m = nextMode === 'light' ? 'light' : 'advanced';
+        update(draft => { draft.org.mode = m; if (m === 'light') draft.org.itView = 'CIA'; });
+        if (m === 'light' && (tab === 'risk' || tab === 'information')) setTab(tab === 'information' ? 'it' : 'bia');
+    }, [update, tab]);
 
+    const isLight = model.org.mode === 'light';
+    useEffect(() => {
+        if (isLight && (tab === 'risk' || tab === 'information')) setTabRaw(tab === 'information' ? 'it' : 'start');
+    }, [isLight, tab]);
+    const activeTabs = isLight ? LIGHT_TABS : TABS;
     const summaries = useMemo(() => B.processSummary(model), [model]);
     const links = useMemo(() => B.obligationLinks(model), [model]);
     const prodSum = useMemo(() => B.productSummary(model, summaries, links), [model, summaries, links]);
-    const infoInh = useMemo(() => B.inheritInformation(model), [model]);
+    const infoInh = useMemo(() => B.inheritInformation(model, links), [model, links]);
     const dataInh = useMemo(() => B.inheritData(model, infoInh), [model, infoInh]);
-    const sysInh = useMemo(() => B.inheritSystems(model, dataInh), [model, dataInh]);
+    const sysInh = useMemo(() => B.inheritSystems(model, dataInh, infoInh), [model, dataInh, infoInh]);
     const svcSum = useMemo(() => B.itServiceSummary(model, dataInh, sysInh), [model, dataInh, sysInh]);
     const reg = useMemo(() => B.riskEventRegister(model, { infoInh, dataInh, sysInh, links }), [model, infoInh, dataInh, sysInh, links]);
     const crit = useMemo(() => B.criticality(model), [model]);
     const deps = useMemo(() => B.serviceDependencies(model), [model]);
     const progressItems = useMemo(() => B.progress(model), [model]);
     const openCount = progressItems.filter(i => !i.done).length;
+    const advInfo = useMemo(() => B.hasAdvancedFeatures(model), [model]);
 
     const exportJSON = () => download(`tlctc-bia-${new Date().toISOString().slice(0, 10)}.json`,
         JSON.stringify({ ...model, tool: 'TLCTC Business Impact Analysis', exportDate: new Date().toISOString() }, null, 2), 'application/json');
@@ -4712,7 +5327,7 @@ function App() {
         reader.readAsText(f);
         e.target.value = '';
     };
-    const reset = () => { if (confirm('Clear all data and start from scratch?')) { setModel(B.emptyModel()); setSelected(null); setFocusProcess(null); setTab('start'); } };
+    const reset = () => { if (confirm('Clear all data and start from scratch?')) { setModel(B.emptyModel(model.org.mode)); setSelected(null); setFocusProcess(null); setTab('start'); } };
     const goRate = (processId) => { setFocusProcess(processId); setTab('bia'); };
 
     return (
@@ -4720,9 +5335,9 @@ function App() {
         <DepContext.Provider value={deps}>
         <div className="flex flex-col min-h-screen">
             <header className="glass-header px-4 sm:px-6 h-14 flex items-center justify-between flex-shrink-0 no-print">
-                <a href="/index.html" className="flex items-center gap-2 group">
+                <a href={SITE_ROOT + '/index.html'} className="flex items-center gap-2 group">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:scale-105 transition-transform">
-                        <img src="/images/logo-small.png" alt="Logo" className="h-full w-full object-contain p-1"
+                        <img src={SITE_ROOT + '/images/logo-small.png'} alt="Logo" className="h-full w-full object-contain p-1"
                              onError={(e) => { e.target.style.display = 'none'; e.target.nextElementSibling.style.display = 'block'; }} />
                         <span style={{ display: 'none' }}><Icon name="shield" size={20} /></span>
                     </div>
@@ -4755,7 +5370,7 @@ function App() {
                         <div className="text-[11px] text-muted-foreground">{model.org.name}</div>
                     </div>
                     <nav className="flex">
-                        {TABS.map(t => (
+                        {activeTabs.map(t => (
                             <button key={t.id} className={`tab-btn ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
                                 <Icon name={t.icon} size={14} /> {t.label}
                                 {t.role && ROLES[t.role] && <span aria-hidden="true" className="hidden xl:inline-block w-1.5 h-1.5 rounded-full" style={{ backgroundColor: ROLES[t.role].color }} title={ROLES[t.role].label} />}
@@ -4763,21 +5378,31 @@ function App() {
                             </button>
                         ))}
                     </nav>
+                    <div className="ml-auto py-1.5 flex items-center flex-shrink-0">
+                        <div className="inline-flex rounded-lg border border-border bg-background p-0.5 text-xs" role="group" aria-label="Workspace mode">
+                            <button onClick={() => setMode('light')} className={`px-2.5 py-1 rounded-md font-semibold flex items-center gap-1 ${isLight ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`} title="Light mode: C · I · A, Information → IT systems directly, auto risk events">
+                                <Icon name="zap" size={11} /> Light
+                            </button>
+                            <button onClick={() => setMode('advanced')} className={`px-2.5 py-1 rounded-md font-semibold flex items-center gap-1 ${!isLight ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`} title="Advanced mode: CIIAA, IT services, data objects, API calls, Risk & Compliance (S5)">
+                                <Icon name="layers" size={11} /> Advanced{isLight && advInfo.any && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" title={'Model has Advanced details: ' + advInfo.details.join(', ')} />}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <main className="flex-1 px-4 sm:px-6 py-5">
-                {tab === 'start' && <StartTab model={model} update={update} replaceModel={replaceModel} setTab={setTab} progressItems={progressItems} />}
+                {tab === 'start' && <StartTab model={model} update={update} replaceModel={replaceModel} setTab={setTab} setMode={setMode} progressItems={progressItems} />}
                 {tab === 'business' && <BusinessTab model={model} update={update} summaries={summaries} selected={selected} setSelected={setSelected} goRate={goRate} />}
-                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} prodSum={prodSum} focusProcess={focusProcess} setFocusProcess={setFocusProcess} links={links} setTab={setTab} />}
-                {tab === 'risk' && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} links={links} />}
-                {tab === 'information' && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
-                {tab === 'it' && <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />}
+                {tab === 'bia' && <BiaTab model={model} update={update} summaries={summaries} prodSum={prodSum} focusProcess={focusProcess} setFocusProcess={setFocusProcess} links={links} setTab={setTab} setMode={setMode} />}
+                {tab === 'risk' && !isLight && <RiskTab model={model} update={update} prodSum={prodSum} setTab={setTab} links={links} />}
+                {tab === 'information' && !isLight && <InformationTab model={model} update={update} infoInh={infoInh} setTab={setTab} />}
+                {tab === 'it' && (isLight ? <LightItTab model={model} update={update} infoInh={infoInh} sysInh={sysInh} setMode={setMode} /> : <ItTab model={model} update={update} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} />)}
                 {tab === 'register' && <RegisterTab model={model} reg={reg} setTab={setTab} update={update} />}
-                {tab === 'help' && <HelpTab setTab={setTab} progressItems={progressItems} />}
+                {tab === 'help' && <HelpTab model={model} setTab={setTab} setMode={setMode} progressItems={progressItems} />}
                 {tab === 'report' && <ReportTab model={model} rreg={reg} summaries={summaries} prodSum={prodSum} links={links} infoInh={infoInh} dataInh={dataInh} sysInh={sysInh} svcSum={svcSum} progressItems={progressItems} exportJSON={exportJSON} />}
             </main>
-            {settings && <SettingsDrawer model={model} update={update} onClose={() => setSettings(false)} />}
+            {settings && <SettingsDrawer model={model} update={update} setMode={setMode} onClose={() => setSettings(false)} />}
 
             <footer className="px-4 sm:px-6 py-3 border-t border-border text-center text-xs text-muted-foreground no-print">
                 TLCTC Business Impact Analysis — business → information → <a href="dre-matrix.html" className="underline">data layer</a> → <a href="control-matrix.html" className="underline">system layer</a> — CIIAA = the five Data Risk Event codes — data stored in browser localStorage

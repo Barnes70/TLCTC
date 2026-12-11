@@ -591,7 +591,9 @@ test('riskEventRegister (drill-down): SRE → DRE → BRE₁ causal, duties norm
   const dreKeys = reg.dre.map((d) => d.key).sort();
   assert.deepEqual(dreKeys, ['DRE|d:PAY|Av', 'DRE|d:PAY|C', 'DRE|d:PAY|If']);
   assert.ok(reg.byKey['DRE|d:PAY|If'].from.includes('SRE|C|core'));
-  assert.ok(reg.byKey['DRE|d:PAY|If'].from.includes('SRE|F|core'));
+  assert.ok(!reg.byKey['DRE|d:PAY|If'].from.includes('SRE|F|core'), 'system failure does not forge provenance (If)');
+  assert.ok(reg.byKey['DRE|d:PAY|Av'].from.includes('SRE|F|core'), 'system failure reaches availability (Av)');
+  assert.ok(reg.byKey['DRE|d:PAY|C'].from.includes('SRE|F|core'), 'system failure can disclose (C): a defect serves data to the wrong party');
   // information without a data object stands in at the DRE layer
   rate(m, 'Payroll', 'employee master data', 'C', { cls: 'C' });
   const reg2 = B.riskEventRegister(m);
@@ -731,10 +733,11 @@ test('mergeIT: supportsAll links an enabling service to every process of the tem
   const s = n.systems.find((x) => x.name === 'iam');
   const sys = B.inheritSystems(n);
   assert.equal(sys[s.id].codes.Av.cls, 'A');
-  // the system is not decomposed further (no CI level): it keeps what it inherits itself …
-  assert.equal(sys[s.id].codes.C.cls, null);
+  // access control is consistent across IT service, system and SRE-C
+  assert.equal(sys[s.id].codes.C.cls, 'A');
+  assert.equal(sys[s.id].accessControl, true);
   assert.ok(B.progress(n).find((i) => i.id === 'sysData').done);       // it carries functions: not "linked to nothing"
-  // … while the access-control IT service takes the worst of every IT service, all codes
+  // the access-control IT service takes the worst of every IT service, all codes
   assert.equal(iam.accessControl, true);
   const pay2 = n.itServices.find((x) => x.name === 'Pay');
   const sum = B.itServiceSummary(n, B.inheritData(n), sys);
@@ -742,9 +745,11 @@ test('mergeIT: supportsAll links an enabling service to every process of the tem
   assert.equal(sum[iam.id].codes.C.cls, 'A');
   assert.deepEqual(sum[iam.id].codes.C.setBy, ['svc:' + pay2.id]);
   assert.equal(sum[iam.id].codes.Av.cls, 'A');
-  // and it is critical as soon as any IT service is
+  // and both the IAM service and its system are critical as soon as any IT service is
   n.products.find((p) => p.name === 'Payments').critical = true;
-  assert.equal(B.criticality(n).itService[iam.id].critical, true);
+  const cr = B.criticality(n);
+  assert.equal(cr.itService[iam.id].critical, true);
+  assert.equal(cr.system[s.id].critical, true);
 });
 
 const rpSphere = (model, name) => (model.systems.find((x) => x.name === name) || {}).sphere;
@@ -936,13 +941,13 @@ test('process → implementing systems: inheritance, criticality, register edges
   n.processes.find((p) => p.id === proc.id).critical = true;
   const crit = B.criticality(n);
   assert.ok(crit.system.engine.critical && crit.system.fxsvc.critical);
-  // failure causes: Error in Use and Abuse of Rights always proposed; API failure where it calls another system
+  // failure causes: Error in Use always proposed; API failure where it calls another system (Abuse of Rights enters at DRE per R-SCOPE, never SRE-F)
   const causes = (x) => B.systemFailureCauses(x).filter((c) => c.on).map((c) => c.id);
-  assert.deepEqual(causes(n.systems.find((x) => x.id === 'engine')), ['eiu', 'aor', 'api']);
-  assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['eiu', 'aor']);
-  n.systems.find((x) => x.id === 'fxsvc').failureCauses = { aor: false };
+  assert.deepEqual(causes(n.systems.find((x) => x.id === 'engine')), ['eiu', 'api']);
   assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['eiu']);
-  // register: the implementing system reaches the availability DREs of its function's information only; API failure chains failure only
+  n.systems.find((x) => x.id === 'fxsvc').failureCauses = { eiu: false, hw: true };
+  assert.deepEqual(causes(n.systems.find((x) => x.id === 'fxsvc')), ['hw']);
+  // register: the implementing system reaches the availability DREs of its function's information only; API failure & attack disruption chain availability only
   n.org.itView = 'CIIAA';
   const reg = B.riskEventRegister(n);
   const e = (from, to) => reg.edges.find((x) => x.from === from && x.to === to);
@@ -950,9 +955,12 @@ test('process → implementing systems: inheritance, criticality, register edges
   assert.ok(e('SRE|F|engine', 'DRE|d:PAY|Av'));
   assert.ok(!e('SRE|C|engine', 'DRE|d:PAY|If'), 'no integrity edge without the data');
   assert.equal(e('SRE|F|fxsvc', 'SRE|F|engine').note, 'API');
+  assert.deepEqual(e('SRE|F|fxsvc', 'SRE|F|engine').scope, ['Av', 'Ac']);
+  assert.ok(e('SRE|C|fxsvc', 'SRE|F|engine'), 'attack on called API disrupts caller availability');
+  assert.deepEqual(e('SRE|C|fxsvc', 'SRE|F|engine').scope, ['Av', 'Ac']);
   assert.ok(!e('SRE|C|fxsvc', 'SRE|C|engine'), 'no compromise passes an API call');
-  assert.deepEqual(reg.byKey['SRE|F|engine'].causes, ['eiu', 'aor', 'api']);
-  assert.match(B.riskRegisterRows(n, reg).find((r) => r.key === 'SRE|F|engine').clusters, /Error in Use.*Abuse of Rights.*API failure/);
+  assert.deepEqual(reg.byKey['SRE|F|engine'].causes, ['eiu', 'api']);
+  assert.match(B.riskRegisterRows(n, reg).find((r) => r.key === 'SRE|F|engine').clusters, /Error in Use.*API failure/);
 });
 
 test('eventReach: what a system event reaches in the business; generic failure causes are optional', () => {
@@ -971,9 +979,9 @@ test('eventReach: what a system event reaches in the business; generic failure c
   assert.equal(r.cls, 'A');
   const causes = (x) => B.systemFailureCauses(x).filter((c) => c.on).map((c) => c.id);
   const core = m.systems.find((x) => x.id === 'core');
-  assert.deepEqual(causes(core), ['eiu', 'aor']);
+  assert.deepEqual(causes(core), ['eiu']);
   core.failureCauses = { hw: true, ext: true };
-  assert.deepEqual(causes(core), ['eiu', 'aor', 'hw', 'ext']);
+  assert.deepEqual(causes(core), ['eiu', 'hw', 'ext']);
   assert.ok(B.systemFailureCauses(core).find((c) => c.id === 'hw').overridden);
 });
 
@@ -1027,4 +1035,231 @@ test('process → IT services: the service and its systems inherit the supported
   const reg = B.riskEventRegister(n);
   assert.ok(reg.edges.some((e) => e.from === 'SRE|C|engine' && e.to.endsWith('|A') && e.kind === 'causal' && /IT service Payment processing/.test(e.note)));
   assert.ok(!reg.edges.some((e) => e.from === 'SRE|C|engine' && e.to.endsWith('|I')), 'integrity only through data');
+});
+
+test('scoped causal edges: API and host failures carry availability only; SRE-F reaches C but never If; SRE-C on called API reaches caller Av', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Ii', { cls: 'B' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('DCBAA') });
+  m.dataObjects.push(dataObj(m, 'CORE', ['account balance', 'customer payment instruction']));
+  const core = sysObj('core', ['CORE'], ['dc']);
+  core.calls = ['vendorApi'];
+  const dc = sysObj('dc', []);
+  const vendorApi = sysObj('vendorApi', []);
+  m.systems.push(core, dc, vendorApi);
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const bankA = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'BankA (BankG)')), impact: 'A', infoIds: [infoId(m, 'account balance')] };
+  pay.obligations.push(bankA);
+
+  // Test in BOTH CIIAA and rolled CIA views
+  for (const view of ['CIIAA', 'CIA']) {
+    const reg = B.riskEventRegister(m, { view });
+    // Vendor API failure reaches Av ONLY — never C, If, Ii, or Banking Secrecy!
+    const vf = B.eventReach(m, reg, 'SRE|F|vendorApi');
+    assert.deepEqual(vf.worst, { Av: 'A' }, view + ': API failure must only reach Av');
+    assert.equal(vf.duties.length, 0, view + ': API failure must not trigger BankA Art. 47');
+    // Vendor API compromise ALSO reaches caller Av (matching sysInh) and nothing else
+    const vc = B.eventReach(m, reg, 'SRE|C|vendorApi');
+    assert.deepEqual(vc.worst, { Av: 'A' }, view + ': API compromise must reach caller Av');
+    assert.equal(vc.duties.length, 0);
+    // Data centre failure reaches Av only — never C or Banking Secrecy
+    const dcf = B.eventReach(m, reg, 'SRE|F|dc');
+    assert.deepEqual(dcf.worst, { Av: 'A' }, view + ': host failure must only reach Av');
+    assert.equal(dcf.duties.length, 0);
+    // Data centre compromise reaches everything (C, Ii, If, Av + BankA Art. 47)
+    const dcc = B.eventReach(m, reg, 'SRE|C|dc');
+    assert.deepEqual(dcc.worst, { C: 'A', Ii: 'B', If: 'A', Av: 'A' });
+    assert.equal(dcc.duties.length, 1);
+    // Core software failure reaches C, Ii and Av, NEVER If (even through rolled DRE|I!)
+    const cf = B.eventReach(m, reg, 'SRE|F|core');
+    assert.deepEqual(cf.worst, { C: 'A', Ii: 'B', Av: 'A' }, view + ': direct SRE-F reaches C + Ii + Av, never If');
+    assert.equal(cf.duties.length, 1, view + ': a failure that discloses meets the banking-secrecy condition at the DRE');
+    // Upstream of DRE C includes SRE-F of the holding system, never of its host or a called API
+    const upC = B.chainOf(reg, 'DRE|d:CORE|C').up.map((e) => e.key);
+    assert.ok(upC.includes('SRE|C|core') && upC.includes('SRE|C|dc') && upC.includes('SRE|F|core'));
+    assert.ok(!upC.includes('SRE|F|dc') && !upC.includes('SRE|F|vendorApi'));
+  }
+});
+
+test('read-only copy role: inherits C only, avoids live MTPD/integrity/criticality bleed and multi-system service fan-out', () => {
+  const m = built([
+    'Payments',
+    '  Order execution',
+    '    Execute payment: customer payment instruction, account balance',
+    '  Reporting',
+    '    Customer statement: customer statement, account balance',
+  ].join('\n'));
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'A' });
+  rate(m, 'Execute payment', 'account balance', 'Ii', { cls: 'A' });
+  rate(m, 'Execute payment', 'account balance', 'Av', { profile: P('BBAAA') });
+  rate(m, 'Customer statement', 'customer statement', 'Av', { profile: P('EEDDD') });
+  m.products.find((p) => p.name === 'Payments').critical = true;
+  m.itServices.push({ id: 'svcCore', name: 'Core', desc: '', owner: '' });
+  m.dataObjects.push(dataObj(m, 'BAL', ['account balance'], 'svcCore'), dataObj(m, 'STMT', ['customer statement'], 'svcCore'));
+  const core = sysObj('core', ['BAL'], [], 'svcCore');
+  const stmt = { ...sysObj('stmt', ['STMT'], [], 'svcCore'), data: [{ dataId: 'STMT', role: 'stores' }, { dataId: 'BAL', role: 'copy' }] };
+  const analytics = { ...sysObj('analytics', []), data: [{ dataId: 'BAL', role: 'copy' }] };
+  m.systems.push(core, stmt, analytics);
+  const ordProc = m.processes.find((p) => p.name === 'Order execution');
+  ordProc.services = [{ serviceId: 'svcCore', functionIds: [] }];
+  const repProc = m.processes.find((p) => p.name === 'Reporting');
+  repProc.services = [{ serviceId: 'svcCore', functionIds: [] }];
+  const n = B.normalise(m);
+  // Multi-system service: core holds BAL authoritatively, stmt only has copy → only core implements Execute payment
+  const impl = B.implementedFunctions(n);
+  assert.ok(impl.get('core').some((e) => e.functionId === fnId(n, 'Execute payment')));
+  assert.ok(!impl.get('stmt').some((e) => e.functionId === fnId(n, 'Execute payment')));
+  assert.ok(impl.get('stmt').some((e) => e.functionId === fnId(n, 'Customer statement')));
+  const sys = B.inheritSystems(n);
+  // stmt inherits C = A (from BAL copy) and Av = D (from its own Customer statement), NOT Av = A or Ii = A from Execute payment
+  assert.equal(sys.stmt.codes.C.cls, 'A');
+  assert.equal(sys.stmt.codes.Av.cls, 'D');
+  assert.equal(sys.stmt.codes.Ii.cls, null);
+  // analytics (read-only copy, no implemented functions): C = A, Ii = null, Av = null
+  assert.equal(sys.analytics.codes.C.cls, 'A');
+  assert.equal(sys.analytics.codes.Ii.cls, null);
+  assert.equal(sys.analytics.codes.Av.cls, null);
+  // analytics is NOT flagged critical merely for holding a read-only copy
+  assert.equal(B.criticality(n).system.analytics.critical, false);
+  assert.equal(B.criticality(n).system.core.critical, true);
+  // register: analytics SRE-C reaches C disclosure only
+  const reg = B.riskEventRegister(n, { view: 'CIIAA' });
+  assert.deepEqual(B.eventReach(n, reg, 'SRE|C|analytics').worst, { C: 'A' });
+  // its failure can disclose the copy (C) as well, nothing else
+  assert.deepEqual(B.eventReach(n, reg, 'SRE|F|analytics').worst, { C: 'A' });
+});
+
+test('access control (IAM) propagates consistently to IAM system, its runs-on host, and SRE-C reach (even without IT services)', () => {
+  const m = built();
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'A' });
+  rate(m, 'Execute payment', 'customer payment instruction', 'If', { cls: 'B' });
+  m.dataObjects.push(dataObj(m, 'BAL', ['account balance', 'customer payment instruction']));
+  const core = sysObj('core', ['BAL'], ['host']);
+  const iam = { ...sysObj('iam', [], ['host']), accessControl: true };
+  const host = sysObj('host', []);
+  m.systems.push(core, iam, host);
+  const n = B.normalise(m);
+  const sys = B.inheritSystems(n);
+  assert.equal(sys.iam.codes.C.cls, 'A');
+  assert.equal(sys.iam.codes.If.cls, 'B');
+  assert.equal(sys.host.codes.C.cls, 'A');
+  assert.equal(sys.host.codes.If.cls, 'B');
+  const reg = B.riskEventRegister(n, { view: 'CIIAA' });
+  const rIamC = B.eventReach(n, reg, 'SRE|C|iam');
+  assert.equal(rIamC.viaAccessControl, true);
+  assert.deepEqual(rIamC.worst, { C: 'A', If: 'B' });
+  const rHostC = B.eventReach(n, reg, 'SRE|C|host');
+  assert.equal(rHostC.viaAccessControl, true);
+  assert.deepEqual(rHostC.worst, { C: 'A', If: 'B' });
+  // IAM failure reaches no data event: it holds none (access control acts through compromise only)
+  assert.equal(B.eventReach(n, reg, 'SRE|F|iam').bre, 0);
+});
+
+test('normative (S5) impact propagates side-by-side without merging into BIA (S2) class', () => {
+  const m = built();
+  // Operational BIA impact for C is mild (D), while BankA Art. 47 is Existence-threatening (A)
+  rate(m, 'Execute payment', 'account balance', 'C', { cls: 'D' });
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const bankA = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'BankA (BankG)')), impact: 'A', infoIds: [infoId(m, 'account balance')] };
+  pay.obligations.push(bankA);
+  m.dataObjects.push(dataObj(m, 'BAL', ['account balance']));
+  m.systems.push(sysObj('core', ['BAL'], ['host']), sysObj('host', []));
+  const infoInh = B.inheritInformation(m);
+  const dataInh = B.inheritData(m, infoInh);
+  const sysInh = B.inheritSystems(m, dataInh, infoInh);
+  // S2 BIA class stays strictly D; S5 regCls is A; effectiveCls is A
+  assert.equal(infoInh[infoId(m, 'account balance')].codes.C.cls, 'D');
+  assert.equal(infoInh[infoId(m, 'account balance')].codes.C.regCls, 'A');
+  assert.equal(B.effectiveCls(infoInh[infoId(m, 'account balance')].codes.C), 'A');
+  assert.equal(dataInh.BAL.codes.C.cls, 'D');
+  assert.equal(dataInh.BAL.codes.C.regCls, 'A');
+  assert.equal(sysInh.core.codes.C.cls, 'D');
+  assert.equal(sysInh.core.codes.C.regCls, 'A');
+  assert.equal(sysInh.host.codes.C.regCls, 'A');
+  const reg = B.riskEventRegister(m, { infoInh, dataInh, sysInh });
+  assert.equal(reg.byKey['SRE|C|core'].cls, 'D');
+  assert.equal(reg.byKey['SRE|C|core'].regCls, 'A');
+  assert.equal(reg.byKey['DRE|d:BAL|C'].regCls, 'A');
+});
+
+test('availabilityRef shorter than 1w never drops events that escalate later; mutual API call cycles converge order-independently', () => {
+  const m = built();
+  m.org.availabilityRef = '1h';
+  rate(m, 'Execute payment', 'customer payment instruction', 'Av', { profile: { '1h': 'NR', '4h': 'NR', '1d': 'C', '3d': 'B', '1w': 'A' } });
+  m.dataObjects.push(dataObj(m, 'PAY', ['customer payment instruction']));
+  const pay = m.products.find((p) => p.name === 'Payments');
+  const dora = { ...B.newObligation(B.OBLIGATION_LIBRARY.find((o) => o.regime === 'DORA')), minClass: 'B', impact: 'B' };
+  pay.obligations.push(dora);
+  const lk = B.obligationLinks(m);
+  assert.equal(lk.byObligation[dora.id].filter((l) => l.linked).length, 1, 'obligation link survives 1h NR reference');
+  assert.equal(lk.byObligation[dora.id][0].from, '3d');
+  const reg = B.riskEventRegister(m, { view: 'CIIAA' });
+  const bk = 'BRE1|' + B.ratingKey(fnId(m, 'Execute payment'), infoId(m, 'customer payment instruction'), 'Av');
+  assert.ok(reg.byKey[bk], 'BRE1 remains in register when later windows have impact');
+  assert.equal(reg.byKey[bk].mtpd, 3);
+  assert.ok(reg.byKey['DRE|d:PAY|Av'], 'DRE remains in register when later windows have impact');
+
+  // Mutual API call cycle: A calls B, B calls A — order-independent fixed-point
+  const m1 = built();
+  rate(m1, 'Execute payment', 'customer payment instruction', 'Av', { profile: P('CBAAA') });
+  m1.dataObjects.push(dataObj(m1, 'PAY', ['customer payment instruction']));
+  const sA = { ...sysObj('a', ['PAY']), calls: ['b'] };
+  const sB = { ...sysObj('b', []), calls: ['a'] };
+  m1.systems.push(sA, sB);
+  const inh1 = B.inheritSystems(m1);
+  assert.equal(inh1.a.codes.Av.cls, 'A');
+  assert.equal(inh1.b.codes.Av.cls, 'A');
+  assert.equal(inh1.a.callsCycle, true);
+  assert.equal(inh1.b.callsCycle, true);
+  // Reverse order of systems array gives identical result
+  const m2 = JSON.parse(JSON.stringify(m1));
+  m2.systems.reverse();
+  const inh2 = B.inheritSystems(m2);
+  assert.equal(inh2.a.codes.Av.cls, 'A');
+  assert.equal(inh2.b.codes.Av.cls, 'A');
+});
+
+test('Light ↔ Advanced mode: same data model, C·I·A ratings, split protection, transparent 1:1 data objects, collapsed BRE₁', () => {
+  const m = B.mergeOutline(B.emptyModel('light'), B.parseOutline(OUTLINE).tree).model;
+  assert.equal(m.org.mode, 'light');
+  const fid = fnId(m, 'Execute payment');
+  const iid = infoId(m, 'customer payment instruction');
+  // Rate C, I, A in Light mode
+  B.writeCiaRating(m, fid, iid, 'C', { cls: 'B' });
+  B.writeCiaRating(m, fid, iid, 'I', { cls: 'A', rationale: 'wrong payment' });
+  B.writeCiaRating(m, fid, iid, 'A', { cls: null, profile: P('DCBAA') });
+  assert.equal(B.readCiaRating(m, fid, iid, 'I').cls, 'A');
+  assert.equal(B.readCiaRating(m, fid, iid, 'I').split, false);
+  assert.equal(B.readCiaRating(m, fid, iid, 'A').cls, 'A');
+  assert.equal(B.readCiaRating(m, fid, iid, 'A').split, false);
+  // Link information straight to an IT system via ensureDataForInfo (idempotent 1:1 data object)
+  const d1 = B.ensureDataForInfo(m, iid);
+  const d2 = B.ensureDataForInfo(m, iid);
+  assert.equal(d1.id, d2.id);
+  m.systems.push({ ...sysObj('app', []), data: [{ dataId: d1.id, role: 'stores' }] });
+  // Light register collapses un-split Ii/If → I and Av/Ac → A
+  const regL = B.riskEventRegister(m);
+  assert.deepEqual(regL.bre.map((b) => b.code).sort(), ['A', 'C', 'I']);
+  assert.deepEqual(regL.dre.map((d) => d.code).sort(), ['A', 'C', 'I']);
+  assert.equal(regL.byKey['SRE|C|app'].cls, 'A');
+  // Light progress checklist has no IT-service/obligation nag items
+  const progL = B.progress(m);
+  assert.ok(progL.some((i) => i.id === 'infoSystem'));
+  assert.ok(!progL.some((i) => i.id === 'obligations' || i.id === 'dataService'));
+  // Switch to Advanced and refine Ii vs If → switch back to Light preserves split without loss
+  m.org.mode = 'advanced';
+  m.ratings[B.ratingKey(fid, iid, 'Ii')].cls = 'C';
+  assert.equal(B.hasAdvancedFeatures(m).any, true);
+  m.org.mode = 'light';
+  const viewI = B.readCiaRating(m, fid, iid, 'I');
+  assert.equal(viewI.split, true);
+  assert.equal(viewI.cls, 'A');
+  // Split Ii/If stays separate in register (never silently merged)
+  const regSplit = B.riskEventRegister(m);
+  assert.deepEqual(regSplit.bre.map((b) => b.code).sort(), ['A', 'C', 'If', 'Ii']);
+  // Legacy exports without org.mode normalise to 'advanced'
+  assert.equal(B.normalise({ products: [] }).org.mode, 'advanced');
+  assert.equal(B.normalise({ org: { mode: 'light' }, products: [] }).org.mode, 'light');
 });

@@ -43,7 +43,9 @@
   'use strict';
 
   const CODES = ['C', 'Ii', 'If', 'Av', 'Ac'];
+  const CIA_CODES = ['C', 'I', 'A'];
   const PROFILE_CODES = ['Av', 'Ac'];
+  const MODES = ['light', 'advanced'];
   const CLASSES = ['A', 'B', 'C', 'D', 'E'];
   const WINDOWS = ['1h', '4h', '1d', '3d', '1w'];
   const WINDOW_LABELS = { '1h': '1 h', '4h': '4 h', '1d': '1 d', '3d': '3 d', '1w': '1 w' };
@@ -72,7 +74,8 @@
   const USAGES = ['create', 'read', 'update', 'use'];
   const SYSTEM_TYPES = ['application', 'platform', 'infrastructure', 'service'];
   const SPHERES = ['@Org', '@Vendor', '@External'];
-  const INFO_ROLES = ['stores', 'processes', 'transmits'];
+  const INFO_ROLES = ['stores', 'processes', 'transmits', 'copy'];
+  const INFO_ROLE_LABELS = { stores: 'stores', processes: 'processes', transmits: 'transmits', copy: 'copy (read-only)' };
   const SYSTEM_ROLE_ATTRS = [
     { id: 'server', label: 'Server role', hint: 'answers requests from others' },
     { id: 'client', label: 'Client role', hint: 'consumes content from others' },
@@ -158,9 +161,10 @@
   ];
   // The cause side of System Failure (operational risk, no cluster): the owner's list. Same
   // mechanics as the cluster rows — a rule proposes, every system can switch a row.
+  // Abuse of Rights is NOT an SRE cause (R-SCOPE / LEM §10): an entitled actor acting within
+  // their grant does not make the system fail; the chain enters directly at the DRE.
   const FAILURE_CAUSES = [
     { id: 'eiu', name: 'Error in Use (coding / configuration)', rule: 'always', why: 'people code, change and configure it: an unintended act can break it' },
-    { id: 'aor', name: 'Abuse of Rights', rule: 'always', why: 'people hold rights on it (operation, administration) and can act against their purpose' },
     { id: 'api', name: 'API failure of another system', rule: 'calls', why: 'it calls the API of another system (Calls)' },
     { id: 'hw', name: 'Hardware failure', rule: 'hand', why: 'a component breaks — switch on where it matters' },
     { id: 'cap', name: 'Capacity exhaustion (no attacker)', rule: 'hand', why: 'load beyond capacity without an attacker — switch on where it matters' },
@@ -197,8 +201,10 @@
   // an actor or an intent (DRE stopping rule, Axiom III).
   const EVENT_TEMPLATES = {
     C:  '{information} disclosed to a party not entitled to it (in {function})',
+    I:  '{function} works on incorrect or misattributed {information}',
     Ii: '{function} works on incorrect or incomplete {information}',
     If: '{function} acts on {information} whose claimed origin is false',
+    A:  '{information} unavailable or unusable for {function}',
     Av: '{information} unavailable to {function}',
     Ac: '{information} present but unusable for {function}',
   };
@@ -227,10 +233,11 @@
 
   // ─── model ──────────────────────────────────────────────────────────────────────
 
-  function emptyModel() {
+  function emptyModel(mode) {
+    const m = mode === 'light' ? 'light' : 'advanced';
     return {
       schema: 'tlctc-bia/1',
-      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mature: false, criticalInfra: false, itView: 'CIA', availabilityRef: '1w', scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
+      org: { name: 'My Organization', currency: 'CHF', threshold: 'B', mode: m, mature: false, criticalInfra: false, itView: 'CIA', availabilityRef: '1w', scale: DEFAULT_SCALE.map((s) => ({ ...s })) },
       // Business Architect: products/services, processes, functions (with the critical flag)
       products: [], processes: [], functions: [],
       // Information Architect: the catalogue of business information
@@ -279,6 +286,7 @@
     m.org.name = typeof o.name === 'string' ? o.name : m.org.name;
     m.org.currency = typeof o.currency === 'string' ? o.currency : m.org.currency;
     m.org.threshold = CLASSES.slice(0, 3).includes(o.threshold) ? o.threshold : 'B';
+    m.org.mode = o.mode === 'light' ? 'light' : 'advanced';
     m.org.mature = !!o.mature;
     m.org.criticalInfra = !!o.criticalInfra;
     m.org.itView = o.itView === 'CIIAA' ? 'CIIAA' : 'CIA';
@@ -344,6 +352,7 @@
       failureCauses: Object.fromEntries(FAILURE_CAUSES.filter((c) => s.failureCauses && typeof s.failureCauses[c.id] === 'boolean').map((c) => [c.id, s.failureCauses[c.id]])),
       roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, !!(s.roles && s.roles[a.id])])),
       clusters: Object.fromEntries(CLUSTERS.filter((c) => s.clusters && typeof s.clusters[c.id] === 'boolean').map((c) => [c.id, s.clusters[c.id]])),
+      ...(s.accessControl ? { accessControl: true } : {}),
       override: cleanOverride(s.override) }));
     // a process names the systems that implement its functions; no function ids = all of them
     const sysIds = new Set(m.systems.map((x) => x.id));
@@ -567,7 +576,7 @@
         if (byName(m.systems, x.name)) continue;
         m.systems.push({ id: newId('s'), name: x.name, desc: x.desc || '', type: SYSTEM_TYPES.includes(x.type) ? x.type : 'application', owner: '',
           sphere: SPHERES.includes(x.sphere) ? x.sphere : '@Org', itServiceId: svc.id, data: [], runsOn: [], calls: [], failureCauses: {}, clusters: {},
-          roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, (x.roles || []).includes(a.id)])), override: {} });
+          roles: Object.fromEntries(SYSTEM_ROLE_ATTRS.map((a) => [a.id, (x.roles || []).includes(a.id)])), ...(x.accessControl ? { accessControl: true } : {}), override: {} });
         added.systems++;
       }
     }
@@ -743,10 +752,109 @@
     if (r.cls === 'NR') return 'NR';
     return isProfileCode(r.code) ? profileWorst(r.profile, ref) : r.cls || null;
   }
+  // true when the event has any real impact across the full profile (independent of availabilityRef)
+  const ratingHasImpact = (r) => sev(ratingWorst(r)) > 0;
   function ratingDone(r) {
     if (!r) return false;
     if (r.cls === 'NR') return true;
     return isProfileCode(r.code) ? profileComplete(r.profile) : CLASSES.includes(r.cls);
+  }
+  const effectiveCls = (v) => worstOf([v && v.cls, v && v.regCls]);
+
+  // ─── Light ↔ Advanced helpers (same tlctc-bia/1 data model) ─────────────────────
+  const ciaParts = (code) => (code === 'I' ? ['Ii', 'If'] : code === 'A' ? ['Av', 'Ac'] : [code]);
+  const sameProfile = (a, b) => WINDOWS.every((w) => ((a || {})[w] || null) === ((b || {})[w] || null));
+  function isAccessControlSystem(model, sys) {
+    if (!sys) return false;
+    if (sys.accessControl) return true;
+    if (!sys.itServiceId) return false;
+    const sv = (model.itServices || []).find((x) => x.id === sys.itServiceId);
+    return !!(sv && sv.accessControl);
+  }
+  // Light mode links business information straight to IT systems via a transparent 1:1 data object.
+  function ensureDataForInfo(model, infoId) {
+    let d = model.dataObjects.find((x) => x.realises.length === 1 && x.realises[0] === infoId);
+    if (!d) {
+      const info = model.information.find((i) => i.id === infoId);
+      d = { id: newId('d'), name: info ? info.name : 'Data object', desc: '', itServiceId: null, realises: [infoId], override: {} };
+      model.dataObjects.push(d);
+    }
+    return d;
+  }
+  // Read a C · I · A view over the canonical five leaf ratings (C, Ii, If, Av, Ac) without losing splits.
+  function readCiaRating(model, functionId, infoId, parentCode) {
+    const parts = ciaParts(parentCode);
+    const rs = parts.map((c) => model.ratings[ratingKey(functionId, infoId, c)] || null);
+    const ref = model.org.availabilityRef;
+    if (parentCode === 'C') {
+      const r = rs[0];
+      return { code: 'C', cls: r ? r.cls : null, profile: {}, rto: null, done: ratingDone(r), partial: false, split: false,
+               parts: { C: r }, rationale: (r && r.rationale) || '', tags: (r && r.tags) ? r.tags.slice() : [],
+               text: (r && r.textEdited && r.text) ? r.text : '', textEdited: !!(r && r.textEdited) };
+    }
+    if (parentCode === 'I') {
+      const [r1, r2] = rs;
+      const d1 = ratingDone(r1); const d2 = ratingDone(r2);
+      const split = d1 && d2 && r1.cls !== r2.cls;
+      const cls = worstOf([r1 && r1.cls, r2 && r2.cls]);
+      const base = r1 || r2;
+      return { code: 'I', cls, profile: {}, rto: null, done: d1 && d2, partial: d1 !== d2, split,
+               parts: { Ii: r1, If: r2 }, rationale: (base && base.rationale) || '', tags: (base && base.tags) ? base.tags.slice() : [],
+               text: (base && base.textEdited && base.text) ? base.text : '', textEdited: !!(base && base.textEdited) };
+    }
+    // parentCode === 'A'
+    const [r1, r2] = rs;
+    const d1 = ratingDone(r1); const d2 = ratingDone(r2);
+    const bothNR = !!(r1 && r2 && r1.cls === 'NR' && r2.cls === 'NR');
+    const oneNR = (r1 && r1.cls === 'NR') !== (r2 && r2.cls === 'NR');
+    const split = d1 && d2 && (oneNR || (!bothNR && !sameProfile(r1.profile, r2.profile)));
+    const profile = {};
+    if (!bothNR) for (const w of WINDOWS) {
+      const c = worstOf([r1 && r1.cls !== 'NR' && r1.profile && r1.profile[w], r2 && r2.cls !== 'NR' && r2.profile && r2.profile[w]]);
+      if (c) profile[w] = c;
+    }
+    const cls = bothNR ? 'NR' : (Object.keys(profile).length ? profileWorst(profile, ref) : ((r1 && r1.cls === 'NR') || (r2 && r2.cls === 'NR') ? 'NR' : null));
+    const rtos = [r1 && r1.rto, r2 && r2.rto].filter(Boolean).sort((a, b) => rtoIndex(a) - rtoIndex(b));
+    const base = r1 || r2;
+    return { code: 'A', cls, profile, rto: rtos[0] || null, done: d1 && d2, partial: d1 !== d2, split,
+             parts: { Av: r1, Ac: r2 }, rationale: (base && base.rationale) || '', tags: (base && base.tags) ? base.tags.slice() : [],
+             text: (base && base.textEdited && base.text) ? base.text : '', textEdited: !!(base && base.textEdited) };
+  }
+  // Write a C · I · A edit onto the underlying canonical leaf ratings (mutates model).
+  function writeCiaRating(model, functionId, infoId, parentCode, patch) {
+    for (const c of ciaParts(parentCode)) {
+      const k = ratingKey(functionId, infoId, c);
+      if (!model.ratings[k]) model.ratings[k] = { functionId, infoId, code: c, text: '', textEdited: false, cls: null, profile: {}, rto: null, rationale: '', tags: [], quant: {} };
+      const r = model.ratings[k];
+      if (Object.prototype.hasOwnProperty.call(patch, 'cls')) r.cls = patch.cls;
+      if (Object.prototype.hasOwnProperty.call(patch, 'profile')) r.profile = { ...(patch.profile || {}) };
+      if (Object.prototype.hasOwnProperty.call(patch, 'rto')) r.rto = patch.rto;
+      if (Object.prototype.hasOwnProperty.call(patch, 'rationale')) r.rationale = patch.rationale;
+      if (Object.prototype.hasOwnProperty.call(patch, 'tags')) r.tags = (patch.tags || []).slice();
+      if (Object.prototype.hasOwnProperty.call(patch, 'textEdited')) {
+        r.textEdited = !!patch.textEdited;
+        r.text = patch.textEdited ? (patch.text || '') : '';
+      }
+    }
+  }
+  // Detect whether the model uses Advanced-only features (all kept intact if switching back to Light).
+  function hasAdvancedFeatures(model) {
+    const details = [];
+    let splits = 0;
+    for (const f of model.functions) for (const u of f.uses) {
+      if (readCiaRating(model, f.id, u.infoId, 'I').split) splits++;
+      if (readCiaRating(model, f.id, u.infoId, 'A').split) splits++;
+    }
+    if (splits) details.push(`${splits} split Ii/If or Av/Ac rating(s)`);
+    if (model.itServices.length) details.push(`${model.itServices.length} IT service(s)`);
+    const multiData = model.dataObjects.filter((d) => d.realises.length > 1).length;
+    if (multiData) details.push(`${multiData} multi-information data object(s)`);
+    const obls = model.products.reduce((a, p) => a + (p.obligations || []).length, 0);
+    if (obls) details.push(`${obls} compliance obligation(s)`);
+    const calls = model.systems.reduce((a, s) => a + (s.calls || []).length, 0);
+    if (calls) details.push(`${calls} API call link(s)`);
+    if (model.org.mature) details.push('quantitative (mature) mode');
+    return { any: details.length > 0, details };
   }
 
   // Mature mode: amount thresholds read "from this amount on"; the worst class whose threshold is met
@@ -851,9 +959,47 @@
              stale, lowerHeld, reason: ov.reason, from: ov.from || null };
   }
 
-  // information id → { codes: { code: { cls, profile?, setBy:[functionId], overridden, … } }, usedBy:[functionId] }
-  function inheritInformation(model) {
+  // Normative (S5) impact carried side-by-side — never merged into BIA (S2) classes.
+  function combineReg(entries) {
+    let best = null;
+    for (const e of entries) if (e && sev(e.regCls) > sev(best)) best = e.regCls;
+    if (sev(best) <= 0) return { regCls: null, regBy: [] };
+    const by = new Set();
+    for (const e of entries) if (e && e.regCls === best) for (const b of e.regBy || []) by.add(b);
+    return { regCls: best, regBy: [...by] };
+  }
+  // infoId → code → { regCls, regBy: ['Regime Ref'] }
+  function obligationInfoImpact(model, links) {
+    const lk = links || obligationLinks(model);
+    const out = new Map(model.information.map((i) => [i.id, Object.fromEntries(CODES.map((c) => [c, []]))]));
+    const put = (infoId, code, impact, label) => {
+      if (!impact || !out.has(infoId) || !out.get(infoId)[code]) return;
+      out.get(infoId)[code].push({ regCls: impact, regBy: [label] });
+    };
+    for (const p of model.products) for (const o of p.obligations || []) {
+      if (!o.impact) continue;
+      const label = [o.regime, o.ref].filter(Boolean).join(' ') || o.duty || 'Obligation';
+      // 1. through linked rated BIA events
+      for (const l of (lk.byObligation[o.id] || [])) {
+        if (!l.linked) continue;
+        const r = model.ratings[l.key];
+        if (r) put(r.infoId, r.code, o.impact, label);
+      }
+      // 2. directly scoped information objects (so C duties like BankG Art. 47 / GDPR apply even if BIA C is mild or open)
+      const codes = o.codes && o.codes.length ? o.codes : CODES;
+      for (const iid of o.infoIds || []) for (const c of codes) put(iid, c, o.impact, label);
+    }
+    const res = {};
+    for (const [iid, byCode] of out.entries()) {
+      res[iid] = Object.fromEntries(CODES.map((c) => [c, combineReg(byCode[c])]));
+    }
+    return res;
+  }
+
+  // information id → { codes: { code: { cls, profile?, regCls, regBy, setBy:[functionId], overridden, … } }, usedBy:[functionId] }
+  function inheritInformation(model, links) {
     const out = {};
+    const regInfo = obligationInfoImpact(model, links);
     const users = new Map(model.information.map((i) => [i.id, []]));
     for (const f of model.functions) for (const u of f.uses) if (users.has(u.infoId)) users.get(u.infoId).push(f.id);
     for (const info of model.information) {
@@ -867,7 +1013,8 @@
           if (r.cls === 'NR') entries.push({ source: fid, cls: 'NR', profile: {} });
           else entries.push({ source: fid, cls: isProfileCode(code) ? null : r.cls, profile: r.profile || {} });
         }
-        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), info.override, model.org.availabilityRef);
+        const reg = (regInfo[info.id] && regInfo[info.id][code]) || { regCls: null, regBy: [] };
+        codes[code] = { ...applyOverride(code, combine(code, entries, model.org.availabilityRef), info.override, model.org.availabilityRef), ...reg };
       }
       out[info.id] = { codes, usedBy };
     }
@@ -881,8 +1028,10 @@
     for (const d of model.dataObjects) {
       const codes = {};
       for (const code of CODES) {
-        const entries = d.realises.filter((id) => infoInh[id]).map((id) => ({ source: 'info:' + id, cls: infoInh[id].codes[code].cls, profile: infoInh[id].codes[code].profile }));
-        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), d.override, model.org.availabilityRef);
+        const rel = d.realises.filter((id) => infoInh[id]);
+        const entries = rel.map((id) => ({ source: 'info:' + id, cls: infoInh[id].codes[code].cls, profile: infoInh[id].codes[code].profile }));
+        const reg = combineReg(rel.map((id) => infoInh[id].codes[code]));
+        codes[code] = { ...applyOverride(code, combine(code, entries, model.org.availabilityRef), d.override, model.org.availabilityRef), ...reg };
       }
       out[d.id] = { codes };
     }
@@ -891,15 +1040,40 @@
 
   // system id → [{ processId, functionId }]: the functions a system implements (process links;
   // a link without function ids covers every function of the process)
-  // A system in an IT service that a process names implements the service's functions too
-  // ({ processId, functionId, serviceId }); a direct system link wins over the service link.
+  // For a multi-system IT service linked on a process, only systems authoritatively holding the
+  // function's information implement it — avoiding fan-out onto unrelated reporting/copy systems
+  // in the same service. Where no system in the service holds the function's information (e.g. an
+  // enabling service like IAM, or before data mapping), all systems in the service implement it.
+  // A direct system link always applies and wins over the service link.
   const linkedFns = (model, p, l) => (l.functionIds && l.functionIds.length ? l.functionIds : model.functions.filter((x) => x.processId === p.id).map((x) => x.id));
   function implementedFunctions(model) {
     const out = new Map(model.systems.map((x) => [x.id, []]));
     const add = (sid, e) => { if (out.has(sid) && !out.get(sid).some((x) => x.functionId === e.functionId)) out.get(sid).push(e); };
     for (const p of model.processes) for (const l of p.systems || []) for (const fid of linkedFns(model, p, l)) add(l.systemId, { processId: p.id, functionId: fid });
     const bySvc = serviceFunctions(model);
-    for (const x of model.systems) for (const e of (x.itServiceId && bySvc.get(x.itServiceId)) || []) add(x.id, { ...e, serviceId: x.itServiceId });
+    const dataById = new Map(model.dataObjects.map((d) => [d.id, d]));
+    const fnById = new Map(model.functions.map((f) => [f.id, f]));
+    // precompute per system the Set of information ids it authoritatively handles (role !== 'copy')
+    const authInfos = new Map(model.systems.map((s) => {
+      const set = new Set();
+      for (const l of s.data) if (l.role !== 'copy') { const d = dataById.get(l.dataId); if (d) for (const iid of d.realises) set.add(iid); }
+      return [s.id, set];
+    }));
+    const sysBySvc = new Map((model.itServices || []).map((sv) => [sv.id, model.systems.filter((s) => s.itServiceId === sv.id)]));
+    for (const [svcId, fns] of bySvc.entries()) {
+      const svSys = sysBySvc.get(svcId) || [];
+      if (!svSys.length) continue;
+      for (const e of fns) {
+        let targets = svSys;
+        if (svSys.length > 1) {
+          const fn = fnById.get(e.functionId);
+          const uses = fn ? fn.uses.map((u) => u.infoId) : [];
+          const holders = svSys.filter((s) => { const ai = authInfos.get(s.id); return uses.some((iid) => ai.has(iid)); });
+          if (holders.length) targets = holders;
+        }
+        for (const s of targets) add(s.id, { ...e, serviceId: svcId });
+      }
+    }
     return out;
   }
 
@@ -993,56 +1167,185 @@
     return { byFunction, byProcess, totals };
   }
 
-  // system id → { codes, cycle, supports: [systemId], calledBy: [systemId], implements: [{ processId, functionId }] }
-  // The maximum over the data objects it stores, processes or transmits, transitively over every
-  // system that runs on it and — for availability only (Av, Ac) — over the functions it implements
-  // (process links: if it is down, the function stops, whatever data it holds) and over every system
-  // calling its API. Confidentiality and integrity come only through the data it actually handles.
-  function inheritSystems(model, dataInh) {
-    dataInh = dataInh || inheritData(model);
+  // system id → { codes, cycle, callsCycle, accessControl, supports: [systemId], calledBy: [systemId], implements: [{ processId, functionId }] }
+  // Fixed-point inheritance (order-independent even on runsOn or calls cycles):
+  //   - authoritative data (stores, processes, transmits): all five codes + S5 regCls
+  //   - read-only copy (role === 'copy'): C in full; Ii/If/Av/Ac only from functions this system implements
+  //   - implements (process/service link) & calls (API): availability only (Av, Ac)
+  //   - runsOn: all five codes from every hosted system
+  //   - accessControl (IAM): all five codes from every protected (non-AC) IT service / system,
+  //     then propagated down to any platform / infrastructure hosting the IAM system
+  function inheritSystems(model, dataInh, infoInh) {
+    infoInh = infoInh || inheritInformation(model);
+    dataInh = dataInh || inheritData(model, infoInh);
+    const ref = model.org.availabilityRef;
     const byId = new Map(model.systems.map((s) => [s.id, s]));
+    const dataById = new Map(model.dataObjects.map((d) => [d.id, d]));
     const supporters = new Map(model.systems.map((s) => [s.id, []])); // T → [S that run on T]
     for (const s of model.systems) for (const t of s.runsOn) if (supporters.has(t)) supporters.get(t).push(s.id);
     const callers = new Map(model.systems.map((s) => [s.id, []])); // T → [S that call T's API]
     for (const s of model.systems) for (const t of s.calls || []) if (callers.has(t)) callers.get(t).push(s.id);
     const impl = implementedFunctions(model);
     const fnSum = impl.size && [...impl.values()].some((l) => l.length) ? functionSummary(model) : {};
-    const memo = new Map();
-    const visiting = new Set();
-    function resolve(id) {
-      if (memo.has(id)) return memo.get(id);
-      if (visiting.has(id)) return null; // a runs-on cycle: the closing link is ignored
-      visiting.add(id);
-      const sys = byId.get(id);
-      const codes = {};
-      const dependents = supporters.get(id).map((sid) => ({ sid, r: resolve(sid) })).filter((d) => d.r);
-      const apiDependents = callers.get(id).map((sid) => ({ sid, r: resolve(sid) })).filter((d) => d.r);
+    const acMap = new Map(model.systems.map((s) => [s.id, isAccessControlSystem(model, s)]));
+
+    // Precompute each system's own (non-system-dependent) entries + reg entries per code
+    const ownEntries = new Map();
+    const ownReg = new Map();
+    for (const sys of model.systems) {
+      const byC = Object.fromEntries(CODES.map((c) => [c, []]));
+      const byR = Object.fromEntries(CODES.map((c) => [c, []]));
+      const myImpl = impl.get(sys.id) || [];
       for (const code of CODES) {
-        const entries = [];
-        if (isProfileCode(code)) for (const e of impl.get(id)) {
-          const v = fnSum[e.functionId] && fnSum[e.functionId].codes[code];
-          if (v) entries.push({ source: 'fn:' + e.functionId, cls: v.cls, profile: v.profile });
+        if (isProfileCode(code)) {
+          for (const e of myImpl) {
+            const v = fnSum[e.functionId] && fnSum[e.functionId].codes[code];
+            if (v) byC[code].push({ source: 'fn:' + e.functionId, cls: v.cls, profile: v.profile });
+            const fn = model.functions.find((f) => f.id === e.functionId);
+            if (fn) for (const u of fn.uses) if (infoInh[u.infoId]) byR[code].push(infoInh[u.infoId].codes[code]);
+          }
         }
-        if (isProfileCode(code)) for (const d of apiDependents) entries.push({ source: 'api:' + d.sid, cls: d.r.codes[code].cls, profile: d.r.codes[code].profile });
         for (const l of sys.data) {
           const dd = dataInh[l.dataId];
-          if (dd) entries.push({ source: 'data:' + l.dataId, cls: dd.codes[code].cls, profile: dd.codes[code].profile });
+          if (!dd) continue;
+          if (l.role !== 'copy') {
+            byC[code].push({ source: 'data:' + l.dataId, cls: dd.codes[code].cls, profile: dd.codes[code].profile });
+            byR[code].push(dd.codes[code]);
+          } else if (code === 'C') {
+            byC[code].push({ source: 'data:' + l.dataId, cls: dd.codes.C.cls, profile: dd.codes.C.profile });
+            byR[code].push(dd.codes.C);
+          } else if (!isProfileCode(code)) {
+            // Read-only copy: Ii/If only from functions THIS system implements that use information in this copy
+            const dObj = dataById.get(l.dataId);
+            if (dObj) for (const e of myImpl) for (const iid of dObj.realises) {
+              const r = model.ratings[ratingKey(e.functionId, iid, code)];
+              if (r) byC[code].push({ source: 'fn:' + e.functionId, cls: r.cls, profile: {} });
+              if (r && sev(r.cls) > 0 && infoInh[iid]) byR[code].push(infoInh[iid].codes[code]);
+            }
+          }
         }
-        for (const d of dependents) entries.push({ source: 'sys:' + d.sid, cls: d.r.codes[code].cls, profile: d.r.codes[code].profile });
-        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), sys.override, model.org.availabilityRef);
       }
-      visiting.delete(id);
-      const res = { codes, supports: supporters.get(id).slice(), calledBy: callers.get(id).slice(), implements: impl.get(id).slice(), cycle: false };
-      memo.set(id, res);
-      return res;
+      ownEntries.set(sys.id, byC);
+      ownReg.set(sys.id, byR);
     }
-    const out = {};
-    for (const s of model.systems) out[s.id] = resolve(s.id);
-    // mark every system whose runs-on chain returns to itself
-    for (const s of model.systems) {
+
+    const emptyCodes = () => Object.fromEntries(CODES.map((c) => [c, { cls: null, ...(isProfileCode(c) ? { profile: {} } : {}), setBy: [], regCls: null, regBy: [] }]));
+    const state = new Map(model.systems.map((s) => [s.id, emptyCodes()]));
+    const sig = (codes) => CODES.map((c) => {
+      const v = codes[c];
+      return (v.cls || '') + '/' + (v.regCls || '') + '/' + (v.profile ? WINDOWS.map((w) => v.profile[w] || '').join(',') : '');
+    }).join('|');
+
+    function evalOne(sys, extraByCode, extraRegByCode) {
+      const codes = {};
+      const deps = supporters.get(sys.id);
+      const apis = callers.get(sys.id);
+      for (const code of CODES) {
+        const entries = ownEntries.get(sys.id)[code].slice();
+        const regs = ownReg.get(sys.id)[code].slice();
+        if (isProfileCode(code)) for (const sid of apis) {
+          const dv = state.get(sid)[code];
+          entries.push({ source: 'api:' + sid, cls: dv.cls, profile: dv.profile });
+          regs.push(dv);
+        }
+        for (const sid of deps) {
+          const dv = state.get(sid)[code];
+          entries.push({ source: 'sys:' + sid, cls: dv.cls, profile: dv.profile });
+          regs.push(dv);
+        }
+        if (extraByCode && extraByCode[code]) entries.push(...extraByCode[code]);
+        if (extraRegByCode && extraRegByCode[code]) regs.push(...extraRegByCode[code]);
+        const comb = combine(code, entries, ref);
+        const reg = combineReg(regs);
+        codes[code] = { ...applyOverride(code, comb, sys.override, ref), ...reg };
+      }
+      return codes;
+    }
+
+    const maxIter = Math.max(4, model.systems.length + 2);
+    // Pass 1: fixed-point over all non-access-control systems
+    const nonAc = model.systems.filter((s) => !acMap.get(s.id));
+    for (let it = 0; it < maxIter; it++) {
+      let changed = false;
+      for (const sys of nonAc) {
+        const prev = sig(state.get(sys.id));
+        const next = evalOne(sys);
+        state.set(sys.id, next);
+        if (sig(next) !== prev) changed = true;
+      }
+      if (!changed) break;
+    }
+
+    // Build access-control pool from every non-AC IT service (if any) and every non-AC system / data object
+    const acSys = model.systems.filter((s) => acMap.get(s.id));
+    const acExtra = Object.fromEntries(CODES.map((c) => [c, []]));
+    const acReg = Object.fromEntries(CODES.map((c) => [c, []]));
+    if (acSys.length) {
+      const nonAcSvcs = model.itServices.filter((sv) => !sv.accessControl);
+      const fnSumAll = nonAcSvcs.length ? functionSummary(model) : {};
+      const svcFnsAll = nonAcSvcs.length ? serviceFunctions(model) : new Map();
+      for (const code of CODES) {
+        for (const sv of nonAcSvcs) {
+          const sData = model.dataObjects.filter((d) => d.itServiceId === sv.id);
+          const sSys = nonAc.filter((s) => s.itServiceId === sv.id);
+          const sFns = isProfileCode(code) ? (svcFnsAll.get(sv.id) || []) : [];
+          const svEntries = sData.map((d) => ({ source: 'data:' + d.id, cls: dataInh[d.id].codes[code].cls, profile: dataInh[d.id].codes[code].profile }))
+            .concat(sSys.map((s) => ({ source: 'sys:' + s.id, cls: state.get(s.id)[code].cls, profile: state.get(s.id)[code].profile })))
+            .concat(sFns.filter((e) => fnSumAll[e.functionId] && fnSumAll[e.functionId].codes[code].cls)
+              .map((e) => ({ source: 'fn:' + e.functionId, cls: fnSumAll[e.functionId].codes[code].cls, profile: fnSumAll[e.functionId].codes[code].profile })));
+          const svComb = applyOverride(code, combine(code, svEntries, ref), sv.override, ref);
+          const svReg = combineReg(sData.map((d) => dataInh[d.id].codes[code]).concat(sSys.map((s) => state.get(s.id)[code])));
+          acExtra[code].push({ source: 'svc:' + sv.id, cls: svComb.cls, profile: svComb.profile });
+          acReg[code].push(svReg);
+        }
+        // Also cover unassigned non-AC systems and unassigned data objects (e.g. Light mode without IT services)
+        for (const s of nonAc.filter((x) => !x.itServiceId)) {
+          const v = state.get(s.id)[code];
+          acExtra[code].push({ source: 'sys:' + s.id, cls: v.cls, profile: v.profile });
+          acReg[code].push(v);
+        }
+        for (const d of model.dataObjects.filter((x) => !x.itServiceId)) {
+          const v = dataInh[d.id].codes[code];
+          acExtra[code].push({ source: 'data:' + d.id, cls: v.cls, profile: v.profile });
+          acReg[code].push(v);
+        }
+      }
+      for (const sys of acSys) state.set(sys.id, evalOne(sys, acExtra, acReg));
+      // Pass 2: propagate AC systems down into their runsOn hosts and API targets
+      for (let it = 0; it < maxIter; it++) {
+        let changed = false;
+        for (const sys of model.systems) {
+          const prev = sig(state.get(sys.id));
+          const next = acMap.get(sys.id) ? evalOne(sys, acExtra, acReg) : evalOne(sys);
+          state.set(sys.id, next);
+          if (sig(next) !== prev) changed = true;
+        }
+        if (!changed) break;
+      }
+    }
+
+    const hasCycle = (startId, edgeFn) => {
       const seen = new Set();
-      const walk = (id) => { for (const t of (byId.get(id) || { runsOn: [] }).runsOn) { if (t === s.id) return true; if (!seen.has(t)) { seen.add(t); if (walk(t)) return true; } } return false; };
-      if (walk(s.id)) out[s.id].cycle = true;
+      const walk = (id) => {
+        for (const t of edgeFn(byId.get(id))) {
+          if (t === startId) return true;
+          if (!seen.has(t)) { seen.add(t); if (walk(t)) return true; }
+        }
+        return false;
+      };
+      return walk(startId);
+    };
+    const out = {};
+    for (const s of model.systems) {
+      out[s.id] = {
+        codes: state.get(s.id),
+        supports: supporters.get(s.id).slice(),
+        calledBy: callers.get(s.id).slice(),
+        implements: impl.get(s.id).slice(),
+        accessControl: acMap.get(s.id),
+        cycle: hasCycle(s.id, (x) => (x && x.runsOn) || []),
+        callsCycle: hasCycle(s.id, (x) => (x && x.calls) || []),
+      };
     }
     return out;
   }
@@ -1050,7 +1353,8 @@
   // Critical services (critical infrastructure: NIS2 essential services, DORA critical or important
   // functions …). The Business Architect flags a product/service — or a single process or function;
   // the flag flows down: service → its processes → their functions → the business information they
-  // use → the data objects realising it → the systems holding them → what those run on → IT services.
+  // use → the data objects realising it → the systems authoritatively holding them (or implementing
+  // critical functions) → what those run on / call → access-control systems & services → IT services.
   function criticality(model) {
     const prod = new Map(model.products.map((p) => [p.id, p]));
     const process = {}; const fn = {}; const info = {}; const data = {}; const system = {}; const itService = {};
@@ -1066,20 +1370,33 @@
     for (const f of model.functions) if (fn[f.id].critical) for (const u of f.uses) if (info[u.infoId]) { info[u.infoId].critical = true; info[u.infoId].functions.push(f.id); }
     for (const d of model.dataObjects) data[d.id] = { critical: d.realises.some((id) => info[id] && info[id].critical) };
     const impl = implementedFunctions(model);
-    for (const s of model.systems) system[s.id] = { critical: s.data.some((l) => data[l.dataId] && data[l.dataId].critical) || impl.get(s.id).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
-    // a system that a critical system runs on — or whose API it calls — is critical too
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const s of model.systems) if (system[s.id].critical) for (const t of s.runsOn.concat(s.calls || [])) if (system[t] && !system[t].critical) { system[t].critical = true; changed = true; }
-    }
+    // Read-only copies do not make an unrelated system critical unless it implements a critical function
+    for (const s of model.systems) system[s.id] = { critical: s.data.some((l) => l.role !== 'copy' && data[l.dataId] && data[l.dataId].critical) || impl.get(s.id).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
+    const propagateSystems = () => {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const s of model.systems) if (system[s.id].critical) for (const t of s.runsOn.concat(s.calls || [])) if (system[t] && !system[t].critical) { system[t].critical = true; changed = true; }
+      }
+    };
+    propagateSystems();
     const svcFns = serviceFunctions(model);
-    for (const sv of model.itServices) {
-      itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical)
-        || (svcFns.get(sv.id) || []).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
+    const computeServices = () => {
+      for (const sv of model.itServices) {
+        itService[sv.id] = { critical: model.dataObjects.some((d) => d.itServiceId === sv.id && data[d.id].critical) || model.systems.some((s) => s.itServiceId === sv.id && system[s.id].critical)
+          || (svcFns.get(sv.id) || []).some((e) => fn[e.functionId] && fn[e.functionId].critical) };
+      }
+    };
+    computeServices();
+    // access control reaches every IT service / system: critical when any non-AC service or system is — and propagates to its hosts
+    const anyNonAcCrit = model.itServices.some((o) => !o.accessControl && itService[o.id].critical) || model.systems.some((s) => !isAccessControlSystem(model, s) && system[s.id].critical);
+    if (anyNonAcCrit) {
+      for (const sv of model.itServices) if (sv.accessControl) itService[sv.id].critical = true;
+      for (const s of model.systems) if (isAccessControlSystem(model, s)) system[s.id].critical = true;
+      propagateSystems();
+      computeServices();
+      for (const sv of model.itServices) if (sv.accessControl) itService[sv.id].critical = true;
     }
-    // access control reaches every IT service: it is critical when any of them is
-    for (const sv of model.itServices) if (sv.accessControl) itService[sv.id].critical = itService[sv.id].critical || model.itServices.some((o) => !o.accessControl && itService[o.id].critical);
     const services = model.products.filter((p) => p.critical).map((p) => p.id);
     return { process, fn, info, data, system, itService, services, any: services.length > 0 || model.processes.some((p) => p.critical) || model.functions.some((f) => f.critical) };
   }
@@ -1093,17 +1410,18 @@
     { code: 'A', parts: ['Av', 'Ac'] },
   ];
   // codes: { C, Ii, If, Av, Ac } as the inheritance gives them →
-  // { C, I, A }: { cls, profile? (A), setBy, via: [refined codes that reach the value], parts: { code: value }, overridden }
+  // { C, I, A }: { cls, profile? (A), regCls, regBy, setBy, via: [refined codes that reach the value], parts: { code: value }, overridden }
   function rollupCIA(codes, ref) {
     const out = {};
     for (const p of CIA) {
-      const parts = Object.fromEntries(p.parts.map((c) => [c, codes[c] || { cls: null, setBy: [] }]));
+      const parts = Object.fromEntries(p.parts.map((c) => [c, codes[c] || { cls: null, setBy: [], regCls: null, regBy: [] }]));
       const comb = combine(p.parts[0], p.parts.map((c) => ({ source: c, cls: parts[c].cls, profile: parts[c].profile })), ref);
+      const reg = combineReg(p.parts.map((c) => parts[c]));
       // via: the refinements whose own class (at the reference, for Av/Ac) is the rolled-up class
       const via = sev(comb.cls) > 0 ? p.parts.filter((c) => parts[c].cls === comb.cls) : [];
       const setBy = [...new Set(via.flatMap((c) => parts[c].setBy || []))];
       const any = (k) => p.parts.some((c) => !!parts[c][k]);
-      out[p.code] = { cls: comb.cls, ...(comb.profile ? { profile: comb.profile } : {}), setBy, via, parts, overridden: any('overridden'),
+      out[p.code] = { cls: comb.cls, ...(comb.profile ? { profile: comb.profile } : {}), ...reg, setBy, via, parts, overridden: any('overridden'),
                       raised: any('raised'), lowered: any('lowered'), review: any('stale') || any('lowerHeld') };
     }
     return out;
@@ -1113,9 +1431,8 @@
   // and its systems and — availability only — of the functions it supports; then its own override.
   // An access-control service (accessControl: identity and access management, privileged access,
   // key management) controls access to every IT service: whoever controls it can read, change and
-  // act as anyone in all of them. It takes, per code, the worst of every other IT service as well —
-  // at IT-service level only. The BIA does not decompose to configuration items (ITIL CI level):
-  // which system guards which, and the controls on each event, belong to the risk event inventory.
+  // act as anyone in all of them. Both the IT service and its systems take the worst of every other
+  // IT service, all five codes, propagating down to the infrastructure hosting them.
   function itServiceSummary(model, dataInh, sysInh) {
     const out = {};
     const svcFns = serviceFunctions(model);
@@ -1127,12 +1444,17 @@
       const systems = model.systems.filter((s) => (s.itServiceId || '') === sv.id).map((s) => s.id);
       const codes = {};
       for (const code of CODES) {
+        const ownSys = sv.accessControl ? systems.filter((id) => { const x = model.systems.find((s) => s.id === id); return x && x.override && x.override[code]; }) : systems;
         const entries = data.map((id) => ({ source: 'data:' + id, cls: dataInh[id].codes[code].cls, profile: dataInh[id].codes[code].profile }))
-          .concat(systems.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })))
+          .concat(ownSys.map((id) => ({ source: 'sys:' + id, cls: sysInh[id].codes[code].cls, profile: sysInh[id].codes[code].profile })))
           .concat(supports.filter((e) => isProfileCode(code) && fnSum[e.functionId] && fnSum[e.functionId].codes[code].cls)
             .map((e) => ({ source: 'fn:' + e.functionId, cls: fnSum[e.functionId].codes[code].cls, profile: fnSum[e.functionId].codes[code].profile })))
           .concat(sv.accessControl ? model.itServices.filter((o) => !o.accessControl && out[o.id]).map((o) => ({ source: 'svc:' + o.id, cls: out[o.id].codes[code].cls, profile: out[o.id].codes[code].profile })) : []);
-        codes[code] = applyOverride(code, combine(code, entries, model.org.availabilityRef), sv.override, model.org.availabilityRef);
+        const regs = data.map((id) => dataInh[id].codes[code])
+          .concat(systems.map((id) => sysInh[id].codes[code]))
+          .concat(sv.accessControl ? model.itServices.filter((o) => !o.accessControl && out[o.id]).map((o) => out[o.id].codes[code]) : []);
+        const reg = combineReg(regs);
+        codes[code] = { ...applyOverride(code, combine(code, entries, model.org.availabilityRef), sv.override, model.org.availabilityRef), ...reg };
       }
       out[sv.id] = { codes, data, systems, supports };
     }
@@ -1192,7 +1514,7 @@
     const fi = fnIndex(model);
     const byObligation = {}; const byRating = {};
     const rated = Object.entries(model.ratings).map(([key, r]) => ({ key, r, x: fi.get(r.functionId) }))
-      .filter((e) => e.x && e.x.proc && sev(ratingWorst(e.r, model.org.availabilityRef)) > 0);
+      .filter((e) => e.x && e.x.proc && ratingHasImpact(e.r));
     for (const p of model.products) for (const o of p.obligations) {
       const ex = new Set(o.excluded); const inc = new Set(o.included);
       const list = [];
@@ -1288,71 +1610,112 @@
   }
 
   // ─── the risk event register: SRE → DRE → BRE₁ → duty BREs ─────────────────────
-  // Every node is a risk event; edges are causal (SRE → DRE → BRE₁, and a chained SRE from a
-  // system to what runs on it) or normative (a duty branches off the event that meets its
-  // condition: the SRE, the DRE or the BRE₁, as the obligation's trigger says). v1 records no Δt.
+  // Every node is a risk event; edges are causal (SRE → DRE → BRE₁, and chained SREs along
+  // runs-on / API calls, scoped by the DRE codes they can carry) or normative (a duty branches
+  // off the event that meets its condition: SRE, DRE or BRE₁). v1 records no Δt.
   // Returns { sre, dre, bre, duty, edges, byKey }. Keys:
   //   SRE|C|systemId  SRE|F|systemId  DRE|d:dataId|code  DRE|i:infoId|code (information not yet
-  //   realised by data)  BRE1|ratingKey  DUTY|obligationId
+  //   realised by data)  BRE1|ratingKey (or BRE1|fn|info|I|A in Light)  DUTY|obligationId
+  const CODE_BIT = { C: 1, Ii: 2, If: 4, I: 6, Av: 8, Ac: 16, A: 24 };
+  const ALL_BITS = 31;
+  const FAILURE_CODES = ['C', 'Ii', 'Av', 'Ac'];
+  const scopeMask = (scope) => (!scope || !scope.length ? ALL_BITS : scope.reduce((m, c) => m | (CODE_BIT[c] || 0), 0));
+  const nodeMask = (node) => (!node ? 0 : (node.layer === 'DRE' || node.layer === 'BRE1') ? (CODE_BIT[node.code] || ALL_BITS) : ALL_BITS);
+
   function riskEventRegister(model, pre) {
     const p = pre || {};
-    const infoInh = p.infoInh || inheritInformation(model);
-    const dataInh = p.dataInh || inheritData(model, infoInh);
-    const sysInh = p.sysInh || inheritSystems(model, dataInh);
     const lk = p.links || obligationLinks(model);
+    const infoInh = p.infoInh || inheritInformation(model, lk);
+    const dataInh = p.dataInh || inheritData(model, infoInh);
+    const sysInh = p.sysInh || inheritSystems(model, dataInh, infoInh);
     const crit = criticality(model);
     const fi = fnIndex(model);
     const th = model.org.threshold;
-    const worstCodes = (x) => worstOf(CODES.map((c) => x.codes[c].cls));
+    const ref = model.org.availabilityRef;
+    const isLight = model.org.mode === 'light';
+    const worstCodes = (x, list) => worstOf((list || CODES).map((c) => x.codes[c].cls));
+    const worstReg = (x, list) => worstOf((list || CODES).map((c) => x.codes[c].regCls));
     const mtpdOf = (x) => { const idx = PROFILE_CODES.map((c) => mtpdIndex(x.codes[c].profile, th)).filter((i) => i != null); return idx.length ? Math.min(...idx) : null; };
-    const edges = []; const seen = new Set();
-    const edge = (from, to, kind, note) => { const k = from + '>' + to; if (seen.has(k)) return; seen.add(k); edges.push({ from, to, kind, note: note || '' }); };
+    const edges = []; const edgeMap = new Map();
+    const edge = (from, to, kind, note, scope) => {
+      const k = from + '>' + to;
+      const sc = scope && scope.length ? [...new Set(scope)] : null;
+      if (edgeMap.has(k)) {
+        const ex = edgeMap.get(k);
+        // Merge scope by union (null = unrestricted wins)
+        if (!sc || !ex.scope) delete ex.scope;
+        else ex.scope = [...new Set(ex.scope.concat(sc))];
+        if (note && ex.note && !ex.note.split(' · ').includes(note)) ex.note += ' · ' + note;
+        else if (note && !ex.note) ex.note = note;
+        return;
+      }
+      const obj = { from, to, kind, note: note || '', ...(sc ? { scope: sc } : {}) };
+      edgeMap.set(k, obj);
+      edges.push(obj);
+    };
 
-    // SRE: per system, Compromise (cluster rows) and Failure (operational risk, no cluster)
+    // SRE: per system, Compromise (cluster rows, all 5 codes) and Failure (operational risk, no cluster, C/Ii/Av/Ac — never If)
     const sre = [];
     for (const sys of model.systems) {
       const x = sysInh[sys.id];
-      const base = { systemId: sys.id, system: sys.name, cls: worstCodes(x), mtpd: mtpdOf(x), critical: crit.system[sys.id].critical, owner: sys.owner, sphere: sys.sphere, itServiceId: sys.itServiceId };
-      sre.push({ ...base, key: 'SRE|C|' + sys.id, layer: 'SRE', kind: 'compromise', name: sys.name + ' compromised', clusters: systemClusters(sys).filter((c) => c.on).map((c) => c.id) });
-      sre.push({ ...base, key: 'SRE|F|' + sys.id, layer: 'SRE', kind: 'failure', name: sys.name + ' fails', clusters: [], causes: systemFailureCauses(sys).filter((c) => c.on).map((c) => c.id) });
+      const base = { systemId: sys.id, system: sys.name, mtpd: mtpdOf(x), critical: crit.system[sys.id].critical, owner: sys.owner, sphere: sys.sphere, itServiceId: sys.itServiceId, accessControl: !!x.accessControl };
+      sre.push({ ...base, key: 'SRE|C|' + sys.id, layer: 'SRE', kind: 'compromise', name: sys.name + ' compromised', cls: worstCodes(x, CODES), regCls: worstReg(x, CODES), clusters: systemClusters(sys).filter((c) => c.on).map((c) => c.id) });
+      sre.push({ ...base, key: 'SRE|F|' + sys.id, layer: 'SRE', kind: 'failure', name: sys.name + ' fails', cls: worstCodes(x, FAILURE_CODES), regCls: worstReg(x, FAILURE_CODES), clusters: [], causes: systemFailureCauses(sys).filter((c) => c.on).map((c) => c.id) });
     }
-    // a compromise or failure of what a system runs on reaches the system itself (chained SRE)
+    // runsOn: compromise passes all 5 codes; host failure passes availability only (Av, Ac)
     for (const sys of model.systems) for (const t of sys.runsOn) {
       edge('SRE|C|' + t, 'SRE|C|' + sys.id, 'causal', 'runs on');
-      edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'runs on');
+      edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'runs on', PROFILE_CODES);
     }
-    // the failure of a system whose API it calls makes a system fail (failure only: no compromise passes an API call)
-    for (const sys of model.systems) for (const t of sys.calls || []) edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'API');
+    // calls (API): both failure AND attack-induced disruption of a called API cause availability failure at the caller
+    // (never passes compromise or C/I across an API call)
+    for (const sys of model.systems) for (const t of sys.calls || []) {
+      edge('SRE|F|' + t, 'SRE|F|' + sys.id, 'causal', 'API', PROFILE_CODES);
+      edge('SRE|C|' + t, 'SRE|F|' + sys.id, 'causal', 'API (attack disrupts service)', PROFILE_CODES);
+    }
 
-    // DRE: per data object × code with a class; information not realised by data stands in.
-    // The codes follow the IT view (org.itView): C · I · A by default — I the worse of Ii/If,
-    // A the worse of Av/Ac per window, with "via" naming the refinement — or the five codes.
-    const rolled = (p.view || model.org.itView) !== 'CIIAA';
+    // DRE: per data object × code with impact; information not realised by data stands in.
+    // The codes follow the IT view (org.itView; always CIA in Light unless explicitly overridden).
+    const rolled = p.view ? p.view !== 'CIIAA' : (isLight ? true : model.org.itView !== 'CIIAA');
     const codeOf = (code) => (rolled ? (code === 'Ii' || code === 'If' ? 'I' : code === 'Av' || code === 'Ac' ? 'A' : code) : code);
     const dreCodes = (codes) => (rolled
-      ? CIA.map((x) => { const v = rollupCIA(codes, model.org.availabilityRef)[x.code]; return { code: x.code, v, via: x.parts.length > 1 ? v.via : [] }; })
+      ? CIA.map((x) => { const v = rollupCIA(codes, ref)[x.code]; return { code: x.code, v, via: x.parts.length > 1 ? v.via : [] }; })
       : CODES.map((c) => ({ code: c, v: codes[c], via: [] })));
     const isProf = (code) => isProfileCode(code) || code === 'A';
+    const dreHasImpact = (code, v) => sev(v.cls) > 0 || (isProf(code) && sev(profileWorst(v.profile)) > 0);
     const dre = [];
     const realisedBy = {};
     for (const d of model.dataObjects) for (const iid of d.realises) (realisedBy[iid] = realisedBy[iid] || []).push(d.id);
     for (const d of model.dataObjects) for (const { code, v, via } of dreCodes(dataInh[d.id].codes)) {
-      if (sev(v.cls) <= 0) continue;
+      if (!dreHasImpact(code, v)) continue;
       const key = 'DRE|d:' + d.id + '|' + code;
-      dre.push({ key, layer: 'DRE', dataId: d.id, infoIds: d.realises.slice(), code, via, name: d.name, cls: v.cls, profile: v.profile || null,
-                 mtpd: isProf(code) ? mtpdIndex(v.profile, th) : null, critical: crit.data[d.id].critical, itServiceId: d.itServiceId, mapped: true });
-      for (const sys of model.systems) if (sys.data.some((l) => l.dataId === d.id)) {
-        const role = sys.data.find((l) => l.dataId === d.id).role;
-        edge('SRE|C|' + sys.id, key, 'causal', role);
-        edge('SRE|F|' + sys.id, key, 'causal', role);
+      dre.push({ key, layer: 'DRE', dataId: d.id, infoIds: d.realises.slice(), code, via, name: d.name, cls: v.cls, regCls: v.regCls || null, regBy: v.regBy || [], profile: v.profile || null,
+                 mtpd: isProf(code) ? mtpdIndex(v.profile, th) : null, critical: crit.data[d.id].critical, itServiceId: d.itServiceId, mapped: true, directCauses: ['Abuse of Rights', 'Error in Use'] });
+      for (const sys of model.systems) {
+        const link = sys.data.find((l) => l.dataId === d.id);
+        if (!link) continue;
+        if (link.role === 'copy') {
+          // Read-only downstream copy: compromise or failure can disclose it (C), never corrupt or down the authoritative DRE
+          if (code === 'C') {
+            edge('SRE|C|' + sys.id, key, 'causal', 'copy');
+            edge('SRE|F|' + sys.id, key, 'causal', 'copy', ['C']);
+          }
+          continue;
+        }
+        edge('SRE|C|' + sys.id, key, 'causal', link.role);
+        // System Failure reaches C (e.g. a defect serves one party's data to another), Ii and Av/Ac/A;
+        // never If: a failure does not forge the claimed origin of data
+        if (isProf(code)) edge('SRE|F|' + sys.id, key, 'causal', link.role, code === 'A' ? PROFILE_CODES : [code]);
+        else if (code === 'C' || code === 'Ii') edge('SRE|F|' + sys.id, key, 'causal', link.role, [code]);
+        else if (code === 'I' && sev(dataInh[d.id].codes.Ii.cls) > 0) edge('SRE|F|' + sys.id, key, 'causal', link.role, ['Ii']);
       }
     }
     for (const i of model.information) {
       if (realisedBy[i.id]) continue;
       for (const { code, v, via } of dreCodes(infoInh[i.id].codes)) {
-        if (sev(v.cls) <= 0) continue;
-        dre.push({ key: 'DRE|i:' + i.id + '|' + code, layer: 'DRE', dataId: null, infoIds: [i.id], code, via, name: i.name, cls: v.cls, profile: v.profile || null,
-                   mtpd: isProf(code) ? mtpdIndex(v.profile, th) : null, critical: crit.info[i.id].critical, itServiceId: null, mapped: false });
+        if (!dreHasImpact(code, v)) continue;
+        dre.push({ key: 'DRE|i:' + i.id + '|' + code, layer: 'DRE', dataId: null, infoIds: [i.id], code, via, name: i.name, cls: v.cls, regCls: v.regCls || null, regBy: v.regBy || [], profile: v.profile || null,
+                   mtpd: isProf(code) ? mtpdIndex(v.profile, th) : null, critical: crit.info[i.id].critical, itServiceId: null, mapped: false, directCauses: ['Abuse of Rights', 'Error in Use'] });
       }
     }
     // a BRE₁ on Ii/If is reached from the I event, on Av/Ac from the A event (rolled view)
@@ -1365,25 +1728,81 @@
       const fnx = model.functions.find((x) => x.id === e.functionId);
       if (!fnx) continue;
       for (const u of fnx.uses) for (const code of PROFILE_CODES) {
-        if (!model.ratings[ratingKey(fnx.id, u.infoId, code)]) continue;
+        const rr = model.ratings[ratingKey(fnx.id, u.infoId, code)];
+        if (!ratingHasImpact(rr)) continue;
         for (const dk of dreKeysFor(u.infoId, code)) if (dreKeys.has(dk)) {
           const note = 'implements ' + fnx.name + (e.serviceId ? ' (IT service ' + ((model.itServices.find((x) => x.id === e.serviceId) || {}).name || '?') + ')' : '');
-          edge('SRE|C|' + sys.id, dk, 'causal', note);
-          edge('SRE|F|' + sys.id, dk, 'causal', note);
+          edge('SRE|C|' + sys.id, dk, 'causal', note, [code]);
+          edge('SRE|F|' + sys.id, dk, 'causal', note, [code]);
         }
       }
     }
 
-    // BRE₁: every rated business risk event (a class, not "not relevant")
+    // BRE₁: every rated business risk event with impact across its full profile.
+    // In Light mode (CIA view), un-split Ii/If and Av/Ac pairs collapse into one I or A BRE₁.
     const bre = [];
-    for (const [rk, r] of Object.entries(model.ratings)) {
-      const x = fi.get(r.functionId); const info = model.information.find((i) => i.id === r.infoId);
-      if (!x || !x.proc || !info || sev(ratingWorst(r, model.org.availabilityRef)) <= 0) continue;
+    const breKeyMap = new Map(); // canonical ratingKey → emitted BRE1 key
+    const collapseBre = isLight && rolled && p.view !== 'CIIAA';
+    const emitted = new Set();
+    const pushLeafBre = (rk, r, x, info) => {
       const key = 'BRE1|' + rk;
+      breKeyMap.set(rk, key);
       bre.push({ key, layer: 'BRE1', ratingKey: rk, functionId: r.functionId, processId: x.proc.id, productId: x.proc.productId, infoId: r.infoId, code: r.code,
-                 name: r.textEdited && r.text ? r.text : eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r, model.org.availabilityRef), profile: isProfileCode(r.code) ? r.profile : null,
+                 name: r.textEdited && r.text ? r.text : eventText(r.code, x.fn.name, info.name), cls: ratingWorst(r, ref), profile: isProfileCode(r.code) ? r.profile : null,
                  mtpd: isProfileCode(r.code) ? mtpdIndex(r.profile, th) : null, critical: crit.fn[r.functionId].critical, owner: x.fn.owner || x.proc.owner });
       for (const dk of dreKeysFor(r.infoId, r.code)) edge(dk, key, 'causal', '');
+    };
+    if (collapseBre) {
+      for (const fn of model.functions) {
+        const x = fi.get(fn.id);
+        if (!x || !x.proc) continue;
+        for (const u of fn.uses) {
+          const info = model.information.find((i) => i.id === u.infoId);
+          if (!info) continue;
+          // C
+          const kC = ratingKey(fn.id, info.id, 'C');
+          const rC = model.ratings[kC];
+          if (rC && ratingHasImpact(rC)) { pushLeafBre(kC, rC, x, info); emitted.add(kC); }
+          // I (Ii + If)
+          const kIi = ratingKey(fn.id, info.id, 'Ii'); const kIf = ratingKey(fn.id, info.id, 'If');
+          const rIi = model.ratings[kIi]; const rIf = model.ratings[kIf];
+          const hIi = ratingHasImpact(rIi); const hIf = ratingHasImpact(rIf);
+          if (hIi && hIf && rIi.cls === rIf.cls && !(rIi.textEdited && rIf.textEdited && rIi.text !== rIf.text)) {
+            const key = `BRE1|${fn.id}|${info.id}|I`;
+            breKeyMap.set(kIi, key); breKeyMap.set(kIf, key);
+            const nm = (rIi.textEdited && rIi.text) || (rIf.textEdited && rIf.text) || eventText('I', x.fn.name, info.name);
+            bre.push({ key, layer: 'BRE1', ratingKey: kIi, sourceKeys: [kIi, kIf], functionId: fn.id, processId: x.proc.id, productId: x.proc.productId, infoId: info.id, code: 'I',
+                       name: nm, cls: rIi.cls, profile: null, mtpd: null, critical: crit.fn[fn.id].critical, owner: x.fn.owner || x.proc.owner });
+            for (const dk of dreKeysFor(info.id, 'Ii')) edge(dk, key, 'causal', '');
+            emitted.add(kIi); emitted.add(kIf);
+          } else {
+            if (hIi) { pushLeafBre(kIi, rIi, x, info); emitted.add(kIi); }
+            if (hIf) { pushLeafBre(kIf, rIf, x, info); emitted.add(kIf); }
+          }
+          // A (Av + Ac)
+          const kAv = ratingKey(fn.id, info.id, 'Av'); const kAc = ratingKey(fn.id, info.id, 'Ac');
+          const rAv = model.ratings[kAv]; const rAc = model.ratings[kAc];
+          const hAv = ratingHasImpact(rAv); const hAc = ratingHasImpact(rAc);
+          if (hAv && hAc && sameProfile(rAv.profile, rAc.profile) && !(rAv.textEdited && rAc.textEdited && rAv.text !== rAc.text)) {
+            const key = `BRE1|${fn.id}|${info.id}|A`;
+            breKeyMap.set(kAv, key); breKeyMap.set(kAc, key);
+            const nm = (rAv.textEdited && rAv.text) || (rAc.textEdited && rAc.text) || eventText('A', x.fn.name, info.name);
+            bre.push({ key, layer: 'BRE1', ratingKey: kAv, sourceKeys: [kAv, kAc], functionId: fn.id, processId: x.proc.id, productId: x.proc.productId, infoId: info.id, code: 'A',
+                       name: nm, cls: ratingWorst(rAv, ref), profile: rAv.profile, mtpd: mtpdIndex(rAv.profile, th), critical: crit.fn[fn.id].critical, owner: x.fn.owner || x.proc.owner });
+            for (const dk of dreKeysFor(info.id, 'Av')) edge(dk, key, 'causal', '');
+            emitted.add(kAv); emitted.add(kAc);
+          } else {
+            if (hAv) { pushLeafBre(kAv, rAv, x, info); emitted.add(kAv); }
+            if (hAc) { pushLeafBre(kAc, rAc, x, info); emitted.add(kAc); }
+          }
+        }
+      }
+    }
+    for (const [rk, r] of Object.entries(model.ratings)) {
+      if (emitted.has(rk)) continue;
+      const x = fi.get(r.functionId); const info = model.information.find((i) => i.id === r.infoId);
+      if (!x || !x.proc || !info || !ratingHasImpact(r)) continue;
+      pushLeafBre(rk, r, x, info);
     }
     const breKeys = new Set(bre.map((b) => b.key));
     const into = (key) => edges.filter((e) => e.to === key).map((e) => e.from);
@@ -1392,13 +1811,14 @@
     const duty = [];
     for (const prod of model.products) for (const o of prod.obligations) {
       const key = 'DUTY|' + o.id;
-      const linked = lk.byObligation[o.id].filter((l) => l.linked).map((l) => 'BRE1|' + l.key).filter((k) => breKeys.has(k));
+      const linked = [...new Set(lk.byObligation[o.id].filter((l) => l.linked).map((l) => breKeyMap.get(l.key) || ('BRE1|' + l.key)).filter((k) => breKeys.has(k)))];
+      const oScope = o.codes && o.codes.length ? o.codes : null;
       duty.push({ key, layer: 'DUTY', obligationId: o.id, productId: prod.id, product: prod.name, trigger: o.trigger, name: [o.regime, o.ref].filter(Boolean).join(' ') + ': ' + o.duty,
                   cls: o.impact, deadline: o.deadline, owner: o.owner, critical: !!prod.critical, linked: linked.length });
       for (const bk of linked) {
-        if (o.trigger === 'BRE1' || o.trigger === 'activity') { edge(bk, key, 'normative', o.trigger === 'activity' ? 'breach of the norm' : ''); continue; }
+        if (o.trigger === 'BRE1' || o.trigger === 'activity') { edge(bk, key, 'normative', o.trigger === 'activity' ? 'breach of the norm' : '', oScope); continue; }
         const dres = into(bk).filter((k) => k.startsWith('DRE|'));
-        if (o.trigger === 'DRE') { for (const dk of dres) edge(dk, key, 'normative', ''); continue; }
+        if (o.trigger === 'DRE') { for (const dk of dres) edge(dk, key, 'normative', '', oScope); continue; }
         // SRE: the compromises upstream of the linked events (the attack row: compromise only)
         let sres = [];
         for (const dk of dres) sres = sres.concat(into(dk).filter((k) => k.startsWith('SRE|C|')));
@@ -1408,7 +1828,7 @@
 
     const all = sre.concat(dre, bre, duty);
     const byKey = Object.fromEntries(all.map((e) => [e.key, e]));
-    const bySev = (a, b) => sev(b.cls) - sev(a.cls) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || String(a.name).localeCompare(String(b.name));
+    const bySev = (a, b) => sev(b.cls) - sev(a.cls) || sev(b.regCls) - sev(a.regCls) || (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || String(a.name).localeCompare(String(b.name));
     for (const list of [sre, dre, bre, duty]) list.sort(bySev);
     const tag = (list, prefix) => list.forEach((e, i) => { e.ref = prefix + '-' + String(i + 1).padStart(2, '0'); });
     tag(sre.filter((e) => e.kind === 'compromise'), 'SRE-C'); tag(sre.filter((e) => e.kind === 'failure'), 'SRE-F');
@@ -1417,28 +1837,67 @@
     return { sre, dre, bre, duty, edges, byKey };
   }
 
-  // upstream (causes and conditions) and downstream (consequences, duties) of one event
+  // upstream (causes and conditions) and downstream (consequences, duties) of one event,
+  // respecting edge code-scopes (so e.g. API / host-failure availability edges never leak C or If)
   function chainOf(reg, key) {
-    const walk = (start, dir) => {
-      const out = new Set(); const stack = [start];
-      while (stack.length) { const k = stack.pop(); for (const n of (reg.byKey[k] || {})[dir] || []) if (!out.has(n) && n !== start) { out.add(n); stack.push(n); } }
-      return [...out].map((k) => reg.byKey[k]).filter(Boolean);
+    const startNode = reg.byKey[key];
+    if (!startNode) return { up: [], down: [] };
+    const outBy = new Map(); const inBy = new Map();
+    for (const ed of reg.edges) {
+      if (!outBy.has(ed.from)) outBy.set(ed.from, []);
+      outBy.get(ed.from).push(ed);
+      if (!inBy.has(ed.to)) inBy.set(ed.to, []);
+      inBy.get(ed.to).push(ed);
+    }
+    const walk = (dir) => {
+      const seenMask = new Map();
+      const queue = [[key, nodeMask(startNode)]];
+      while (queue.length) {
+        const [k, mask] = queue.shift();
+        const adj = (dir === 'to' ? outBy.get(k) : inBy.get(k)) || [];
+        for (const ed of adj) {
+          const nxt = dir === 'to' ? ed.to : ed.from;
+          if (nxt === key) continue;
+          const m = mask & scopeMask(ed.scope) & nodeMask(reg.byKey[nxt]);
+          if (!m) continue;
+          const prev = seenMask.get(nxt) || 0;
+          const fresh = m & ~prev;
+          if (!fresh) continue;
+          seenMask.set(nxt, prev | fresh);
+          queue.push([nxt, fresh]);
+        }
+      }
+      return [...seenMask.keys()].map((k) => reg.byKey[k]).filter(Boolean);
     };
-    return { up: walk(key, 'from'), down: walk(key, 'to') };
+    return { up: walk('from'), down: walk('to') };
   }
 
   // What an event reaches downstream: data events, process events and the functions, processes,
   // products behind them, duties, and the worst class per code over the process events.
+  // An access-control SRE-C (or a host whose compromise reaches one) reaches every protected
+  // DRE, BRE₁ and duty across all IT services (reported with viaAccessControl: true).
   function eventReach(model, reg, key) {
-    const down = chainOf(reg, key).down;
+    const start = reg.byKey[key];
+    let down = chainOf(reg, key).down;
+    const viaAccessControl = !!(start && start.layer === 'SRE' && start.kind === 'compromise' &&
+      (start.accessControl || down.some((e) => e.layer === 'SRE' && e.kind === 'compromise' && e.accessControl)));
+    if (viaAccessControl) {
+      const seen = new Set(down.map((e) => e.key));
+      for (const e of reg.dre.concat(reg.bre)) if (!seen.has(e.key)) { seen.add(e.key); down.push(e); }
+      for (const e of reg.duty) if (e.from.length > 0 && !seen.has(e.key)) { seen.add(e.key); down.push(e); }
+    }
     const bre = down.filter((e) => e.layer === 'BRE1');
     const uniq = (xs) => [...new Set(xs.filter(Boolean))];
     const worst = {};
-    for (const code of CODES) { const w = worstOf(bre.filter((e) => e.code === code).map((e) => e.cls)); if (w) worst[code] = w; }
+    for (const code of CODES.concat(['I', 'A'])) {
+      const w = worstOf(bre.filter((e) => e.code === code).map((e) => e.cls));
+      if (w) worst[code] = w;
+    }
+    const duties = down.filter((e) => e.layer === 'DUTY');
     return {
       dre: down.filter((e) => e.layer === 'DRE').length, bre: bre.length,
       functions: uniq(bre.map((e) => e.functionId)), processes: uniq(bre.map((e) => e.processId)), products: uniq(bre.map((e) => e.productId)),
-      duties: down.filter((e) => e.layer === 'DUTY'), worst, cls: worstOf(bre.map((e) => e.cls)),
+      duties, worst, cls: worstOf(bre.map((e) => e.cls)), regCls: worstOf(duties.map((d) => d.cls)), viaAccessControl,
     };
   }
 
@@ -1450,45 +1909,66 @@
       ref: e.ref, layer: e.layer === 'DUTY' ? 'BRE (duty)' : e.layer === 'BRE1' ? 'BRE₁' : e.layer,
       type: e.layer === 'SRE' ? (e.kind === 'compromise' ? 'System Compromise' : 'System Failure') : e.layer === 'DRE' ? e.code : e.layer === 'BRE1' ? e.code : (TRIGGERS.find((t) => t.id === e.trigger) || {}).label,
       event: e.layer === 'DRE' ? e.name + ' — ' + e.code + (e.via && e.via.length ? ' (via ' + e.via.join(' + ') + ')' : '') + (e.mapped ? '' : ' (information, no data object yet)') : e.name,
-      cls: e.cls || '', mtpd: e.mtpd != null ? mtpdLabel(e.mtpd) : '', critical: e.critical ? 'yes' : '',
+      cls: e.cls || '', regCls: e.regCls || '', mtpd: e.mtpd != null ? mtpdLabel(e.mtpd) : '', critical: e.critical ? 'yes' : '',
       clusters: e.kind === 'failure' ? (e.causes || []).map((c) => (FAILURE_CAUSES.find((x) => x.id === c) || {}).name).join('; ') : (e.clusters || []).join(' '), itService: svc(e.itServiceId), owner: e.owner || '',
       from: e.from.map(ref).join(' '), to: e.to.map(ref).join(' '), key: e.key,
     }));
   }
 
-  // the Start tab's checklist, grouped by the role that closes each item
+  // the Start tab's checklist, grouped by the role that closes each item (adapts to Light vs Advanced)
   function progress(model) {
     const items = [];
+    const isLight = model.org.mode === 'light';
     const crit = criticality(model);
     const fnNoInfo = model.functions.filter((f) => !f.uses.length);
     let pairs = 0; let rated = 0; let badProfiles = 0; let mismatches = 0; let critPairs = 0; let critRated = 0;
-    for (const f of model.functions) for (const u of f.uses) for (const code of CODES) {
-      pairs++;
-      const r = model.ratings[ratingKey(f.id, u.infoId, code)];
-      const done = ratingDone(r);
-      if (done) rated++;
-      if (crit.fn[f.id].critical) { critPairs++; if (done) critRated++; }
-      if (r && isProfileCode(code) && r.cls !== 'NR' && Object.keys(r.profile || {}).length && !profileComplete(r.profile)) badProfiles++;
-      if (model.org.mature && quantMismatch(r, model.org.scale).length) mismatches++;
+    if (isLight) {
+      for (const f of model.functions) for (const u of f.uses) for (const c of CIA_CODES) {
+        pairs++;
+        const v = readCiaRating(model, f.id, u.infoId, c);
+        if (v.done) rated++;
+        if (crit.fn[f.id].critical) { critPairs++; if (v.done) critRated++; }
+      }
+      for (const f of model.functions) for (const u of f.uses) for (const code of PROFILE_CODES) {
+        const r = model.ratings[ratingKey(f.id, u.infoId, code)];
+        if (r && r.cls !== 'NR' && Object.keys(r.profile || {}).length && !profileComplete(r.profile)) badProfiles++;
+      }
+    } else {
+      for (const f of model.functions) for (const u of f.uses) for (const code of CODES) {
+        pairs++;
+        const r = model.ratings[ratingKey(f.id, u.infoId, code)];
+        const done = ratingDone(r);
+        if (done) rated++;
+        if (crit.fn[f.id].critical) { critPairs++; if (done) critRated++; }
+        if (r && isProfileCode(code) && r.cls !== 'NR' && Object.keys(r.profile || {}).length && !profileComplete(r.profile)) badProfiles++;
+        if (model.org.mature && quantMismatch(r, model.org.scale).length) mismatches++;
+      }
     }
     const realised = new Set(model.dataObjects.flatMap((d) => d.realises));
     const infoNoData = model.information.filter((i) => !realised.has(i.id));
     const infoNoOwner = model.information.filter((i) => !i.owner.trim());
     const held = new Set(model.systems.flatMap((s) => s.data.map((l) => l.dataId)));
+    const infoOnSystem = new Set(model.dataObjects.filter((d) => held.has(d.id)).flatMap((d) => d.realises));
+    const infoNoSystem = model.information.filter((i) => !infoOnSystem.has(i.id));
     const dataNoSystem = model.dataObjects.filter((d) => !held.has(d.id));
     const dataNoService = model.dataObjects.filter((d) => !d.itServiceId);
     const implFns = implementedFunctions(model);
-    const sysNoData = model.systems.filter((s) => !s.data.length && !model.systems.some((o) => o.runsOn.includes(s.id) || (o.calls || []).includes(s.id)) && !implFns.get(s.id).length);
+    const sysNoData = model.systems.filter((s) => !s.data.length && !isAccessControlSystem(model, s) && !model.systems.some((o) => o.runsOn.includes(s.id) || (o.calls || []).includes(s.id)) && !implFns.get(s.id).length);
     const procNoOwner = model.processes.filter((p) => !p.owner.trim());
     const critInfoNoData = model.information.filter((i) => crit.info[i.id].critical && !realised.has(i.id));
     const add = (role, it) => items.push({ role, ...it });
     add('business', { id: 'structure', tab: 'business', label: 'Products, processes and functions described', done: model.functions.length > 0, detail: `${model.products.length} products/groups · ${model.processes.length} processes · ${model.functions.length} functions` });
-    if (model.org.criticalInfra) add('business', { id: 'critical', tab: 'business', label: 'Critical services flagged', done: crit.any, detail: crit.any ? `${crit.services.length} critical service(s)` : 'no service, process or function is flagged critical' });
+    if (!isLight && model.org.criticalInfra) add('business', { id: 'critical', tab: 'business', label: 'Critical services flagged', done: crit.any, detail: crit.any ? `${crit.services.length} critical service(s)` : 'no service, process or function is flagged critical' });
     add('business', { id: 'fnInfo', tab: 'business', label: 'Every function names the business information it uses', done: model.functions.length > 0 && !fnNoInfo.length, count: fnNoInfo.length, detail: fnNoInfo.length ? `${fnNoInfo.length} function(s) without information` : '' });
     add('business', { id: 'owners', tab: 'business', label: 'Every process has an owner', done: model.processes.length > 0 && !procNoOwner.length, count: procNoOwner.length, detail: procNoOwner.length ? `${procNoOwner.length} process(es) without an owner` : '' });
-    if (crit.any) add('business', { id: 'ratedCritical', tab: 'bia', label: 'Critical functions rated first', done: critPairs > 0 && critRated === critPairs, detail: `${critRated} / ${critPairs} ratings of critical functions`, ratio: critPairs ? critRated / critPairs : 0 });
-    add('business', { id: 'rated', tab: 'bia', label: 'Every function × information × code rated', done: pairs > 0 && rated === pairs, detail: `${rated} / ${pairs} ratings`, ratio: pairs ? rated / pairs : 0 });
-    add('business', { id: 'profiles', tab: 'bia', label: 'Av/Ac time profiles complete and never milder later', done: !badProfiles, count: badProfiles, detail: badProfiles ? `${badProfiles} incomplete or non-monotonic profile(s)` : '' });
+    if (!isLight && crit.any) add('business', { id: 'ratedCritical', tab: 'bia', label: 'Critical functions rated first', done: critPairs > 0 && critRated === critPairs, detail: `${critRated} / ${critPairs} ratings of critical functions`, ratio: critPairs ? critRated / critPairs : 0 });
+    add('business', { id: 'rated', tab: 'bia', label: isLight ? 'Every function × information rated (C · I · A)' : 'Every function × information × code rated', done: pairs > 0 && rated === pairs, detail: `${rated} / ${pairs} ratings`, ratio: pairs ? rated / pairs : 0 });
+    add('business', { id: 'profiles', tab: 'bia', label: isLight ? 'Availability time profiles complete and never milder later' : 'Av/Ac time profiles complete and never milder later', done: !badProfiles, count: badProfiles, detail: badProfiles ? `${badProfiles} incomplete or non-monotonic profile(s)` : '' });
+    if (isLight) {
+      add('it', { id: 'infoSystem', tab: 'it', label: 'Every business information linked to an IT system', done: model.information.length > 0 && !infoNoSystem.length, count: infoNoSystem.length, detail: infoNoSystem.length ? `${infoNoSystem.length} information object(s) not on any system` : '' });
+      add('it', { id: 'sysData', tab: 'it', label: 'Every IT system linked to information, hosting or access control', done: model.systems.length > 0 && !sysNoData.length, count: sysNoData.length, detail: !model.systems.length ? 'add your IT systems' : sysNoData.length ? `${sysNoData.length} system(s) linked to nothing` : '' });
+      return items;
+    }
     if (model.org.mature) add('business', { id: 'quant', tab: 'bia', label: 'Classes agree with the figures entered', done: !mismatches, count: mismatches, detail: mismatches ? `${mismatches} rating(s) where the class and the figure disagree` : '' });
     if (model.itServices.length && model.processes.some((p) => (p.services || []).length || (p.systems || []).length)) {
       const dep = serviceDependencies(model);
@@ -1569,12 +2049,13 @@
   }
 
   return {
-    CODES, PROFILE_CODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES,
-    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, FAILURE_CAUSES, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
-    newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
+    CODES, CIA_CODES, PROFILE_CODES, MODES, CLASSES, WINDOWS, WINDOW_LABELS, SEV, STAGES, TAGS, USAGES, SYSTEM_TYPES, SPHERES, INFO_ROLES, INFO_ROLE_LABELS,
+    SYSTEM_ROLE_ATTRS, EVENT_TEMPLATES, DEFAULT_SCALE, CLUSTERS, FAILURE_CAUSES, FAILURE_CODES, CIA, TRIGGERS, OBLIGATION_KINDS, OBLIGATION_LIBRARY,
+    newId, newProduct, newObligation, obligationMatches, obligationFrom, obligationLinks, toggleObligationLink, obligationInfoImpact, sev, worstOf, atLeast, isProfileCode, ratingKey, emptyModel, normalise, detectStage,
     parseOutline, mergeOutline, mergeIT, mergeObligations, modelToOutline,
     eventText, lintEventText, stageFromMarker, isMonotonic, profileComplete, profileWorst, mtpdIndex, mtpdLabel, defaultRto, rtoLabel, rtoValid, rtoIndex,
-    ratingWorst, ratingDone, suggestClass, quantMismatch,
+    ratingWorst, ratingHasImpact, ratingDone, effectiveCls, suggestClass, quantMismatch,
+    ciaParts, sameProfile, isAccessControlSystem, ensureDataForInfo, readCiaRating, writeCiaRating, hasAdvancedFeatures,
     inheritInformation, inheritData, inheritSystems, overrideFrom, overrideRegister, criticality, rollupCIA, itServiceSummary, processSummary, functionSummary, productSummary, systemClusters, systemFailureCauses, implementedFunctions, serviceFunctions, serviceDependencies, riskEventRegister, chainOf, eventReach, riskRegisterRows, progress, register, obligationRegister, toCsv,
   };
 }));
