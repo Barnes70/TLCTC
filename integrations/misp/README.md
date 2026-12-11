@@ -1,12 +1,12 @@
 # TLCTC for MISP
 
-Brings TLCTC v2.6 into MISP as three pieces that work together:
+Brings TLCTC v2.8 into MISP as pieces that work together:
 
-| Piece | Path | Upstream target |
+| Piece | Path | Upstream status |
 |---|---|---|
-| Taxonomy `tlctc` | `taxonomies/tlctc/machinetag.json` (generated) | [MISP/misp-taxonomies](https://github.com/MISP/misp-taxonomies) |
-| Galaxy `tlctc` | `galaxy/galaxies/tlctc.json`, `galaxy/clusters/tlctc.json` (generated) | [MISP/misp-galaxy](https://github.com/MISP/misp-galaxy) |
-| Object templates `tlctc-attack-path`, `tlctc-attack-step` | `objects/*/definition.json` | [MISP/misp-objects](https://github.com/MISP/misp-objects) |
+| Galaxy `tlctc` | `galaxy/galaxies/tlctc.json`, `galaxy/clusters/tlctc.json` (generated) | **merged** into [MISP/misp-galaxy](https://github.com/MISP/misp-galaxy) ([#1355](https://github.com/MISP/misp-galaxy/pull/1355), 2026-12-11) |
+| Taxonomy `tlctc` | `taxonomies/tlctc/machinetag.json` (generated) | private install only; [misp-taxonomies#348](https://github.com/MISP/misp-taxonomies/pull/348) closed in favour of the galaxy |
+| Object templates `tlctc-attack-path`, `tlctc-attack-step` | `objects/*/definition.json` | planned for [MISP/misp-objects](https://github.com/MISP/misp-objects) |
 | Converter Layer 3 → MISP event | `cli/` (Python 3.10+, stdlib only) | this repository |
 
 The taxonomy is the index (two tags per event answer "which causes, and which
@@ -22,6 +22,60 @@ differ from version 2 only in their description line and every UUID is the same)
 `npm run validate-misp` fails on any drift. The object templates and the converter
 carry Layer 3 records of v2.6 and later; a record with a replication group (v2.8) is
 rejected with an error, because the attack-path object has no multiplier yet.
+
+## Start here: TLCTC in MISP in 5 minutes
+
+For analysts who are new to TLCTC or have not used MISP galaxies before. You need
+nothing from this repository for these steps.
+
+**1. Get the galaxy.** It ships with MISP's own galaxy library. Instances receive it with
+the MISP update that brings in a `misp-galaxy` version containing it; a site admin then
+loads it with **Galaxies → List Galaxies → Update Galaxies**. If your instance does not
+list *TLCTC - Top Level Cyber Threat Clusters* yet, copy the two files from this directory
+and load them the same way:
+
+```bash
+sudo -u www-data cp galaxy/galaxies/tlctc.json /var/www/MISP/app/files/misp-galaxy/galaxies/
+sudo -u www-data cp galaxy/clusters/tlctc.json /var/www/MISP/app/files/misp-galaxy/clusters/
+# MISP UI: Galaxies → List Galaxies → Update Galaxies
+```
+
+**2. Tag an event.** Open the event, add a galaxy cluster in the *Galaxies* box, choose
+*TLCTC - Top Level Cyber Threat Clusters* and pick the cluster. MISP stores it as an
+ordinary tag, e.g. `misp-galaxy:tlctc="Malware - #7"`, so searching, filtering and
+sharing work as with any other tag.
+
+**3. Pick the clusters.** For every step of the attack that *succeeded*, ask one
+question: *which generic weakness did the attacker exploit here?* That weakness names
+the cluster. Attach each cluster that occurs, once per event. The usual cases:
+
+| What happened | Cluster(s) |
+|---|---|
+| A user was talked into clicking, opening or approving something | `Social Engineering - #9` |
+| …and the attachment or download then ran | add `Malware - #7` |
+| Someone logged in with a stolen or guessed password, token or session | `Identity Theft - #4`, plus the cluster that obtained it (e.g. #9 for a phishing page) |
+| A bug in server software was exploited (VPN gateway, web app, mail server) | `Exploiting Server - #2` |
+| A bug in client software was exploited (browser, PDF reader, office app) | `Exploiting Client - #3` |
+| A legitimate feature was used against its purpose (admin tool, script host, a function left open by configuration) | `Abuse of Functions - #1` |
+| Ransomware | `Malware - #7` for the execution; the encryption is the *effect*, not a cluster |
+| Traffic was intercepted or redirected on the way | `Man in the Middle - #5` |
+| A service was overwhelmed (DDoS, resource exhaustion) | `Flooding Attack - #6` |
+| A trusted vendor, update or package was subverted before you accepted it | `Supply Chain Attack - #10` |
+| Hardware or premises were tampered with, or signals captured | `Physical Attack - #8` |
+
+Two rules prevent most mistakes:
+
+- **Blocked attempts get no cluster.** A cluster says the step *worked*.
+- **Allowed actions get no cluster.** An employee or partner doing something they were
+  entitled to do is operational risk, not an attack, even if the result is harmful.
+
+The ten definitions, with examples: <https://www.tlctc.net/tlctc-10-definitions.html>.
+
+**4. When you want more.** The galaxy answers *which causes*. To record the *order* of
+the steps, the time between them, boundary crossings and what happened to the data, use
+the object templates and the converter described below. Note that they use the `tlctc:`
+taxonomy tags from this directory (install as shown under *Install in a private MISP
+instance*), not the galaxy.
 
 ## Tags
 
@@ -51,7 +105,7 @@ Tagging rules that follow from the framework:
 ## Galaxy
 
 Proposed 2026-12-10 after the maintainer asked on misp-taxonomies#348 for a galaxy instead of
-the taxonomy. `npm run build-misp-galaxy` (`scripts/build-misp-galaxy.js`, `--check` in
+the taxonomy; merged upstream as misp-galaxy#1355 on 2026-12-11. `npm run build-misp-galaxy` (`scripts/build-misp-galaxy.js`, `--check` in
 `npm run validate`) writes both files from the v2.8 dictionary and the ATT&CK Enterprise v20
 mapping:
 
@@ -106,8 +160,9 @@ sudo -u www-data cp -r objects/tlctc-attack-path objects/tlctc-attack-step /var/
 # MISP UI: Event Actions → List Object Templates → Update Objects
 ```
 
-Once the upstream pull requests are merged (see `upstream-pr.md`), both arrive
-with the regular `misp-taxonomies` / `misp-objects` submodule updates.
+The galaxy arrives with MISP's regular `misp-galaxy` updates (see *Start here* above).
+The object templates arrive the same way once their upstream pull request is merged
+(see `upstream-pr.md`); the taxonomy stays a private install.
 
 ## Converter
 
@@ -161,8 +216,6 @@ s1 ──followed-by (Δt=instant)──▶ s2 ──followed-by (Δt=~14d)─�
 
 ## Deliberately not included
 
-- No MISP **galaxy**: TLCTC has ten fixed clusters, not a growing catalogue; a
-  taxonomy is the right shape.
 - No **OpenCTI**, **Attack Flow** or **VERIS** work (separate integrations).
 - No **back-conversion** MISP → Layer 3; the `layer3-json` attachment keeps the source.
 - No sub-cluster, velocity-class or DRE **taxonomy predicates**: velocity and DRE
