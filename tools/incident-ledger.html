@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLCTC Incident Ledger (prototype)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Prototype: import the incident workbook, clean and classify incidents by TLCTC cluster, and read quarterly risk levels against limits for bank, customers and third parties. Data stays in your browser.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="lib/ledger-core.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --ink: #142033;
+  --ink-2: #4a5869;
+  --ink-3: #7a8797;
+  --line: #dde3ea;
+  --line-2: #c9d2dc;
+  --primary: #2563eb;
+  --primary-ink: #1d4ed8;
+  --primary-soft: #e6eefe;
+  --focus: #2563eb;
+  /* risk levels: status palette, never reused for series */
+  --lv-latent-bg: #eef1f5; --lv-latent: #9aa6b4;
+  --lv-low-bg: #dcf3e0;    --lv-low: #0a8a1d;
+  --lv-medium-bg: #ffecc2; --lv-medium: #b97800;
+  --lv-high-bg: #fbd5d5;   --lv-high: #c62f30;
+  --lv-none-bg: transparent;
+  /* categorical series (reference palette, fixed order) */
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+  --grid: #e8edf2;
+  --shadow: 0 1px 2px rgba(20, 32, 51, .06);
+  --r-lg: 14px; --r-md: 10px; --r-sm: 6px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d1522;
+  --surface: #142031;
+  --surface-2: #18263a;
+  --ink: #e8eef6;
+  --ink-2: #aab6c5;
+  --ink-3: #7d8a9b;
+  --line: #24344a;
+  --line-2: #2f425b;
+  --primary: #5b8ff5;
+  --primary-ink: #8db1fa;
+  --primary-soft: #1b2d4d;
+  --focus: #8db1fa;
+  --lv-latent-bg: #1c2a3d; --lv-latent: #6d7c90;
+  --lv-low-bg: #10351c;    --lv-low: #39c552;
+  --lv-medium-bg: #43330b; --lv-medium: #f2b632;
+  --lv-high-bg: #4b1c1f;   --lv-high: #f07071;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+  --grid: #213045;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.5;
+  background: var(--paper); color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, sans-serif; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 22px; line-height: 1.25; font-weight: 700; }
+h3 { font-size: 15px; line-height: 1.35; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--primary-ink); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.num { text-align: right; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* header */
+.top {
+  position: sticky; top: 0; z-index: 30; background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.top-row { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 20px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand img { width: 30px; height: 30px; }
+.brand b { font-family: "Plus Jakarta Sans", sans-serif; font-size: 16px; }
+.brand span { color: var(--ink-2); font-size: 13px; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--lv-medium-bg); color: var(--lv-medium); }
+.spacer { flex: 1; }
+.tabs { display: flex; gap: 2px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; }
+.tab {
+  border: 0; background: none; padding: 10px 12px 11px; cursor: pointer; color: var(--ink-2);
+  font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--primary); }
+.tab .count { color: var(--ink-3); font-weight: 400; margin-left: 4px; }
+
+/* lens bar: the global filter */
+.lens {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+  padding: 10px 20px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.lens label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.lens select { padding: 4px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--ink-2); }
+.switch input { appearance: none; width: 30px; height: 18px; border-radius: 99px; background: var(--line-2); position: relative; cursor: pointer; margin: 0; flex: none; transition: background .15s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked { background: var(--primary); }
+.switch input:checked::after { transform: translateX(12px); }
+.switch em { font-style: normal; color: var(--ink-3); }
+
+.banner { display: flex; gap: 12px; align-items: center; padding: 9px 20px; background: var(--primary-soft); color: var(--ink); font-size: 13px; border-bottom: 1px solid var(--line); }
+.banner button { margin-left: auto; }
+
+main { padding: 24px 20px 64px; max-width: 1480px; margin: 0 auto; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.pad { padding: 20px; }
+.stack > * + * { margin-top: 16px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+.limits-grid { display: grid; gap: 28px; max-width: 980px; }
+.limits td:first-child { white-space: nowrap; }
+.section-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.section-head p { max-width: 72ch; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 500; font-size: 13px;
+}
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.danger { color: var(--lv-high); }
+.btn.ghost { border-color: transparent; background: none; }
+.btn svg { width: 15px; height: 15px; }
+
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 2px; background: var(--surface-2); }
+.seg button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; cursor: pointer; color: var(--ink-2); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-2); }
+
+/* ---------- the matrix: the one bold element ---------- */
+.matrix-wrap { overflow-x: auto; }
+table.matrix { border-collapse: separate; border-spacing: 3px; width: 100%; min-width: 760px; }
+.matrix th { font-weight: 500; color: var(--ink-2); font-size: 12px; padding: 4px 6px; text-align: center; white-space: nowrap; }
+.matrix th.q-latest { color: var(--ink); font-weight: 700; }
+.matrix th.rowhead { text-align: left; padding-left: 0; font-size: 13px; color: var(--ink); font-weight: 600; width: 1%; }
+.matrix th.rowhead { position: sticky; left: 0; background: var(--surface); z-index: 1; white-space: nowrap; padding-right: 8px; }
+.matrix th.rowhead .code { display: inline-block; min-width: 30px; color: var(--ink-3); font-weight: 500; }
+.matrix th.rowhead small { display: block; font-weight: 400; color: var(--ink-3); font-size: 11.5px; max-width: 30ch; white-space: normal; line-height: 1.3; }
+.matrix td.cell {
+  height: 44px; min-width: 52px; border-radius: 7px; text-align: center; cursor: pointer; position: relative;
+  font-weight: 600; font-size: 15px; border: 1px solid transparent; padding: 0 4px;
+}
+.matrix td.cell:hover { border-color: var(--ink); }
+.matrix td.cell:focus-visible { outline-offset: 1px; }
+.cell .v { display: block; line-height: 1.1; }
+.cell .lv { display: inline-flex; gap: 2px; align-items: flex-end; height: 8px; margin-top: 3px; }
+.cell .lv i { width: 3px; border-radius: 1px; background: currentColor; opacity: .25; }
+.cell .lv i:nth-child(1) { height: 2px; } .cell .lv i:nth-child(2) { height: 4px; } .cell .lv i:nth-child(3) { height: 6px; } .cell .lv i:nth-child(4) { height: 8px; }
+.lv-latent { background: var(--lv-latent-bg); color: var(--ink-3); }
+.lv-low { background: var(--lv-low-bg); color: var(--lv-low); }
+.lv-medium { background: var(--lv-medium-bg); color: var(--lv-medium); }
+.lv-high { background: var(--lv-high-bg); color: var(--lv-high); }
+.lv-none { background: var(--surface-2); color: var(--ink-2); font-weight: 500; }
+.lv-low .lv i:nth-child(-n+2), .lv-medium .lv i:nth-child(-n+3), .lv-high .lv i, .lv-latent .lv i:nth-child(1) { opacity: 1; }
+.cell .v { color: var(--ink); }
+.lv-latent .v { color: var(--ink-3); font-weight: 500; }
+.matrix td.total { text-align: right; font-weight: 600; padding-right: 8px; color: var(--ink-2); }
+.matrix tr.sep th { padding-top: 16px; text-align: left; color: var(--ink-3); font-weight: 500; }
+.matrix tr.outside td.cell { cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+.legend .sw { display: inline-flex; align-items: center; gap: 6px; }
+.legend .chip { display: inline-flex; align-items: flex-end; justify-content: center; gap: 2px; width: 30px; height: 20px; border-radius: 5px; padding-bottom: 5px; }
+.legend .chip i { width: 3px; border-radius: 1px; background: currentColor; opacity: .25; }
+.legend .chip i:nth-child(1) { height: 2px; } .legend .chip i:nth-child(2) { height: 4px; } .legend .chip i:nth-child(3) { height: 6px; } .legend .chip i:nth-child(4) { height: 8px; }
+
+.verdict { font-size: 17px; line-height: 1.45; max-width: 70ch; }
+.verdict strong { font-weight: 700; }
+.pill-lv { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; }
+
+.counting { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.counting div { border-left: 3px solid var(--line-2); padding: 2px 0 2px 12px; }
+.counting div.in { border-left-color: var(--primary); }
+.counting b { font-size: 20px; font-family: "Plus Jakarta Sans", sans-serif; display: block; }
+
+/* incidents */
+.inc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.inc-layout.closed { grid-template-columns: minmax(0, 1fr); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters input[type="search"] { padding: 6px 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); min-width: 240px; }
+.filters select { padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
+.chipbtn { border: 1px solid var(--line-2); background: var(--surface); padding: 4px 10px; border-radius: 99px; cursor: pointer; font-size: 12.5px; color: var(--ink-2); }
+.chipbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip-active { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-soft); color: var(--primary-ink); padding: 3px 4px 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 500; }
+.chip-active button { border: 0; background: none; cursor: pointer; color: inherit; padding: 0 4px; font-size: 14px; line-height: 1; }
+table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
+.list th { text-align: left; font-weight: 600; color: var(--ink-2); padding: 8px 10px; border-bottom: 1px solid var(--line-2); position: sticky; top: 0; background: var(--surface); cursor: pointer; white-space: nowrap; user-select: none; }
+.list th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+.list th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+.list td:nth-child(-n+3), .list td:nth-child(6) { white-space: nowrap; }
+.list td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover td { background: var(--surface-2); }
+.list tbody tr[aria-selected="true"] td { background: var(--primary-soft); }
+.list .name { max-width: 34ch; }
+.list .name small { display: block; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40ch; }
+.tablebox { max-height: calc(100vh - 290px); overflow: auto; border-top: 1px solid var(--line); }
+.cl { white-space: nowrap; }
+.cl b { color: var(--ink-3); font-weight: 500; margin-right: 4px; }
+.flag { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 4px; margin: 1px 2px 1px 0; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+.flag.nm { color: var(--lv-medium); border-color: currentColor; background: none; }
+.flag.bl { color: var(--ink-3); }
+.flag.fp, .flag.ts { text-decoration: line-through; }
+.flag.ed { color: var(--primary-ink); border-color: currentColor; background: none; }
+
+.drawer { position: sticky; top: 140px; max-height: calc(100vh - 160px); overflow: auto; }
+.drawer .hd { display: flex; align-items: flex-start; gap: 8px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.drawer .bd { padding: 14px 18px 18px; }
+.field { margin-bottom: 14px; }
+.field > label, .field > .lbl { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 5px; }
+.field select, .field input[type="text"], .field input[type="date"], .field input[type="number"], .field textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
+.field .err { font-size: 12px; color: var(--lv-high); margin-top: 4px; font-weight: 500; }
+.field.bad input, .field.bad .seg { border-color: var(--lv-high); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.req { color: var(--lv-high); font-weight: 600; }
+.drawer .ft { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--surface); }
+.drawer .ft .spacer { flex: 1; }
+.drawer.new .hd { background: var(--surface-2); }
+.flag.mn { color: var(--ink); border-color: var(--ink-3); background: none; }
+.backup-nag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); padding: 8px 12px; border: 1px dashed var(--line-2); border-radius: var(--r-sm); }
+.field textarea { min-height: 70px; resize: vertical; font-family: Inter, sans-serif; }
+.field .help { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; font-size: 13px; margin-bottom: 14px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; }
+.desc { white-space: pre-wrap; font-size: 13px; background: var(--surface-2); border-radius: var(--r-sm); padding: 8px 10px; color: var(--ink-2); margin-bottom: 14px; }
+.dre { display: flex; flex-wrap: wrap; gap: 6px; }
+.dre button { min-width: 38px; padding: 4px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 12.5px; }
+.dre button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.checks { display: grid; gap: 6px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.tagbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 5px; background: var(--surface); }
+.tagbox input { border: 0; outline: 0; flex: 1; min-width: 90px; padding: 2px 4px; background: none; }
+.tag { display: inline-flex; gap: 4px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 1px 4px 1px 9px; font-size: 12.5px; }
+.tag button { border: 0; background: none; cursor: pointer; color: var(--ink-3); font-size: 13px; }
+
+/* stats */
+table.sheet { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+.sheet th, .sheet td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.sheet th { color: var(--ink-2); font-weight: 600; }
+.sheet th:first-child, .sheet td:first-child { text-align: left; }
+.sheet tr.tot td { font-weight: 700; border-top: 1px solid var(--line-2); }
+.sheet td.zero { color: var(--ink-3); }
+.sheet tr.grp th { text-align: left; padding-top: 14px; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--line-2); }
+.sheet tr.sub td { color: var(--ink-2); font-weight: 600; }
+.sheet td.act { width: 1%; }
+.sheet td.act .btn { padding: 2px 8px; font-size: 12px; }
+.typechips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.typechips .chipbtn em { font-style: normal; color: var(--ink-3); margin-left: 4px; }
+.typechips .chipbtn[aria-pressed="true"] em { color: inherit; opacity: .7; }
+.fadd { display: grid; grid-template-columns: 150px minmax(160px, 1.4fr) repeat(4, minmax(90px, 1fr)) auto; gap: 8px; align-items: end; padding: 12px; border: 1px dashed var(--line-2); border-radius: var(--r-sm); margin-bottom: 14px; }
+.fadd label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.fadd input { width: 100%; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
+.fadd .err { grid-column: 1 / -1; font-size: 12px; color: var(--lv-high); }
+.fraud-io { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chartbox { position: relative; height: 240px; }
+.chartbox.tall { height: 300px; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.multiple { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px 6px; }
+.multiple h4 { margin: 0; font-size: 12.5px; font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+.multiple h4 span { color: var(--ink-3); font-weight: 500; }
+.multiple .chartbox { height: 64px; }
+.scope-block + .scope-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); }
+.kpi span { display: block; color: var(--ink-2); font-size: 12.5px; }
+.kpi b { font-size: 22px; font-family: "Plus Jakarta Sans", sans-serif; }
+.kpi small { color: var(--ink-3); display: block; }
+.ratebar { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.ratebar i { display: block; height: 100%; background: var(--s1); border-radius: 3px; }
+
+/* limits */
+table.limits { border-collapse: collapse; width: 100%; font-size: 13px; }
+.limits th, .limits td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.limits th { color: var(--ink-2); font-weight: 600; }
+.limits input[type="number"] { width: 72px; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); text-align: right; }
+.limits td.band { white-space: nowrap; }
+.limits .bands { display: flex; gap: 3px; }
+.limits .bands span { font-size: 11.5px; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+
+/* data */
+.drop { border: 2px dashed var(--line-2); border-radius: var(--r-lg); padding: 28px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--primary); background: var(--primary-soft); }
+.report { font-size: 13px; }
+.report li { margin: 3px 0; }
+.ok { color: var(--lv-low); }
+.warn { color: var(--lv-medium); }
+.bad { color: var(--lv-high); }
+.empty { padding: 40px 20px; text-align: center; color: var(--ink-2); }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: var(--r-md); font-size: 13px; z-index: 50; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.foot { padding: 20px; text-align: center; color: var(--ink-3); font-size: 12px; }
+
+@media (max-width: 1100px) {
+  .inc-layout { grid-template-columns: minmax(0, 1fr); }
+  .drawer { position: fixed; inset: auto 0 0 0; top: auto; max-height: 78vh; z-index: 40; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
+}
+@media (max-width: 640px) {
+  .top-row { padding: 0 12px; gap: 10px; }
+  .brand span { display: none; }
+  main { padding: 16px 12px 48px; }
+  .lens { padding: 10px 12px; }
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .fadd { grid-template-columns: 1fr 1fr; }
+  .pad { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print { .top, .lens, .banner, .btn, .seg { display: none !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" id="home" href="/index.html"><img id="logo" src="/images/logo-small.png" alt=""><b>TLCTC</b><span>Incident Ledger</span></a>
+    <span class="badge" title="Not linked from tlctc.net yet">Prototype</span>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="theme" title="Switch light or dark" aria-label="Switch light or dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<div id="banner"></div>
+<div class="lens" id="lens"></div>
+<main id="main"></main>
+<p class="foot">Data stays in this browser (localStorage). Nothing is uploaded. TLCTC v2.8, CC BY 4.0.</p>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const L = window.LedgerCore;
+const SITE_ROOT = location.protocol === 'file:' ? 'https://www.tlctc.net' : '';
+document.getElementById('home').href = SITE_ROOT + '/index.html';
+document.getElementById('logo').src = SITE_ROOT + '/images/logo-small.png';
+
+const STORE = 'tlctc-incident-ledger/1';
+const DEMO_VERSION = 2;   // bump when the demo data changes: stored demos reload
+const UI_STORE = 'tlctc-incident-ledger/ui';
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => n === null || n === undefined ? '' : Number(n).toLocaleString('de-CH');
+const chf = n => 'CHF ' + Math.round(n || 0).toLocaleString('de-CH');
+const pct = r => r === null || r === undefined ? '–' : (r * 100).toFixed(1).replace(/\.0$/, '') + '%';
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ------------------------------------------------------------------ state
+let state = null;   // { incidents, fraud, eu, limits, aliases, meta }
+let ui = Object.assign({
+  tab: 'overview', from: null, to: null, excludeFP: true, excludeTests: true, excludeBlocked: true,
+  ovScope: 'Bank', statScope: 'all',
+  inc: { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 },
+  sel: null, fraudQ: 'all', fraudType: '*', theme: null,
+}, safeParse(localStorage.getItem(UI_STORE)) || {});
+ui.inc = Object.assign({ scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 }, ui.inc || {});
+
+function safeParse(s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function save(changed) {
+  if (changed && state && state.meta) state.meta.changedAt = new Date().toISOString();
+  try { localStorage.setItem(STORE, JSON.stringify(state)); }
+  catch (e) { toast('Could not save: the browser storage is full. Export a backup in Data.'); }
+}
+function saveUi() { try { localStorage.setItem(UI_STORE, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+function fromWorkbook(sheets, meta, keepEditsFrom) {
+  const aliases = (state && state.aliases) || {};
+  const r = L.importWorkbook(sheets, { aliases });
+  const next = {
+    incidents: r.incidents || [],
+    fraud: r.fraud || (state && !state.meta.demo ? state.fraud || [] : []), eu: r.eu || (state && !state.meta.demo ? state.eu || [] : []),
+    limits: r.limits || (state && state.limits && !state.meta.demo ? state.limits : L.defaultLimits()),
+    aliases, meta: Object.assign({ importedAt: new Date().toISOString() }, meta), reports: r.reports, sheets: r.sheets,
+  };
+  let kept = 0, manual = 0;
+  const deleted = (state && !state.meta.demo && state.deletedIds) || [];
+  next.deletedIds = deleted;
+  if (deleted.length) { const del = new Set(deleted); next.incidents = next.incidents.filter(i => !del.has(i.id)); }
+  if (keepEditsFrom) {
+    const old = new Map(keepEditsFrom.filter(i => i.edited).map(i => [i.id, i]));
+    for (const inc of next.incidents) {
+      const o = old.get(inc.id);
+      if (!o) continue;
+      for (const k of EDIT_KEYS) if (k in o) inc[k] = o[k];
+      inc.edited = true; kept++;
+    }
+    // incidents entered in this tool have no row in the workbook: carry them over
+    const ids = new Set(next.incidents.map(i => i.id));
+    for (const o of keepEditsFrom) if (o.source === 'manual' && !ids.has(o.id)) { next.incidents.push(o); manual++; }
+  }
+  next.meta.keptEdits = kept; next.meta.keptManual = manual;
+  return next;
+}
+const EDIT_KEYS = ['cluster', 'scope', 'outcome', 'isFalsePositive', 'isTesting', 'isNearMiss', 'tags', 'dreTags', 'pathNotes',
+  'name', 'created', 'quarter', 'currentStatus', 'count', 'description'];
+function emptyLedger() {
+  return { incidents: [], fraud: [], eu: [], limits: L.defaultLimits(), aliases: {}, deletedIds: [], meta: { source: 'Entered in this tool' } };
+}
+function loadDemo() {
+  state = fromWorkbook(L.demo(), { demo: true, demoVersion: DEMO_VERSION, source: 'Demo workbook (synthetic numbers)' });
+  const qs = allQuarters();
+  ui.from = qs[Math.max(0, qs.length - 8)]; ui.to = qs[qs.length - 1];
+  save();
+}
+
+// ------------------------------------------------------------------ derived
+function allQuarters() {
+  const set = new Set(state.incidents.map(i => i.quarter).filter(Boolean));
+  const qs = Array.from(set).sort(L.quarterSort);
+  return qs.length ? L.quarterRange(qs[0], qs[qs.length - 1]) : [];
+}
+function rangeQuarters() {
+  const qs = allQuarters();
+  if (!qs.length) return [];
+  const from = ui.from && qs.includes(ui.from) ? ui.from : qs[0];
+  const to = ui.to && qs.includes(ui.to) ? ui.to : qs[qs.length - 1];
+  return from <= to ? L.quarterRange(from, to) : L.quarterRange(to, from);
+}
+function lensFilter(extra) {
+  return Object.assign({ excludeFP: ui.excludeFP, excludeTests: ui.excludeTests, excludeBlocked: ui.excludeBlocked, quarters: rangeQuarters() }, extra || {});
+}
+function hiddenCounts() {
+  const qs = new Set(rangeQuarters());
+  const inR = state.incidents.filter(i => qs.has(i.quarter));
+  const sum = arr => arr.reduce((s, i) => s + (Number(i.count) || 0), 0);
+  return {
+    fp: sum(inR.filter(i => i.isFalsePositive)),
+    test: sum(inR.filter(i => i.isTesting && !i.isFalsePositive)),
+    blocked: sum(inR.filter(i => i.outcome === 'blocked' && !i.isFalsePositive && !i.isTesting)),
+    counted: sum(L.filterIncidents(state.incidents, lensFilter())),
+    nearMiss: sum(L.filterIncidents(state.incidents, lensFilter()).filter(i => i.outcome === 'nearMiss')),
+  };
+}
+
+// ------------------------------------------------------------------ chrome
+const TABS = [
+  ['overview', 'Risk levels'], ['incidents', 'Incidents'], ['stats', 'Threat statistics'],
+  ['fraud', 'Customer fraud'], ['eu', 'EU context'], ['limits', 'Limits'], ['data', 'Data'],
+];
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(([id, label]) => {
+    let c = '';
+    if (state && id === 'incidents') c = `<span class="count">${fmt(state.incidents.length)}</span>`;
+    if (state && id === 'data' && unmappedValues().length) c = `<span class="count warn">${unmappedValues().length} to map</span>`;
+    return `<button class="tab" role="tab" aria-selected="${ui.tab === id}" data-tab="${id}">${label}${c}</button>`;
+  }).join('');
+}
+function renderBanner() {
+  const b = $('#banner');
+  if (state && state.meta && state.meta.demo) {
+    b.innerHTML = `<div class="banner"><span><b>Demo data.</b> Synthetic numbers for a mid-sized bank, in the layout of the incident workbook. Replace them with your workbook, or start an empty ledger and enter incidents here.</span><span class="row"><button class="btn" data-go="data">Import workbook</button><button class="btn" data-act="startempty">Start an empty ledger</button></span></div>`;
+  } else b.innerHTML = '';
+}
+function renderLens() {
+  const lens = $('#lens');
+  const lensTabs = ['overview', 'incidents', 'stats'];
+  if (!state || !lensTabs.includes(ui.tab) || !state.incidents.length) { lens.style.display = 'none'; return; }
+  lens.style.display = '';
+  const qs = allQuarters(), rq = rangeQuarters();
+  const opt = (q, sel) => `<option ${q === sel ? 'selected' : ''}>${q}</option>`;
+  const h = hiddenCounts();
+  lens.innerHTML = `
+    <label>From <select id="lf">${qs.map(q => opt(q, rq[0])).join('')}</select></label>
+    <label>to <select id="lt">${qs.map(q => opt(q, rq[rq.length - 1])).join('')}</select></label>
+    <label class="switch"><input type="checkbox" id="xfp" ${ui.excludeFP ? 'checked' : ''}>Hide false positives <em>${fmt(h.fp)}</em></label>
+    <label class="switch"><input type="checkbox" id="xts" ${ui.excludeTests ? 'checked' : ''}>Hide tests and red team <em>${fmt(h.test)}</em></label>
+    <label class="switch" title="A blocked attempt is no event: it measures the control that stopped it (KCI), not the risk (KRI)."><input type="checkbox" id="xbl" ${ui.excludeBlocked ? 'checked' : ''}>Hide blocked attempts <em>${fmt(h.blocked)}</em></label>
+    <span class="faint" style="margin-left:auto">${fmt(h.counted)} counted, ${fmt(h.nearMiss)} of them near misses</span>`;
+}
+function render() {
+  if (draft && $('#newform')) readDraft();
+  if (ui.theme) document.documentElement.dataset.theme = ui.theme;
+  renderTabs(); renderBanner(); renderLens();
+  destroyCharts();
+  const m = $('#main');
+  if (!state) { m.innerHTML = '<div class="panel empty">Loading…</div>'; return; }
+  ({ overview: renderOverview, incidents: renderIncidents, stats: renderStats, fraud: renderFraud, eu: renderEU, limits: renderLimits, data: renderData })[ui.tab](m);
+  saveUi();
+}
+
+// ------------------------------------------------------------------ charts
+let charts = [];
+function destroyCharts() { charts.forEach(c => c.destroy()); charts = []; }
+function chartDefaults() {
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = css('--ink-2');
+  Chart.defaults.borderColor = css('--grid');
+  Chart.defaults.plugins.tooltip.backgroundColor = css('--ink');
+  Chart.defaults.plugins.tooltip.titleColor = css('--surface');
+  Chart.defaults.plugins.tooltip.bodyColor = css('--surface');
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 6;
+  Chart.defaults.plugins.legend.labels.boxWidth = 10;
+  Chart.defaults.plugins.legend.labels.boxHeight = 10;
+  Chart.defaults.plugins.legend.position = 'top';
+  Chart.defaults.plugins.legend.align = 'start';
+  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.animation = false;
+}
+function mkChart(canvas, cfg) { const c = new Chart(canvas, cfg); charts.push(c); return c; }
+const barDs = (label, data, color, extra) => Object.assign({ label, data, backgroundColor: color, borderRadius: 4, borderSkipped: 'bottom', borderColor: css('--surface'), borderWidth: { top: 0, left: 1, right: 1, bottom: 0 }, maxBarThickness: 34 }, extra || {});
+const lineDs = (label, data, color, extra) => Object.assign({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: 0.25, spanGaps: true }, extra || {});
+const yAxis = extra => Object.assign({ beginAtZero: true, grid: { color: css('--grid'), drawBorder: false }, ticks: { precision: 0 } }, extra || {});
+const xAxis = extra => Object.assign({ grid: { display: false, drawBorder: false }, ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 12 } }, extra || {});
+const hoverIndex = { mode: 'index', intersect: false };
+
+// ------------------------------------------------------------------ overview
+function cellLevel(scope, code, n) { return L.riskLevel(state.limits, scope, code, n); }
+const LV_BARS = '<span class="lv"><i></i><i></i><i></i><i></i></span>';
+function renderOverview(m) {
+  const qs = rangeQuarters();
+  if (!qs.length) { m.innerHTML = emptyState(); return; }
+  const scope = ui.ovScope;
+  const agg = L.aggregate(L.filterIncidents(state.incidents, lensFilter({ scopes: [scope] })));
+  const per = agg[scope] || {};
+  const latest = qs[qs.length - 1];
+  const lastCounts = per[latest] || {};
+  const flagged = L.CLUSTERS.map(c => ({ c, n: lastCounts[c.code] || 0, lv: cellLevel(scope, c.code, lastCounts[c.code] || 0) }))
+    .filter(x => x.lv === 'high' || x.lv === 'medium').sort((a, b) => (a.lv === b.lv ? b.n - a.n : a.lv === 'high' ? -1 : 1));
+  const nLimits = Object.keys(state.limits[scope] || {}).length;
+  const verdict = !nLimits ? `No limits are set for ${L.SCOPE_LABEL[scope].toLowerCase()}. Set them in Limits to see risk levels.`
+    : !flagged.length ? `In <strong>${latest}</strong>, every cluster with a limit is at <em>latent</em> or <em>low</em> for ${L.SCOPE_LABEL[scope].toLowerCase()}.`
+    : `In <strong>${latest}</strong>, ${flagged.length === 1 ? 'one cluster is' : flagged.length + ' clusters are'} above the low band for ${L.SCOPE_LABEL[scope].toLowerCase()}: ` +
+      flagged.map(x => `<strong>${x.c.code} ${esc(x.c.name)}</strong> <span class="pill-lv lv-${x.lv}">${L.LEVEL_LABEL[x.lv]}, ${x.n}</span>`).join(', ') + '.';
+  const row = (code, name, gv, isCluster) => {
+    let tot = 0;
+    const cells = qs.map(q => {
+      const n = (per[q] || {})[code] || 0; tot += n;
+      const lv = isCluster ? cellLevel(scope, code, n) : 'none';
+      const tip = `${isCluster ? code + ' ' : ''}${name}, ${q}: ${n} counted${isCluster ? ' · ' + L.LEVEL_LABEL[lv] : ''}`;
+      return `<td class="cell lv-${lv}" tabindex="0" role="button" data-drill="${code}|${q}" title="${esc(tip)}" aria-label="${esc(tip)}"><span class="v">${n}</span>${isCluster && lv !== 'none' ? LV_BARS : ''}</td>`;
+    }).join('');
+    return `<tr class="${isCluster ? '' : 'outside'}"><th class="rowhead" scope="row" title="${esc(gv || '')}"><span class="code">${isCluster ? code : ''}</span>${esc(name)}</th>${cells}<td class="total">${tot}</td></tr>`;
+  };
+  const outside = ['UNK', 'AOR', 'SF', 'UNMAPPED'].filter(code => qs.some(q => (per[q] || {})[code]));
+  const h = hiddenCounts();
+  m.innerHTML = `
+  <div class="stack">
+    <div class="panel pad">
+      <div class="section-head">
+        <div style="flex:1;min-width:280px">
+          <h2>Risk levels per cluster</h2>
+          <p class="muted" style="margin-top:4px">Counted incidents per quarter against the limits of the selected scope. Select a cell to see its incidents.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Scope">${L.SCOPES.map(s => `<button aria-pressed="${scope === s.id}" data-ovscope="${s.id}">${s.label}</button>`).join('')}</div>
+      </div>
+      <p class="verdict" style="margin-bottom:18px">${verdict}</p>
+      <div class="matrix-wrap">
+        <table class="matrix">
+          <thead><tr><th class="rowhead">Cluster</th>${qs.map(q => `<th class="${q === latest ? 'q-latest' : ''}">${q.replace('-', ' ')}</th>`).join('')}<th class="num">Total</th></tr></thead>
+          <tbody>
+            ${L.CLUSTERS.map(c => row(c.code, c.name, c.gv, true)).join('')}
+            ${outside.length ? `<tr class="sep"><th colspan="${qs.length + 2}">Counted but not in a cluster</th></tr>` + outside.map(code => row(code, L.clusterLabel(code), (L.NON_CLUSTER[code] || {}).note || 'A value in the Threat column that maps to no cluster. Map it in Data.', false)).join('') : ''}
+          </tbody>
+        </table>
+      </div>
+      <div class="legend" style="margin-top:14px">
+        ${['latent', 'low', 'medium', 'high'].map(lv => `<span class="sw"><span class="chip lv-${lv}"><i></i><i></i><i></i><i></i></span>${L.LEVEL_LABEL[lv]}</span>`).join('')}
+        <span class="sw"><span class="chip lv-none"></span>No limit set</span>
+        <span class="faint">Limits: ${esc(state.limits.source || 'custom')}. Change them in Limits.</span>
+      </div>
+    </div>
+    <div class="panel pad">
+      <h3 style="margin-bottom:12px">What the matrix counts</h3>
+      <div class="counting">
+        <div class="in"><b>${fmt(h.counted - h.nearMiss)}</b>Compromises and unassessed incidents, counted</div>
+        <div class="in"><b>${fmt(h.nearMiss)}</b>Near misses, counted: the event happened, no business impact followed</div>
+        <div><b>${fmt(h.blocked)}</b>Blocked attempts, ${ui.excludeBlocked ? 'hidden' : 'counted'}. No event: they measure the control (KCI), not the risk</div>
+        <div><b>${fmt(h.fp + h.test)}</b>False positives and tests, ${ui.excludeFP && ui.excludeTests ? 'hidden' : 'partly counted'}</div>
+      </div>
+      <p class="faint" style="margin-top:12px;max-width:80ch">Each row is a cause, not an outcome: a cluster names the generic vulnerability that was exploited. Abuse of Rights and System Failure have no attacker in the attack row, so they never get a cluster.</p>
+    </div>
+  </div>`;
+}
+function emptyState() {
+  return `<div class="panel empty"><h3 style="margin-bottom:6px">No incidents yet</h3><p>Add your first incident, import the incident workbook, or load the demo to try the tool.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="new">Add an incident</button><button class="btn" data-go="data">Import workbook</button><button class="btn" data-act="demo">Load demo</button></div></div>`;
+}
+
+// ------------------------------------------------------------------ incidents
+const STATUS = { '': 'Any status', waiting: 'Waiting', completed: 'Completed', unknown: 'Unknown' };
+function incFilter() {
+  const f = ui.inc;
+  return lensFilter({
+    scopes: f.scopes, clusters: f.clusters, statuses: f.status ? [f.status] : [], search: f.search, nearMissOnly: f.nearMissOnly,
+    quarters: f.quarter ? [f.quarter] : rangeQuarters(),
+  });
+}
+function sortedIncidents() {
+  const list = L.filterIncidents(state.incidents, incFilter());
+  const k = ui.inc.sort, d = ui.inc.dir;
+  const val = i => k === 'cluster' ? clusterOrder(i.cluster) : k === 'count' ? Number(i.count) : (i[k] || '');
+  return list.sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * d || (a.created < b.created ? 1 : -1); });
+}
+function clusterOrder(c) { const cl = L.CLUSTER_BY_CODE[c]; return cl ? cl.n : 20 + ['UNK', 'AOR', 'SF', 'FP', 'UNMAPPED'].indexOf(c); }
+function clusterCell(code) {
+  const c = L.CLUSTER_BY_CODE[code];
+  return c ? `<span class="cl"><b>${c.code}</b>${esc(c.name)}</span>` : `<span class="cl faint">${esc(L.clusterLabel(code))}</span>`;
+}
+function flagsHtml(i) {
+  return (i.outcome === 'nearMiss' ? '<span class="flag nm">Near miss</span>' : '') +
+    (i.outcome === 'blocked' ? '<span class="flag bl">Blocked</span>' : '') +
+    (i.isFalsePositive ? '<span class="flag fp">False positive</span>' : '') +
+    (i.isTesting ? '<span class="flag ts">Test</span>' : '') +
+    (i.dreTags && i.dreTags.length ? `<span class="flag">DRE ${esc(i.dreTags.join(' '))}</span>` : '') +
+    (i.source === 'manual' ? '<span class="flag mn" title="Entered in this tool, not imported">Entered here</span>' : '') +
+    (i.edited && i.source !== 'manual' ? '<span class="flag ed" title="Changed in this tool">Edited</span>' : '');
+}
+function renderIncidents(m) {
+  const isNew = ui.sel === NEW;
+  if (!state.incidents.length && !isNew) { m.innerHTML = emptyState(); return; }
+  const f = ui.inc;
+  const list = sortedIncidents();
+  const sel = isNew ? null : ui.sel && state.incidents.find(i => i.id === ui.sel);
+  const cols = [['id', 'ID'], ['quarter', 'Quarter'], ['created', 'Created'], ['name', 'Name'], ['cluster', 'Cluster'], ['scope', 'Scope'], ['currentStatus', 'Status'], ['count', 'Count'], ['flags', 'Flags']];
+  const shown = list.slice(0, f.show);
+  const total = list.reduce((s, i) => s + (Number(i.count) || 0), 0);
+  m.innerHTML = `
+  <div class="inc-layout ${sel || isNew ? '' : 'closed'}">
+    <div class="panel">
+      <div class="pad stack" style="padding-bottom:14px">
+        <div class="section-head" style="margin:0">
+          <div style="flex:1"><h2>Incidents</h2><p class="muted" style="margin-top:4px">${fmt(list.length)} ${list.length === 1 ? 'row' : 'rows'}, ${fmt(total)} counted ${total === 1 ? 'incident' : 'incidents'} in this view. Select a row to edit it.</p></div>
+          <button class="btn primary" data-act="new" ${isNew ? 'aria-pressed="true"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New incident</button>
+          <button class="btn" data-act="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export view as CSV</button>
+        </div>
+        ${backupNag()}
+        <div class="filters">
+          <input type="search" id="isearch" placeholder="Search name, notes, tags" value="${esc(f.search)}" aria-label="Search incidents">
+          ${L.SCOPES.map(s => `<button class="chipbtn" aria-pressed="${f.scopes.includes(s.id)}" data-iscope="${s.id}">${s.label}</button>`).join('')}
+          <select id="icluster" aria-label="Cluster"><option value="">Any cluster</option>${L.CLUSTERS.map(c => `<option value="${c.code}" ${f.clusters[0] === c.code ? 'selected' : ''}>${c.code} ${esc(c.name)}</option>`).join('')}${['UNK', 'AOR', 'SF', 'FP', 'UNMAPPED'].map(c => `<option value="${c}" ${f.clusters[0] === c ? 'selected' : ''}>${esc(L.clusterLabel(c))}</option>`).join('')}</select>
+          <select id="istatus" aria-label="Status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <label class="switch"><input type="checkbox" id="inm" ${f.nearMissOnly ? 'checked' : ''}>Near misses only</label>
+          ${f.quarter ? `<span class="chip-active">Quarter ${f.quarter}<button data-act="clearq" aria-label="Remove quarter filter">×</button></span>` : ''}
+          ${(f.scopes.length || f.clusters.length || f.status || f.search || f.nearMissOnly || f.quarter) ? '<button class="btn ghost" data-act="clearinc">Clear filters</button>' : ''}
+        </div>
+      </div>
+      <div class="tablebox">
+        ${list.length ? `<table class="list"><thead><tr>${cols.map(([k, l]) => `<th data-sort="${k}" ${f.sort === k ? `aria-sort="${f.dir > 0 ? 'ascending' : 'descending'}"` : ''} class="${k === 'count' ? 'num' : ''}">${l}</th>`).join('')}</tr></thead>
+        <tbody>${shown.map(i => `<tr data-id="${esc(i.id)}" aria-selected="${ui.sel === i.id}">
+          <td>${esc(i.id)}</td><td>${esc(i.quarter || i.rawQuarter)}</td><td>${esc(i.created)}</td>
+          <td class="name">${esc(i.name)}${i.description ? `<small>${esc(i.description.split('\n')[0])}</small>` : ''}</td>
+          <td>${clusterCell(i.cluster)}</td><td>${esc(L.SCOPE_LABEL[i.scope] || i.rawParty || '–')}</td><td>${esc(i.currentStatus)}</td>
+          <td class="num">${fmt(i.count)}</td><td>${flagsHtml(i)}</td></tr>`).join('')}</tbody></table>
+          ${list.length > shown.length ? `<div class="pad" style="text-align:center"><button class="btn" data-act="more">Show ${Math.min(200, list.length - shown.length)} more of ${fmt(list.length - shown.length)}</button></div>` : ''}`
+        : state.incidents.length ? `<div class="empty">No incidents match these filters. <button class="btn" data-act="clearinc">Clear filters</button></div>`
+        : `<div class="empty">No incidents yet. The first one you add appears here.</div>`}
+      </div>
+    </div>
+    ${isNew ? newDrawerHtml() : sel ? drawerHtml(sel) : ''}
+  </div>`;
+  if (isNew) { const n = $('#nname'); if (n && !draft.name) n.focus({ preventScroll: true }); }
+}
+function backupNag() {
+  const mt = state.meta || {};
+  if (mt.demo || !mt.changedAt || (mt.backupAt && mt.backupAt >= mt.changedAt)) return '';
+  return `<div class="backup-nag"><span>The incidents live only in this browser. ${mt.backupAt ? `Last backup ${esc(new Date(mt.backupAt).toLocaleDateString('de-CH'))}, changes since then.` : 'No backup yet.'}</span><button class="btn" data-act="backup">Export backup</button></div>`;
+}
+
+// ------------------------------------------------------------------ new incident
+const NEW = '__new__';
+let draft = null;
+function blankDraft(keep) {
+  const day = (keep && keep.created) || L.isoDate(new Date());
+  return Object.assign({
+    id: nextId(day), created: day, name: '', scope: '', cluster: 'UNK', outcome: 'unassessed', count: 1, currentStatus: 'waiting',
+    description: '', isFalsePositive: false, isTesting: false, dreTags: [], tags: '', pathNotes: '', errors: {},
+  }, keep || {});
+}
+function nextId(isoDay) {
+  const y = (isoDay || L.isoDate(new Date())).slice(0, 4);
+  const re = new RegExp(`^INC-${y}-(\\d+)$`);
+  let max = 0;
+  for (const i of state.incidents) { const m = re.exec(i.id); if (m) max = Math.max(max, +m[1]); }
+  return `INC-${y}-${String(max + 1).padStart(3, '0')}`;
+}
+const CLUSTER_OPTS = () => L.CLUSTERS.map(c => [c.code, `${c.code} ${c.name}`]).concat([['UNK', 'Not yet classified'], ['AOR', 'Abuse of Rights (no cluster)'], ['SF', 'System Failure (no cluster)'], ['FP', 'False positive']]);
+function clusterHelp(code) {
+  const cl = L.CLUSTER_BY_CODE[code];
+  return cl ? cl.gv : (L.NON_CLUSTER[code] || {}).note || 'Choose the cluster whose generic vulnerability was exploited.';
+}
+function newDrawerHtml() {
+  if (!draft) draft = blankDraft();
+  const d = draft, e = d.errors || {};
+  const q = L.parseQuarter(d.created);
+  const err = k => e[k] ? `<div class="err">${esc(e[k])}</div>` : '';
+  return `<aside class="panel drawer new" aria-label="New incident">
+    <div class="hd"><div style="flex:1"><div class="faint" style="font-size:12.5px">Entered here, kept in this browser</div><h3>New incident</h3></div><button class="btn ghost" data-act="close" aria-label="Close">×</button></div>
+    <form id="newform" class="bd" novalidate>
+      <div class="field ${e.name ? 'bad' : ''}"><label for="nname">Name <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="nname" value="${esc(d.name)}" placeholder="What happened, in one line" autocomplete="off" required>${err('name')}</div>
+      <div class="field-row">
+        <div class="field ${e.created ? 'bad' : ''}"><label for="ncreated">Detected on <span class="req" aria-hidden="true">*</span></label>
+          <input type="date" id="ncreated" value="${esc(d.created)}" required>
+          ${err('created') || `<div class="help" id="nquarter">Counts in ${q || '–'}</div>`}</div>
+        <div class="field ${e.id ? 'bad' : ''}"><label for="nid">ID</label>
+          <input type="text" id="nid" value="${esc(d.id)}" autocomplete="off">${err('id') || '<div class="help">Or your ticket number</div>'}</div>
+      </div>
+      <div class="field ${e.scope ? 'bad' : ''}"><span class="lbl" id="nscope-l">Scope <span class="req" aria-hidden="true">*</span></span>
+        <div class="seg" role="group" aria-labelledby="nscope-l">${L.SCOPES.map(s => `<button type="button" aria-pressed="${d.scope === s.id}" data-nscope="${s.id}">${s.label}</button>`).join('')}</div>${err('scope') || '<div class="help">Whose systems or people were hit</div>'}</div>
+      <div class="field"><label for="ncl">Cluster</label>
+        <select id="ncl">${CLUSTER_OPTS().map(([k, v]) => `<option value="${k}" ${d.cluster === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+        <div class="help" id="ncl-help">${esc(clusterHelp(d.cluster))}</div></div>
+      <div class="field"><label for="nout">Outcome</label>
+        <select id="nout">${Object.entries(L.OUTCOMES).map(([k, v]) => `<option value="${k}" ${d.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <div class="help">Near misses count toward the risk level. Blocked attempts do not: nothing happened, the control worked.</div></div>
+      <div class="field-row">
+        <div class="field"><label for="nstatus">Status</label>
+          <select id="nstatus"><option value="waiting" ${d.currentStatus === 'waiting' ? 'selected' : ''}>Waiting</option><option value="completed" ${d.currentStatus === 'completed' ? 'selected' : ''}>Completed</option></select></div>
+        <div class="field ${e.count ? 'bad' : ''}"><label for="ncount">Count</label>
+          <input type="number" id="ncount" min="1" step="1" value="${esc(d.count)}">${err('count') || '<div class="help">Above 1 for a collected position</div>'}</div>
+      </div>
+      <div class="field"><label for="ndesc">Description</label>
+        <textarea id="ndesc" placeholder="What was seen, what was done">${esc(d.description)}</textarea></div>
+      <div class="field"><span class="lbl">Exclude from statistics</span>
+        <div class="checks">
+          <label><input type="checkbox" id="nfp" ${d.isFalsePositive ? 'checked' : ''}> False positive</label>
+          <label><input type="checkbox" id="nts" ${d.isTesting ? 'checked' : ''}> Test or red team exercise</label>
+        </div></div>
+      <div class="field"><span class="lbl">Data risk events</span>
+        <div class="dre" role="group" aria-label="Data risk events">${L.DRE_CODES.map(c => `<button type="button" aria-pressed="${d.dreTags.includes(c)}" data-ndre="${c}" title="${DRE_TIP[c]}">${c}</button>`).join('')}</div></div>
+      <div class="field"><label for="ntags">Tags</label>
+        <input type="text" id="ntags" value="${esc(d.tags)}" placeholder="Separate with commas" autocomplete="off"></div>
+      <div class="field"><label for="npath">Attack path notes</label>
+        <textarea id="npath" placeholder="#9 → #4 → #1 + [DRE: C]">${esc(d.pathNotes)}</textarea></div>
+      <button type="submit" class="sr" tabindex="-1">Add incident</button>
+    </form>
+    <div class="ft"><button class="btn primary" data-act="addinc">Add incident</button><button class="btn" data-act="addnext">Add and enter another</button></div>
+  </aside>`;
+}
+function readDraft() {
+  const v = id => { const el = $('#' + id); return el ? el.value : ''; };
+  if (!$('#newform')) return;
+  Object.assign(draft, {
+    name: v('nname').trim(), created: v('ncreated'), id: v('nid').trim(), cluster: v('ncl'), outcome: v('nout'),
+    currentStatus: v('nstatus'), count: v('ncount'), description: v('ndesc').trim(), tags: v('ntags'), pathNotes: v('npath').trim(),
+    isFalsePositive: $('#nfp').checked, isTesting: $('#nts').checked,
+  });
+}
+function addIncident(another) {
+  readDraft();
+  const d = draft, e = {};
+  const day = L.parseDate(d.created), quarter = day ? L.quarterOfDate(day) : null;
+  if (!d.name) e.name = 'Give the incident a name.';
+  if (!day) e.created = 'Enter the date it was detected.';
+  if (!d.scope) e.scope = 'Choose Bank, Customer or Third party.';
+  const count = Math.round(Number(d.count));
+  if (!(count >= 1)) e.count = 'Enter 1 or more.';
+  const id = d.id || nextId(d.created);
+  if (state.incidents.some(i => i.id === id)) e.id = `${id} is taken. Choose another.`;
+  d.errors = e;
+  if (Object.keys(e).length) { render(); const first = $('.drawer .field.bad input, .drawer .field.bad button'); if (first) first.focus(); return; }
+  const inc = {
+    id, rawQuarter: '', quarter, created: L.isoDate(day), name: d.name, currentStatus: d.currentStatus, runStatus: '',
+    rawThreat: '', cluster: d.cluster, rawParty: '', scope: d.scope, count, description: d.description,
+    outcome: d.outcome, isNearMiss: d.outcome === 'nearMiss', isBlocked: d.outcome === 'blocked',
+    isFalsePositive: d.isFalsePositive || d.cluster === 'FP', isTesting: d.isTesting,
+    dreTags: d.dreTags.slice(), pathNotes: d.pathNotes, tags: d.tags.split(',').map(s => s.trim()).filter(Boolean),
+    source: 'manual', edited: false, enteredAt: new Date().toISOString(),
+  };
+  if (state.meta.demo && !state.incidents.some(i => i.source === 'manual')) toast('Added to the demo data. Start an empty ledger in the banner to keep only your own.');
+  state.incidents.push(inc);
+  save(true);
+  // make sure the lens shows the new quarter
+  if (ui.to && quarter > ui.to) ui.to = null;
+  if (ui.from && quarter < ui.from) ui.from = quarter;
+  $('#newform').remove();   // render() must not read the submitted values back into the next draft
+  if (another) {
+    draft = blankDraft({ created: d.created, scope: d.scope, currentStatus: d.currentStatus });
+    render(); toast(`Added ${id} to ${quarter}. Enter the next one.`);
+  } else {
+    draft = null; ui.sel = id; render(); toast(`Added ${id} to ${quarter}.`);
+  }
+}
+function drawerHtml(i) {
+  const opts = CLUSTER_OPTS();
+  if (i.cluster === 'UNMAPPED') opts.unshift(['UNMAPPED', `Unmapped: "${i.rawThreat}"`]);
+  const manual = i.source === 'manual';
+  const createdIso = (() => { const d = L.parseDate(i.created); return d ? L.isoDate(d) : ''; })();
+  const st = L.statusBucket(i.currentStatus);
+  return `<aside class="panel drawer" aria-label="Incident ${esc(i.id)}">
+    <div class="hd"><div style="flex:1"><div class="faint" style="font-size:12.5px">${esc(i.id)} · ${esc(i.quarter || i.rawQuarter)}${manual ? ' · entered here' : ''}</div><h3>${esc(i.name || 'Untitled incident')}</h3></div><button class="btn ghost" data-act="close" aria-label="Close">×</button></div>
+    <div class="bd">
+      <div class="field"><label for="ename">Name</label>
+        <input type="text" id="ename" value="${esc(i.name)}" autocomplete="off"></div>
+      <div class="field-row">
+        <div class="field"><label for="ecreated">Detected on</label>
+          <input type="date" id="ecreated" value="${esc(createdIso)}">
+          <div class="help">${createdIso ? `Counts in ${esc(i.quarter || '–')}` : `As imported: ${esc(i.created || '–')}; quarter ${esc(i.quarter || i.rawQuarter || '–')}`}</div></div>
+        <div class="field"><label for="ecount">Count</label>
+          <input type="number" id="ecount" min="1" step="1" value="${esc(i.count)}">
+          <div class="help">${/Sammel/.test(i.id) ? 'Collected position' : 'Above 1 for a collected position'}</div></div>
+      </div>
+      <div class="field"><label for="estatus">Status</label>
+        <select id="estatus"><option value="waiting" ${st === 'waiting' ? 'selected' : ''}>Waiting</option><option value="completed" ${st === 'completed' ? 'selected' : ''}>Completed</option>${st === 'unknown' ? `<option value="" selected>${esc(i.currentStatus || 'Not set')}</option>` : ''}</select>
+        ${i.runStatus ? `<div class="help">Run status as imported: ${esc(i.runStatus)}</div>` : ''}</div>
+      <div class="field"><label for="edesc">Description</label>
+        <textarea id="edesc">${esc(i.description || '')}</textarea></div>
+      ${manual ? '' : `<dl class="kv"><dt>As imported</dt><dd class="faint">${esc(i.rawThreat || '–')} / ${esc(i.rawParty || '–')}</dd></dl>`}
+      <div class="field"><label for="ecl">Cluster</label>
+        <select id="ecl">${opts.map(([k, v]) => `<option value="${k}" ${i.cluster === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+        <div class="help">${esc(clusterHelp(i.cluster))}</div>
+      </div>
+      <div class="field"><label for="esc">Scope</label>
+        <select id="esc">${L.SCOPES.map(s => `<option value="${s.id}" ${i.scope === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}${!i.scope ? '<option selected value="">Not set</option>' : ''}</select>
+      </div>
+      <div class="field"><label for="eout">Outcome</label>
+        <select id="eout">${Object.entries(L.OUTCOMES).map(([k, v]) => `<option value="${k}" ${i.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+        <div class="help">Near misses count toward the risk level. Blocked attempts do not: nothing happened, the control worked.</div>
+      </div>
+      <div class="field"><span class="lbl">Exclude from statistics</span>
+        <div class="checks">
+          <label><input type="checkbox" id="efp" ${i.isFalsePositive ? 'checked' : ''}> False positive</label>
+          <label><input type="checkbox" id="ets" ${i.isTesting ? 'checked' : ''}> Test or red team exercise</label>
+        </div>
+      </div>
+      <div class="field"><span class="lbl">Data risk events</span>
+        <div class="dre" role="group" aria-label="Data risk events">${L.DRE_CODES.map(c => `<button aria-pressed="${(i.dreTags || []).includes(c)}" data-dre="${c}" title="${DRE_TIP[c]}">${c}</button>`).join('')}</div>
+        <div class="help">C confidentiality; I integrity (Ii incorrect, If misattributed); A availability (Av unavailable, Ac inaccessible).</div>
+      </div>
+      <div class="field"><span class="lbl">Tags</span>
+        <div class="tagbox">${(i.tags || []).map((t, k) => `<span class="tag">${esc(t)}<button data-untag="${k}" aria-label="Remove tag ${esc(t)}">×</button></span>`).join('')}<input id="etag" placeholder="Add a tag, press Enter" aria-label="Add tag"></div>
+      </div>
+      <div class="field"><label for="epath">Attack path notes</label>
+        <textarea id="epath" placeholder="#9 → #4 → #1 + [DRE: C]">${esc(i.pathNotes || '')}</textarea>
+      </div>
+    </div>
+    <div class="ft"><span class="faint" style="font-size:12.5px;align-self:center">Changes are saved as you make them.</span><span class="spacer"></span><button class="btn danger" data-act="delinc" title="${manual ? '' : 'It stays deleted when you import the workbook again.'}">Delete incident</button></div>
+  </aside>`;
+}
+const DRE_TIP = { C: 'Confidentiality lost', I: 'Integrity lost', Ii: 'Incorrect state: the content is wrong', If: 'Misattributed state: provenance or attribution fails', A: 'Availability lost', Av: 'Unavailable: data gone or unreachable', Ac: 'Inaccessible: data present but unusable' };
+function editSel(fn) {
+  const i = state.incidents.find(x => x.id === ui.sel);
+  if (!i) return;
+  fn(i); i.edited = true; save(true);
+}
+
+// ------------------------------------------------------------------ statistics
+function renderStats(m) {
+  if (!state.incidents.length) { m.innerHTML = emptyState(); return; }
+  const qs = rangeQuarters();
+  const agg = L.aggregate(L.filterIncidents(state.incidents, lensFilter()));
+  const scopes = ui.statScope === 'all' ? L.SCOPES.map(s => s.id) : [ui.statScope];
+  const codes = L.CLUSTERS.map(c => c.code);
+  m.innerHTML = `<div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat statistics</h2><p class="muted" style="margin-top:4px">Counted incidents per quarter. The table has the layout of the Charts sheet: quarters down, clusters across.</p></div>
+      <div class="seg" role="group" aria-label="Scope"><button aria-pressed="${ui.statScope === 'all'}" data-statscope="all">All scopes</button>${L.SCOPES.map(s => `<button aria-pressed="${ui.statScope === s.id}" data-statscope="${s.id}">${s.label}</button>`).join('')}</div>
+      <button class="btn" data-act="statscsv">Export tables as CSV</button></div>
+    ${scopes.map(sc => {
+      const per = agg[sc] || {};
+      const totals = qs.map(q => codes.reduce((s, c) => s + ((per[q] || {})[c] || 0), 0));
+      const colTot = codes.map(c => qs.reduce((s, q) => s + ((per[q] || {})[c] || 0), 0));
+      return `<section class="scope-block">
+        <div class="grid2" style="align-items:start">
+          <div><h3 style="margin-bottom:8px">${L.SCOPE_LABEL[sc]}: incidents per quarter</h3><div class="chartbox"><canvas data-total="${sc}" aria-label="${L.SCOPE_LABEL[sc]} incidents per quarter" role="img"></canvas></div></div>
+          <div><h3 style="margin-bottom:8px">Per cluster, on one scale</h3><div class="multiples">${L.CLUSTERS.map((c, k) => `<div class="multiple"><h4>${c.code} ${esc(c.name)}<span>${colTot[k]}</span></h4><div class="chartbox"><canvas data-spark="${sc}|${c.code}" role="img" aria-label="${esc(c.name)} trend"></canvas></div></div>`).join('')}</div></div>
+        </div>
+        <div style="overflow-x:auto;margin-top:16px"><table class="sheet"><thead><tr><th>${L.SCOPE_LABEL[sc]}</th>${L.CLUSTERS.map(c => `<th title="${esc(c.name)}">${c.code} ${esc(shortName(c.name))}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${qs.map((q, k) => `<tr><td>${q}</td>${codes.map(c => { const n = (per[q] || {})[c] || 0; return `<td class="${n ? '' : 'zero'}">${n}</td>`; }).join('')}<td><b>${totals[k]}</b></td></tr>`).join('')}
+        <tr class="tot"><td>Total</td>${colTot.map(n => `<td>${n}</td>`).join('')}<td>${colTot.reduce((a, b) => a + b, 0)}</td></tr></tbody></table></div>
+      </section>`;
+    }).join('')}
+  </div>`;
+  chartDefaults();
+  for (const sc of scopes) {
+    const per = agg[sc] || {};
+    const sparkMax = Math.max(1, ...qs.map(q => Math.max(0, ...codes.map(c => (per[q] || {})[c] || 0))));
+    const totals = qs.map(q => codes.reduce((s, c) => s + ((per[q] || {})[c] || 0), 0));
+    mkChart($(`canvas[data-total="${sc}"]`), { type: 'bar', data: { labels: qs, datasets: [barDs('Counted incidents', totals, css('--s1'))] },
+      options: { plugins: { legend: { display: false } }, scales: { y: yAxis(), x: xAxis() } } });
+    for (const c of L.CLUSTERS) {
+      const data = qs.map(q => (per[q] || {})[c.code] || 0);
+      mkChart($(`canvas[data-spark="${sc}|${c.code}"]`), { type: 'bar', data: { labels: qs, datasets: [barDs(c.name, data, css('--s1'), { maxBarThickness: 10, borderRadius: 2 })] },
+        options: { plugins: { legend: { display: false } }, scales: { y: yAxis({ display: false, max: sparkMax }), x: xAxis({ display: false }) } } });
+    }
+  }
+}
+function shortName(n) { return ({ 'Abuse of Functions': 'Abuse of Fn', 'Exploiting Server': 'Server', 'Exploiting Client': 'Client', 'Identity Theft': 'Identity', 'Man in the Middle': 'MitM', 'Flooding Attack': 'Flooding', 'Physical Attack': 'Physical', 'Social Engineering': 'Social Eng.', 'Supply Chain Attack': 'Supply Chain' })[n] || n; }
+
+// ------------------------------------------------------------------ fraud
+function renderFraud(m) {
+  const ev = state.fraud || [];
+  if (!ev.length) { m.innerHTML = `<div class="stack"><div class="panel empty"><h3 style="margin-bottom:6px">No customer fraud records</h3><p>Import a monthly fraud file (Excel or CSV with the columns Period, Fraud Type, # Total, # Caught, CHF Total, CHF Caught), or add a month below.</p><div class="row" style="justify-content:center;margin-top:14px">${fraudImportBtn(true)}</div></div>
+    <div class="panel pad"><h3 style="margin-bottom:10px">Add a month</h3>${fraudAddForm([])}</div></div>`; return; }
+  const qs = Array.from(new Set(ev.map(e => e.quarter).filter(Boolean))).sort(L.quarterSort);
+  const sel = ui.fraudQ === 'all' || !qs.includes(ui.fraudQ) ? null : ui.fraudQ;
+  const sum = L.fraudSummary(ev, sel ? [sel] : null);
+  const typeOrder = L.fraudSummary(ev).rows.map(r => r.fraudType);
+  if (ui.fraudType !== '*' && !typeOrder.includes(ui.fraudType)) ui.fraudType = '*';
+  const t = sum.total;
+  m.innerHTML = `<div class="stack">
+  <div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Customer fraud</h2><p class="muted" style="margin-top:4px">Scams against customers: how many the bank caught, and how much money that saved.</p></div>
+      <div class="fraud-io">${fraudImportBtn(false)}<button class="btn" data-act="fraudxlsx">Export Excel</button><button class="btn" data-act="fraudcsv">Export CSV</button></div>
+    </div>
+    <div class="section-head" style="margin-top:-4px"><span class="faint" style="flex:1">${fmt(ev.length)} monthly records, ${esc(fraudSpan(ev))}${state.meta.fraudImport ? `. Last import: ${esc(state.meta.fraudImport)}` : ''}</span>
+      <label class="muted">Quarter <select id="fq" style="padding:5px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface)"><option value="all">All quarters</option>${qs.map(q => `<option ${q === sel ? 'selected' : ''}>${q}</option>`).join('')}</select></label></div>
+    <div class="kpis">
+      <div class="kpi"><span>Cases</span><b>${fmt(t.numTotal)}</b><small>${fmt(t.numCaught)} caught, ${fmt(t.numMissed)} missed</small></div>
+      <div class="kpi"><span>Detection rate, cases</span><b>${pct(t.rateNum)}</b></div>
+      <div class="kpi"><span>Amount at stake</span><b>${chf(t.chfTotal)}</b><small>${chf(t.chfMissed)} lost</small></div>
+      <div class="kpi"><span>Detection rate, CHF</span><b>${pct(t.rateChf)}</b><small>${chf(t.chfCaught)} saved</small></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div><h3 style="margin-bottom:8px">Cases by fraud type</h3><div class="chartbox"><canvas id="fc1" role="img" aria-label="Cases by fraud type, caught and missed"></canvas></div></div>
+      <div><h3 style="margin-bottom:8px">CHF by fraud type</h3><div class="chartbox"><canvas id="fc2" role="img" aria-label="CHF by fraud type, saved and lost"></canvas></div></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:16px"><table class="sheet"><thead><tr><th>Fraud type</th><th>Cases</th><th>Caught</th><th>Missed</th><th>Rate</th><th>CHF total</th><th>CHF saved</th><th>CHF lost</th><th>Rate CHF</th></tr></thead>
+    <tbody>${sum.rows.concat([t]).map((r, k, a) => `<tr class="${k === a.length - 1 ? 'tot' : ''}"><td>${esc(r.fraudType)}</td><td>${fmt(r.numTotal)}</td><td>${fmt(r.numCaught)}</td><td>${fmt(r.numMissed)}</td><td>${rateCell(r.rateNum)}</td><td>${fmt(Math.round(r.chfTotal))}</td><td>${fmt(Math.round(r.chfCaught))}</td><td>${fmt(Math.round(r.chfMissed))}</td><td>${rateCell(r.rateChf)}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="panel pad">
+    <div class="section-head"><div style="flex:1"><h2>Per fraud type</h2><p class="muted" style="margin-top:4px">Monthly records and their trend. Choose a type, or see all types grouped.</p></div></div>
+    <div class="typechips" role="group" aria-label="Fraud type"><button class="chipbtn" aria-pressed="${ui.fraudType === '*'}" data-ftype="*">All types<em>${fmt(ev.length)}</em></button>${typeOrder.map(x => `<button class="chipbtn" aria-pressed="${x === ui.fraudType}" data-ftype="${esc(x)}">${esc(x)}<em>${fmt(ev.filter(e => e.fraudType === x).length)}</em></button>`).join('')}</div>
+    <div class="grid2">
+      <div><h3 style="margin-bottom:8px;font-weight:600">Cases per month</h3><div class="chartbox"><canvas id="fl1" role="img" aria-label="Cases per month"></canvas></div></div>
+      <div><h3 style="margin-bottom:8px;font-weight:600">CHF per month</h3><div class="chartbox"><canvas id="fl2" role="img" aria-label="CHF per month"></canvas></div></div>
+      <div><h3 style="margin-bottom:8px;font-weight:600">Detection rate</h3><div class="chartbox"><canvas id="fl3" role="img" aria-label="Detection rate per month"></canvas></div></div>
+    </div>
+    <h3 style="margin:22px 0 10px">Monthly records${ui.fraudType === '*' ? ', all types' : ': ' + esc(ui.fraudType)}</h3>
+    ${fraudAddForm(typeOrder)}
+    <div style="overflow-x:auto">${fraudRecordsTable(ev, typeOrder)}</div>
+  </div></div>`;
+  chartDefaults();
+  const labels = sum.rows.map(r => r.fraudType);
+  const catX = xAxis({ stacked: true, ticks: { autoSkip: false, maxRotation: 35 } });
+  const stacked = { x: catX, y: yAxis({ stacked: true }) };
+  mkChart($('#fc1'), { type: 'bar', data: { labels, datasets: [barDs('Caught', sum.rows.map(r => r.numCaught), css('--s1')), barDs('Missed', sum.rows.map(r => r.numMissed), css('--s2'))] }, options: { interaction: hoverIndex, scales: stacked } });
+  mkChart($('#fc2'), { type: 'bar', data: { labels, datasets: [barDs('Saved', sum.rows.map(r => Math.round(r.chfCaught)), css('--s1')), barDs('Lost', sum.rows.map(r => Math.round(r.chfMissed)), css('--s2'))] },
+    options: { interaction: hoverIndex, scales: { x: catX, y: yAxis({ stacked: true, ticks: { callback: v => (v / 1000) + 'k' } }) }, plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${chf(c.raw)}` } } } } });
+  const ser = L.fraudSeries(ev, ui.fraudType);
+  const ml = ser.map(s => s.period.slice(0, 7));
+  const pt = { pointRadius: ser.length < 3 ? 4 : 0 };   // one or two months: a line alone would be invisible
+  mkChart($('#fl1'), { type: 'line', data: { labels: ml, datasets: [lineDs('Cases', ser.map(s => s.numTotal), css('--s1'), pt)] }, options: { interaction: hoverIndex, plugins: { legend: { display: false } }, scales: { y: yAxis(), x: xAxis() } } });
+  mkChart($('#fl2'), { type: 'line', data: { labels: ml, datasets: [lineDs('CHF at stake', ser.map(s => Math.round(s.chfTotal)), css('--s1'), pt)] }, options: { interaction: hoverIndex, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => chf(c.raw) } } }, scales: { y: yAxis({ ticks: { callback: v => (v / 1000) + 'k' } }), x: xAxis() } } });
+  mkChart($('#fl3'), { type: 'line', data: { labels: ml, datasets: [lineDs('Cases caught', ser.map(s => s.rateNum === null ? null : s.rateNum * 100), css('--s1'), pt), lineDs('CHF saved', ser.map(s => s.rateChf === null ? null : s.rateChf * 100), css('--s3'), pt)] },
+    options: { interaction: hoverIndex, scales: { y: yAxis({ max: 100, ticks: { callback: v => v + '%' } }), x: xAxis() }, plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw === null ? '–' : c.raw.toFixed(1) + '%'}` } } } } });
+}
+function rateCell(r) { return r === null ? '–' : `<span class="ratebar"><i style="width:${Math.round(r * 100)}%"></i></span>${pct(r)}`; }
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthLabel = e => { const d = e.periodDate && L.parseDate(e.periodDate); return d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : (e.periodLabel || '–'); };
+function fraudSpan(ev) {
+  const ds = ev.map(e => e.periodDate).filter(Boolean).sort();
+  return ds.length ? `${monthLabel({ periodDate: ds[0] })} to ${monthLabel({ periodDate: ds[ds.length - 1] })}` : 'no readable months';
+}
+function fraudImportBtn(primary) {
+  return `<label class="btn ${primary ? 'primary' : ''}" style="cursor:pointer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4l4 4M4 21h16"/></svg>Import monthly file<input type="file" id="ffile" accept=".xlsx,.xlsm,.xls,.csv" class="sr"></label>`;
+}
+let fraudDraft = { errors: '' };
+function fraudAddForm(types) {
+  const d = fraudDraft;
+  const typeVal = d.type !== undefined ? d.type : (ui.fraudType !== '*' ? ui.fraudType : '');
+  const lastMonth = (() => { const n = new Date(); return L.isoDate(new Date(n.getFullYear(), n.getMonth() - 1, 1)).slice(0, 7); })();
+  const v = k => esc(d[k] !== undefined ? d[k] : '');
+  return `<form class="fadd" id="faddform" novalidate aria-label="Add a month">
+    <label>Month<input type="month" id="fa-month" value="${d.month !== undefined ? esc(d.month) : lastMonth}" required></label>
+    <label>Fraud type<input type="text" id="fa-type" list="fa-types" value="${esc(typeVal)}" placeholder="Choose or type a new one" autocomplete="off" required><datalist id="fa-types">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist></label>
+    <label>Cases<input type="number" id="fa-n" min="0" step="1" value="${v('n')}"></label>
+    <label>Caught<input type="number" id="fa-nc" min="0" step="1" value="${v('nc')}"></label>
+    <label>CHF at stake<input type="number" id="fa-c" min="0" step="any" value="${v('c')}"></label>
+    <label>CHF saved<input type="number" id="fa-cc" min="0" step="any" value="${v('cc')}"></label>
+    <button class="btn primary" type="submit">Add month</button>
+    ${d.errors ? `<div class="err" role="alert">${esc(d.errors)}</div>` : ''}
+  </form>`;
+}
+function addFraudMonth() {
+  const val = id => $('#' + id).value.trim();
+  const d = fraudDraft = { month: val('fa-month'), type: val('fa-type'), n: val('fa-n'), nc: val('fa-nc'), c: val('fa-c'), cc: val('fa-cc'), errors: '' };
+  const n = Number(d.n || 0), nc = Number(d.nc || 0), c = Number(d.c || 0), cc = Number(d.cc || 0);
+  const errs = [];
+  if (!/^\d{4}-\d{2}$/.test(d.month)) errs.push('Enter the month.');
+  if (!d.type) errs.push('Enter the fraud type.');
+  if (d.n === '') errs.push('Enter the number of cases.');
+  if ([n, nc, c, cc].some(x => !isFinite(x) || x < 0)) errs.push('Numbers cannot be negative.');
+  if (nc > n) errs.push('Caught cannot be more than the cases.');
+  if (cc > c) errs.push('CHF saved cannot be more than the CHF at stake.');
+  if (errs.length) { d.errors = errs.join(' '); render(); return; }
+  const rec = L.fraudRecord(d.month, d.type, Math.round(n), Math.round(nc), c, cc);
+  const r = L.mergeFraud(state.fraud || [], [rec]);
+  state.fraud = r.events; save(true);
+  fraudDraft = { month: d.month, type: ui.fraudType !== '*' ? d.type : '', errors: '' };
+  render();
+  toast(`${r.replaced ? 'Replaced' : 'Added'} ${monthLabel(rec)}, ${rec.fraudType}.`);
+}
+function fraudRow(e, showType) {
+  const idx = state.fraud.indexOf(e);
+  const rN = e.numTotal ? e.numCaught / e.numTotal : null, rC = e.chfTotal ? e.chfCaught / e.chfTotal : null;
+  return `<tr><td>${esc(monthLabel(e))}</td>${showType ? `<td style="text-align:left">${esc(e.fraudType)}</td>` : ''}<td>${fmt(e.numTotal)}</td><td>${fmt(e.numCaught)}</td><td>${fmt(e.numMissed)}</td><td>${rateCell(rN)}</td><td>${fmt(Math.round(e.chfTotal))}</td><td>${fmt(Math.round(e.chfCaught))}</td><td>${fmt(Math.round(e.chfMissed))}</td><td>${rateCell(rC)}</td><td class="act"><button class="btn ghost" data-fdel="${idx}" aria-label="Delete ${esc(e.fraudType)}, ${esc(monthLabel(e))}">Delete</button></td></tr>`;
+}
+function subRow(label, list) {
+  const s = L.fraudSummary(list).total;
+  return `<tr class="sub"><td>${esc(label)}</td><td>${fmt(s.numTotal)}</td><td>${fmt(s.numCaught)}</td><td>${fmt(s.numMissed)}</td><td>${rateCell(s.rateNum)}</td><td>${fmt(Math.round(s.chfTotal))}</td><td>${fmt(Math.round(s.chfCaught))}</td><td>${fmt(Math.round(s.chfMissed))}</td><td>${rateCell(s.rateChf)}</td><td></td></tr>`;
+}
+function fraudRecordsTable(ev, typeOrder) {
+  const newest = (a, b) => (a.periodDate || '') < (b.periodDate || '') ? 1 : -1;
+  const head = `<thead><tr><th>Month</th><th>Cases</th><th>Caught</th><th>Missed</th><th>Rate</th><th>CHF total</th><th>CHF saved</th><th>CHF lost</th><th>Rate CHF</th><th><span class="sr">Actions</span></th></tr></thead>`;
+  const groups = ui.fraudType === '*' ? typeOrder : [ui.fraudType];
+  const body = groups.map(t => {
+    const list = ev.filter(e => e.fraudType === t).sort(newest);
+    return (ui.fraudType === '*' ? `<tr class="grp"><th colspan="10">${esc(t)} <span class="faint" style="font-weight:400">${fmt(list.length)} months</span></th></tr>` : '') +
+      list.map(e => fraudRow(e, false)).join('') + subRow(ui.fraudType === '*' ? `Total ${t}` : 'Total', list);
+  }).join('');
+  return `<table class="sheet">${head}<tbody>${body}</tbody></table>`;
+}
+function importFraudFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const wb = XLSX.read(rd.result, { type: 'array', cellDates: true });
+      const sheets = {};
+      for (const n of wb.SheetNames) sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
+      const r = L.importFraudFile(sheets);
+      if (!r.events.length) { toast('No fraud records found. The file needs the columns Fraud Type, # Total, # Caught, CHF Total and CHF Caught.'); return; }
+      const noMonth = r.events.filter(e => !e.periodDate).length;
+      if (state.meta.demo) { state.fraud = []; }
+      const mg = L.mergeFraud(state.fraud || [], r.events);
+      state.fraud = mg.events;
+      const span = mg.months.length > 2 ? `${mg.months[0]} to ${mg.months[mg.months.length - 1]}` : mg.months.join(', ');
+      state.meta.fraudImport = `${file.name}, ${new Date().toLocaleDateString('de-CH')}`;
+      save(true); render();
+      toast(`${file.name}: ${mg.added} records added, ${mg.replaced} replaced (${span})${mg.newTypes.length ? `. New types: ${mg.newTypes.join(', ')}` : ''}${noMonth ? `. ${noMonth} without a readable month` : ''}.`);
+    } catch (e) { console.error(e); toast('Could not read this file: ' + e.message); }
+  };
+  rd.readAsArrayBuffer(file);
+}
+
+// ------------------------------------------------------------------ EU
+const EU_LABEL = { ddos: 'DDoS', dataBreach: 'Data breach', malware: 'Malware', ransomware: 'Ransomware', phishing: 'Phishing', other: 'Other' };
+function renderEU(m) {
+  const w = state.eu || [];
+  if (!w.length) { m.innerHTML = `<div class="panel empty"><h3 style="margin-bottom:6px">No EU data</h3><p>Import a workbook with an EU sheet (columns Year, Week, Count all EU Sectors, Sector Finance, Comment).</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-go="data">Import workbook</button></div></div>`; return; }
+  const all = w.reduce((s, x) => s + x.countAllSectors, 0), fin = w.reduce((s, x) => s + x.countFinance, 0);
+  const types = Object.keys(EU_LABEL).filter(k => w.some(x => x.financeTypes[k]));
+  m.innerHTML = `<div class="panel pad">
+    <div class="section-head"><div style="flex:1"><h2>EU context</h2><p class="muted" style="margin-top:4px">Reported incidents across EU sectors per week, and the share that hit finance. Outside view: these are not the bank's incidents.</p></div></div>
+    <div class="kpis"><div class="kpi"><span>Weeks</span><b>${w.length}</b><small>${esc(w[0].key)} to ${esc(w[w.length - 1].key)}</small></div><div class="kpi"><span>All sectors</span><b>${fmt(all)}</b></div><div class="kpi"><span>Finance</span><b>${fmt(fin)}</b></div><div class="kpi"><span>Finance share</span><b>${pct(all ? fin / all : null)}</b></div></div>
+    <div class="grid2" style="margin-top:18px">
+      <div><h3 style="margin-bottom:8px">Incidents per week</h3><div class="chartbox tall"><canvas id="eu1" role="img" aria-label="EU incidents per week, all sectors and finance"></canvas></div></div>
+      <div><h3 style="margin-bottom:8px">Finance share per week</h3><div class="chartbox tall"><canvas id="eu2" role="img" aria-label="Finance share per week"></canvas></div></div>
+      ${types.length ? `<div><h3 style="margin-bottom:8px">Finance incidents by type</h3><div class="chartbox tall"><canvas id="eu3" role="img" aria-label="Finance incidents by type per week"></canvas></div><p class="faint" style="margin-top:6px">Read from the Comment column, e.g. "3 DDOS 1 Data Breach 1 Malware".</p></div>` : ''}
+    </div>
+  </div>`;
+  chartDefaults();
+  const labels = w.map(x => `W${x.week}`);
+  mkChart($('#eu1'), { type: 'line', data: { labels, datasets: [lineDs('All EU sectors', w.map(x => x.countAllSectors), css('--s1')), lineDs('Finance', w.map(x => x.countFinance), css('--s2'))] }, options: { interaction: hoverIndex, scales: { y: yAxis(), x: xAxis() }, plugins: { tooltip: { callbacks: { title: it => w[it[0].dataIndex].key } } } } });
+  mkChart($('#eu2'), { type: 'line', data: { labels, datasets: [lineDs('Finance share', w.map(x => x.countAllSectors ? x.countFinance / x.countAllSectors * 100 : null), css('--s1'), { fill: 'origin', backgroundColor: css('--s1') + '22' })] }, options: { interaction: hoverIndex, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Finance share: ${c.raw === null ? '–' : c.raw.toFixed(1) + '%'}`, title: it => w[it[0].dataIndex].key } } }, scales: { y: yAxis({ ticks: { callback: v => v + '%' } }), x: xAxis() } } });
+  if (types.length) {
+    const cols = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
+    mkChart($('#eu3'), { type: 'bar', data: { labels, datasets: types.map((k, j) => barDs(EU_LABEL[k], w.map(x => x.financeTypes[k] || 0), css(cols[j]), { maxBarThickness: 14 })) }, options: { interaction: hoverIndex, scales: { x: xAxis({ stacked: true }), y: yAxis({ stacked: true }) } } });
+  }
+}
+
+// ------------------------------------------------------------------ limits
+function renderLimits(m) {
+  m.innerHTML = `<div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Limits</h2><p class="muted" style="margin-top:4px">The highest count each level allows per quarter. Above the medium maximum the level is high. Leave a row empty when the scope has no limit for that cluster.</p></div>
+      <button class="btn" data-act="resetlimits">Reset to the defaults</button></div>
+    <p class="faint" style="margin-bottom:14px">Source: ${esc(state.limits.source || 'custom')}.</p>
+    <div class="limits-grid">${L.SCOPES.map(s => `<div style="overflow-x:auto"><h3 style="margin-bottom:8px">${s.label}</h3><table class="limits"><thead><tr><th>Cluster</th><th>Latent up to</th><th>Low up to</th><th>Medium up to</th><th>Bands</th></tr></thead><tbody>
+      ${L.CLUSTERS.map(c => { const t = (state.limits[s.id] || {})[c.code];
+        const inp = (k) => `<input type="number" min="0" step="1" data-lim="${s.id}|${c.code}|${k}" value="${t ? t[k] : ''}" aria-label="${s.label} ${esc(c.name)} ${k}">`;
+        return `<tr><td>${c.code} ${esc(c.name)}</td><td>${inp('latentMax')}</td><td>${inp('lowMax')}</td><td>${inp('mediumMax')}</td><td class="band">${t ? bands(t) : '<span class="faint">No limit</span>'}</td></tr>`; }).join('')}
+    </tbody></table></div>`).join('')}</div>
+  </div>`;
+}
+function bands(t) {
+  const r = (a, b) => a > b ? '–' : a === b ? `${a}` : `${a}–${b}`;
+  return `<span class="bands"><span class="lv-latent">${r(0, t.latentMax)}</span><span class="lv-low">${r(t.latentMax + 1, t.lowMax)}</span><span class="lv-medium">${r(t.lowMax + 1, t.mediumMax)}</span><span class="lv-high">&gt;${t.mediumMax}</span></span>`;
+}
+
+// ------------------------------------------------------------------ data
+function unmappedValues() {
+  if (!state) return [];
+  const by = {};
+  for (const i of state.incidents) if (i.cluster === 'UNMAPPED') by[i.rawThreat] = (by[i.rawThreat] || 0) + 1;
+  return Object.entries(by).sort((a, b) => b[1] - a[1]);
+}
+function renderData(m) {
+  const um = unmappedValues();
+  const reps = state.reports || [];
+  m.innerHTML = `<div class="stack">
+  <div class="panel pad">
+    <h2 style="margin-bottom:6px">Import the workbook</h2>
+    <p class="muted" style="margin-bottom:14px;max-width:80ch">Choose the Excel file. The tool looks for the sheets DataSources, Kunde-Social or CyberCrime, EU and Limits, and finds the header row in each by its column names. Quarter values like 23/01 become 2023-Q1. Your classification edits are kept for incidents with the same ID.</p>
+    <div class="drop" id="drop"><p style="margin-bottom:10px">Drop the workbook here</p><label class="btn primary" style="cursor:pointer">Choose a file<input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" class="sr"></label></div>
+    <p class="faint" style="margin-top:10px">Current data: ${esc(state.meta.source || '–')}${state.meta.importedAt ? `, loaded ${esc(new Date(state.meta.importedAt).toLocaleString('de-CH'))}` : ''}. ${fmt(state.incidents.length)} incidents, ${fmt((state.fraud || []).length)} fraud rows, ${fmt((state.eu || []).length)} EU weeks.</p>
+    ${reps.length ? `<ul class="report" style="margin-top:12px;padding-left:18px">${reps.map(reportLine).join('')}</ul>` : ''}
+  </div>
+  ${um.length ? `<div class="panel pad">
+    <h3 style="margin-bottom:6px">Threat values without a cluster</h3>
+    <p class="muted" style="margin-bottom:12px">These values in the Threat column match no cluster. Map each one once; the mapping is kept for later imports.</p>
+    <table class="limits"><thead><tr><th>Value in the workbook</th><th>Rows</th><th>Map to</th></tr></thead><tbody>
+    ${um.map(([v, n]) => `<tr><td>${esc(v || '(empty)')}</td><td>${n}</td><td><select data-alias="${esc(v)}"><option value="">Choose…</option>${L.CLUSTERS.map(c => `<option value="${c.code}">${c.code} ${esc(c.name)}</option>`).join('')}<option value="UNK">Not yet classified</option><option value="AOR">Abuse of Rights (no cluster)</option><option value="SF">System Failure (no cluster)</option><option value="FP">False positive</option></select></td></tr>`).join('')}
+    </tbody></table></div>` : ''}
+  <div class="panel pad">
+    <h3 style="margin-bottom:6px">Backup and sample</h3>
+    <p class="muted" style="margin-bottom:12px;max-width:80ch">The data lives only in this browser. A backup holds every incident with your edits and the ones entered here, the limits and the mappings. ${state.meta.backupAt ? `Last backup ${esc(new Date(state.meta.backupAt).toLocaleString('de-CH'))}.` : 'No backup yet.'}</p>
+    <div class="row">
+      <button class="btn" data-act="backup">Export backup (JSON)</button>
+      <label class="btn" style="cursor:pointer">Restore backup<input type="file" id="restore" accept=".json" class="sr"></label>
+      <button class="btn" data-act="template">Download sample workbook</button>
+      <button class="btn" data-act="demo">Load demo data</button>
+      <button class="btn danger" data-act="wipe">Delete all data</button>
+    </div>
+  </div></div>`;
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) importFile(f); });
+}
+function reportLine(r) {
+  if (r.error) return `<li class="bad">${esc(r.sheet)}: ${esc(r.error)}</li>`;
+  if (r.found) return `<li class="ok">${esc(r.sheet)}: limits for ${L.SCOPES.map(s => `${s.label} ${r.found[s.id]}`).join(', ')} clusters.</li>`;
+  const extra = [];
+  if (r.notesAttached) extra.push(`${r.notesAttached} note rows attached to the incident above`);
+  if (r.noQuarter) extra.push(`<span class="warn">${r.noQuarter} without a readable quarter</span>`);
+  if (r.noScope) extra.push(`<span class="warn">${r.noScope} without Bank, Kunde or Partner</span>`);
+  const um = r.unmapped ? Object.keys(r.unmapped).length : 0;
+  if (um) extra.push(`<span class="warn">${um} threat values to map</span>`);
+  return `<li class="ok">${esc(r.sheet)}: ${fmt(r.imported)} rows imported${extra.length ? '; ' + extra.join('; ') : ''}.</li>`;
+}
+function importFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const wb = XLSX.read(rd.result, { type: 'array', cellDates: true });
+      const sheets = {};
+      for (const n of wb.SheetNames) sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
+      const prev = state ? (state.meta.demo ? state.incidents.filter(i => i.source === 'manual') : state.incidents) : null;
+      const next = fromWorkbook(sheets, { demo: false, source: file.name }, prev);
+      if (!next.incidents.length && !next.fraud.length && !next.eu.length) {
+        state.reports = next.reports; render(); toast('Nothing imported: no known sheet was found. See the report below.'); return;
+      }
+      if (!next.incidents.length && state) { next.incidents = state.meta.demo ? [] : state.incidents; }
+      state = next; ui.from = null; ui.to = null; ui.sel = null; save(); render();
+      toast(`Imported ${fmt(state.incidents.length)} incidents from ${file.name}${state.meta.keptEdits ? `, ${state.meta.keptEdits} edits kept` : ''}${state.meta.keptManual ? `, ${state.meta.keptManual} entered here kept` : ''}.`);
+    } catch (e) { console.error(e); toast('Could not read this file: ' + e.message); }
+  };
+  rd.readAsArrayBuffer(file);
+}
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const INC_COLS = [
+  { label: 'id', key: 'id' }, { label: 'quarter', key: 'quarter' }, { label: 'created', key: 'created' }, { label: 'name', key: 'name' },
+  { label: 'cluster', get: i => L.clusterLabel(i.cluster) }, { label: 'scope', get: i => L.SCOPE_LABEL[i.scope] || '' },
+  { label: 'currentStatus', key: 'currentStatus' }, { label: 'count', key: 'count' }, { label: 'outcome', get: i => L.OUTCOMES[i.outcome] },
+  { label: 'falsePositive', get: i => i.isFalsePositive ? 'yes' : '' }, { label: 'testing', get: i => i.isTesting ? 'yes' : '' },
+  { label: 'dre', get: i => (i.dreTags || []).join(' ') }, { label: 'tags', get: i => (i.tags || []).join(', ') }, { label: 'pathNotes', key: 'pathNotes' },
+  { label: 'description', key: 'description' }, { label: 'threatAsImported', key: 'rawThreat' }, { label: 'edited', get: i => i.edited ? 'yes' : '' },
+  { label: 'source', get: i => i.source === 'manual' ? 'entered here' : (i.source || '') },
+];
+
+// ------------------------------------------------------------------ events
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-go],[data-act],[data-ovscope],[data-statscope],[data-drill],[data-iscope],[data-sort],[data-dre],[data-untag],[data-nscope],[data-ndre],[data-ftype],[data-fdel],tr[data-id],#theme');
+  if (!t) return;
+  if (t.id === 'theme') { const dark = document.documentElement.dataset.theme !== 'dark'; ui.theme = dark ? 'dark' : 'light'; document.documentElement.dataset.theme = ui.theme; render(); return; }
+  if (t.dataset.tab || t.dataset.go) { ui.tab = t.dataset.tab || t.dataset.go; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.ovscope) { ui.ovScope = t.dataset.ovscope; render(); return; }
+  if (t.dataset.statscope) { ui.statScope = t.dataset.statscope; render(); return; }
+  if (t.dataset.drill) { drill(t.dataset.drill); return; }
+  if (t.dataset.iscope) { const s = t.dataset.iscope, a = ui.inc.scopes; ui.inc.scopes = a.includes(s) ? a.filter(x => x !== s) : a.concat(s); ui.inc.show = 200; render(); return; }
+  if (t.dataset.sort) { const k = t.dataset.sort; if (k === 'flags') return; ui.inc.dir = ui.inc.sort === k ? -ui.inc.dir : 1; ui.inc.sort = k; render(); return; }
+  if (t.dataset.ftype) { ui.fraudType = t.dataset.ftype; fraudDraft = { errors: '' }; render(); return; }
+  if (t.dataset.fdel !== undefined) {
+    if (!confirmArm(t, 'Select again', 'Delete')) return;
+    const e = state.fraud[+t.dataset.fdel]; if (!e) return;
+    state.fraud.splice(+t.dataset.fdel, 1); save(true); render(); toast(`Deleted ${monthLabel(e)}, ${e.fraudType}.`); return;
+  }
+  if (t.dataset.nscope) { draft.scope = t.dataset.nscope; $$('[data-nscope]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
+  if (t.dataset.ndre) { const c = t.dataset.ndre; draft.dreTags = draft.dreTags.includes(c) ? draft.dreTags.filter(x => x !== c) : draft.dreTags.concat(c); t.setAttribute('aria-pressed', draft.dreTags.includes(c)); return; }
+  if (t.dataset.dre) { const c = t.dataset.dre; editSel(i => { i.dreTags = (i.dreTags || []).includes(c) ? i.dreTags.filter(x => x !== c) : (i.dreTags || []).concat(c); }); render(); return; }
+  if (t.dataset.untag) { const k = +t.dataset.untag; editSel(i => { i.tags.splice(k, 1); }); render(); return; }
+  if (t.matches('tr[data-id]')) { ui.sel = ui.sel === t.dataset.id ? null : t.dataset.id; render(); return; }
+  const act = t.dataset.act;
+  if (act === 'demo') { loadDemo(); ui.tab = 'overview'; render(); toast('Demo data loaded.'); }
+  else if (act === 'close') { if (ui.sel === NEW) draft = null; ui.sel = null; render(); }
+  else if (act === 'new') { if (ui.sel !== NEW) { draft = blankDraft(); ui.sel = NEW; } ui.tab = 'incidents'; render(); }
+  else if (act === 'addinc') addIncident(false);
+  else if (act === 'fraudxlsx' || act === 'fraudcsv') {
+    const rows = L.fraudToRows(state.fraud || []), day = new Date().toISOString().slice(0, 10);
+    if (act === 'fraudcsv') download(`customer-fraud-${day}.csv`, '\ufeff' + rows.map(r => r.map(v => /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';')).join('\r\n'), 'text/csv');
+    else { const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 9 }, { wch: 24 }].concat(Array(6).fill({ wch: 11 })); XLSX.utils.book_append_sheet(wb, ws, 'Kunde-Social'); XLSX.writeFile(wb, `customer-fraud-${day}.xlsx`); }
+  }
+  else if (act === 'addnext') addIncident(true);
+  else if (act === 'delinc') {
+    if (!confirmArm(t, 'Select again to delete', 'Delete incident')) return;
+    const i = state.incidents.find(x => x.id === ui.sel); if (!i) return;
+    state.incidents = state.incidents.filter(x => x !== i);
+    if (i.source !== 'manual') state.deletedIds = (state.deletedIds || []).concat(i.id);
+    ui.sel = null; save(true); render(); toast(`Deleted ${i.id}.`);
+  }
+  else if (act === 'startempty') { state = emptyLedger(); ui.from = null; ui.to = null; ui.sel = null; draft = null; ui.tab = 'incidents'; save(); render(); toast('Empty ledger started. The default limits are set.'); }
+  else if (act === 'more') { ui.inc.show += 200; render(); }
+  else if (act === 'clearq') { ui.inc.quarter = ''; render(); }
+  else if (act === 'clearinc') { Object.assign(ui.inc, { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', show: 200 }); render(); }
+  else if (act === 'csv') { download(`incidents-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + L.toCSV(sortedIncidents(), INC_COLS), 'text/csv'); }
+  else if (act === 'statscsv') { download(`threat-statistics-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + statsCsv(), 'text/csv'); }
+  else if (act === 'backup') { state.meta.backupAt = new Date().toISOString(); save(); render(); download(`incident-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 1), 'application/json'); }
+  else if (act === 'template') { const wb = XLSX.utils.book_new(); for (const [n, rows] of Object.entries(L.demo())) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n); XLSX.writeFile(wb, 'incident-ledger-sample.xlsx'); }
+  else if (act === 'resetlimits') { state.limits = L.defaultLimits(); save(); render(); toast('Limits reset to the defaults.'); }
+  else if (act === 'wipe') { if (confirmWipe(t)) { localStorage.removeItem(STORE); state = { incidents: [], fraud: [], eu: [], limits: L.defaultLimits(), aliases: {}, meta: { source: 'Empty' } }; save(); render(); toast('All data deleted from this browser.'); } }
+});
+function confirmWipe(btn) { return confirmArm(btn, 'Select again to delete everything', 'Delete all data'); }
+function confirmArm(btn, armed, label) {
+  // two-step button instead of a browser dialog
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = '1'; btn.textContent = armed;
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = label; } }, 4000);
+  return false;
+}
+document.addEventListener('submit', e => {
+  if (e.target.id === 'newform') { e.preventDefault(); addIncident(false); }
+  if (e.target.id === 'faddform') { e.preventDefault(); addFraudMonth(); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td[data-drill]')) { e.preventDefault(); drill(e.target.dataset.drill); }
+  if (e.key === 'Enter' && e.target.id === 'etag') {
+    const v = e.target.value.trim(); if (!v) return;
+    editSel(i => { i.tags = (i.tags || []).concat(v); }); render(); const n = $('#etag'); if (n) n.focus();
+  }
+  if (e.key === 'Escape' && ui.sel) {
+    if (ui.sel === NEW) { readDraft(); if (draft.name || draft.description) return; draft = null; }
+    ui.sel = null; render();
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'lf') { ui.from = t.value; ui.inc.quarter = ''; render(); }
+  else if (t.id === 'lt') { ui.to = t.value; ui.inc.quarter = ''; render(); }
+  else if (t.id === 'xfp') { ui.excludeFP = t.checked; render(); }
+  else if (t.id === 'xts') { ui.excludeTests = t.checked; render(); }
+  else if (t.id === 'xbl') { ui.excludeBlocked = t.checked; render(); }
+  else if (t.id === 'icluster') { ui.inc.clusters = t.value ? [t.value] : []; ui.inc.show = 200; render(); }
+  else if (t.id === 'istatus') { ui.inc.status = t.value; render(); }
+  else if (t.id === 'inm') { ui.inc.nearMissOnly = t.checked; render(); }
+  else if (t.id === 'fq') { ui.fraudQ = t.value; render(); }
+  else if (t.id === 'ffile' && t.files[0]) importFraudFile(t.files[0]);
+  else if (t.id === 'file' && t.files[0]) importFile(t.files[0]);
+  else if (t.id === 'restore' && t.files[0]) {
+    const rd = new FileReader();
+    rd.onload = () => { const s = safeParse(rd.result); if (!s || !Array.isArray(s.incidents)) { toast('This file is not an Incident Ledger backup.'); return; } state = s; save(); render(); toast(`Backup restored: ${fmt(s.incidents.length)} incidents.`); };
+    rd.readAsText(t.files[0]);
+  }
+  else if (t.id === 'ecl') editSel(i => { i.cluster = t.value; if (t.value === 'FP') i.isFalsePositive = true; else if (i.isFalsePositive && i.rawThreat && /false/i.test(i.rawThreat)) i.isFalsePositive = false; }), render();
+  else if (t.id === 'esc') editSel(i => { i.scope = t.value || null; }), render();
+  else if (t.id === 'eout') editSel(i => { i.outcome = t.value; i.isNearMiss = t.value === 'nearMiss'; }), render();
+  else if (t.id === 'efp') editSel(i => { i.isFalsePositive = t.checked; if (!t.checked && i.cluster === 'FP') i.cluster = i.clusterBeforeFP || 'UNK'; }), render();
+  else if (t.id === 'ets') editSel(i => { i.isTesting = t.checked; }), render();
+  else if (t.id === 'epath') editSel(i => { i.pathNotes = t.value; });
+  else if (t.id === 'ename') { editSel(i => { i.name = t.value.trim(); }); render(); }
+  else if (t.id === 'edesc') editSel(i => { i.description = t.value.trim(); });
+  else if (t.id === 'estatus' && t.value) { editSel(i => { i.currentStatus = t.value; }); render(); }
+  else if (t.id === 'ecount') { const n = Math.round(Number(t.value)); if (n >= 1) { editSel(i => { i.count = n; }); render(); } }
+  else if (t.id === 'ecreated') {
+    const d = L.parseDate(t.value); if (!d) return;
+    editSel(i => { i.created = L.isoDate(d); i.quarter = L.quarterOfDate(d); });
+    const q = L.quarterOfDate(d); if (ui.to && q > ui.to) ui.to = null; if (ui.from && q < ui.from) ui.from = q;
+    render();
+  }
+  else if (t.id === 'ncl') { draft.cluster = t.value; const h = $('#ncl-help'); if (h) h.textContent = clusterHelp(t.value); if (t.value === 'FP') $('#nfp').checked = true; }
+  else if (t.id === 'ncreated') {
+    const d = L.parseDate(t.value), h = $('#nquarter'), idEl = $('#nid');
+    if (h) h.textContent = 'Counts in ' + (d ? L.quarterOfDate(d) : '–');
+    if (d && idEl && idEl.value === draft.id && /^INC-\d{4}-\d+$/.test(idEl.value) && idEl.value.slice(4, 8) !== t.value.slice(0, 4)) { draft.id = nextId(t.value); idEl.value = draft.id; }
+  }
+  else if (t.dataset.alias !== undefined && t.value) {
+    const raw = t.dataset.alias; state.aliases[raw.toLowerCase()] = t.value;
+    let n = 0; for (const i of state.incidents) if (i.cluster === 'UNMAPPED' && i.rawThreat === raw) { i.cluster = t.value; if (t.value === 'FP') i.isFalsePositive = true; n++; }
+    save(true); render(); toast(`"${raw}" mapped to ${L.clusterLabel(t.value)} for ${n} incidents.`);
+  }
+  else if (t.dataset.lim) {
+    const [sc, code, k] = t.dataset.lim.split('|');
+    const v = t.value === '' ? null : Math.max(0, Math.round(+t.value));
+    state.limits[sc] = state.limits[sc] || {};
+    if (v === null) delete state.limits[sc][code];
+    else {
+      const cur = state.limits[sc][code] || { latentMax: 0, lowMax: v, mediumMax: v };
+      cur[k] = v;
+      cur.lowMax = Math.max(cur.lowMax, cur.latentMax); cur.mediumMax = Math.max(cur.mediumMax, cur.lowMax);
+      state.limits[sc][code] = cur;
+    }
+    state.limits.source = 'Edited in this tool'; save(true); render();
+  }
+});
+let searchT;
+document.addEventListener('input', e => {
+  if (e.target.id === 'isearch') {
+    clearTimeout(searchT);
+    const v = e.target.value;
+    searchT = setTimeout(() => { ui.inc.search = v; ui.inc.show = 200; render(); const s = $('#isearch'); if (s) { s.focus(); s.setSelectionRange(v.length, v.length); } }, 220);
+  }
+});
+function drill(spec) {
+  const [code, q] = spec.split('|');
+  Object.assign(ui.inc, { scopes: [ui.ovScope], clusters: [code], status: '', search: '', nearMissOnly: false, quarter: q, show: 200 });
+  ui.tab = 'incidents'; ui.sel = null; render(); window.scrollTo(0, 0);
+}
+function statsCsv() {
+  const qs = rangeQuarters(), agg = L.aggregate(L.filterIncidents(state.incidents, lensFilter()));
+  const out = [];
+  for (const s of L.SCOPES) {
+    const per = agg[s.id] || {};
+    out.push([s.label].concat(L.CLUSTERS.map(c => `${c.code} ${c.name}`), ['Total']).join(';'));
+    for (const q of qs) { const v = L.CLUSTERS.map(c => (per[q] || {})[c.code] || 0); out.push([q].concat(v, [v.reduce((a, b) => a + b, 0)]).join(';')); }
+    out.push('');
+  }
+  return out.join('\r\n');
+}
+
+// ------------------------------------------------------------------ boot
+(function boot() {
+  if (!L || !window.Chart || !window.XLSX) { $('#main').innerHTML = '<div class="panel empty">A library did not load. Check the connection and reload the page.</div>'; return; }
+  if (!ui.theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+  state = safeParse(localStorage.getItem(STORE));
+  if (!state || !Array.isArray(state.incidents) || (state.meta && state.meta.demo && state.meta.demoVersion !== DEMO_VERSION)) loadDemo();
+  state.limits = state.limits || L.defaultLimits();
+  state.aliases = state.aliases || {};
+  render();
+})();
+</script>
+</body>
+</html>
