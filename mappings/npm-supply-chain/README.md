@@ -23,7 +23,7 @@ This mapping decomposes common npm attack archetypes into their constituent TLCT
 | NPM-PAT-002 | Maintainer Account Compromise via Phishing | `#9 → #4 → #1 → #10 → #1 → #7` | Update |
 | NPM-PAT-003 | Typosquatting | `#9 → #10 → #1 → #7` | Development |
 | NPM-PAT-004 | Build-to-Secret-Theft (Full Chain) | `#10 → #1 → #7 → #1 → #4 → #1` | Development |
-| NPM-PAT-005 | Self-Replicating Worm | `#10 → #1 → #7 → #1 → #7 → #1 → #4 → #1 → #10 → [RECURSIVE]` | Update |
+| NPM-PAT-005 | Self-Replicating Worm | `(#10 → #1 → #7 → #1 → #7 → #1 → #4 → #1)×*` | Update |
 
 ## Key Structural Findings
 
@@ -57,7 +57,7 @@ These patterns are abstract templates. Concrete incident analyses (Layer 3 insta
 | `||[ctx][@A→@B]||` | Inter-organizational domain boundary |
 | `||[ctx][@A⇒@T→@B]||` | Transit boundary: T is carrier infrastructure |
 | `+ [DRE: X]` | Data Risk Event (C; I or Ii/If; A or Av/Ac) |
-| `[RECURSIVE]` | Cyclic propagation — path loops back |
+| `(…)×*` | Replication group with self-propagation: every instance becomes a new origin (core §6.3, R-REPL-7) |
 
 ## License
 

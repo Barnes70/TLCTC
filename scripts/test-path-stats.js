@@ -201,8 +201,11 @@ test('bundled corpus: every adjacent position pair is either a transition or dro
   vm.runInNewContext(fs.readFileSync(BUNDLE, 'utf8'), ctx);
   const corpus = ctx.window.TLCTC_PATH_CORPUS;
   const repo = corpus.records.filter((r) => r.source === 'repo');
-  const repoFiles = fs.readdirSync(path.join(__dirname, '..', 'attack-paths')).filter((f) => f.endsWith('.json'));
-  assert.equal(repo.length, repoFiles.length, 'one bundled record per attack-paths/*.json');
+  // records with a replication group stay out of the tool corpus (build-path-corpus.js, v2.8 Task 4 ruling)
+  const dir = path.join(__dirname, '..', 'attack-paths');
+  const repoFiles = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
+    .filter((f) => !JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).path_sequence.some((it) => it && it.mode === 'replicated'));
+  assert.equal(repo.length, repoFiles.length, 'one bundled record per attack-paths/*.json without a replication group');
   assert.equal(Object.keys(corpus.clusters).length, 10);
 
   // independent count: for adjacent items, (#members or 1) × (#members or 1)

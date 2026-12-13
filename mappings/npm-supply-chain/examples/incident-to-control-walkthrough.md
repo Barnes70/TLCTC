@@ -29,11 +29,13 @@ Apply the TLCTC classification rules to each causal step:
 
 **Compact notation:**
 ```
-#9 ||[human][@External→@Maintainer(Qix)]|| →[~3d] + [DRE: C]
-→ #4 → #1 + [DRE: I]
+#9 ||[human][@External→@Maintainer(Qix)]|| + [DRE: C]
+→[<1d] #4 → #1 + [DRE: I]
 → #10 ||[update][@Maintainer(Qix)⇒@npm→@Consumers]||
 → #1 → #7 → #1 + [DRE: C, I]
 ```
+
+The lookalike domain was registered three days before the phish. That is a detection window for domain monitoring, but it lies before the first step and is not a Δt in the path; the causal interval from the phish to the credential use is under a day.
 
 ### Classification Decisions Explained
 
@@ -142,7 +144,7 @@ Rank controls by how many steps they break and how early in the chain they act:
 ```
 Incident:       Chalk/Debug npm Phishing Campaign (September 2025)
 Attack Path:    #9 → #4 → #1 → #10 → #1 → #7 → #1
-Velocity:       VC-1 (3d phishing window) → VC-4 (instant credential use to publication)
+Velocity:       VC-2 (credential used the same day) → VC-4 (instant credential use to publication)
                 → VC-2 (hours for consumer exposure) → VC-4 (instant payload execution)
 Blast Radius:   18+ packages, billions of weekly downloads
 DRE Profile:    C (credentials, transaction data), I (package integrity, wallet addresses)

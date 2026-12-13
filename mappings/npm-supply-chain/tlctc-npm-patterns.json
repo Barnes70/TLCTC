@@ -13,7 +13,7 @@
       "boundary": "||[context][@Source→@Target]|| denotes inter-organizational domain boundary crossing",
       "transit": "||[context][@Source⇒@Transit→@Target]|| denotes transit boundary (carrier relay)",
       "dre": "+ [DRE: X] denotes Data Risk Event (C=Confidentiality; I=Integrity, refined Ii=incorrect state, If=misattributed state; A=Availability/Accessibility, refined Av=unavailable, Ac=inaccessible - present but unusable)",
-      "recursive": "[RECURSIVE] denotes cyclic propagation — the path loops back to a prior step"
+      "replication": "(subpath)×* denotes a replication group with self-propagation: every instance becomes a new attacker origin that repeats the subpath (core §6.3, R-REPL-1..8). It replaces the [RECURSIVE] marker of the March 2026 edition."
     },
     "vector_definitions": {
       "update": "#10.1 — Update Vector: poisoned versions pushed through an existing package's update channel. Affects consumers with permissive semver ranges.",
@@ -99,10 +99,10 @@
       "patternName": "Self-Replicating Worm",
       "description": "Recursive supply chain propagation: the payload steals npm credentials, injects itself into all of the victim's packages, and publishes new versions — making each victim a new distribution node.",
       "vector": "update",
-      "tlctcNotation": "#10 → #1 → #7 → #1 + [DRE: C] → #7 → #1 + [DRE: C] → #4 → #1 + [DRE: I] → #10 → [RECURSIVE]",
-      "tlctcClusters": ["#10", "#1", "#7", "#1", "#7", "#1", "#4", "#1", "#10"],
-      "tlctcClusterNames": ["Supply Chain Attack", "Abuse of Functions", "Malware", "Abuse of Functions", "Malware", "Abuse of Functions", "Identity Theft", "Abuse of Functions", "Supply Chain Attack"],
-      "mappingRationale": "The most complex npm attack pattern. After the canonical #10→#1→#7 chain, the worm harvests credentials (#1, DRE: C), runs secondary tools (#7, e.g. TruffleHog), scans for more secrets (#1, DRE: C), authenticates as the victim (#4), and publishes poisoned versions of the victim's packages (#1, DRE: I). Each poisoned package creates a new #10 TAE for downstream consumers, and the chain recurses. The [RECURSIVE] marker indicates cyclic propagation — each depth produces new propagation layers. The conventional linear model of supply chain risk fails; the exponential topology must be modeled explicitly.",
+      "tlctcNotation": "(#10 → #1 → #7 → #1 + [DRE: C] → #7 → #1 + [DRE: C] → #4 → #1 + [DRE: I])×*",
+      "tlctcClusters": ["#10", "#1", "#7", "#1", "#7", "#1", "#4", "#1"],
+      "tlctcClusterNames": ["Supply Chain Attack", "Abuse of Functions", "Malware", "Abuse of Functions", "Malware", "Abuse of Functions", "Identity Theft", "Abuse of Functions"],
+      "mappingRationale": "The most complex npm attack pattern. After the canonical #10→#1→#7 chain, the worm harvests credentials (#1, DRE: C), runs secondary tools (#7, e.g. TruffleHog), scans for more secrets (#1, DRE: C), authenticates as the victim (#4), and publishes poisoned versions of the victim's packages (#1, DRE: I). Each poisoned package is the next generation's #10 TAE for downstream consumers, so the whole subpath is a replication group with self-propagation, ×* (R-REPL-7): every compromised developer becomes a new origin. The group counts once in cluster statistics (R-REPL-3). The conventional linear model of supply chain risk fails; the exponential topology must be modeled explicitly.",
       "controlsByCluster": {
         "#10": "Lockfile pinning (breaks propagation chain), provenance checking, staged updates",
         "#1": "Install: sandboxing, --ignore-scripts. Credential sweep: filesystem permissions, credential isolation, vault storage. Publish: rate limiting, anomaly detection on mass publication",
