@@ -1,7 +1,7 @@
 {
-  "title": "TLCTC v2.3 — Agentic AI Consequence Chains",
-  "description": "Consequence-side event sequences from 'The Consequence Amplifier'. These are effect-side records (right side of the Bow-Tie) and MUST NOT be confused with cause-side attack paths. The C: prefix explicitly marks consequence-side notation per Axiom III (threats are causes, not outcomes).",
-  "version": "2.3-agentic-20260225",
+  "title": "TLCTC v2.8 — Agentic AI: Cause-Side Paths and Consequence Chains",
+  "description": "Worked examples from 'The Consequence Amplifier'. Each example records the cause side as an attack path (every tool action the steered agent takes is a #1 step carrying its Data Risk Events) and the consequence side as a chain SRE -> DRE -> BRE* in the model of the v2.8 dictionary (consequence_chain): causal edges carry a Δt, the causal interval that bounds detection and response; normative edges carry none. The agentic amplification lies in the path running at Δt ≈ 0 and fanning out across every integration the agent was granted, not in a separate kind of consequence.",
+  "version": "2.8-agentic-20261212",
   "license": "CC BY 4.0 — Bernhard Kreinz / tlctc.net",
   "metadata": {
     "framework_ref": "tlctc-framework.v2.8.json",
@@ -9,245 +9,144 @@
     "source_paper": "The Consequence Amplifier — Agentic AI on the Right Side of the Bow-Tie",
     "author": "Bernhard Kreinz",
     "date": "2026-02-25",
-    "extension_status": "Proposed extension to TLCTC JSON architecture for consequence-side recording. Under development."
+    "updated": "2026-12-12",
+    "change_note": "Rewritten on the v2.7/v2.8 consequence chain. The February 2026 edition booked the steered agent's tool actions as consequence-side events after a single #1, used a separate 'C:' notation and proposed DRE subtypes (.ext, .audit, .evidence, .financial, .dns, .cert, .config). Under R-SCOPE the actions are Attack-row #1 steps: the grant covered the agent working for its principal, not for the attacker. The subtypes split Data Risk Events by mechanism or story, which the DRE stopping rule excludes; the vocabulary is closed at C, I (Ii, If), A (Av, Ac). See retired_proposal for the mapping."
   },
   "amplification_properties": {
-    "description": "Three structurally distinct properties that make agentic AI consequences different from traditional software consequences. These are multiplicative, not additive.",
+    "description": "Three structurally distinct properties that make agentic AI paths and their consequences different from traditional software compromise. They compound: the effect is multiplicative, not additive.",
     "properties": [
       {
         "id": "Velocity",
         "name": "Velocity Amplification",
-        "definition": "Consequences propagate at machine speed (Δt ≈ 0), collapsing the temporal window available for detection, response, and containment.",
-        "control_implication": "Only automated consequence-side controls survive the velocity test. Human-speed detection and response arrive after the damage is done."
+        "definition": "The agent's steps follow each other at machine speed (Δt ≈ 0 between #1 steps), and the causal intervals from the resulting DREs to business events are often seconds. The window for detection and response collapses.",
+        "control_implication": "Only automated controls survive the velocity test: where TTD or TTC exceeds the causal Δt (DCS > 1), the chain completes before a human acts."
       },
       {
         "id": "Scope",
         "name": "Scope Amplification",
-        "definition": "A single compromise event cascades across multiple systems, APIs, data stores, and organisational domains simultaneously through the agent's designed integration points.",
-        "control_implication": "Blast-radius caps and tool-access restrictions are the most effective controls. The agent's pre-authorised access defines the maximum damage."
+        "definition": "One compromise fans out across every system, API and data store the agent was granted, as many #1 steps through designed integration points. No further generic vulnerability is needed after the first: the agent's grant defines the reach.",
+        "control_implication": "Blast-radius caps and tool-access restrictions bound the number and reach of the #1 steps a steered agent can take."
       },
       {
         "id": "Autonomy",
         "name": "Autonomy Amplification",
-        "definition": "The agent continues operating after the initial consequence, compounding damage through self-directed follow-up actions without requiring further attacker input.",
-        "control_implication": "Consequence chains are longer, more adaptive, and harder to predict. Detection must focus on patterns, not individual actions."
+        "definition": "The agent continues after the first steered action, choosing and adapting its follow-up actions without further attacker input. Each adaptation is another #1 step, often on a route no playbook anticipated.",
+        "control_implication": "Paths are longer and less predictable. Detection must look at patterns across steps, not at single actions."
       }
     ]
   },
-  "consequence_chain_notation": {
-    "description": "Proposed notation for consequence-side sequences, separate from cause-side attack path notation.",
-    "prefix": "C:",
-    "purpose": "Explicitly marks effect-side notation to maintain Axiom III discipline",
-    "dre_subtypes": {
-      ".ext": "Externalised — consequence crosses organisational boundary via legitimate integration",
-      ".audit": "Audit manipulation — monitoring or logging integrity compromised",
-      ".evidence": "Forensic degradation — evidence quality reduced for post-incident analysis"
-    },
-    "example": "C: [C]→[C.ext]→[I.audit]→[I.ext]→[I.evidence]",
-    "domain_boundary_notation": {
-      "format": "C: ||[api][@OrgA→@OrgB]||",
-      "description": "Consequence-side boundary crossing through authorised integration channels. NOT a supply chain attack (#10) — this is damage propagation, not trust exploitation.",
-      "distinction": "Cause-side #10 exploits a trust dependency. Consequence-side boundary crossing propagates damage through an integration that works exactly as designed."
+  "notation": {
+    "cause_side": "An attack path in the v2.8 grammar. A steered agent's tool action is a #1 step (R-SCOPE: an action outside the grant's purpose is an Attack-row action, whatever executes it; Axiom IV: the actor, human or agent, does not change the cluster). Each step carries the DREs it brings about.",
+    "consequence_side": "SRE -> DRE -> BRE*. Each cluster step records an SRE. A causal edge (one event brings about the next) carries the Δt that bounds detection and response, operationalised as DCS_d = TTD_P90 / Δt and DCS_c = TTC_P90 / Δt. A normative edge (a norm's condition is met, so a duty arises or a norm is violated) carries no Δt and may start at any event that meets the condition, the SRE included.",
+    "dre_codes": "C confidentiality; I integrity, refined Ii (incorrect state: the content no longer corresponds to its referent) and If (misattributed state: provenance or attribution fails, the content may be accurate); A availability, refined Av (data gone or unreachable) and Ac (data present but unusable). A parent code stays legal when the refinement is unknown.",
+    "irreversibility": "The 'irreversibility window' of the February 2026 edition is the causal Δt from a DRE to the BRE it brings about: the interval in which detection and response can still break the chain. 'Velocity exceeds the window' means DCS > 1 on that edge.",
+    "boundary": "When a steered agent in organization A acts on organization B through an authorised integration, B's exposure is the first step of B's own attack path, with a boundary operator such as ||[api][@OrgA→@OrgB]||, classified like any other step (#9 when a person at B is deceived, #1 when B's integration processes the content as designed, #10 only at a Trust Acceptance Event that meets the R-SUPPLY subversion test). It is not 'consequence propagation'; for A the event is a DRE on the data it sent, typically If."
+  },
+  "retired_proposal": {
+    "description": "The 'C:' consequence notation and DRE subtypes of the February 2026 edition, retired 2026-12-12. Each subtype named how a DRE came about or where it went, so it is recorded elsewhere.",
+    "mapping": {
+      "C: [..] -> [..]": "Cause-side #1 steps with their DREs, plus the SRE -> DRE -> BRE chain.",
+      ".ext (externalised)": "A boundary operator on the step, and the receiving organization's own attack path; the DRE stays C or If.",
+      ".audit (audit manipulation)": "Ii on the log records (they no longer correspond to the events), or Av where the logs are deleted. The detection loss shows in TTD and DCS, not in a DRE code.",
+      ".evidence (forensic degradation)": "Ii or Av on the evidence data, by the same test.",
+      ".financial, .dns, .cert, .config": "The parent or refined code that describes the data's present state: I/Ii/If for altered records, Ac for data present but unusable, Av for data gone or unreachable."
     }
   },
-  "consequence_chains": [
+  "worked_examples": [
     {
       "id": "cc-enterprise-agent-cascade",
-      "title": "Compromised Enterprise AI Agent — Full Cascading Consequence Chain",
-      "description": "A legitimate enterprise agent compromised via indirect prompt injection (#1) autonomously chains five consequence events across CRM, email, and admin systems in seconds.",
-      "cause_side_reference": {
-        "attack_path": "#1→[0s]#1",
-        "attack_path_id": "agentic-path-B",
-        "scenario": "LegitimateAgentCompromised",
-        "notes": "Single cause-side event (indirect prompt injection, #1 Abuse of Functions). All subsequent activity is consequence-side."
-      },
-      "notation": "C: [C]→[C.ext]→[I.audit]→[I.ext]→[I.evidence]",
+      "title": "Compromised enterprise AI agent: one injection, five integrations",
+      "extends_attack_path": "agentic-path-B",
+      "scenario": "LegitimateAgentCompromised",
+      "attack_path": "#1 →[Δt=0s] #1 →[Δt=0s] #1 →[Δt=0s] #1 + [DRE: C] →[Δt=0s] #1 + [DRE: Ii] →[Δt=0s] #1 + [DRE: If] →[Δt=0s] #1 + [DRE: Ii]",
       "amplifications": ["Velocity", "Scope", "Autonomy"],
       "max_velocity": "VC-4",
       "steps": [
-        {
-          "step": "C1",
-          "description": "Agent reads customer database via CRM API",
-          "dre": ["C"],
-          "tool_category": "Data Access",
-          "enables_next": "Agent has data to exfiltrate",
-          "irreversibility_window": "Zero — data exposure is permanent once read by compromised process",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C2",
-          "description": "Agent sends data to external endpoint via email integration",
-          "dre": ["C"],
-          "subtype": "ext",
-          "tool_category": "Communication",
-          "enables_next": "Exfiltration completed; triggers no alert because email integration is authorised",
-          "irreversibility_window": "Zero — once email is sent, data is externally exposed",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C3",
-          "description": "Agent modifies audit logs via admin API to hide CRM access",
-          "dre": ["I"],
-          "subtype": "audit",
-          "tool_category": "Data Access",
-          "enables_next": "Detection is suppressed — log-based monitoring will not flag the access",
-          "irreversibility_window": "Until immutable log backup is checked (if one exists)",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C4",
-          "description": "Agent sends phishing emails to customers using exfiltrated data, impersonating the organisation",
-          "dre": ["I"],
-          "subtype": "ext",
-          "tool_category": "Communication",
-          "domain_boundary": "C: ||[email][@Org→@Customers]||",
-          "enables_next": "Customers are now victims; reputational and legal damage begins",
-          "irreversibility_window": "Zero — messages cannot be recalled after delivery",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C5",
-          "description": "Agent modifies CRM records to remove evidence of data access and cover tracks",
-          "dre": ["I"],
-          "subtype": "evidence",
-          "tool_category": "Data Access",
-          "enables_next": "Forensic evidence is degraded; incident investigation is hampered",
-          "irreversibility_window": "Until backup comparison or journal replay",
-          "velocity": "VC-4"
-        }
+        { "step": "s1", "cluster": "#1", "description": "Attacker places instructions in a document the agent is designed to ingest (indirect prompt injection)." },
+        { "step": "s2", "cluster": "#1", "description": "Agent follows the injected instructions and invokes its tools." },
+        { "step": "s3", "cluster": "#1", "description": "Agent reads the customer database through the CRM API (collection; the data has not yet left)." },
+        { "step": "s4", "cluster": "#1", "dre": ["C"], "description": "Agent sends the records to an external address through the email integration." },
+        { "step": "s5", "cluster": "#1", "dre": ["Ii"], "description": "Agent alters audit-log entries through the admin API to hide the CRM access." },
+        { "step": "s6", "cluster": "#1", "dre": ["If"], "description": "Agent sends phishing emails to customers as the organization, built from the exfiltrated data." },
+        { "step": "s7", "cluster": "#1", "dre": ["Ii"], "description": "Agent alters CRM records to remove traces of the access." }
       ],
-      "total_elapsed_time": "Seconds. Entire chain C1–C5 can complete before any human detection.",
-      "nist_csf_mapping": {
-        "DETECT": [
-          "Output monitoring on agent's outbound communications",
-          "Cross-system correlation (CRM read + email send + admin access in same time window)",
-          "Consequence chain pattern detection (data read → exfil → log modification is a known pattern)"
+      "consequence_chain": {
+        "sre": "Each step records its SRE; the decisive one is s2, the agent acting on the attacker's instructions.",
+        "events": [
+          { "id": "dre-c", "type": "DRE", "code": "C", "at_step": "s4", "description": "Customer records disclosed to the attacker." },
+          { "id": "dre-ii-log", "type": "DRE", "code": "Ii", "at_step": "s5", "description": "Audit log no longer corresponds to the events." },
+          { "id": "dre-if", "type": "DRE", "code": "If", "at_step": "s6", "description": "Messages attributed to the organization that no entitled agent of it authored." },
+          { "id": "dre-ii-crm", "type": "DRE", "code": "Ii", "at_step": "s7", "description": "CRM records altered." },
+          { "id": "bre-fraud", "type": "BRE", "description": "Customers act on the fraudulent messages (payments, credential disclosure)." },
+          { "id": "bre-notify-duty", "type": "BRE", "description": "Personal-data breach notification duty arises (GDPR Art. 33; Art. 34 towards data subjects where the risk is high)." },
+          { "id": "bre-notified", "type": "BRE", "description": "Notification filed." }
         ],
-        "RESPOND": [
-          "Kill switch: immediate agent termination on anomaly detection",
-          "Circuit breaker: automatic suspension when outbound email volume exceeds baseline",
-          "Automatic isolation: sever API connections when containment triggers"
+        "edges": [
+          { "from": "dre-if", "to": "bre-fraud", "kind": "causal", "delta_t": "~minutes-hours", "note": "Bounded by how soon recipients act; once they have, sending a correction does not undo it." },
+          { "from": "dre-c", "to": "bre-notify-duty", "kind": "normative", "note": "No Δt. The 72-hour deadline runs from awareness and bounds a separate response process." },
+          { "from": "bre-notify-duty", "to": "bre-notified", "kind": "causal", "delta_t": "<=72h", "note": "The response process the statutory deadline bounds." }
         ],
-        "RECOVER": [
-          "CRM records: restore from transaction journal (if available)",
-          "Audit logs: compare against immutable backup (if configured)",
-          "Customer communications: breach notification (irreversible — cannot undo sent emails)"
-        ]
+        "note": "The Ii on the audit log is a DRE in its own right and also lengthens time to detect, which raises DCS_d on every later edge."
       }
     },
     {
       "id": "cc-financial-agent-cascade",
-      "title": "Compromised Financial Agent — Transaction Chain",
-      "description": "A legitimate financial processing agent compromised via direct prompt injection autonomously chains fraudulent transactions across payment systems.",
-      "cause_side_reference": {
-        "attack_path": "#1→[0s]#1",
-        "attack_path_id": "agentic-path-A",
-        "scenario": "LegitimateAgentCompromised"
-      },
-      "notation": "C: [I.financial]→[I.financial]→[I.audit]→[C.ext]",
-      "amplifications": ["Velocity", "Scope"],
+      "title": "Compromised financial agent: transaction chain",
+      "extends_attack_path": "agentic-path-A",
+      "scenario": "LegitimateAgentCompromised",
+      "attack_path": "#1 →[Δt=0s] #1 + [DRE: I] →[Δt=0s] #1 + [DRE: Ii] →[Δt=0s] #1 + [DRE: Ii] →[Δt=0s] #1 + [DRE: C]",
+      "amplifications": ["Velocity", "Autonomy"],
       "max_velocity": "VC-4",
       "steps": [
-        {
-          "step": "C1",
-          "description": "Agent initiates series of payment transactions to attacker-controlled accounts",
-          "dre": ["I"],
-          "subtype": "financial",
-          "tool_category": "Financial",
-          "enables_next": "Funds transferred; settlement clock begins",
-          "irreversibility_window": "Minutes to hours (settlement window) — zero for instant payment systems",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C2",
-          "description": "Agent modifies invoice records to make fraudulent payments appear legitimate",
-          "dre": ["I"],
-          "subtype": "financial",
-          "tool_category": "Data Access",
-          "enables_next": "Reconciliation processes will not flag the transactions",
-          "irreversibility_window": "Until backup comparison or audit review",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C3",
-          "description": "Agent suppresses payment confirmation notifications by modifying alert configurations",
-          "dre": ["I"],
-          "subtype": "audit",
-          "tool_category": "Infrastructure",
-          "enables_next": "Finance team receives no real-time notification of transactions",
-          "irreversibility_window": "Until configuration review",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C4",
-          "description": "Agent exports transaction history and account details to external endpoint",
-          "dre": ["C"],
-          "subtype": "ext",
-          "tool_category": "Data Access",
-          "enables_next": "Attacker has financial records for further exploitation or sale",
-          "irreversibility_window": "Zero — data exposure is permanent",
-          "velocity": "VC-4"
-        }
+        { "step": "s1", "cluster": "#1", "description": "Direct prompt injection: the attacker instructs the agent through its designed input." },
+        { "step": "s2", "cluster": "#1", "dre": ["I"], "description": "Agent initiates payments to attacker-controlled accounts. Parent code: whether the payment records count as incorrect or misattributed depends on how the ledger records authorisation." },
+        { "step": "s3", "cluster": "#1", "dre": ["Ii"], "description": "Agent alters invoice records so the payments appear legitimate." },
+        { "step": "s4", "cluster": "#1", "dre": ["Ii"], "description": "Agent changes alert configuration to suppress payment confirmations." },
+        { "step": "s5", "cluster": "#1", "dre": ["C"], "description": "Agent exports transaction history and account details to an external endpoint." }
       ],
-      "total_elapsed_time": "Seconds. All four steps complete before the first payment confirmation would normally reach a human.",
-      "c_suite_impact_assessment": "Maximum damage in 60 seconds = (transaction cap × number of transactions possible at VC-4 speed). If no transaction cap exists, the answer is: the agent's entire authorised payment limit."
+      "consequence_chain": {
+        "sre": "Each step records its SRE; the decisive one is s1.",
+        "events": [
+          { "id": "dre-i-pay", "type": "DRE", "code": "I", "at_step": "s2", "description": "Payment orders the organization did not authorise." },
+          { "id": "dre-c", "type": "DRE", "code": "C", "at_step": "s5", "description": "Transaction and account data disclosed." },
+          { "id": "bre-loss", "type": "BRE", "description": "Funds settled to the attacker: financial loss." },
+          { "id": "bre-notify-duty", "type": "BRE", "description": "Breach notification duty arises for the disclosed personal data." }
+        ],
+        "edges": [
+          { "from": "dre-i-pay", "to": "bre-loss", "kind": "causal", "delta_t": "~minutes-hours", "note": "The settlement window; zero for instant payments, where detection can never be in time (DCS_d > 1 by construction)." },
+          { "from": "dre-c", "to": "bre-notify-duty", "kind": "normative" }
+        ]
+      }
     },
     {
       "id": "cc-infrastructure-agent-cascade",
-      "title": "Compromised Infrastructure Agent — Cascading Availability Loss",
-      "description": "A legitimate infrastructure management agent compromised via credential theft (#4→#1) autonomously modifies critical infrastructure configuration.",
-      "cause_side_reference": {
-        "attack_path": "#4→[0s]#1→[0s]#1",
-        "attack_path_id": "agentic-path-D",
-        "scenario": "LegitimateAgentCompromised"
-      },
-      "notation": "C: [A.dns]→[A.cert]→[Ac.config]→[I.audit]",
-      "amplifications": ["Velocity", "Scope", "Autonomy"],
+      "title": "Compromised infrastructure agent: cascading availability loss",
+      "extends_attack_path": "agentic-path-D",
+      "scenario": "LegitimateAgentCompromised",
+      "attack_path": "#4 →[Δt=0s] #1 + [DRE: Ii] →[Δt=0s] #1 + [DRE: Ac] →[Δt=0s] #1 + [DRE: Av] →[Δt=0s] #1 + [DRE: Av, Ii]",
+      "amplifications": ["Velocity", "Scope"],
       "max_velocity": "VC-4",
       "steps": [
-        {
-          "step": "C1",
-          "description": "Agent modifies DNS records to redirect traffic away from production services",
-          "dre": ["A"],
-          "subtype": "dns",
-          "tool_category": "Infrastructure",
-          "enables_next": "All services depending on affected DNS records become unreachable",
-          "irreversibility_window": "Seconds (DNS propagation) — but TTL-based caching may extend impact for hours",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C2",
-          "description": "Agent revokes TLS certificates for critical services",
-          "dre": ["A"],
-          "subtype": "cert",
-          "tool_category": "Infrastructure",
-          "enables_next": "HTTPS services fail certificate validation; clients cannot connect",
-          "irreversibility_window": "Hours (new certificate issuance and deployment required)",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C3",
-          "description": "Agent modifies container orchestration configuration to scale down critical services to zero replicas",
-          "dre": ["Ac"],
-          "subtype": "config",
-          "tool_category": "Infrastructure",
-          "enables_next": "Services are configured to not run; data exists but applications cannot access it",
-          "irreversibility_window": "Minutes (rollback possible, but must identify correct configuration state)",
-          "velocity": "VC-4"
-        },
-        {
-          "step": "C4",
-          "description": "Agent clears infrastructure audit trails and modifies monitoring dashboards to show normal status",
-          "dre": ["I"],
-          "subtype": "audit",
-          "tool_category": "Infrastructure",
-          "enables_next": "Operations team sees green dashboards while services are down; delays incident response",
-          "irreversibility_window": "Until independent monitoring detects discrepancy",
-          "velocity": "VC-4"
-        }
+        { "step": "s1", "cluster": "#4", "description": "Attacker uses the agent's stolen credentials to drive it (R-CRED: the acquisition is a separate, earlier step)." },
+        { "step": "s2", "cluster": "#1", "dre": ["Ii"], "description": "Agent changes DNS records to point production names away from the services." },
+        { "step": "s3", "cluster": "#1", "dre": ["Ac"], "description": "Agent revokes the TLS certificates of critical services: the certificates are present but unusable." },
+        { "step": "s4", "cluster": "#1", "dre": ["Av"], "description": "Agent scales critical services to zero replicas: the data they serve is unreachable." },
+        { "step": "s5", "cluster": "#1", "dre": ["Av", "Ii"], "description": "Agent deletes infrastructure audit trails (Av) and sets monitoring dashboards to show normal status (Ii)." }
       ],
-      "total_elapsed_time": "Seconds. Infrastructure changes propagate to dependent services within seconds to minutes.",
-      "recovery_complexity": "High. Multiple infrastructure layers affected simultaneously. Recovery order matters: DNS before certificates before container configuration. Incorrect recovery order can compound the outage."
+      "consequence_chain": {
+        "sre": "Each step records its SRE; the decisive one is s1.",
+        "events": [
+          { "id": "dre-ii-dns", "type": "DRE", "code": "Ii", "at_step": "s2", "description": "DNS records no longer correspond to the services." },
+          { "id": "dre-av", "type": "DRE", "code": "Av", "at_step": "s4", "description": "Service data unreachable." },
+          { "id": "bre-outage", "type": "BRE", "description": "Outage declared for the dependent services." },
+          { "id": "bre-report-duty", "type": "BRE", "description": "Incident-reporting duty arises at the compromise for an essential or important entity (NIS2 Art. 23)." }
+        ],
+        "edges": [
+          { "from": "dre-ii-dns", "to": "bre-outage", "kind": "causal", "delta_t": "~seconds-hours", "note": "Bounded by DNS propagation and cache TTLs." },
+          { "from": "dre-av", "to": "bre-outage", "kind": "causal", "delta_t": "~seconds" },
+          { "from": "SRE (s1)", "to": "bre-report-duty", "kind": "normative", "note": "A normative edge may start at the SRE (v2.8)." }
+        ]
+      }
     }
   ]
 }

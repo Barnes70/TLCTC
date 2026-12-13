@@ -1,7 +1,7 @@
 {
-  "title": "TLCTC v2.3 — Agentic AI Irreversibility Matrix",
-  "description": "Reference data mapping consequence types to their irreversibility windows and recovery feasibility. The irreversibility window is the time between a consequence event and the point at which it becomes permanent. This is the most critical parameter for consequence-side control design: if the agent's consequence velocity exceeds the irreversibility window, prevention-heavy architectures are the only viable strategy.",
-  "version": "2.3-agentic-20260225",
+  "title": "TLCTC v2.8 — Agentic AI Irreversibility Matrix",
+  "description": "Reference data mapping consequence types to their irreversibility windows and recovery feasibility. The irreversibility window is the time between a consequence event and the point at which it becomes permanent. In the v2.7/v2.8 consequence chain it is the causal Δt from a Data Risk Event to the Business Risk Event it brings about, which bounds detection and response; 'velocity exceeds the window' means DCS > 1 on that edge (DCS_d = TTD_P90 / Δt). This is the most critical parameter for consequence-side control design: if the agent's consequence velocity exceeds the irreversibility window, prevention-heavy architectures are the only viable strategy.",
+  "version": "2.8-agentic-20261212",
   "license": "CC BY 4.0 — Bernhard Kreinz / tlctc.net",
   "metadata": {
     "framework_ref": "tlctc-framework.v2.8.json",
@@ -43,7 +43,7 @@
     {
       "id": "irr-sent-communication",
       "consequence_type": "Sent email or message",
-      "dre": ["I"],
+      "dre": ["If"],
       "irreversibility_window": "Seconds",
       "window_explanation": "Email delivery is near-instant. Message recall features exist but are unreliable (recipient may have already read, forwarded, or archived the message).",
       "recovery_feasibility": "Minimal",
@@ -70,7 +70,7 @@
     {
       "id": "irr-infrastructure-change",
       "consequence_type": "Infrastructure configuration change",
-      "dre": ["A", "Ac"],
+      "dre": ["Av", "Ac"],
       "irreversibility_window": "Seconds (propagation to dependent services)",
       "window_explanation": "Configuration changes propagate to dependent services in seconds. DNS changes: immediate but TTL-cached. Certificate revocation: immediate. Container scaling: seconds. Network rules: immediate.",
       "recovery_feasibility": "Medium",
@@ -84,7 +84,7 @@
     {
       "id": "irr-deleted-data",
       "consequence_type": "Deleted data",
-      "dre": ["A"],
+      "dre": ["Av"],
       "irreversibility_window": "Depends on backup/retention policy",
       "window_explanation": "If backups exist and are not also deleted/corrupted: recoverable. If no backups exist or agent also modifies backup systems: permanent loss.",
       "recovery_feasibility": "High (conditional on backup integrity)",
@@ -98,7 +98,7 @@
     {
       "id": "irr-published-content",
       "consequence_type": "Published content",
-      "dre": ["I"],
+      "dre": ["If"],
       "irreversibility_window": "Zero",
       "window_explanation": "Public content is immediately cached, indexed, archived, and potentially copied by third parties. Web archives, search engine caches, social media screenshots, and news aggregators preserve published content indefinitely.",
       "recovery_feasibility": "None",
