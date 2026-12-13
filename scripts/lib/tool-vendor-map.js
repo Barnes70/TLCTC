@@ -23,6 +23,7 @@ const VENDOR_MAP = [
   ['https://cdn.jsdelivr.net/npm/@simonwep/pickr@1.9.1/dist/pickr.min.js', '/vendor/pickr/1.9.1/pickr.min.js'],
   ['https://cdn.jsdelivr.net/npm/@simonwep/pickr@1.9.1/dist/themes/monolith.min.css', '/vendor/pickr/1.9.1/monolith.min.css'],
   ['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css', '/vendor/font-awesome/6.5.2/css/all.min.css'],
+  ['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', '/vendor/xlsx/0.20.3/xlsx.full.min.js'],
 ];
 
 // Any Google Fonts stylesheet maps to the site's self-hosted superset, which covers
