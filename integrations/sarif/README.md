@@ -1,7 +1,7 @@
 # TLCTC SARIF Classifier
 
 Parses any SARIF 2.1.0 file, extracts CWE and CVE identifiers from findings,
-classifies them to TLCTC v2.6 clusters, and emits JSON / Markdown /
+classifies them to TLCTC v2.8 clusters, and emits JSON / Markdown /
 TLCTC-SARIF reports. Works with any SARIF producer — Semgrep, CodeQL,
 Trivy, Grype, Bandit, gosec, OWASP Dependency-Check, and others. The pack
 is **standalone and stdlib-only**: no third-party dependencies, no network
@@ -115,7 +115,7 @@ used in the [cortex-xsoar-8](../cortex-xsoar-8/) pack does not apply here.
 
 ## References
 
-- Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (core paper, v2.6) — cluster definitions, axioms, and
+- Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (core paper, v2.8) — cluster definitions, axioms, and
   classification rules. [Read the core paper](https://www.tlctc.net/tlctc-whitepaper.html).
 - `mappings/mitre-cwe/tlctc-cwe.json` — canonical CWE→TLCTC mapping (1,012
   entries, audited 2026-05-05).

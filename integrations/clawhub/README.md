@@ -64,8 +64,8 @@ clawhub login                        # prints a one-time code + URL; approve wit
 clawhub whoami
 
 npm run validate-skills
-clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.0 --dry-run
-clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.0 \
+clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.1 --dry-run
+clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.1 \
   --changelog "Framework v2.8 (2026-12-08): certificate validation (peer authenticity) is #4 identity binding, a designed check broken in code is #2/#3 -> #4, #5 only as the compensating control on an uncontrollable path; a normative BRE edge may start at any event, the SRE included (NIS2 at the SRE, GDPR at the DRE); replication groups (xN, x~N, x?, x*) with rules R-REPL-1..8, 25 rules in total; editorial fixes."
 ```
 

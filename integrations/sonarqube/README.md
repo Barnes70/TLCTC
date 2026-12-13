@@ -1,6 +1,6 @@
 # TLCTC SonarQube
 
-Translates SonarQube SAST findings into TLCTC v2.6 cluster exposure. A Python
+Translates SonarQube SAST findings into TLCTC v2.8 cluster exposure. A Python
 CLI sidecar that pulls issues via the SonarQube Web API, joins them against
 the canonical 1,012-entry CWE→TLCTC mapping, applies R-ROLE context-aware logic
 to resolve ambiguous mappings, and emits JSON / Markdown / SARIF reports.

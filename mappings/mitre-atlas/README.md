@@ -1,7 +1,7 @@
 # MITRE ATLAS → TLCTC Mapping
 
 Maps every technique of **MITRE ATLAS** (Adversarial Threat Landscape for AI Systems: adversary
-tactics and techniques against AI-enabled systems) to **TLCTC v2.6** threat clusters, in the same
+tactics and techniques against AI-enabled systems) to **TLCTC v2.8** threat clusters, in the same
 record shape and notation as the [ATT&CK Enterprise mapping](../mitre-attack-enterprise/). ATLAS
 answers "what did the adversary do to the AI system?"; TLCTC answers "which generic vulnerability
 did that step exploit?", which is what decides the control.

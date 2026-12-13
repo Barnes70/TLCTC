@@ -1,6 +1,6 @@
 # TLCTC Integration for Cortex XSOAR 6.2
 
-Operationalizes the TLCTC v2.1 taxonomy inside Cortex XSOAR 6.2.
+Operationalizes the TLCTC v2.8 taxonomy inside Cortex XSOAR 6.2.
 Playbooks, classifier, custom fields, automations, and a Layer 3 emitter
 sufficient to ship a working integration.
 

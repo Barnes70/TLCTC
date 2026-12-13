@@ -1,6 +1,6 @@
 # TLCTC Content Pack — Cortex XSOAR 8.x + Cortex XSIAM
 
-A Marketplace-format Content Pack that operationalizes the TLCTC v2.1 taxonomy
+A Marketplace-format Content Pack that operationalizes the TLCTC v2.8 taxonomy
 inside **Cortex XSOAR 8.x** and **Cortex XSIAM** from a single artifact.
 
 > **Targets:** XSOAR 8.0+ (`marketplaces: ["xsoar"]`) and XSIAM (`marketplaces: ["marketplacev2"]`).

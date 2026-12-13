@@ -1,7 +1,7 @@
 ---
 name: tlctc-classify
 description: Classify cyber security incidents, CVEs, threat-intelligence reports, red-team write-ups, and vendor advisories using the TLCTC v2.8 taxonomy (10 cause-oriented threat clusters, 10 axioms, 25 R-* classification rules incl. the R-SCOPE scope gate and R-SPECIFIC, System Risk Event doctrine, DRE refinement tree, consequence chain, attack-path notation with Δt velocity and boundary operators). Use whenever the user asks to analyze, classify, deconstruct, or build attack paths for security documents, or references "TLCTC", "threat clusters", "attack path", "#1"–"#10" cluster IDs, or "TLCTC-XX.YY" identifiers.
-version: 2.8.0
+version: 2.8.1
 author: Bernhard Kreinz
 homepage: https://www.tlctc.net
 license: CC-BY-4.0
@@ -668,8 +668,8 @@ THREATS                       LOSS OF CONTROL /          CONSEQUENCES
 ```
 
 **Never confuse:** Threats (causes) ≠ Events (consequences)
-- "DDoS" is a consequence (LoA event); `#6 Flooding Attack` is the threat causing it (by volume) — OR `#2/#3` if the mechanism is an implementation defect (R-SPECIFIC, capacity)
-- "Data breach" is a Data Risk Event (LoC); the threat is the cluster step that preceded it
+- "DDoS" is a consequence (an availability Data Risk Event, `[DRE: Av]`); `#6 Flooding Attack` is the threat causing it (by volume) — OR `#2/#3` if the mechanism is an implementation defect (R-SPECIFIC, capacity)
+- "Data breach" is a Data Risk Event (`[DRE: C]`); the threat is the cluster step that preceded it
 - "Ransomware" is NOT a cluster — it is an outcome label. The payload execution is `#7`; the impact is `[DRE: Ac]` (data present but unusable). Payload delivery is classified by its own cluster (e.g., `#9 → #4 → #1 → #7 + [DRE: Ac]`).
 - "Supply-chain attack" as a label is ambiguous — the cluster `#10` is placed specifically at the Trust Acceptance Event (TAE), not anywhere the word "supply chain" appears in the report.
 
