@@ -1,6 +1,7 @@
 """Export a TLCTC Layer 3 attack path to an Attack Flow STIX 2.1 bundle carrying the TLCTC extension.
 
 One attack-action per step (classified or unresolved), one attack-operator (AND) per parallel group,
+a replication group (v2.8) written once as its ordered subpath with the multiplier on the flow,
 effect_refs following the sequence, the Attack Flow extension-definition and the TLCTC
 extension-definition with their identities. Ids are uuid5 over the incident id and the step id, so
 re-exporting the same file yields the same bundle.
@@ -124,37 +125,73 @@ class Exporter:
         a["extensions"] = {**af_extension_block(), TLCTC_EXT_ID: ext}
         return a
 
+    @staticmethod
+    def _tag(obj: dict, repl: tuple[str, int] | None) -> None:
+        """Mark an action or operator as a member of a replication group at a position of its subpath."""
+        if repl:
+            ext = obj["extensions"][TLCTC_EXT_ID]
+            ext["tlctc_replication_group_id"], ext["tlctc_replication_position"] = repl
+
+    def _unit(self, item: dict, n: int, repl: tuple[str, int] | None = None) -> tuple[list[dict], list[str], list[str]]:
+        """One path item → (objects, ids that enter it, ids that leave it)."""
+        if item.get("mode") == "replicated":
+            # v2.8 replication group (R-REPL-1..8): Attack Flow has no repetition construct, so the
+            # subpath is written once, in order (its members chained by effect_refs), every member
+            # carries the group id and its position, and the flow lists the group with its multiplier.
+            # An AND operator is not used: it would lose both the order and the multiplier.
+            if repl:
+                raise ValueError(f"{item.get('group_id', 'group')}: replication groups do not nest (R-REPL-2)")
+            gid = item.get("group_id") or f"replication-{n}"
+            objs: list[dict] = []
+            units: list[tuple[list[str], list[str]]] = []
+            for pos, body in enumerate(item["steps"], start=1):
+                if body.get("status") == "unresolved":
+                    raise ValueError(f"{gid}: a replication group contains no unresolved step (R-REPL-2)")
+                o, h, t = self._unit(body, n, (gid, pos))
+                objs.extend(o)
+                units.append((h, t))
+            by_id = {o["id"]: o for o in objs}
+            for (_, t), (h, _) in zip(units, units[1:]):
+                for x in t:
+                    by_id[x].setdefault("effect_refs", []).extend(h)
+            group = {"group_id": gid, "multiplier": dict(item["multiplier"]),
+                     "step_ids": [s["step_id"] for b in item["steps"] for s in (b["steps"] if "steps" in b else [b])],
+                     "notes": item.get("notes") or "replication group"}
+            if item.get("delta_t_to_next"):
+                group["delta_t_to_next"] = str(item["delta_t_to_next"])
+            self.replication_groups.append(group)
+            return objs, units[0][0], units[-1][1]
+        if "steps" in item:  # parallel group: the previous item fans out to every member, the members join in an AND operator, the operator leads on
+            gid = item.get("group_id") or (f"{repl[0]}-group-{repl[1]}" if repl else f"group-{n}")
+            op = self._base("attack-operator", f"group/{gid}")
+            op["operator"] = "AND"
+            ext = {"extension_type": "property-extension", "tlctc_group_id": gid, "tlctc_mode": item.get("mode", "parallel")}
+            if item.get("delta_t_to_next"):
+                ext["tlctc_delta_t_to_next"] = str(item["delta_t_to_next"])
+            if item.get("notes"):
+                ext["tlctc_notes"] = item["notes"]
+            op["extensions"] = {**af_extension_block(), TLCTC_EXT_ID: ext}
+            members = [self._action_for_step(s) for s in item["steps"]]
+            for m in [*members, op]:
+                self._tag(m, repl)
+            for m in members:
+                m["effect_refs"] = [op["id"]]
+            return [*members, op], [m["id"] for m in members], [op["id"]]
+        a = self._action_for_step(item)
+        self._tag(a, repl)
+        return [a], [a["id"]], [a["id"]]
+
     def export(self) -> dict:
         seq = self.doc["path_sequence"]
         heads: list[list[str]] = []   # per item: ids that enter the item
         tails: list[list[str]] = []   # per item: ids that leave the item
         items: list[dict] = []
+        self.replication_groups: list[dict] = []
         for item in seq:
-            if item.get("mode") == "replicated":
-                raise ValueError(f"{item.get('group_id', 'group')}: replication group (TLCTC v2.8) is not supported by the Attack Flow export: "
-                                 "an AND operator would lose the order of its members and the multiplier")
-            if "steps" in item:  # parallel group: the previous item fans out to every member, the members join in an AND operator, the operator leads on
-                gid = item.get("group_id") or f"group-{len(items) + 1}"
-                op = self._base("attack-operator", f"group/{gid}")
-                op["operator"] = "AND"
-                ext = {"extension_type": "property-extension", "tlctc_group_id": gid, "tlctc_mode": item.get("mode", "parallel")}
-                if item.get("delta_t_to_next"):
-                    ext["tlctc_delta_t_to_next"] = str(item["delta_t_to_next"])
-                if item.get("notes"):
-                    ext["tlctc_notes"] = item["notes"]
-                op["extensions"] = {**af_extension_block(), TLCTC_EXT_ID: ext}
-                members = [self._action_for_step(s) for s in item["steps"]]
-                for m in members:
-                    m["effect_refs"] = [op["id"]]
-                items.extend(members)
-                items.append(op)
-                heads.append([m["id"] for m in members])
-                tails.append([op["id"]])
-            else:
-                a = self._action_for_step(item)
-                items.append(a)
-                heads.append([a["id"]])
-                tails.append([a["id"]])
+            objs, h, t = self._unit(item, len(items) + 1)
+            items.extend(objs)
+            heads.append(h)
+            tails.append(t)
         by_id = {o["id"]: o for o in items}
         for i in range(len(heads) - 1):
             for t in tails[i]:
@@ -178,6 +215,8 @@ class Exporter:
         notation = _notation_from_notes(self.meta.get("notes"))
         if notation:
             flow_ext["tlctc_notation"] = notation
+        if self.replication_groups:
+            flow_ext["tlctc_replication_groups"] = self.replication_groups
         flow["extensions"] = {**af_extension_block(), TLCTC_EXT_ID: flow_ext}
         objects = [*load_attack_flow_extension_objects(), *load_extension_objects(), flow, *items]
         return {"type": "bundle", "id": stix_id("bundle", f"{self.incident}/bundle"), "objects": objects}

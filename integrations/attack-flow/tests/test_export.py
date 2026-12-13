@@ -11,6 +11,7 @@ SOLARWINDS = ROOT / "json-schemas/layer-3/examples/solarwinds-2020.json"
 AGENT_BTZ = ROOT / "attack-paths/agent-btz-usb-2008.json"
 AD_CASCADE = ROOT / "attack-paths/ad-domain-admin-cascade-2025.json"
 WANNACRY = ROOT / "json-schemas/layer-3/examples/wannacry-2017.json"
+SHAI_HULUD = ROOT / "attack-paths/shai-hulud-worm-2025.json"
 EXAMPLES = Path(__file__).resolve().parents[1] / "stix/examples"
 
 
@@ -77,12 +78,54 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(set(flow["start_refs"]), {m["id"] for m in members}, "a leading parallel group starts the flow at its members")
         self.assertEqual(ops[0]["extensions"][TLCTC_EXT_ID]["tlctc_group_id"], "g1-usb-plant")
 
-    def test_replication_group_is_rejected(self):
-        # v2.8 S3: a replication group is a sequential subpath with a multiplier; an AND operator
-        # would lose both, so the exporter refuses the record instead of mis-exporting it.
+    def test_replication_group_keeps_order_and_multiplier(self):
+        # v2.8 (R-REPL-1..8): the subpath is written once, in order, its members chained by
+        # effect_refs and tagged with the group; the multiplier sits on the flow. No AND operator.
+        b = export_layer3(WANNACRY)
+        self.assertEqual([o for o in b["objects"] if o["type"] == "attack-operator"], [])
+        actions = [o for o in b["objects"] if o["type"] == "attack-action"]
+        ext = [a["extensions"][TLCTC_EXT_ID] for a in actions]
+        self.assertEqual([e["tlctc_cluster"] for e in ext], ["#2", "#7", "#2", "#7"])
+        for a, nxt in zip(actions, actions[1:]):
+            self.assertEqual(a["effect_refs"], [nxt["id"]], "one chain: lead-in → group members in order")
+        self.assertNotIn("effect_refs", actions[-1])
+        self.assertNotIn("tlctc_replication_group_id", ext[0])
+        self.assertEqual([(e["tlctc_replication_group_id"], e["tlctc_replication_position"]) for e in ext[2:]],
+                         [("g1-worm-propagation", 1), ("g1-worm-propagation", 2)])
+        flow = next(o for o in b["objects"] if o["type"] == "attack-flow")
+        groups = flow["extensions"][TLCTC_EXT_ID]["tlctc_replication_groups"]
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["group_id"], "g1-worm-propagation")
+        self.assertEqual(groups[0]["multiplier"], {"kind": "recursive", "generation_delta_t": "~minutes"})
+        self.assertEqual(groups[0]["step_ids"], ["g1-s1-eternalblue-smb", "g1-s2-payload-execution"])
+        self.assertTrue(groups[0]["notes"])
+        self.assertEqual(export_layer3(WANNACRY), b, "deterministic")
+
+    def test_recursive_group_in_a_repo_record(self):
+        b = export_layer3(SHAI_HULUD)
+        actions = [o for o in b["objects"] if o["type"] == "attack-action"]
+        members = [a for a in actions if "tlctc_replication_group_id" in a["extensions"][TLCTC_EXT_ID]]
+        self.assertEqual([a["extensions"][TLCTC_EXT_ID]["tlctc_replication_position"] for a in members], list(range(1, len(members) + 1)))
+        self.assertEqual(members[0]["extensions"][TLCTC_EXT_ID]["tlctc_cluster"], "#10", "the generation starts at the Trust Acceptance Event")
+        flow = next(o for o in b["objects"] if o["type"] == "attack-flow")
+        g = flow["extensions"][TLCTC_EXT_ID]["tlctc_replication_groups"][0]
+        self.assertEqual(g["multiplier"]["kind"], "recursive")
+        self.assertEqual(len(g["step_ids"]), len(members))
+
+    def test_replication_group_rules_are_enforced(self):
+        from cli.export import Exporter
+        doc = json.loads(WANNACRY.read_text(encoding="utf-8"))
+        group = doc["path_sequence"][-1]
+        nested = json.loads(json.dumps(doc))
+        nested["path_sequence"][-1]["steps"].append(json.loads(json.dumps(group)))
         with self.assertRaises(ValueError) as cm:
-            export_layer3(WANNACRY)
-        self.assertIn("replication group", str(cm.exception))
+            Exporter(nested).export()
+        self.assertIn("do not nest", str(cm.exception))
+        unresolved = json.loads(json.dumps(doc))
+        unresolved["path_sequence"][-1]["steps"].append({"step_id": "u1", "status": "unresolved", "unresolved_type": "single", "notes": "x"})
+        with self.assertRaises(ValueError) as cm:
+            Exporter(unresolved).export()
+        self.assertIn("no unresolved step", str(cm.exception))
 
     def test_unresolved_step(self):
         b = export_layer3(AD_CASCADE)
@@ -95,7 +138,7 @@ class ExportTests(unittest.TestCase):
         self.assertIn("tlctc_notes", ext)
 
     def test_examples_on_disk_are_current(self):
-        for src, name in ((SOLARWINDS, "solarwinds-2020"), (AGENT_BTZ, "agent-btz-usb-2008"), (AD_CASCADE, "ad-domain-admin-cascade-2025")):
+        for src, name in ((SOLARWINDS, "solarwinds-2020"), (AGENT_BTZ, "agent-btz-usb-2008"), (AD_CASCADE, "ad-domain-admin-cascade-2025"), (WANNACRY, "wannacry-2017")):
             with open(EXAMPLES / f"{name}.attack-flow.json", encoding="utf-8") as fh:
                 self.assertEqual(json.load(fh), export_layer3(src), name)
 

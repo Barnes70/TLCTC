@@ -56,7 +56,7 @@ TLCTC is a cause-oriented threat taxonomy: ten non-overlapping clusters, each de
 
 Changes: sources/sources.mjs (URL), sources/update_tlctc.mjs, "tlctc" in the accepted source names, prefix entries, the [TLC] framework entry and id regexes in TTPFrameworkConstants.ts, the import in SourceEnumeration.ts, the generated Tlctc.ts, an update-tlctc script, and a docs paragraph. Type-check, unit tests and lint pass.
 
-The bundle is generated from the TLCTC v2.5 dictionary (names and definitions verbatim) and served from https://github.com/Barnes70/TLCTC/tree/main/integrations/attack-flow, which also holds a STIX property extension for TLCTC on attack-action and a study that classifies the 41 corpus flows through the ATT&CK→TLCTC mapping: https://github.com/Barnes70/TLCTC/blob/main/documentation/tlctc-attack-flow-corpus-study.md
+The bundle is generated from the TLCTC v2.8 dictionary (names and definitions verbatim) and served from https://github.com/Barnes70/TLCTC/tree/main/integrations/attack-flow, which also holds a STIX property extension for TLCTC on attack-action and a study that classifies the 41 corpus flows through the ATT&CK→TLCTC mapping: https://github.com/Barnes70/TLCTC/blob/main/documentation/tlctc-attack-flow-corpus-study.md
 
 Signed-off per the DCO.
 ```

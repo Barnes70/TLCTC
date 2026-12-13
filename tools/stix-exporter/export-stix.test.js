@@ -100,9 +100,12 @@ function run() {
     assert.strictEqual(s2.x_tlctc_fec, true);
   });
 
-  test('s3 retains DRE outcomes', () => {
+  test('s2 acquisition retains DRE:C; s3 credential use carries none (R-CRED)', () => {
+    const s2 = findStepSDO(solarBundle, 's2-sunburst-execution');
+    assert.deepStrictEqual(s2.x_tlctc_dre, ['C']);
     const s3 = findStepSDO(solarBundle, 's3-credential-forgery');
-    assert.deepStrictEqual(s3.x_tlctc_dre, ['C']);
+    assert.strictEqual(s3.x_tlctc_cluster, '#4');
+    assert.ok(!s3.x_tlctc_dre, 'a #4 step carries no DRE (R-CRED)');
   });
 
   test('precedes edges match step count - 1', () => {
@@ -137,29 +140,26 @@ function run() {
     assert.ok(Array.isArray(s0.x_tlctc_candidates));
   });
 
-  test('s1 RDP foothold preserves topology boundary', () => {
-    const s1 = findStepSDO(adBundle, 's1-rdp-foothold');
-    assert.deepStrictEqual(s1.x_tlctc_boundary, {
-      context: 'prod',
-      source_sphere: '@Attacker',
-      target_sphere: '@Org'
-    });
+  test('s1 beachhead is #4 and carries no DRE (R-CRED)', () => {
+    const s1 = findStepSDO(adBundle, 's1-rdp-beachhead');
+    assert.strictEqual(s1.x_tlctc_cluster, '#4');
+    assert.ok(!s1.x_tlctc_dre);
   });
 
-  test('s6b acquisition retains DRE:C', () => {
-    const s6b = findStepSDO(adBundle, 's6b-credential-harvest');
-    assert.deepStrictEqual(s6b.x_tlctc_dre, ['C']);
+  test('s11 exfiltration retains DRE:C', () => {
+    const s11 = findStepSDO(adBundle, 's11-upload-temp-sh');
+    assert.deepStrictEqual(s11.x_tlctc_dre, ['C']);
   });
 
-  test('s6c application has no DRE (R-CRED)', () => {
-    const s6c = findStepSDO(adBundle, 's6c-harvested-cred-application');
-    assert.ok(!s6c.x_tlctc_dre, 's6c must not carry DRE per R-CRED');
+  test('s13 backup deletion keeps the refined DRE Av', () => {
+    const s13 = findStepSDO(adBundle, 's13-veeam-backup-deletion');
+    assert.deepStrictEqual(s13.x_tlctc_dre, ['Av']);
   });
 
-  test('s8 exfil step preserves fec_executed and DRE:C', () => {
-    const s8 = findStepSDO(adBundle, 's8-exfil-tool-exec');
-    assert.strictEqual(s8.x_tlctc_fec, true);
-    assert.deepStrictEqual(s8.x_tlctc_dre, ['C']);
+  test('s15 encryption preserves fec_executed and DRE:Ac', () => {
+    const s15 = findStepSDO(adBundle, 's15-encrypt-per-host');
+    assert.strictEqual(s15.x_tlctc_fec, true);
+    assert.deepStrictEqual(s15.x_tlctc_dre, ['Ac']);
   });
 
   test('precedes edge count matches sequence length - 1', () => {
@@ -167,9 +167,39 @@ function run() {
     assert.strictEqual(edges.length, ad.path_sequence.length - 1);
   });
 
-  test('a replication group (v2.8) is rejected, not dropped', () => {
-    const wannacry = loadJson(path.join(repoRoot, 'json-schemas', 'layer-3', 'examples', 'wannacry-2017.json'));
-    assert.throws(() => exportPath(wannacry), /replication group/);
+  // --- replication group (v2.8) ---
+  const wannacry = loadJson(path.join(repoRoot, 'json-schemas', 'layer-3', 'examples', 'wannacry-2017.json'));
+  const wcBundle = exportPath(wannacry);
+  const wcGroupItem = wannacry.path_sequence.find(x => x.mode === 'replicated');
+  const wcGroup = wcBundle.objects.find(o => o.type === 'grouping' && o.context === 'tlctc-replicated');
+
+  test('a replication group (v2.8) becomes a tlctc-replicated grouping', () => {
+    assert.ok(wcGroup, 'no replication grouping emitted');
+    assert.strictEqual(wcGroup.x_tlctc_relation, 'replicated');
+    assert.deepStrictEqual(wcGroup.x_tlctc_multiplier, wcGroupItem.multiplier);
+    assert.strictEqual(wcGroup.object_refs.length, wcGroupItem.steps.length);
+  });
+
+  test('replication group members keep cluster and DRE', () => {
+    for (const m of wcGroupItem.steps) {
+      const sdo = findStepSDO(wcBundle, m.step_id);
+      assert.ok(sdo, `member ${m.step_id} missing`);
+      assert.strictEqual(sdo.x_tlctc_cluster, m.cluster);
+      if (m.outcomes) assert.deepStrictEqual(sdo.x_tlctc_dre, m.outcomes);
+    }
+  });
+
+  test('replication group: outer edges link the grouping, inner edges keep the subpath order', () => {
+    const edges = findPrecedesEdges(wcBundle);
+    const outer = wannacry.path_sequence.length - 1;
+    const inner = wcGroupItem.steps.length - 1;
+    assert.strictEqual(edges.length, outer + inner);
+    assert.ok(edges.some(e => e.target_ref === wcGroup.id), 'no edge into the grouping');
+  });
+
+  test('every object a replication bundle report references exists', () => {
+    const ids = new Set(wcBundle.objects.map(o => o.id));
+    for (const r of findReport(wcBundle).object_refs) assert.ok(ids.has(r), r);
   });
 
   test('every SDO has a STIX 2.1 spec_version', () => {

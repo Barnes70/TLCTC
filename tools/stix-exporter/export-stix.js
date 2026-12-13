@@ -190,6 +190,30 @@ function buildParallelGrouping(group, memberIds, opts) {
   return sdo;
 }
 
+// Replication group (TLCTC v2.8, core §6.3, R-REPL-1..8): one homogeneous
+// subpath repeated across targets. Emitted as a grouping that carries the
+// multiplier; the subpath's own order is kept by precedes edges between its
+// members. The multiplier is cause-side structure (R-REPL-1): it is never
+// turned into object copies or impact counts.
+function buildReplicationGrouping(group, memberIds, opts) {
+  const id = newId('grouping');
+  const sdo = {
+    type: 'grouping',
+    spec_version: '2.1',
+    id,
+    created: opts.created,
+    modified: opts.created,
+    name: `TLCTC replication group${group.group_id ? ` (${group.group_id})` : ''}`,
+    context: 'tlctc-replicated',
+    object_refs: memberIds,
+    x_tlctc_relation: 'replicated',
+    x_tlctc_multiplier: group.multiplier
+  };
+  if (group.group_id) sdo.x_tlctc_group_id = group.group_id;
+  if (group.notes) sdo.description = group.notes;
+  return sdo;
+}
+
 function buildReport(meta, allObjectIds, opts) {
   const sdo = {
     type: 'report',
@@ -223,13 +247,28 @@ function exportPath(attackPath) {
   const objects = [];
   // Per sequence_item: produce a "primary anchor" SDO id used for sequence
   // linkage. For attack_step / unresolved → the SDO itself. For parallel_group
-  // → the grouping SDO.
+  // and replication_group → the grouping SDO.
   const anchors = []; // [{ id, deltaT }]
   for (const item of attackPath.path_sequence) {
     if (item.mode === 'replicated') {
-      throw new Error(`${item.group_id || 'group'}: replication group (TLCTC v2.8) is not supported by the STIX exporter yet; refusing to drop it`);
-    }
-    if (item.mode === 'parallel') {
+      // Members are attack steps only (R-REPL-2: no unresolved step, no nesting).
+      const memberSDOs = [];
+      const memberAttackEnrich = [];
+      for (const member of item.steps) {
+        const sdo = buildAttackStepSDO(member, opts);
+        memberSDOs.push(sdo);
+        memberAttackEnrich.push(...buildAttackTechniqueSDOs(member, sdo.id, opts));
+      }
+      const memberIds = memberSDOs.map(x => x.id);
+      const grouping = buildReplicationGrouping(item, memberIds, opts);
+      objects.push(grouping);
+      objects.push(...memberSDOs);
+      objects.push(...memberAttackEnrich);
+      for (let i = 0; i < memberSDOs.length - 1; i++) {
+        objects.push(buildPrecedesRelationship(memberSDOs[i].id, memberSDOs[i + 1].id, item.steps[i].delta_t_to_next, opts));
+      }
+      anchors.push({ id: grouping.id, deltaT: item.delta_t_to_next });
+    } else if (item.mode === 'parallel') {
       const memberSDOs = [];
       const memberAttackEnrich = [];
       for (const member of item.steps) {

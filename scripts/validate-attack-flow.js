@@ -6,8 +6,9 @@
  *     x-mitre-tactic and 10 + N attack-pattern objects (N = sub-clusters in the operational
  *     enumeration); names and definitions equal the dictionary / enumeration; every technique's
  *     kill_chain_phases names an existing tactic shortname; every id is unique.
- *  2. stix/tlctc-attack-flow-extension-schema-1.0.0.json compiles; the extension bundle's
+ *  2. stix/tlctc-attack-flow-extension-schema-1.1.0.json compiles; the extension bundle's
  *     extension-definition references it, lists property-extension, and its ids/timestamps are well-formed.
+ *     The superseded 1.0.0 schema stays published at its URL and must still compile.
  *  3. Every file in stix/examples/*.attack-flow.json: each attack-flow / attack-action /
  *     attack-condition / attack-operator / attack-asset object validates against the pinned
  *     Attack Flow schema definition of its type, every TLCTC extension block validates against the
@@ -27,7 +28,8 @@ const gen = require('./build-attack-flow-stix.js');
 const ROOT = path.resolve(__dirname, '..');
 const DIR = path.join(ROOT, 'integrations/attack-flow');
 const PINNED_SCHEMA = path.join(DIR, 'pinned/attack-flow-schema-2.0.0.json');
-const EXT_SCHEMA = path.join(DIR, 'stix/tlctc-attack-flow-extension-schema-1.0.0.json');
+const EXT_SCHEMA = path.join(DIR, 'stix/tlctc-attack-flow-extension-schema-1.1.0.json');
+const EXT_SCHEMA_1_0 = path.join(DIR, 'stix/tlctc-attack-flow-extension-schema-1.0.0.json');
 const EXT_BUNDLE = path.join(DIR, 'stix/tlctc-attack-flow-extension.json');
 const EXAMPLES = path.join(DIR, 'stix/examples');
 const RESULTS = path.join(DIR, 'study/results.json');
@@ -85,6 +87,11 @@ try {
   validateExt = ajv.compile(readJSON(EXT_SCHEMA));
 } catch (e) {
   fail(`extension schema does not compile: ${e.message}`);
+}
+try {
+  new Ajv({ allErrors: true, strict: false }).compile(readJSON(EXT_SCHEMA_1_0));
+} catch (e) {
+  fail(`superseded 1.0.0 extension schema is missing or does not compile: ${e.message}`);
 }
 const extBundle = readJSON(EXT_BUNDLE);
 const extDef = extBundle.objects.find((o) => o.type === 'extension-definition');
@@ -153,6 +160,17 @@ if (fs.existsSync(EXAMPLES)) {
       const ext = o.extensions && o.extensions[TLCTC_EXT_ID];
       if (ext && validateExt && !validateExt(ext)) fail(`${f}: ${o.id} TLCTC extension invalid: ${validateExt.errors.slice(0, 3).map((e) => `${e.instancePath} ${e.message}`).join('; ')}`);
       if (o.type === 'attack-action' && !ext) fail(`${f}: ${o.id} attack-action has no TLCTC extension`);
+    }
+    const flowExt = (b.objects.find((o) => o.type === 'attack-flow') || {}).extensions?.[TLCTC_EXT_ID] || {};
+    const groups = flowExt.tlctc_replication_groups || [];
+    for (const g of groups) {
+      const members = b.objects.filter((o) => o.type === 'attack-action' && o.extensions?.[TLCTC_EXT_ID]?.tlctc_replication_group_id === g.group_id);
+      const ids = members.map((o) => o.extensions[TLCTC_EXT_ID].tlctc_step_id);
+      if (JSON.stringify([...ids].sort()) !== JSON.stringify([...g.step_ids].sort())) fail(`${f}: replication group ${g.group_id} step_ids do not match its member actions`);
+    }
+    for (const o of b.objects) {
+      const rg = o.extensions?.[TLCTC_EXT_ID]?.tlctc_replication_group_id;
+      if (rg && !groups.some((g) => g.group_id === rg)) fail(`${f}: ${o.id} names replication group ${rg} that the flow does not list`);
     }
   }
 }
