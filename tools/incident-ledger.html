@@ -145,6 +145,8 @@ main { padding: 24px 20px 64px; max-width: 1480px; margin: 0 auto; }
 .btn.primary:hover { filter: brightness(1.06); }
 .btn.danger { color: var(--lv-high); }
 .btn.ghost { border-color: transparent; background: none; }
+a.btn { color: var(--ink-2); text-decoration: none; }
+a.btn:hover { color: var(--ink); }
 .btn svg { width: 15px; height: 15px; }
 
 .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-md); padding: 2px; background: var(--surface-2); }
@@ -371,6 +373,7 @@ table.limits { border-collapse: collapse; width: 100%; font-size: 13px; }
   .drawer { position: fixed; inset: auto 0 0 0; top: auto; max-height: 78vh; z-index: 40; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
 }
 @media (max-width: 640px) {
+  #radarlink { display: none; }
   .top-row { padding: 0 12px; gap: 10px; }
   .brand span { display: none; }
   main { padding: 16px 12px 48px; }
@@ -387,8 +390,10 @@ table.limits { border-collapse: collapse; width: 100%; font-size: 13px; }
 <header class="top">
   <div class="top-row">
     <a class="brand" id="home" href="/index.html"><img id="logo" src="/images/logo-small.png" alt=""><b>TLCTC</b><span>Incident Ledger</span></a>
-    <span class="badge" title="Not linked from tlctc.net yet">Prototype</span>
+    <span class="badge" title="An early version: it changes with feedback">Prototype</span>
     <div class="spacer"></div>
+    <a class="btn ghost" id="apps" href="/tlctc-app-gallery.html" title="All TLCTC apps">All apps</a>
+    <a class="btn ghost" id="radarlink" href="radar-tlctc-app.html" title="The TLCTC Threat Radar">Threat Radar</a>
     <button class="btn ghost" id="theme" title="Switch light or dark" aria-label="Switch light or dark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
     </button>
@@ -407,6 +412,7 @@ const L = window.LedgerCore;
 const SITE_ROOT = location.protocol === 'file:' ? 'https://www.tlctc.net' : '';
 document.getElementById('home').href = SITE_ROOT + '/index.html';
 document.getElementById('logo').src = SITE_ROOT + '/images/logo-small.png';
+document.getElementById('apps').href = SITE_ROOT + '/tlctc-app-gallery.html';
 
 const STORE = 'tlctc-incident-ledger/1';
 const DEMO_VERSION = 4;   // bump when the demo data changes: stored demos reload
