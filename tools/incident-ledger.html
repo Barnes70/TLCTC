@@ -268,6 +268,26 @@ table.sheet { border-collapse: collapse; font-size: 12.5px; width: 100%; }
 .fadd input { width: 100%; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
 .fadd .err { grid-column: 1 / -1; font-size: 12px; color: var(--lv-high); }
 .fraud-io { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+.fpaste-top { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 10px; }
+.fpaste-top label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.fpaste-top input { display: block; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
+.fpaste-top p { flex: 1; min-width: 260px; margin: 0; font-size: 12.5px; }
+.fpaste-text { width: 100%; min-height: 150px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; resize: vertical; white-space: pre; overflow-x: auto; tab-size: 14; }
+.fpaste-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; margin-top: 12px; }
+.fpaste-msgs { margin: 10px 0 0; padding-left: 18px; font-size: 13px; }
+.fpaste-msgs .error, .sheet td.chk .error { color: var(--lv-high); }
+.fpaste-msgs .warn, .sheet td.chk .warn { color: var(--lv-medium); }
+.sheet tr.err td { background: var(--lv-high-bg); }
+.sheet tr.warn td { background: var(--lv-medium-bg); }
+.sheet td.chk { text-align: left; font-size: 12px; min-width: 220px; }
+.sheet .okc { color: var(--lv-low); }
+.pill-new { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--primary-soft); color: var(--ink-2); margin-left: 4px; white-space: nowrap; }
+.sheet tr.editing td { background: var(--primary-soft); }
+.sheet tr.editing input { width: 100%; min-width: 80px; padding: 3px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); text-align: right; }
+.sheet tr.editing td:first-child input { text-align: left; display: block; margin: 2px 0; min-width: 160px; }
+.sheet tr.editerr td { color: var(--lv-high); font-size: 12.5px; text-align: left; }
+.sheet td.act .acts { display: flex; gap: 4px; }
 .chartbox { position: relative; height: 240px; }
 .chartbox.tall { height: 300px; }
 .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
@@ -350,7 +370,7 @@ document.getElementById('home').href = SITE_ROOT + '/index.html';
 document.getElementById('logo').src = SITE_ROOT + '/images/logo-small.png';
 
 const STORE = 'tlctc-incident-ledger/1';
-const DEMO_VERSION = 2;   // bump when the demo data changes: stored demos reload
+const DEMO_VERSION = 3;   // bump when the demo data changes: stored demos reload
 const UI_STORE = 'tlctc-incident-ledger/ui';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -896,7 +916,7 @@ function shortName(n) { return ({ 'Abuse of Functions': 'Abuse of Fn', 'Exploiti
 // ------------------------------------------------------------------ fraud
 function renderFraud(m) {
   const ev = state.fraud || [];
-  if (!ev.length) { m.innerHTML = `<div class="stack"><div class="panel empty"><h3 style="margin-bottom:6px">No customer fraud records</h3><p>Import a monthly fraud file (Excel or CSV with the columns Period, Fraud Type, # Total, # Caught, CHF Total, CHF Caught), or add a month below.</p><div class="row" style="justify-content:center;margin-top:14px">${fraudImportBtn(true)}</div></div>
+  if (!ev.length) { m.innerHTML = `<div class="stack">${fraudPastePanel()}<div class="panel empty"><h3 style="margin-bottom:6px">No customer fraud records</h3><p>Paste a month's rows from Excel, import a monthly file (Excel or CSV with the columns Fraud Type, Num. Total, Num. Caught, CHF Total, CHF Caught), or add a single record below.</p><div class="row" style="justify-content:center;margin-top:14px;gap:8px"><button class="btn primary" data-act="fpaste">Paste a month</button>${fraudImportBtn(false)}</div></div>
     <div class="panel pad"><h3 style="margin-bottom:10px">Add a month</h3>${fraudAddForm([])}</div></div>`; return; }
   const qs = Array.from(new Set(ev.map(e => e.quarter).filter(Boolean))).sort(L.quarterSort);
   const sel = ui.fraudQ === 'all' || !qs.includes(ui.fraudQ) ? null : ui.fraudQ;
@@ -904,10 +924,10 @@ function renderFraud(m) {
   const typeOrder = L.fraudSummary(ev).rows.map(r => r.fraudType);
   if (ui.fraudType !== '*' && !typeOrder.includes(ui.fraudType)) ui.fraudType = '*';
   const t = sum.total;
-  m.innerHTML = `<div class="stack">
+  m.innerHTML = `<div class="stack">${fraudPastePanel()}
   <div class="panel pad">
     <div class="section-head"><div style="flex:1;min-width:280px"><h2>Customer fraud</h2><p class="muted" style="margin-top:4px">Scams against customers: how many the bank caught, and how much money that saved.</p></div>
-      <div class="fraud-io">${fraudImportBtn(false)}<button class="btn" data-act="fraudxlsx">Export Excel</button><button class="btn" data-act="fraudcsv">Export CSV</button></div>
+      <div class="fraud-io"><button class="btn primary" data-act="fpaste">Paste a month</button>${fraudImportBtn(false)}<button class="btn" data-act="fraudxlsx">Export Excel</button><button class="btn" data-act="fraudcsv">Export CSV</button><button class="btn" data-act="fraudjson">Export JSON</button></div>
     </div>
     <div class="section-head" style="margin-top:-4px"><span class="faint" style="flex:1">${fmt(ev.length)} monthly records, ${esc(fraudSpan(ev))}${state.meta.fraudImport ? `. Last import: ${esc(state.meta.fraudImport)}` : ''}</span>
       <label class="muted">Quarter <select id="fq" style="padding:5px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface)"><option value="all">All quarters</option>${qs.map(q => `<option ${q === sel ? 'selected' : ''}>${q}</option>`).join('')}</select></label></div>
@@ -981,14 +1001,7 @@ function fraudAddForm(types) {
 function addFraudMonth() {
   const val = id => $('#' + id).value.trim();
   const d = fraudDraft = { month: val('fa-month'), type: val('fa-type'), n: val('fa-n'), nc: val('fa-nc'), c: val('fa-c'), cc: val('fa-cc'), errors: '' };
-  const n = Number(d.n || 0), nc = Number(d.nc || 0), c = Number(d.c || 0), cc = Number(d.cc || 0);
-  const errs = [];
-  if (!/^\d{4}-\d{2}$/.test(d.month)) errs.push('Enter the month.');
-  if (!d.type) errs.push('Enter the fraud type.');
-  if (d.n === '') errs.push('Enter the number of cases.');
-  if ([n, nc, c, cc].some(x => !isFinite(x) || x < 0)) errs.push('Numbers cannot be negative.');
-  if (nc > n) errs.push('Caught cannot be more than the cases.');
-  if (cc > c) errs.push('CHF saved cannot be more than the CHF at stake.');
+  const { n, nc, c, cc, errs } = fraudNumbers(d);
   if (errs.length) { d.errors = errs.join(' '); render(); return; }
   const rec = L.fraudRecord(d.month, d.type, Math.round(n), Math.round(nc), c, cc);
   const r = L.mergeFraud(state.fraud || [], [rec]);
@@ -997,10 +1010,104 @@ function addFraudMonth() {
   render();
   toast(`${r.replaced ? 'Replaced' : 'Added'} ${monthLabel(rec)}, ${rec.fraudType}.`);
 }
+function fraudNumbers(d) {
+  const n = Number(d.n || 0), nc = Number(d.nc || 0), c = Number(d.c || 0), cc = Number(d.cc || 0);
+  const errs = [];
+  if (!/^\d{4}-\d{2}$/.test(d.month)) errs.push('Enter the month.');
+  if (!d.type) errs.push('Enter the fraud type.');
+  if (d.n === '') errs.push('Enter the number of cases.');
+  if ([n, nc, c, cc].some(x => !isFinite(x) || x < 0)) errs.push('Numbers cannot be negative.');
+  else if (!Number.isInteger(n) || !Number.isInteger(nc)) errs.push('Cases and caught must be whole numbers.');
+  if (nc > n) errs.push('Caught cannot be more than the cases.');
+  if (cc > c) errs.push('CHF saved cannot be more than the CHF at stake.');
+  return { n, nc, c, cc, errs };
+}
+const knownFraudTypes = () => Array.from(new Set((state.fraud || []).map(e => e.fraudType)));
+const canonFraudType = t => knownFraudTypes().concat(L.FRAUD_TYPES).find(x => x.toLowerCase() === t.toLowerCase()) || t;
+
+// Paste a month: rows copied from the monthly Excel table, checked before they are stored.
+let pasteDraft = { open: false, month: null, text: '' };
+const lastMonthIso = () => { const n = new Date(); return L.isoDate(new Date(n.getFullYear(), n.getMonth() - 1, 1)).slice(0, 7); };
+function fraudPastePanel() {
+  if (!pasteDraft.open) return '';
+  if (!pasteDraft.month) pasteDraft.month = lastMonthIso();
+  return `<div class="panel pad" id="fpaste">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Paste a month</h2><p class="muted" style="margin-top:4px">In Excel, select the month's rows (the header row and the Total row may come along), copy them, and paste them below. Thousands separators and % signs are fine. Pasting a month again replaces all its records.</p></div>
+      <button class="btn ghost" data-act="fpasteclose">Close</button></div>
+    <div class="fpaste-top"><label>Month<input type="month" id="fp-month" value="${esc(pasteDraft.month)}" required></label>
+      <p class="faint">Without a header row the columns are read in this order: Fraud Type, Num. Total, Num. Caught, Num. Caught %, Num. Missed, Num. Missed %, CHF Total, CHF Caught, CHF Caught %, CHF Missed, CHF Missed %.</p></div>
+    <label class="sr" for="fp-text">Pasted rows</label>
+    <textarea id="fp-text" class="fpaste-text" spellcheck="false" placeholder="Support Scam&#9;100&#9;47&#9;47%&#9;53&#9;53%&#9;3’492’534&#9;…">${esc(pasteDraft.text)}</textarea>
+    <div id="fp-preview" aria-live="polite">${fraudPastePreview()}</div>
+  </div>`;
+}
+function fraudPastePreview() {
+  if (!pasteDraft.text.trim()) return '';
+  const r = L.parseFraudPaste(pasteDraft.text, pasteDraft.month, knownFraudTypes());
+  const n = v => v === undefined ? '' : fmt(Math.round(v));
+  const check = issues => issues.length ? issues.map(x => `<div class="${x.level}">${esc(x.msg)}</div>`).join('') : '<span class="okc">OK</span>';
+  const cls = e => e.issues.some(x => x.level === 'error') ? 'err' : e.issues.length ? 'warn' : '';
+  const cells = e => `<td>${n(e.numTotal)}</td><td>${n(e.numCaught)}</td><td>${n(e.numMissed)}</td><td>${n(e.chfTotal)}</td><td>${n(e.chfCaught)}</td><td>${n(e.chfMissed)}</td>`;
+  const body = r.records.map(e => `<tr class="${cls(e)}"><td>${esc(e.fraudType)}${e.isNew ? '<span class="pill-new">new type</span>' : ''}</td>${cells(e)}<td class="chk">${check(e.issues)}</td></tr>`).join('');
+  const tot = r.total ? `<tr class="tot ${r.warnings.length ? 'warn' : ''}"><td>Total (pasted)</td>${cells(r.total)}<td class="chk">${r.warnings.length ? '<div class="warn">Does not match the rows, see below.</div>' : '<span class="okc">Matches the rows</span>'}</td></tr>` : '';
+  const ml = r.month ? monthLabel({ periodDate: r.month + '-01' }) : '';
+  const have = r.month ? (state.fraud || []).filter(e => e.periodDate && e.periodDate.slice(0, 7) === r.month).length : 0;
+  const bad = r.records.filter(e => e.issues.some(x => x.level === 'error')).length;
+  const msgs = r.errors.map(x => `<li class="error">${esc(x)}</li>`)
+    .concat(bad ? [`<li class="error">${bad === 1 ? 'One row does' : `${bad} rows do`} not add up. Correct ${bad === 1 ? 'it' : 'them'} in the box above (or in Excel and paste again) to unlock the import.</li>`] : [])
+    .concat(r.warnings.map(x => `<li class="warn">${esc(x)}</li>`))
+    .concat(r.ignored.length ? [`<li class="faint">Ignored, no numbers: ${r.ignored.map(esc).join(' | ')}</li>`] : []);
+  return `${r.records.length || r.total ? `<div style="overflow-x:auto;margin-top:12px"><table class="sheet"><thead><tr><th>Fraud type</th><th>Cases</th><th>Caught</th><th>Missed</th><th>CHF total</th><th>CHF caught</th><th>CHF missed</th><th style="text-align:left">Check</th></tr></thead><tbody>${body}${tot}</tbody></table></div>` : ''}
+    ${msgs.length ? `<ul class="fpaste-msgs">${msgs.join('')}</ul>` : ''}
+    <div class="fpaste-foot"><span class="muted">${r.month ? (have ? `${ml} has ${fmt(have)} stored records. Importing replaces them.` : `${ml} has no records yet.`) : ''}</span>
+      <button class="btn primary" data-act="fpasteok" ${r.ok ? '' : 'disabled'}>Import ${fmt(r.records.length)} ${r.records.length === 1 ? 'row' : 'rows'}${ml ? ' for ' + esc(ml) : ''}</button></div>`;
+}
+// The demo's fraud rows go at the first real import (paste or file), not at every later one.
+function dropDemoFraud() { if (state.meta.demo && !state.meta.fraudReal) state.fraud = []; state.meta.fraudReal = true; }
+function importFraudPaste() {
+  const r = L.parseFraudPaste(pasteDraft.text, pasteDraft.month, knownFraudTypes());
+  if (!r.ok) return;
+  dropDemoFraud();
+  const mg = L.replaceFraudMonth(state.fraud || [], r.month, r.records);
+  state.fraud = mg.events;
+  state.meta.fraudImport = `pasted ${r.month}, ${new Date().toLocaleDateString('de-CH')}`;
+  save(true);
+  pasteDraft = { open: false, month: null, text: '' };
+  ui.fraudType = '*'; fraudEdit = null;
+  render();
+  toast(`${monthLabel({ periodDate: r.month + '-01' })}: ${mg.added} ${mg.added === 1 ? 'row' : 'rows'} imported${mg.replaced ? `, ${mg.replaced} replaced` : ''}.`);
+}
+
+// Edit a stored record in place (a copy error found later).
+let fraudEdit = null;   // { rec, vals, errors }
+function fraudEditRow(e) {
+  const v = fraudEdit.vals || { month: e.periodDate ? e.periodDate.slice(0, 7) : '', type: e.fraudType, n: e.numTotal, nc: e.numCaught, c: e.chfTotal, cc: e.chfCaught };
+  const types = Array.from(new Set(L.FRAUD_TYPES.concat(knownFraudTypes())));
+  const num = (id, val, label, step) => `<td><input type="number" id="${id}" min="0" step="${step}" value="${esc(val)}" aria-label="${label}"></td>`;
+  return `<tr class="editing"><td><input type="month" id="fe-month" value="${esc(v.month)}" aria-label="Month"><input type="text" id="fe-type" list="fe-types" value="${esc(v.type)}" aria-label="Fraud type" autocomplete="off"><datalist id="fe-types">${types.map(t => `<option value="${esc(t)}">`).join('')}</datalist></td>
+    ${num('fe-n', v.n, 'Cases', 1)}${num('fe-nc', v.nc, 'Caught', 1)}<td id="fe-nm" class="faint">${fmt(Number(v.n || 0) - Number(v.nc || 0))}</td><td></td>
+    ${num('fe-c', v.c, 'CHF total', 'any')}${num('fe-cc', v.cc, 'CHF saved', 'any')}<td id="fe-cm" class="faint">${fmt(Math.round(Number(v.c || 0) - Number(v.cc || 0)))}</td><td></td>
+    <td class="act"><div class="acts"><button class="btn primary" data-act="fesave">Save</button><button class="btn ghost" data-act="fecancel">Cancel</button></div></td></tr>
+    ${fraudEdit.errors ? `<tr class="editerr"><td colspan="10" role="alert">${esc(fraudEdit.errors)}</td></tr>` : ''}`;
+}
+function saveFraudEdit() {
+  const e = fraudEdit && fraudEdit.rec; if (!e) return;
+  const val = id => $('#' + id).value.trim();
+  const v = fraudEdit.vals = { month: val('fe-month'), type: val('fe-type'), n: val('fe-n'), nc: val('fe-nc'), c: val('fe-c'), cc: val('fe-cc') };
+  const { n, nc, c, cc, errs } = fraudNumbers(v);
+  const rec = L.fraudRecord(v.month, canonFraudType(v.type), n, nc, c, cc);
+  const clash = !errs.length && state.fraud.find(x => x !== e && x.periodDate === rec.periodDate && x.fraudType.toLowerCase() === rec.fraudType.toLowerCase());
+  if (clash) errs.push(`${monthLabel(rec)} already has a ${clash.fraudType} record. Correct or delete that one.`);
+  if (errs.length) { fraudEdit.errors = errs.join(' '); render(); return; }
+  Object.assign(e, rec);
+  fraudEdit = null; save(true); render();
+  toast(`Saved ${monthLabel(e)}, ${e.fraudType}.`);
+}
 function fraudRow(e, showType) {
+  if (fraudEdit && fraudEdit.rec === e) return fraudEditRow(e);
   const idx = state.fraud.indexOf(e);
   const rN = e.numTotal ? e.numCaught / e.numTotal : null, rC = e.chfTotal ? e.chfCaught / e.chfTotal : null;
-  return `<tr><td>${esc(monthLabel(e))}</td>${showType ? `<td style="text-align:left">${esc(e.fraudType)}</td>` : ''}<td>${fmt(e.numTotal)}</td><td>${fmt(e.numCaught)}</td><td>${fmt(e.numMissed)}</td><td>${rateCell(rN)}</td><td>${fmt(Math.round(e.chfTotal))}</td><td>${fmt(Math.round(e.chfCaught))}</td><td>${fmt(Math.round(e.chfMissed))}</td><td>${rateCell(rC)}</td><td class="act"><button class="btn ghost" data-fdel="${idx}" aria-label="Delete ${esc(e.fraudType)}, ${esc(monthLabel(e))}">Delete</button></td></tr>`;
+  return `<tr><td>${esc(monthLabel(e))}</td>${showType ? `<td style="text-align:left">${esc(e.fraudType)}</td>` : ''}<td>${fmt(e.numTotal)}</td><td>${fmt(e.numCaught)}</td><td>${fmt(e.numMissed)}</td><td>${rateCell(rN)}</td><td>${fmt(Math.round(e.chfTotal))}</td><td>${fmt(Math.round(e.chfCaught))}</td><td>${fmt(Math.round(e.chfMissed))}</td><td>${rateCell(rC)}</td><td class="act"><div class="acts"><button class="btn ghost" data-fedit="${idx}" aria-label="Edit ${esc(e.fraudType)}, ${esc(monthLabel(e))}">Edit</button><button class="btn ghost" data-fdel="${idx}" aria-label="Delete ${esc(e.fraudType)}, ${esc(monthLabel(e))}">Delete</button></div></td></tr>`;
 }
 function subRow(label, list) {
   const s = L.fraudSummary(list).total;
@@ -1012,7 +1119,7 @@ function fraudRecordsTable(ev, typeOrder) {
   const groups = ui.fraudType === '*' ? typeOrder : [ui.fraudType];
   const body = groups.map(t => {
     const list = ev.filter(e => e.fraudType === t).sort(newest);
-    return (ui.fraudType === '*' ? `<tr class="grp"><th colspan="10">${esc(t)} <span class="faint" style="font-weight:400">${fmt(list.length)} months</span></th></tr>` : '') +
+    return (ui.fraudType === '*' ? `<tr class="grp"><th colspan="10">${esc(t)} <span class="faint" style="font-weight:400">${fmt(list.length)} ${list.length === 1 ? 'month' : 'months'}</span></th></tr>` : '') +
       list.map(e => fraudRow(e, false)).join('') + subRow(ui.fraudType === '*' ? `Total ${t}` : 'Total', list);
   }).join('');
   return `<table class="sheet">${head}<tbody>${body}</tbody></table>`;
@@ -1027,13 +1134,14 @@ function importFraudFile(file) {
       const r = L.importFraudFile(sheets);
       if (!r.events.length) { toast('No fraud records found. The file needs the columns Fraud Type, # Total, # Caught, CHF Total and CHF Caught.'); return; }
       const noMonth = r.events.filter(e => !e.periodDate).length;
-      if (state.meta.demo) { state.fraud = []; }
+      dropDemoFraud();
       const mg = L.mergeFraud(state.fraud || [], r.events);
+      const bad = [].concat(...r.reports.map(x => (x.issues || []).filter(i => i.level === 'error').map(i => `${i.fraudType} (row ${i.row})`)));
       state.fraud = mg.events;
       const span = mg.months.length > 2 ? `${mg.months[0]} to ${mg.months[mg.months.length - 1]}` : mg.months.join(', ');
       state.meta.fraudImport = `${file.name}, ${new Date().toLocaleDateString('de-CH')}`;
       save(true); render();
-      toast(`${file.name}: ${mg.added} records added, ${mg.replaced} replaced (${span})${mg.newTypes.length ? `. New types: ${mg.newTypes.join(', ')}` : ''}${noMonth ? `. ${noMonth} without a readable month` : ''}.`);
+      toast(`${file.name}: ${mg.added} records added, ${mg.replaced} replaced (${span})${mg.newTypes.length ? `. New types: ${mg.newTypes.join(', ')}` : ''}${noMonth ? `. ${noMonth} without a readable month` : ''}${bad.length ? `. Numbers that do not add up: ${bad.slice(0, 3).join(', ')}${bad.length > 3 ? ` and ${bad.length - 3} more` : ''}. Correct them with Edit` : ''}.`);
     } catch (e) { console.error(e); toast('Could not read this file: ' + e.message); }
   };
   rd.readAsArrayBuffer(file);
@@ -1170,7 +1278,7 @@ const INC_COLS = [
 
 // ------------------------------------------------------------------ events
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-go],[data-act],[data-ovscope],[data-statscope],[data-drill],[data-iscope],[data-sort],[data-dre],[data-untag],[data-nscope],[data-ndre],[data-ftype],[data-fdel],tr[data-id],#theme');
+  const t = e.target.closest('[data-tab],[data-go],[data-act],[data-ovscope],[data-statscope],[data-drill],[data-iscope],[data-sort],[data-dre],[data-untag],[data-nscope],[data-ndre],[data-ftype],[data-fdel],[data-fedit],tr[data-id],#theme');
   if (!t) return;
   if (t.id === 'theme') { const dark = document.documentElement.dataset.theme !== 'dark'; ui.theme = dark ? 'dark' : 'light'; document.documentElement.dataset.theme = ui.theme; render(); return; }
   if (t.dataset.tab || t.dataset.go) { ui.tab = t.dataset.tab || t.dataset.go; render(); window.scrollTo(0, 0); return; }
@@ -1179,7 +1287,11 @@ document.addEventListener('click', e => {
   if (t.dataset.drill) { drill(t.dataset.drill); return; }
   if (t.dataset.iscope) { const s = t.dataset.iscope, a = ui.inc.scopes; ui.inc.scopes = a.includes(s) ? a.filter(x => x !== s) : a.concat(s); ui.inc.show = 200; render(); return; }
   if (t.dataset.sort) { const k = t.dataset.sort; if (k === 'flags') return; ui.inc.dir = ui.inc.sort === k ? -ui.inc.dir : 1; ui.inc.sort = k; render(); return; }
-  if (t.dataset.ftype) { ui.fraudType = t.dataset.ftype; fraudDraft = { errors: '' }; render(); return; }
+  if (t.dataset.ftype) { ui.fraudType = t.dataset.ftype; fraudDraft = { errors: '' }; fraudEdit = null; render(); return; }
+  if (t.dataset.fedit !== undefined) {
+    const rec = state.fraud[+t.dataset.fedit]; if (!rec) return;
+    fraudEdit = { rec, vals: null, errors: '' }; render(); const f = $('#fe-n'); if (f) f.focus(); return;
+  }
   if (t.dataset.fdel !== undefined) {
     if (!confirmArm(t, 'Select again', 'Delete')) return;
     const e = state.fraud[+t.dataset.fdel]; if (!e) return;
@@ -1195,11 +1307,12 @@ document.addEventListener('click', e => {
   else if (act === 'close') { if (ui.sel === NEW) draft = null; ui.sel = null; render(); }
   else if (act === 'new') { if (ui.sel !== NEW) { draft = blankDraft(); ui.sel = NEW; } ui.tab = 'incidents'; render(); }
   else if (act === 'addinc') addIncident(false);
-  else if (act === 'fraudxlsx' || act === 'fraudcsv') {
-    const rows = L.fraudToRows(state.fraud || []), day = new Date().toISOString().slice(0, 10);
-    if (act === 'fraudcsv') download(`customer-fraud-${day}.csv`, '\ufeff' + rows.map(r => r.map(v => /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';')).join('\r\n'), 'text/csv');
-    else { const wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = [{ wch: 9 }, { wch: 24 }].concat(Array(6).fill({ wch: 11 })); XLSX.utils.book_append_sheet(wb, ws, 'Kunde-Social'); XLSX.writeFile(wb, `customer-fraud-${day}.xlsx`); }
-  }
+  else if (act === 'fraudxlsx' || act === 'fraudcsv' || act === 'fraudjson') exportFraud(act);
+  else if (act === 'fpaste') { pasteDraft.open = true; render(); const p = $('#fpaste'); if (p) p.scrollIntoView({ block: 'start' }); const x = $('#fp-text'); if (x) x.focus({ preventScroll: true }); }
+  else if (act === 'fpasteclose') { pasteDraft.open = false; render(); }
+  else if (act === 'fpasteok') importFraudPaste();
+  else if (act === 'fesave') saveFraudEdit();
+  else if (act === 'fecancel') { fraudEdit = null; render(); }
   else if (act === 'addnext') addIncident(true);
   else if (act === 'delinc') {
     if (!confirmArm(t, 'Select again to delete', 'Delete incident')) return;
@@ -1219,6 +1332,20 @@ document.addEventListener('click', e => {
   else if (act === 'resetlimits') { state.limits = L.defaultLimits(); save(); render(); toast('Limits reset to the defaults.'); }
   else if (act === 'wipe') { if (confirmWipe(t)) { localStorage.removeItem(STORE); state = { incidents: [], fraud: [], eu: [], limits: L.defaultLimits(), aliases: {}, meta: { source: 'Empty' } }; save(); render(); toast('All data deleted from this browser.'); } }
 });
+// Export in Jo's FraudStats model: per month one row per fraud type plus the month's Total row.
+function exportFraud(act) {
+  const day = new Date().toISOString().slice(0, 10), ev = state.fraud || [];
+  if (act === 'fraudjson') { download(`fraud-stats-${day}.json`, JSON.stringify(L.fraudStats(ev), null, 2), 'application/json'); return; }
+  const rows = L.fraudToRows(ev);
+  if (act === 'fraudcsv') { download(`fraud-stats-${day}.csv`, '\ufeff' + rows.map(r => r.map(v => /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';')).join('\r\n'), 'text/csv'); return; }
+  const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows), H = L.FRAUD_HEADER;
+  const fmtCols = (keys, z) => { for (const k of keys) { const c = H.indexOf(k); for (let r = 1; r < rows.length; r++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell && cell.t === 'n') cell.z = z; } } };
+  fmtCols(['num_caught_pct', 'num_missed_pct', 'chf_caught_pct', 'chf_missed_pct'], '0.0%');
+  fmtCols(['chf_total', 'chf_caught', 'chf_missed'], '#,##0');
+  ws['!cols'] = H.map(h => ({ wch: h === 'fraud_type' ? 24 : Math.max(8, h.length + 2) }));
+  XLSX.utils.book_append_sheet(wb, ws, 'FraudStats');
+  XLSX.writeFile(wb, `fraud-stats-${day}.xlsx`);
+}
 function confirmWipe(btn) { return confirmArm(btn, 'Select again to delete everything', 'Delete all data'); }
 function confirmArm(btn, armed, label) {
   // two-step button instead of a browser dialog
@@ -1233,6 +1360,10 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td[data-drill]')) { e.preventDefault(); drill(e.target.dataset.drill); }
+  if (fraudEdit && /^fe-/.test(e.target.id || '')) {
+    if (e.key === 'Enter') { e.preventDefault(); saveFraudEdit(); return; }
+    if (e.key === 'Escape') { fraudEdit = null; render(); return; }
+  }
   if (e.key === 'Enter' && e.target.id === 'etag') {
     const v = e.target.value.trim(); if (!v) return;
     editSel(i => { i.tags = (i.tags || []).concat(v); }); render(); const n = $('#etag'); if (n) n.focus();
@@ -1303,6 +1434,16 @@ document.addEventListener('change', e => {
 });
 let searchT;
 document.addEventListener('input', e => {
+  if (e.target.id === 'fp-text' || e.target.id === 'fp-month') {
+    pasteDraft[e.target.id === 'fp-text' ? 'text' : 'month'] = e.target.value;
+    const p = $('#fp-preview'); if (p) p.innerHTML = fraudPastePreview();
+    return;
+  }
+  if (/^fe-(n|nc|c|cc)$/.test(e.target.id)) {
+    const g = id => Number($('#' + id).value || 0);
+    $('#fe-nm').textContent = fmt(g('fe-n') - g('fe-nc')); $('#fe-cm').textContent = fmt(Math.round(g('fe-c') - g('fe-cc')));
+    return;
+  }
   if (e.target.id === 'isearch') {
     clearTimeout(searchT);
     const v = e.target.value;

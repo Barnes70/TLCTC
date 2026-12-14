@@ -439,6 +439,12 @@
   }
 
   // ---------------------------------------------------------------- fraud (Kunde-Social / CyberCrime)
+  // Jo's FraudStats model (spec 2026-12-14): one record per month and fraud type; the month's Total
+  // row is computed from them, never stored (the export writes it with is_total_row = true).
+  const FRAUD_TYPES = ['Other', 'Support Scam', 'Investment Scam', 'Romance Scam', 'Merchant Scam', 'Advance-Fee Scam', 'Supplier Fraud', 'Phishing/Identity Theft', 'None'];
+  const isTotalLabel = v => /^(total|summe|gesamt|grand total)\b/i.test(str(v));
+  // "Num. Caught %" / "num_caught_pct" -> "num caught %" / "num caught pct"
+  const headNorm = v => low(v).replace(/[._]/g, ' ').replace(/\s+/g, ' ').trim();
   const FRAUD_COLS = {
     period: ['period', 'periode', 'monat', 'month', 'date', 'datum'],
     type: ['fraud type', 'fraudtype', 'betrugsart', 'type', 'typ'],
@@ -448,18 +454,75 @@
     chfTotal: ['chf total', 'amount total', 'betrag total', 'schaden total'],
     chfCaught: ['chf caught', 'amount caught', 'chf saved', 'betrag verhindert', 'saved'],
     chfMissed: ['chf missed', 'amount missed', 'chf lost', 'betrag verloren', 'lost', 'schaden'],
+    // shares: read only to check the numbers, the stored record computes them
+    numCaughtPct: ['num caught pct', 'num caught %', '# caught %', 'caught %', 'caught pct'],
+    numMissedPct: ['num missed pct', 'num missed %', '# missed %', 'missed %', 'missed pct'],
+    chfCaughtPct: ['chf caught pct', 'chf caught %'],
+    chfMissedPct: ['chf missed pct', 'chf missed %'],
   };
+  const FRAUD_PCT = { numCaughtPct: ['numCaught', 'numTotal', 'Num. Caught %'], numMissedPct: ['numMissed', 'numTotal', 'Num. Missed %'],
+    chfCaughtPct: ['chfCaught', 'chfTotal', 'CHF Caught %'], chfMissedPct: ['chfMissed', 'chfTotal', 'CHF Missed %'] };
+  function fraudColumns(header) {
+    const h = header.map(headNorm), ix = {};
+    for (const [k, a] of Object.entries(FRAUD_COLS)) ix[k] = colIndex(h, a);
+    // chfTotal may have matched "total" first: make the CHF columns win their own names
+    if (ix.numTotal === ix.chfTotal) ix.numTotal = h.findIndex((c, j) => j !== ix.chfTotal && /total/.test(c) && !/chf/.test(c));
+    // a share column must not stand in for its count ("caught %" starts with "caught")
+    for (const k of ['numCaught', 'numMissed', 'chfCaught', 'chfMissed']) if (ix[k] >= 0 && /%|pct/.test(h[ix[k]])) ix[k] = -1;
+    for (const k of Object.keys(FRAUD_PCT)) if (ix[k] >= 0 && !/%|pct/.test(h[ix[k]])) ix[k] = -1;
+    return ix;
+  }
+  // 47% -> 0.47 ; 0.47 -> 0.47 ; 47 -> 0.47
+  function pctVal(v) {
+    const s = str(v);
+    if (!s) return null;
+    const n = num(s.replace(/%/g, '').replace(/^(-?\d+),(\d+)$/, '$1.$2'));
+    if (n === null) return null;
+    return /%/.test(s) || n > 1 ? n / 100 : n;
+  }
+  const fmtN = x => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '’');
+  const fmtP = x => `${Math.round(x * 1000) / 10}%`;
+  // One row's numbers. get(k) returns the raw cell for a FRAUD_COLS key. Missing counts are derived;
+  // numbers that do not add up become issues ('error' = the row cannot be right, 'warn' = a share is off).
+  function fraudValues(get) {
+    const n = k => { const r = get(k); return /^[-–—]$/.test(str(r)) ? 0 : num(r); };
+    let numTotal = n('numTotal'), numCaught = n('numCaught'), numMissed = n('numMissed');
+    let chfTotal = n('chfTotal'), chfCaught = n('chfCaught'), chfMissed = n('chfMissed');
+    const issues = [];
+    const err = msg => issues.push({ level: 'error', msg }), warn = msg => issues.push({ level: 'warn', msg });
+    if ([numTotal, numCaught, numMissed, chfTotal, chfCaught, chfMissed].some(x => x !== null && x < 0)) err('A number is negative.');
+    if ([numTotal, numCaught, numMissed].some(x => x !== null && !Number.isInteger(x))) err('Case counts must be whole numbers.');
+    if (numTotal !== null && numCaught !== null && numMissed !== null && numCaught + numMissed !== numTotal)
+      err(`Cases: caught ${fmtN(numCaught)} + missed ${fmtN(numMissed)} = ${fmtN(numCaught + numMissed)}, not ${fmtN(numTotal)}.`);
+    if (chfTotal !== null && chfCaught !== null && chfMissed !== null && Math.abs(chfCaught + chfMissed - chfTotal) > 1)
+      err(`CHF: caught ${fmtN(chfCaught)} + missed ${fmtN(chfMissed)} = ${fmtN(chfCaught + chfMissed)}, not ${fmtN(chfTotal)}.`);
+    if (numTotal === null && (numCaught !== null || numMissed !== null)) numTotal = (numCaught || 0) + (numMissed || 0);
+    if (numMissed === null && numTotal !== null && numCaught !== null) numMissed = numTotal - numCaught;
+    if (numCaught === null && numTotal !== null && numMissed !== null) numCaught = numTotal - numMissed;
+    if (chfTotal === null && (chfCaught !== null || chfMissed !== null)) chfTotal = (chfCaught || 0) + (chfMissed || 0);
+    if (chfMissed === null && chfTotal !== null && chfCaught !== null) chfMissed = chfTotal - chfCaught;
+    if (chfCaught === null && chfTotal !== null && chfMissed !== null) chfCaught = chfTotal - chfMissed;
+    if (numTotal === null && chfTotal === null) err('No numbers found.');
+    if (numTotal !== null && numCaught !== null && numCaught > numTotal) err(`Cases: caught ${fmtN(numCaught)} is more than the total ${fmtN(numTotal)}.`);
+    if (chfTotal !== null && chfCaught !== null && chfCaught > chfTotal + 1) err(`CHF: caught ${fmtN(chfCaught)} is more than the total ${fmtN(chfTotal)}.`);
+    const v = { numTotal, numCaught, numMissed, chfTotal, chfCaught, chfMissed };
+    for (const [k, [part, whole, label]] of Object.entries(FRAUD_PCT)) {
+      const p = pctVal(get(k));
+      if (p === null || !(v[whole] > 0) || v[part] === null) continue;
+      const actual = v[part] / v[whole];
+      if (Math.abs(actual - p) > 0.006) warn(`${label} says ${fmtP(p)}, the numbers give ${fmtP(actual)}.`);
+    }
+    return { numTotal: numTotal || 0, numCaught: numCaught || 0, numMissed: numMissed || 0,
+      chfTotal: chfTotal || 0, chfCaught: chfCaught || 0, chfMissed: chfMissed || 0, issues };
+  }
   function parseFraud(rows, opts) {
     opts = opts || {};
-    const report = { sheet: opts.sheetName || 'Kunde-Social', imported: 0, skipped: 0 };
-    const h = findHeaderRow(rows, [FRAUD_COLS.type, ['chf total', 'chf'], ['caught', 'missed', 'total']]);
+    const report = { sheet: opts.sheetName || 'Kunde-Social', imported: 0, skipped: 0, issues: [] };
+    const scan = rows.slice(0, 40).map(r => (r || []).map(c => c instanceof Date ? '' : headNorm(c)));
+    const h = findHeaderRow(scan, [FRAUD_COLS.type, ['chf total', 'chf'], ['caught', 'missed', 'total', 'num']]);
     if (h < 0) { report.error = 'No header row with Fraud Type / CHF columns found.'; return { events: [], report }; }
-    const header = rows[h];
-    const ix = {};
-    for (const [k, a] of Object.entries(FRAUD_COLS)) ix[k] = colIndex(header, a);
-    // chfTotal may have matched "total" first: make the CHF columns win their own names
-    if (ix.numTotal === ix.chfTotal) ix.numTotal = header.map(low).findIndex((c, j) => j !== ix.chfTotal && /total/.test(c) && !/chf/.test(c));
-    if (ix.period < 0) ix.period = 0;
+    const ix = fraudColumns(rows[h]);
+    if (ix.period < 0 && !opts.month) ix.period = 0;
     const get = (r, k) => ix[k] >= 0 ? r[ix[k]] : undefined;
     const events = [];
     let lastPeriod = null;
@@ -467,31 +530,110 @@
       const r = rows[i] || [];
       const type = str(get(r, 'type'));
       if (!type) { report.skipped++; continue; }
-      if (/^total|^summe/i.test(type)) { report.skipped++; continue; }
-      let pRaw = get(r, 'period');
+      if (isTotalLabel(type)) { report.skipped++; continue; }
+      let pRaw = ix.period >= 0 ? get(r, 'period') : opts.month;
       if (str(pRaw) === '' && lastPeriod) pRaw = lastPeriod; else lastPeriod = pRaw;
       const d = parseDate(pRaw);
       const periodDate = d ? new Date(d.getFullYear(), d.getMonth(), 1) : null;
-      const n = k => num(get(r, k));
-      let numCaught = n('numCaught'), numMissed = n('numMissed'), numTotal = n('numTotal');
-      let chfCaught = n('chfCaught'), chfMissed = n('chfMissed'), chfTotal = n('chfTotal');
-      if (numTotal === null && (numCaught !== null || numMissed !== null)) numTotal = (numCaught || 0) + (numMissed || 0);
-      if (numMissed === null && numTotal !== null && numCaught !== null) numMissed = numTotal - numCaught;
-      if (numCaught === null && numTotal !== null && numMissed !== null) numCaught = numTotal - numMissed;
-      if (chfTotal === null && (chfCaught !== null || chfMissed !== null)) chfTotal = (chfCaught || 0) + (chfMissed || 0);
-      if (chfMissed === null && chfTotal !== null && chfCaught !== null) chfMissed = chfTotal - chfCaught;
-      if (chfCaught === null && chfTotal !== null && chfMissed !== null) chfCaught = chfTotal - chfMissed;
+      const v = fraudValues(k => get(r, k));
+      for (const x of v.issues) report.issues.push({ row: i + 1, fraudType: type, level: x.level, msg: x.msg });
       events.push({
         periodLabel: str(pRaw) || (pRaw instanceof Date ? isoDate(pRaw) : ''),
         periodDate: periodDate ? isoDate(periodDate) : null,
         quarter: periodDate ? quarterOfDate(periodDate) : null,
         fraudType: type,
-        numTotal: numTotal || 0, numCaught: numCaught || 0, numMissed: numMissed || 0,
-        chfTotal: chfTotal || 0, chfCaught: chfCaught || 0, chfMissed: chfMissed || 0,
+        numTotal: v.numTotal, numCaught: v.numCaught, numMissed: v.numMissed,
+        chfTotal: v.chfTotal, chfCaught: v.chfCaught, chfMissed: v.chfMissed,
       });
       report.imported++;
     }
     return { events, report };
+  }
+
+  // Rows copied from the monthly table and pasted as text (Excel copies tab-separated cells).
+  // With a header row the columns are found by name; without one, the order of the FraudStats
+  // spec is assumed: type, then 10 numbers (with the % columns), 6 (counts and CHF) or 4 (totals and caught).
+  const FRAUD_POS = {
+    10: ['numTotal', 'numCaught', 'numCaughtPct', 'numMissed', 'numMissedPct', 'chfTotal', 'chfCaught', 'chfCaughtPct', 'chfMissed', 'chfMissedPct'],
+    6: ['numTotal', 'numCaught', 'numMissed', 'chfTotal', 'chfCaught', 'chfMissed'],
+    4: ['numTotal', 'numCaught', 'chfTotal', 'chfCaught'],
+  };
+  const isNumCell = t => /^-?[\d'’.,\s]*\d[\d'’.,]*\s*%?$|^[-–—]$/.test(str(t));
+  function splitPasteLine(line, delim) {
+    if (delim) return line.split(delim).map(str);
+    const toks = line.trim().split(/\s+/);
+    let k = toks.length;
+    while (k > 0 && isNumCell(toks[k - 1])) k--;
+    return [toks.slice(0, k).join(' ')].concat(toks.slice(k));
+  }
+  function parseFraudPaste(text, month, knownTypes) {
+    const out = { month: null, records: [], total: null, ignored: [], errors: [], warnings: [], ok: false };
+    const d = /^\d{4}-\d{2}$/.test(str(month)) ? parseDate(month) : null;
+    if (d) out.month = isoDate(d).slice(0, 7); else out.errors.push('Choose the month.');
+    const lines = str(text).split(/\r?\n/).filter(l => l.trim());
+    if (!lines.length) return out;
+    const delim = lines.some(l => l.includes('\t')) ? '\t' : lines.some(l => l.includes(';')) ? ';' : null;
+    let rows = lines.map(l => splitPasteLine(l, delim));
+    while (rows.every(r => r.length > 1 && r[0] === '')) rows = rows.map(r => r.slice(1));   // copied from one column too far left
+    const canon = {};
+    for (const t of (knownTypes || []).concat(FRAUD_TYPES)) canon[low(t)] = canon[low(t)] || t;
+    let ix = null;
+    const seen = {};
+    rows.forEach((r, i) => {
+      const cells = r.map(str);
+      const hasNum = cells.some(c => c && isNumCell(c));
+      if (!hasNum) {
+        if (!ix && cells.some(c => /caught|missed|chf|fraud|type|betrugsart/i.test(c))) { ix = fraudColumns(cells); if (ix.type < 0) ix.type = 0; }
+        else if (cells.some(Boolean)) out.ignored.push(lines[i].trim());
+        return;
+      }
+      let type, get;
+      if (ix) {
+        type = cells[ix.type];
+        get = k => ix[k] >= 0 ? cells[ix[k]] : undefined;
+      } else {
+        let c = cells.slice();
+        if (/^\d/.test(c[0]) && parseDate(c[0]) && c[1] && !isNumCell(c[1])) c = c.slice(1);   // a leading month column
+        type = c[0];
+        let vals = c.slice(1);
+        while (vals.length && vals[vals.length - 1] === '') vals.pop();
+        let pos = FRAUD_POS[vals.length];
+        if (!pos && vals.some(v => /%/.test(v))) { vals = vals.filter(v => !/%/.test(v)); pos = FRAUD_POS[vals.length]; }
+        if (!pos) {
+          const rec = { fraudType: type || '(no type)', line: i + 1, issues: [{ level: 'error', msg: `Expected 10, 6 or 4 numbers after the fraud type, found ${vals.length}.` }] };
+          out.records.push(rec);
+          return;
+        }
+        const at = {}; pos.forEach((k, j) => { at[k] = vals[j]; });
+        get = k => at[k];
+      }
+      if (!str(type)) { out.records.push({ fraudType: '(no type)', line: i + 1, issues: [{ level: 'error', msg: 'The fraud type is missing.' }] }); return; }
+      const v = fraudValues(get);
+      if (isTotalLabel(type)) { out.total = Object.assign(v, { fraudType: 'Total', line: i + 1 }); return; }
+      const name = canon[low(type)] || str(type);
+      const rec = Object.assign(fraudRecord(out.month || '', name, v.numTotal, v.numCaught, v.chfTotal, v.chfCaught),
+        { line: i + 1, issues: v.issues, isNew: !canon[low(type)] });
+      if (seen[low(name)]) rec.issues = rec.issues.concat({ level: 'error', msg: `${name} appears twice.` });
+      seen[low(name)] = true;
+      out.records.push(rec);
+    });
+    if (!out.records.length && !out.total) out.errors.push('No rows with numbers found.');
+    if (out.total) {
+      const good = out.records.filter(e => e.numTotal !== undefined);
+      const sum = k => good.reduce((s, e) => s + e[k], 0);
+      for (const [k, label, tol] of [['numTotal', 'Num. Total', 0], ['numCaught', 'Num. Caught', 0], ['numMissed', 'Num. Missed', 0], ['chfTotal', 'CHF Total', 1], ['chfCaught', 'CHF Caught', 1], ['chfMissed', 'CHF Missed', 1]])
+        if (Math.abs(out.total[k] - sum(k)) > tol) out.warnings.push(`Total row: ${label} is ${fmtN(out.total[k])}, the rows add up to ${fmtN(sum(k))}.`);
+      for (const x of out.total.issues) out.warnings.push(`Total row: ${x.msg}`);
+    }
+    out.ok = !out.errors.length && out.records.length > 0 && out.records.every(e => !e.issues.some(x => x.level === 'error'));
+    return out;
+  }
+  // a pasted month replaces every stored record of that month
+  function replaceFraudMonth(existing, month, records) {
+    const kept = existing.filter(e => !(e.periodDate && e.periodDate.slice(0, 7) === month));
+    const clean = records.map(e => fraudRecord(month, e.fraudType, e.numTotal, e.numCaught, e.chfTotal, e.chfCaught));
+    const events = kept.concat(clean).sort((a, b) => fraudKey(a) < fraudKey(b) ? -1 : fraudKey(a) > fraudKey(b) ? 1 : 0);
+    return { events, replaced: existing.length - kept.length, added: clean.length };
   }
   const rate = (a, b) => b > 0 ? a / b : null;
   function fraudSummary(events, quarters) {
@@ -622,12 +764,33 @@
     const events = kept.concat(inc).sort((a, b) => fraudKey(a) < fraudKey(b) ? -1 : fraudKey(a) > fraudKey(b) ? 1 : 0);
     return { events, added: inc.length - replaced, replaced, months, newTypes };
   }
-  // the inverse of parseFraud: the rows of a Kunde-Social sheet
-  const FRAUD_HEADER = ['Period', 'Fraud Type', '# Total', '# Caught', '# Missed', 'CHF Total', 'CHF Caught', 'CHF Missed'];
+  // Export in Jo's FraudStats model: per month one row per fraud type (fixed list order first), then the
+  // month's Total row (is_total_row = true). Shares are decimals 0-1, null when the total is 0.
+  // id numbers the rows of this export. parseFraud reads the export back (Total rows are skipped).
+  const FRAUD_HEADER = ['id', 'month', 'fraud_type', 'num_total', 'num_caught', 'num_caught_pct', 'num_missed', 'num_missed_pct',
+    'chf_total', 'chf_caught', 'chf_caught_pct', 'chf_missed', 'chf_missed_pct', 'is_total_row'];
+  function fraudStats(events) {
+    const r2 = x => Math.round(x * 100) / 100, r4 = x => x === null ? null : Math.round(x * 10000) / 10000;
+    const typeRank = t => { const i = FRAUD_TYPES.findIndex(x => low(x) === low(t)); return i < 0 ? FRAUD_TYPES.length : i; };
+    const byMonth = {};
+    for (const e of events) { const m = e.periodDate ? e.periodDate.slice(0, 7) : e.periodLabel; (byMonth[m] = byMonth[m] || []).push(e); }
+    const out = [];
+    const row = (month, type, s, isTotal) => out.push({
+      id: out.length + 1, month, fraud_type: type,
+      num_total: s.numTotal, num_caught: s.numCaught, num_caught_pct: r4(rate(s.numCaught, s.numTotal)),
+      num_missed: s.numMissed, num_missed_pct: r4(rate(s.numMissed, s.numTotal)),
+      chf_total: r2(s.chfTotal), chf_caught: r2(s.chfCaught), chf_caught_pct: r4(rate(s.chfCaught, s.chfTotal)),
+      chf_missed: r2(s.chfMissed), chf_missed_pct: r4(rate(s.chfMissed, s.chfTotal)), is_total_row: isTotal,
+    });
+    for (const m of Object.keys(byMonth).sort()) {
+      const list = byMonth[m].slice().sort((a, b) => typeRank(a.fraudType) - typeRank(b.fraudType) || (low(a.fraudType) < low(b.fraudType) ? -1 : 1));
+      for (const e of list) row(m, e.fraudType, e, false);
+      row(m, 'Total', fraudSummary(list).total, true);
+    }
+    return out;
+  }
   function fraudToRows(events) {
-    const sorted = events.slice().sort((a, b) => fraudKey(a) < fraudKey(b) ? -1 : fraudKey(a) > fraudKey(b) ? 1 : 0);
-    return [FRAUD_HEADER].concat(sorted.map(e => [e.periodDate ? e.periodDate.slice(0, 7) : e.periodLabel, e.fraudType,
-      e.numTotal, e.numCaught, e.numMissed, Math.round(e.chfTotal * 100) / 100, Math.round(e.chfCaught * 100) / 100, Math.round(e.chfMissed * 100) / 100]));
+    return [FRAUD_HEADER].concat(fraudStats(events).map(o => FRAUD_HEADER.map(k => o[k] === null ? '' : o[k])));
   }
   function fraudRecord(month, type, numTotal, numCaught, chfTotal, chfCaught) {
     const d = parseDate(month);
@@ -739,7 +902,7 @@
     wave('2026-Q3', 'Bank', '#9', 9, 'Fake supplier invoice approved');
     // Fraud sheet
     const fraudRows = [['Period', 'Fraud Type', '# Total', '# Caught', '# Missed', 'CHF Total', 'CHF Caught', 'CHF Missed']];
-    const ftypes = [['Investment Scam', 6, 42000], ['Support Scam', 9, 9000], ['Romance Scam', 2, 31000], ['Phishing (e-banking)', 14, 6500], ['CEO / BEC Fraud', 1, 85000]];
+    const ftypes = [['Investment Scam', 6, 42000], ['Support Scam', 9, 9000], ['Romance Scam', 2, 31000], ['Phishing/Identity Theft', 14, 6500], ['Supplier Fraud', 1, 85000]];
     for (let y = 2025; y <= 2026; y++) for (let mo = 0; mo < 12; mo++) {
       if (y === 2026 && mo > 9) break;
       for (const [t, base, avg] of ftypes) {
@@ -778,6 +941,6 @@
     parseQuarter, quarterOfDate, quarterRange, quarterSort, parseDate, isoDate, normalizeThreat, normalizeScope, deriveFlags,
     parseIncidents, parseFraud, parseEU, parseEuComment, parseLimits, parseRangeMax, importWorkbook,
     isCountable, filterIncidents, statusBucket, aggregate, defaultLimits, riskLevel,
-    fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, toCSV, clusterLabel, demo, num,
+    fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, FRAUD_TYPES, fraudStats, fraudValues, parseFraudPaste, replaceFraudMonth, toCSV, clusterLabel, demo, num,
   };
 }));
