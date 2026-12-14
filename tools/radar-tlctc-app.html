@@ -759,6 +759,20 @@ function RadarBubble({
             return c > 0 ? c : 100;
         }
 
+        // Data handed over by the TLCTC Incident Ledger ("Open in Threat Radar"): the ledger puts the
+        // radar file in localStorage and opens this page with #ledger; it is read once and deleted.
+        let notificationTimer = null; // one notice at a time: a new notice cancels the old one's timer
+        function readLedgerHandoff() {
+            try {
+                if (!/^#ledger\b/.test(location.hash)) return null;
+                history.replaceState(null, '', location.pathname + location.search);
+                const raw = localStorage.getItem('tlctc-radar-handoff');
+                localStorage.removeItem('tlctc-radar-handoff');
+                const h = raw ? JSON.parse(raw) : null;
+                return h && h.file && Array.isArray(h.file.sectors) && Date.now() - h.at < 10 * 60 * 1000 ? h : null;
+            } catch (e) { return null; }
+        }
+
         function valueToRadius(value, limits, zoneBounds) {
             const zone = determineZone(value, limits);
             const bounds = zoneBounds[zone];
@@ -1767,7 +1781,15 @@ function RadarBubble({
             useEffect(() => {
                 try {
                     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
-                    if (saved) { applyImportedData(JSON.parse(saved)); } else {
+                    const handoff = readLedgerHandoff();
+                    if (handoff) {
+                        // keep the look of the saved radar; Undo brings back its sectors
+                        const prev = saved ? JSON.parse(saved) : null;
+                        if (prev && Array.isArray(prev.sectors) && prev.sectors.length) { historyRef.current.past.push(JSON.parse(JSON.stringify(prev.sectors))); setHistoryVersion(v => v + 1); }
+                        applyImportedData(Object.assign({}, prev || {}, handoff.file));
+                        const q = handoff.file.source && handoff.file.source.quarter;
+                        showNotificationMessage(`Loaded from the Incident Ledger${q ? ': ' + q : ''}.${prev ? ' Undo brings back your earlier sectors.' : ''}`, 'success', 6000);
+                    } else if (saved) { applyImportedData(JSON.parse(saved)); } else {
                         setSectors([createDefaultSector(ORIGINAL_THREAT_CLUSTERS)]); setThreatClustersData(JSON.parse(JSON.stringify(ORIGINAL_THREAT_CLUSTERS))); setZoneSizeMultipliers({...DEFAULT_ZONE_SIZE_MULTIPLIERS}); setOldBubbleSizeMultiplier(DEFAULT_OLD_BUBBLE_SIZE_MULTIPLIER);
                         setSectorNameTextSizePx(DEFAULT_SECTOR_NAME_TEXT_SIZE_PX); setZoneLabelTextSizePx(DEFAULT_ZONE_LABEL_TEXT_SIZE_PX); setBubbleTextSizePx(DEFAULT_BUBBLE_TEXT_SIZE_PX); setBaselineLabelMargin(DEFAULT_BASELINE_LABEL_MARGIN); 
                         setReportFlagSizePx(DEFAULT_REPORT_FLAG_SIZE_PX); setReportFlagColor(DEFAULT_REPORT_FLAG_BG_COLOR); setReportFlagTextColor(DEFAULT_REPORT_FLAG_TEXT_COLOR);
@@ -1801,7 +1823,7 @@ function RadarBubble({
 
             const handleClusterDataChange = (clusterId, field, value) => { setThreatClustersData(prevClusters => prevClusters.map(c => c.id === clusterId ? { ...c, [field]: value } : c)); };
             const handleZoneSizeChange = (zoneName, value) => { setZoneSizeMultipliers(prev => ({ ...prev, [zoneName]: parseFloat(value) })); };
-            const showNotificationMessage = (message, type = 'success', duration = 3000) => { setNotification({ message, type }); setTimeout(() => setNotification(null), duration); };
+            const showNotificationMessage = (message, type = 'success', duration = 3000) => { setNotification({ message, type }); clearTimeout(notificationTimer); notificationTimer = setTimeout(() => setNotification(null), duration); };
 
             // === V5 undo/redo history over the sectors array ===
             sectorsLiveRef.current = sectors;

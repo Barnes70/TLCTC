@@ -1103,7 +1103,24 @@
     const [y, n] = q.split('-Q').map(Number);
     return n > 1 ? `${y}-Q${n - 1}` : `${y - 1}-Q4`;
   }
-  const RADAR_COLORS = { Bank: '#257de0', Customer: '#f47230', ThirdParty: '#00b894' };
+  // The radar's geometry, as tools/radar-tlctc-app.html draws it: zone rings by area share (high at the
+  // centre), and a value placed linearly inside its zone's value range; the centre value sits at the centre.
+  const RADAR_AREA = { high: 0.30, medium: 0.32, low: 0.19, latent: 0.19 };
+  function radarZoneBounds(R) {
+    const h = R * Math.sqrt(RADAR_AREA.high), m = R * Math.sqrt(RADAR_AREA.high + RADAR_AREA.medium),
+      l = R * Math.sqrt(RADAR_AREA.high + RADAR_AREA.medium + RADAR_AREA.low);
+    return { high: { inner: 0, outer: h }, medium: { inner: h, outer: m }, low: { inner: m, outer: l }, latent: { inner: l, outer: R } };
+  }
+  function radarZone(v, z) { return v <= z.latent ? 'latent' : v <= z.low ? 'low' : v <= z.medium ? 'medium' : 'high'; }
+  function radarRadius(v, z, bounds) {
+    const zone = radarZone(v, z), b = bounds[zone];
+    const centre = z.centre > 0 ? z.centre : 100;
+    const [lo, hi] = zone === 'latent' ? [0, z.latent] : zone === 'low' ? [z.latent, z.low] : zone === 'medium' ? [z.low, z.medium] : [z.medium, Math.max(centre, z.medium)];
+    if (hi <= lo) return (b.inner + b.outer) / 2;
+    const f = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+    return b.outer - f * (b.outer - b.inner);
+  }
+  const RADAR_COLORS ={ Bank: '#257de0', Customer: '#f47230', ThirdParty: '#00b894' };
   function radarExport(incidents, limits, o) {
     o = o || {};
     const q = o.quarter, pq = prevQuarter(q);
@@ -1277,6 +1294,6 @@
     fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, FRAUD_TYPES, fraudStats, fraudValues, parseFraudPaste, replaceFraudMonth, toCSV, clusterLabel, demo, num,
     parseCount, activeClusters, clusterCounts, normalizeIncident, setClusterCount,
     NATIONAL_SOURCES, parseNationalPeriod, parseNationalCount, findSector, validateNational, nationalByQuarter,
-    prevQuarter, radarExport, mixCompare, mixChange, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
+    prevQuarter, radarExport, radarZoneBounds, radarZone, radarRadius, mixCompare, mixChange, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
   };
 }));

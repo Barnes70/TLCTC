@@ -122,6 +122,14 @@ main { padding: 24px 20px 64px; max-width: 1480px; margin: 0 auto; }
 .pad { padding: 20px; }
 .stack > * + * { margin-top: 16px; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.radar-grid { display: grid; grid-template-columns: minmax(0, 600px) minmax(240px, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .radar-grid { grid-template-columns: minmax(0, 1fr); } }
+.radar-svg { width: 100%; height: auto; display: block; }
+.radar-svg [data-drill] { cursor: pointer; }
+.radar-svg [data-drill]:focus { outline: none; }
+.radar-svg [data-drill]:focus circle.b, .radar-svg [data-drill]:hover circle.b { stroke: var(--ink); stroke-width: 2; }
+.radar-key { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 13.5px; }
+.radar-key svg { vertical-align: -4px; margin-right: 8px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
 .limits-grid { display: grid; gap: 28px; max-width: 980px; }
 .limits td:first-child { white-space: nowrap; }
@@ -637,6 +645,7 @@ function renderOverview(m) {
         <span class="faint">Limits: ${esc(state.limits.source || 'custom')}. Change them in Limits.</span>
       </div>
     </div>
+    ${radarPanel()}
     <div class="panel pad">
       <h3 style="margin-bottom:12px">What the matrix counts</h3>
       <div class="counting">
@@ -654,13 +663,102 @@ function renderOverview(m) {
 function radarQuarter() { const qs = rangeQuarters(); return (ui.tab === 'incidents' && ui.inc.quarter) || qs[qs.length - 1] || null; }
 function radarBtn() {
   const q = radarQuarter(); if (!q) return '';
-  return `<button class="btn" data-act="radar" title="A file for the TLCTC Threat Radar: one sector per scope, counts of ${q} against your limits, trend from the quarter before. Change the quarter with the lens (to) or the quarter filter."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>Export for Threat Radar (${q})</button>`;
+  return `<button class="btn" data-act="radaropen" title="Opens the TLCTC Threat Radar in a new tab with the counts of ${q} against your limits, one sector per scope, trend from the quarter before. Change the quarter with the lens (to) or the quarter filter."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>Open in Threat Radar (${q})</button><button class="btn ghost" data-act="radar" title="The same data as a JSON file, for the Threat Radar's Import">Download radar file</button>`;
+}
+function radarData() {
+  const q = radarQuarter(); if (!q) return null;
+  const rule = [ui.excludeFP && 'no false positives', ui.excludeTests && 'no tests', ui.excludeBlocked && 'no blocked attempts'].filter(Boolean).join(', ');
+  return L.radarExport(state.incidents, state.limits, { quarter: q, rule: 'Counted incidents' + (rule ? ' (' + rule + ')' : ''),
+    filter: { excludeFP: ui.excludeFP, excludeTests: ui.excludeTests, excludeBlocked: ui.excludeBlocked } });
+}
+// Hand the radar data to the Threat Radar in a new tab: same site, so localStorage carries it; the radar
+// reads it once (#ledger in its URL) and deletes it.
+const RADAR_HANDOFF = 'tlctc-radar-handoff';
+function openRadar() {
+  const x = radarData(); if (!x) { toast('No quarter with incidents yet.'); return; }
+  try { localStorage.setItem(RADAR_HANDOFF, JSON.stringify({ at: Date.now(), file: x.file })); }
+  catch (e) { toast('The browser storage is full. Use Download radar file instead.'); return; }
+  const w = window.open('radar-tlctc-app.html#ledger', '_blank');
+  if (!w) { toast('The browser blocked the new tab. Allow pop-ups for this page, or use Download radar file.', 6000); return; }
+  if (x.noLimit.length) toast(`Without a limit, on the radar's default bands: ${x.noLimit.join(', ')}.`, 6000);
+}
+// The radar inside the ledger: read-only, drawn with the Threat Radar's geometry from the same data.
+function radarSvg(x) {
+  const S = 640, C = S / 2, R = 236, B = L.radarZoneBounds(R), BR = 12;
+  const secs = x.file.sectors, n = secs.length, span = 2 * Math.PI / n;
+  const ang = i => i * span - Math.PI / 2;
+  const P = (a, r) => [C + Math.cos(a) * r, C + Math.sin(a) * r];
+  const f1 = v => Math.round(v * 10) / 10;
+  const out = [];
+  for (const z of ['latent', 'low', 'medium', 'high']) out.push(`<circle cx="${C}" cy="${C}" r="${f1(B[z].outer)}" fill="var(--lv-${z}-bg)" stroke="var(--ink-3)" stroke-opacity=".35"/>`);
+  for (let i = 0; i < n; i++) { const [x2, y2] = P(ang(i), R); out.push(`<line x1="${C}" y1="${C}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="var(--ink-3)" stroke-opacity=".5"/>`); }
+  // zone names along the first divider (top)
+  for (const z of ['latent', 'low', 'medium', 'high']) out.push(`<text x="${C + 5}" y="${f1(C - (B[z].inner + B[z].outer) / 2 + 4)}" font-size="11" fill="var(--lv-${z})" font-weight="600">${L.LEVEL_LABEL[z]}</text>`);
+  const bubbles = [];
+  secs.forEach((sec, i) => {
+    const scope = L.SCOPES[i], a0 = ang(i);
+    const am = a0 + span / 2, cs = Math.cos(am), [lx, ly] = P(am, R + 16);
+    out.push(`<text x="${f1(lx)}" y="${f1(ly + 5 + Math.sin(am) * 8)}" text-anchor="${cs < -0.3 ? 'end' : cs > 0.3 ? 'start' : 'middle'}" font-size="14" font-weight="700" fill="${sec.color}">${esc(sec.name)}</text>`);
+    const act = L.CLUSTERS.filter(c => sec.activeThreats[c.n]);
+    const mine = act.map((c, k) => {
+      const z = sec.zoneLimits[c.n], v = sec.values[c.n], ov = sec.oldValues[c.n];
+      const clamp = r => Math.min(R - BR - 2, Math.max(BR + 4, r));
+      return { c, z, v, ov, scope: scope.id, sec, hasLimit: !!(state.limits[scope.id] || {})[c.code],
+        a: a0 + span * (0.12 + (k + 0.5) / act.length * 0.76), r: clamp(L.radarRadius(v, z, B)), ro: clamp(L.radarRadius(ov, z, B)),
+        lo: a0 + 0.05, hi: a0 + span - 0.05 };
+    });
+    // push overlapping bubbles of a sector apart along their ring; the radius (= value) stays
+    for (let it = 0; it < 120; it++) {
+      let moved = false;
+      for (let p = 0; p < mine.length; p++) for (let q = p + 1; q < mine.length; q++) {
+        const A = mine[p], Q = mine[q], [ax, ay] = P(A.a, A.r), [qx, qy] = P(Q.a, Q.r);
+        const d = Math.hypot(ax - qx, ay - qy), need = 2 * BR + 2;
+        if (d < need) {
+          const push = (need - d) / 2 + 0.3, dir = A.a <= Q.a ? 1 : -1;
+          A.a = Math.min(A.hi, Math.max(A.lo, A.a - dir * push / Math.max(A.r, 20)));
+          Q.a = Math.min(Q.hi, Math.max(Q.lo, Q.a + dir * push / Math.max(Q.r, 20)));
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    bubbles.push(...mine);
+  });
+  for (const b of bubbles) if (b.ov !== b.v) {
+    const [ox, oy] = P(b.a, b.ro), [nx, ny] = P(b.a, b.r);
+    out.push(`<line x1="${f1(ox)}" y1="${f1(oy)}" x2="${f1(nx)}" y2="${f1(ny)}" stroke="var(--ink-3)" stroke-dasharray="3 3"/><circle cx="${f1(ox)}" cy="${f1(oy)}" r="5" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/>`);
+  }
+  for (const b of bubbles) {
+    const lv = L.radarZone(b.v, b.z), [bx, by] = P(b.a, b.r);
+    const fill = !b.hasLimit ? 'var(--surface)' : lv === 'latent' ? 'var(--surface)' : `var(--lv-${lv})`;
+    const stroke = !b.hasLimit ? 'var(--ink-3)' : lv === 'latent' ? 'var(--lv-latent)' : 'var(--surface)';
+    const ink = !b.hasLimit || lv === 'latent' ? 'var(--ink-2)' : 'var(--surface)';
+    const tip = `${b.sec.name} ${b.c.code} ${b.c.name}: ${b.v} counted in ${x.quarter}, ${b.hasLimit ? L.LEVEL_LABEL[lv].toLowerCase() : 'no limit set'}; ${b.ov} in ${x.previousQuarter}. Select to see the incidents.`;
+    out.push(`<g data-drill="${b.c.code}|${x.quarter}|${b.scope}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title><circle class="b" cx="${f1(bx)}" cy="${f1(by)}" r="${BR}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"${b.hasLimit ? '' : ' stroke-dasharray="3 2"'}/><text x="${f1(bx)}" y="${f1(by + 3.5)}" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}">${b.c.code}</text></g>`);
+  }
+  return { svg: `<svg class="radar-svg" viewBox="0 0 ${S} ${S}" role="group" aria-label="Threat radar ${x.quarter}: one sector per scope, one bubble per cluster">${out.join('')}</svg>`, count: bubbles.length };
+}
+function radarPanel() {
+  const x = radarData(); if (!x) return '';
+  const r = radarSvg(x);
+  const ring = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="5" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/></svg>';
+  const dot = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="var(--lv-high)"/></svg>';
+  const grey = '<svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>';
+  return `<div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat radar, ${x.quarter}</h2><p class="muted" style="margin-top:4px">All scopes in one picture: a sector per scope, a bubble per cluster with a limit or a count. The nearer the centre, the higher the level.</p></div>
+      <button class="btn" data-act="radaropen">Open in Threat Radar</button></div>
+    ${r.count ? `<div class="radar-grid"><div>${r.svg}</div>
+      <ul class="radar-key">
+        <li>${dot}A bubble is the count of ${x.quarter}, coloured by its level against your limit. Its distance from the edge is the count: the rings are your limits.</li>
+        <li>${ring}The small ring is ${x.previousQuarter}; the dashed line is the move since then.</li>
+        <li>${grey}No limit set for this scope and cluster: shown only when it has a count, on the radar's default bands (low to 5, medium to 35).</li>
+        <li class="faint">The centre is the end of the scale, per cluster: twice the medium limit, or more when a count needs the room. Select a bubble to see its incidents. The Threat Radar shows the same data and lets you style and present it.</li>
+      </ul></div>` : `<p class="faint">No cluster has a limit or a count in ${x.quarter}.</p>`}
+  </div>`;
 }
 function exportRadar() {
-  const q = radarQuarter(); if (!q) { toast('No quarter with incidents yet.'); return; }
-  const rule = [ui.excludeFP && 'no false positives', ui.excludeTests && 'no tests', ui.excludeBlocked && 'no blocked attempts'].filter(Boolean).join(', ');
-  const x = L.radarExport(state.incidents, state.limits, { quarter: q, rule: 'Counted incidents' + (rule ? ' (' + rule + ')' : ''),
-    filter: { excludeFP: ui.excludeFP, excludeTests: ui.excludeTests, excludeBlocked: ui.excludeBlocked } });
+  const x = radarData(); if (!x) { toast('No quarter with incidents yet.'); return; }
+  const q = x.quarter;
   download(`threat-radar-${q}.json`, JSON.stringify(x.file, null, 2), 'application/json');
   toast(`Radar file for ${q}, trend from ${x.previousQuarter}. In the Threat Radar: Import, JSON file.` + (x.noLimit.length ? ` Without a limit, on the radar's default bands: ${x.noLimit.join(', ')}.` : ''), 7000);
 }
@@ -1726,6 +1824,7 @@ document.addEventListener('click', e => {
   else if (act === 'clearq') { ui.inc.quarter = ''; render(); }
   else if (act === 'clearinc') { Object.assign(ui.inc, { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', show: 200 }); render(); }
   else if (act === 'radar') exportRadar();
+  else if (act === 'radaropen') openRadar();
   else if (act === 'csv') { download(`incidents-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + L.toCSV(sortedIncidents(), INC_COLS), 'text/csv'); }
   else if (act === 'statscsv') { download(`threat-statistics-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + statsCsv(), 'text/csv'); }
   else if (act === 'backup') { state.meta.backupAt = new Date().toISOString(); save(); render(); download(`incident-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 1), 'application/json'); }
@@ -1760,7 +1859,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'faddform') { e.preventDefault(); addFraudMonth(); }
 });
 document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td[data-drill]')) { e.preventDefault(); drill(e.target.dataset.drill); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('td[data-drill], g[data-drill]')) { e.preventDefault(); drill(e.target.dataset.drill); }
   if (fraudEdit && /^fe-/.test(e.target.id || '')) {
     if (e.key === 'Enter') { e.preventDefault(); saveFraudEdit(); return; }
     if (e.key === 'Escape') { fraudEdit = null; render(); return; }
@@ -1884,8 +1983,8 @@ document.addEventListener('input', e => {
   }
 });
 function drill(spec) {
-  const [code, q] = spec.split('|');
-  Object.assign(ui.inc, { scopes: [ui.ovScope], clusters: [code], status: '', search: '', nearMissOnly: false, quarter: q, show: 200 });
+  const [code, q, scope] = spec.split('|');
+  Object.assign(ui.inc, { scopes: [scope || ui.ovScope], clusters: [code], status: '', search: '', nearMissOnly: false, quarter: q, show: 200 });
   ui.tab = 'incidents'; ui.sel = null; render(); window.scrollTo(0, 0);
 }
 function statsCsv() {
