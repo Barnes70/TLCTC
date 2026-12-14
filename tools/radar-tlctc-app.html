@@ -368,7 +368,10 @@ const ORIGINAL_THREAT_CLUSTERS = [
     { id: 10, name: 'Supply Chain Attack', shortName: 'Supply Chain', description: 'Compromise via trusted third-party components or updates.' },
 ];
 
-const defaultZoneLimits = { latent: 0, low: 5, medium: 35, high: 100 };
+const defaultZoneLimits = { latent: 0, low: 5, medium: 35, high: 100, centre: 100 };
+// "centre" is not a threshold: it is the value drawn at the radar's center (the end of the scale).
+// "high" is kept in saved files for compatibility but has never been used for drawing.
+const LIMIT_LABEL = { latent: 'Latent', low: 'Low', medium: 'Medium', centre: 'Centre' };
 const ZONE_NAMES_ORDERED = ['latent', 'low', 'medium', 'high']; // outer to inner
 
 const ZONE_DESCRIPTIONS = {
@@ -732,8 +735,10 @@ function RadarBubble({
 
         // === Value <-> radius mapping (V5 layout honesty) ===
         // Radial position inside a zone band is linear in the value's position inside
-        // that zone's value range, so radius encodes the value exactly: 100 = center,
-        // thresholds sit on the ring lines, and the mapping is continuous across bands.
+        // that zone's value range, so radius encodes the value exactly: the centre value
+        // (zoneLimits.centre, default 100) sits at the center, thresholds sit on the ring lines,
+        // and the mapping is continuous across bands. Values are counts of any size: a value
+        // above the centre value is drawn at the center.
         function zoneValueRange(zone, limits) {
             const l = typeof limits === 'object' && limits !== null ? limits : defaultZoneLimits;
             const latent = typeof l.latent === 'number' ? l.latent : 0;
@@ -743,8 +748,15 @@ function RadarBubble({
                 case 'latent': return [0, latent];
                 case 'low': return [latent, low];
                 case 'medium': return [low, medium];
-                default: return [medium, 100];
+                default: return [medium, Math.max(centreValue(l), medium)];
             }
+        }
+        // The value drawn at the radar's center: the end of the scale, not a threshold (the high
+        // zone is everything above Medium). Its own field "centre", 100 when absent. The older
+        // field "high" was never used for drawing and stays unused, so saved radars look the same.
+        function centreValue(limits) {
+            const c = limits && typeof limits.centre === 'number' ? limits.centre : 100;
+            return c > 0 ? c : 100;
         }
 
         function valueToRadius(value, limits, zoneBounds) {
@@ -1038,8 +1050,8 @@ function RadarBubble({
                 movedRef.current = true;
 
                 if (dragging.mode === 'assess') {
-                    // Radial drag sets the value: radius is mapped back to a 0-100 value
-                    // through this cluster's zone thresholds.
+                    // Radial drag sets the value: radius is mapped back to a value between 0 and
+                    // the centre value through this cluster's zone thresholds.
                     const dist = Math.hypot(svgPoint.x - centerX, svgPoint.y - centerY);
                     const clamped = Math.min(dist, outerRadius);
                     const val = radiusToValue(clamped, dragging.limits, zoneBounds);
@@ -1492,9 +1504,12 @@ function RadarBubble({
                                 </span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <input type="range" min="0" max="100" value={value} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer" />
-                                <input type="number" min="0" max="100" value={value} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="input-control w-16 text-center text-sm p-1" />
+                                <input type="range" min="0" max={Math.max(centreValue(limits), value)} value={value} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer" />
+                                <input type="number" min="0" step="1" value={value} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="input-control w-16 text-center text-sm p-1" />
                             </div>
+                            {value > centreValue(limits) && (
+                                <div className="text-[11px] mt-1 text-muted-foreground">Above the centre value ({centreValue(limits)}): drawn at the center.</div>
+                            )}
                             {!isNaN(oldValue) && oldValue !== value && (
                                 <div className="text-[11px] mt-1 text-muted-foreground">Previous: <span className={value > oldValue ? 'text-red-400' : 'text-green-400'}>{oldValue}</span></div>
                             )}
@@ -1510,12 +1525,12 @@ function RadarBubble({
                             ><i className="fas fa-bolt"></i> Tolerance</button>
                         </div>
                         <div>
-                            <label className="text-xs text-muted-foreground mb-1 block">Zone thresholds (≤)</label>
+                            <label className="text-xs text-muted-foreground mb-1 block" title="Low and Medium: the highest value of their zone. Centre: the value drawn at the center, the end of the scale.">Zone thresholds (≤) and centre</label>
                             <div className="grid grid-cols-3 gap-1.5">
-                                {['low', 'medium', 'high'].map(limitName => (
+                                {['low', 'medium', 'centre'].map(limitName => (
                                     <div key={limitName} className="flex flex-col items-center">
-                                        <label className="capitalize text-[10px] text-muted-foreground">{limitName}</label>
-                                        <input type="number" min="0" max="100" value={limits[limitName] ?? 0} onChange={e => updateZoneLimit(sector.id, cluster.id, limitName, e.target.value)} className="input-control p-1 text-xs text-center w-full" />
+                                        <label className="capitalize text-[10px] text-muted-foreground">{LIMIT_LABEL[limitName]}</label>
+                                        <input type="number" min="0" step="1" value={limits[limitName] ?? (limitName === 'centre' ? 100 : 0)} onChange={e => updateZoneLimit(sector.id, cluster.id, limitName, e.target.value)} className="input-control p-1 text-xs text-center w-full" />
                                     </div>
                                 ))}
                             </div>
@@ -1620,10 +1635,10 @@ function RadarBubble({
                                         {sector.activeThreats[cluster.id] && (
                                             <div className="space-y-3 pl-1">
                                                 <div>
-                                                    <label className="text-xs text-muted-foreground mb-1 block">Level (0-100)</label>
+                                                    <label className="text-xs text-muted-foreground mb-1 block">Level</label>
                                                     <div className="flex items-center gap-2">
-                                                        <input type="range" min="0" max="100" value={sector.values[cluster.id]} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer" />
-                                                        <input type="number" min="0" max="100" value={sector.values[cluster.id]} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="input-control w-16 text-center text-sm p-1"/>
+                                                        <input type="range" min="0" max={Math.max(centreValue(sector.zoneLimits[cluster.id]), sector.values[cluster.id] || 0)} value={sector.values[cluster.id]} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer" />
+                                                        <input type="number" min="0" step="1" value={sector.values[cluster.id]} onChange={e => updateThreatValue(sector.id, cluster.id, e.target.value)} className="input-control w-16 text-center text-sm p-1"/>
                                                     </div>
                                                     {!isNaN(parseFloat(sector.oldValues[cluster.id])) && sector.oldValues[cluster.id] !== sector.values[cluster.id] && (
                                                         <div className="text-xs mt-1 text-muted-foreground">Prev: <span className={sector.values[cluster.id] > sector.oldValues[cluster.id] ? 'text-red-400' : 'text-green-400'}>{sector.oldValues[cluster.id]}</span></div>
@@ -1638,12 +1653,12 @@ function RadarBubble({
                                                     </label>
                                                 </div>
                                                 <div>
-                                                    <label className="text-xs text-muted-foreground mb-1 block">Zone Thresholds</label>
+                                                    <label className="text-xs text-muted-foreground mb-1 block" title="Low and Medium: the highest value of their zone. Centre: the value drawn at the center, the end of the scale.">Zone Thresholds and Centre</label>
                                                     <div className="grid grid-cols-4 gap-1">
-                                                        {Object.entries(sector.zoneLimits[cluster.id] || defaultZoneLimits).map(([limitName, limitValue]) => (
+                                                        {['latent', 'low', 'medium', 'centre'].map(limitName => [limitName, (sector.zoneLimits[cluster.id] || defaultZoneLimits)[limitName] ?? (limitName === 'centre' ? 100 : 0)]).map(([limitName, limitValue]) => (
                                                             <div key={limitName} className="flex flex-col items-center">
-                                                                <label className="capitalize text-xs text-muted-foreground truncate">{limitName}</label>
-                                                                <input type="number" min="0" max="100" value={limitValue} onChange={e => updateZoneLimit(sector.id, cluster.id, limitName, e.target.value)} disabled={limitName === 'latent'} className="input-control p-1 text-xs text-center w-full disabled:bg-muted disabled:cursor-not-allowed"/>
+                                                                <label className="capitalize text-xs text-muted-foreground truncate">{LIMIT_LABEL[limitName] || limitName}</label>
+                                                                <input type="number" min="0" step="1" value={limitValue} onChange={e => updateZoneLimit(sector.id, cluster.id, limitName, e.target.value)} disabled={limitName === 'latent'} className="input-control p-1 text-xs text-center w-full disabled:bg-muted disabled:cursor-not-allowed"/>
                                                             </div>
                                                         ))}
                                                     </div>
@@ -1824,8 +1839,8 @@ function RadarBubble({
             const deleteSector = (id) => { pushHistory(true); setSectors(sectors.filter(s => s.id !== id)); showNotificationMessage('Sector deleted.', 'info'); };
             const updateSectorProperty = (sectorId, property, value) => { pushHistory(); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, [property]: value } : s)); };
             const toggleThreatActive = (sectorId, clusterId) => { pushHistory(true); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, activeThreats: { ...s.activeThreats, [clusterId]: !s.activeThreats[clusterId] } } : s)); };
-            const updateThreatValue = (sectorId, clusterId, value) => { pushHistory(); const numVal = Math.min(100, Math.max(0, parseInt(value, 10) || 0)); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, values: { ...s.values, [clusterId]: numVal } } : s)); };
-            const updateZoneLimit = (sectorId, clusterId, limitName, value) => { pushHistory(); const numVal = Math.min(100, Math.max(0, parseInt(value, 10) || 0)); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, zoneLimits: { ...s.zoneLimits, [clusterId]: { ...s.zoneLimits[clusterId], [limitName]: numVal } } } : s)); };
+            const updateThreatValue = (sectorId, clusterId, value) => { pushHistory(); const numVal = Math.max(0, parseInt(value, 10) || 0); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, values: { ...s.values, [clusterId]: numVal } } : s)); };
+            const updateZoneLimit = (sectorId, clusterId, limitName, value) => { pushHistory(); const numVal = Math.max(0, parseInt(value, 10) || 0); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, zoneLimits: { ...s.zoneLimits, [clusterId]: { ...s.zoneLimits[clusterId], [limitName]: numVal } } } : s)); };
             const toggleThreatFlag = (sectorId, clusterId, flagName) => { pushHistory(true); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, [flagName]: { ...s[flagName], [clusterId]: !s[flagName][clusterId] } } : s)); };
             const toggleSectorCollapse = (sectorId) => { setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, collapsed: !s.collapsed } : s)); };
             const toggleSectorVisible = (sectorId) => { pushHistory(true); setSectors(prev => prev.map(s => s.id === sectorId ? { ...s, visible: s.visible === false ? true : false } : s)); setSpotlightSectorId(null); };
@@ -1852,7 +1867,7 @@ function RadarBubble({
 
             // Assess-mode drag: set the value and recenter the bubble on its bearing
             const handleValueChange = (sectorId, clusterId, value) => {
-                const numVal = Math.min(100, Math.max(0, Math.round(value) || 0));
+                const numVal = Math.max(0, Math.round(value) || 0);
                 setSectors(prev => prev.map(s =>
                     s.id === sectorId
                         ? { ...s, values: { ...s.values, [clusterId]: numVal }, bubbleOffsets: { ...s.bubbleOffsets, [clusterId]: { dx: 0, dy: 0 } } }

@@ -428,7 +428,7 @@ function save(changed) {
   catch (e) { toast('Could not save: the browser storage is full. Export a backup in Data.'); }
 }
 function saveUi() { try { localStorage.setItem(UI_STORE, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms || 2600); }
 
 function fromWorkbook(sheets, meta, keepEditsFrom) {
   const aliases = (state && state.aliases) || {};
@@ -619,6 +619,7 @@ function renderOverview(m) {
           <p class="muted" style="margin-top:4px">Counts per quarter against the limits of the selected scope. An incident adds the count of every cluster it activates. Select a cell to see its incidents.</p>
         </div>
         <div class="seg" role="group" aria-label="Scope">${L.SCOPES.map(s => `<button aria-pressed="${scope === s.id}" data-ovscope="${s.id}">${s.label}</button>`).join('')}</div>
+        ${radarBtn()}
       </div>
       <p class="verdict" style="margin-bottom:18px">${verdict}</p>
       <div class="matrix-wrap">
@@ -647,6 +648,21 @@ function renderOverview(m) {
       <p class="faint" style="margin-top:12px;max-width:80ch">Each row is a cause, not an outcome: a cluster names the generic vulnerability that was exploited. Abuse of Rights and System Failure have no attacker in the attack row, so they never get a cluster.</p>
     </div>
   </div>`;
+}
+// ------------------------------------------------------------------ Threat Radar export
+// The quarter: the Incidents tab's quarter filter if set, else the last quarter of the lens.
+function radarQuarter() { const qs = rangeQuarters(); return (ui.tab === 'incidents' && ui.inc.quarter) || qs[qs.length - 1] || null; }
+function radarBtn() {
+  const q = radarQuarter(); if (!q) return '';
+  return `<button class="btn" data-act="radar" title="A file for the TLCTC Threat Radar: one sector per scope, counts of ${q} against your limits, trend from the quarter before. Change the quarter with the lens (to) or the quarter filter."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>Export for Threat Radar (${q})</button>`;
+}
+function exportRadar() {
+  const q = radarQuarter(); if (!q) { toast('No quarter with incidents yet.'); return; }
+  const rule = [ui.excludeFP && 'no false positives', ui.excludeTests && 'no tests', ui.excludeBlocked && 'no blocked attempts'].filter(Boolean).join(', ');
+  const x = L.radarExport(state.incidents, state.limits, { quarter: q, rule: 'Counted incidents' + (rule ? ' (' + rule + ')' : ''),
+    filter: { excludeFP: ui.excludeFP, excludeTests: ui.excludeTests, excludeBlocked: ui.excludeBlocked } });
+  download(`threat-radar-${q}.json`, JSON.stringify(x.file, null, 2), 'application/json');
+  toast(`Radar file for ${q}, trend from ${x.previousQuarter}. In the Threat Radar: Import, JSON file.` + (x.noLimit.length ? ` Without a limit, on the radar's default bands: ${x.noLimit.join(', ')}.` : ''), 7000);
 }
 function emptyState() {
   return `<div class="panel empty"><h3 style="margin-bottom:6px">No incidents yet</h3><p>Add your first incident, import the incident workbook, or load the demo to try the tool.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="new">Add an incident</button><button class="btn" data-go="data">Import workbook</button><button class="btn" data-act="demo">Load demo</button></div></div>`;
@@ -710,6 +726,7 @@ function renderIncidents(m) {
           <div style="flex:1"><h2>Incidents</h2><p class="muted" style="margin-top:4px">${fmt(list.length)} ${list.length === 1 ? 'row' : 'rows'}, ${fmt(total)} counted${fc ? ' for ' + esc(f.clusters.map(c => L.CLUSTER_BY_CODE[c] ? c : L.clusterLabel(c)).join(', ')) : ''} in this view. Select a row to edit it.</p></div>
           <button class="btn primary" data-act="new" ${isNew ? 'aria-pressed="true"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New incident</button>
           <button class="btn" data-act="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export view as CSV</button>
+          ${radarBtn()}
         </div>
         ${backupNag()}
         <div class="filters">
@@ -1686,6 +1703,7 @@ document.addEventListener('click', e => {
   else if (act === 'more') { ui.inc.show += 200; render(); }
   else if (act === 'clearq') { ui.inc.quarter = ''; render(); }
   else if (act === 'clearinc') { Object.assign(ui.inc, { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', show: 200 }); render(); }
+  else if (act === 'radar') exportRadar();
   else if (act === 'csv') { download(`incidents-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + L.toCSV(sortedIncidents(), INC_COLS), 'text/csv'); }
   else if (act === 'statscsv') { download(`threat-statistics-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + statsCsv(), 'text/csv'); }
   else if (act === 'backup') { state.meta.backupAt = new Date().toISOString(); save(); render(); download(`incident-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 1), 'application/json'); }

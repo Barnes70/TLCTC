@@ -1087,6 +1087,56 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- Threat Radar export
+  // A file the TLCTC Threat Radar (tools/radar-tlctc-app.html) imports as it is: one radar sector per
+  // scope, bubble value = counted incidents of the quarter, old value = the quarter before (trend),
+  // zone limits = the ledger's limits. The radar's "centre" is the value drawn at its centre (the end of
+  // the scale, not a threshold): twice the medium limit, or more when a count needs room.
+  function prevQuarter(q) {
+    const [y, n] = q.split('-Q').map(Number);
+    return n > 1 ? `${y}-Q${n - 1}` : `${y - 1}-Q4`;
+  }
+  const RADAR_COLORS = { Bank: '#257de0', Customer: '#f47230', ThirdParty: '#00b894' };
+  function radarExport(incidents, limits, o) {
+    o = o || {};
+    const q = o.quarter, pq = prevQuarter(q);
+    const agg = aggregate(filterIncidents(incidents, Object.assign({}, o.filter, { quarters: [q, pq] })));
+    const noLimit = [];
+    const sectors = SCOPES.map(s => {
+      const cur = (agg[s.id] || {})[q] || {}, old = (agg[s.id] || {})[pq] || {};
+      const sec = { id: 'ledger-' + s.id.toLowerCase(), name: s.label, color: RADAR_COLORS[s.id], backgroundColor: 'rgba(52, 73, 94, 0.2)',
+        activeThreats: {}, values: {}, oldValues: {}, zoneLimits: {}, toBeReported: {}, riskToleranceCrashed: {}, visible: true, collapsed: false };
+      for (const c of CLUSTERS) {
+        const v = cur[c.code] || 0, ov = old[c.code] || 0;
+        const t = limits && limits[s.id] && limits[s.id][c.code];
+        sec.values[c.n] = v; sec.oldValues[c.n] = ov; sec.toBeReported[c.n] = false;
+        if (t) {
+          const top = Math.max(v, ov);
+          const centre = Math.max(t.mediumMax * 2, Math.ceil(top * 1.2), t.mediumMax + 1, 1);
+          sec.zoneLimits[c.n] = { latent: t.latentMax, low: t.lowMax, medium: t.mediumMax, high: centre, centre };
+          sec.activeThreats[c.n] = true;
+          sec.riskToleranceCrashed[c.n] = riskLevel(limits, s.id, c.code, v) === 'high';
+        } else {
+          // no limit in the ledger: shown only with counts, on the radar's default bands
+          sec.zoneLimits[c.n] = { latent: 0, low: 5, medium: 35, high: 100, centre: Math.max(100, Math.ceil(Math.max(v, ov) * 1.2)) };
+          sec.activeThreats[c.n] = v > 0 || ov > 0;
+          sec.riskToleranceCrashed[c.n] = false;
+          if (v > 0 || ov > 0) noLimit.push(`${s.label} ${c.code}`);
+        }
+      }
+      return sec;
+    });
+    return {
+      file: {
+        sectors,
+        radarTitle: o.title || 'TLCTC Incident Ledger',
+        radarSubtitle: `${q}: counted incidents per cluster, trend from ${pq}`,
+        source: { tool: 'TLCTC Incident Ledger', quarter: q, previousQuarter: pq, exportedAt: o.now || new Date().toISOString(), countingRule: o.rule || '' },
+      },
+      noLimit, quarter: q, previousQuarter: pq,
+    };
+  }
+
   // ---------------------------------------------------------------- export
   function toCSV(rows, cols) {
     const esc = v => { const s = Array.isArray(v) ? v.join(' ') : str(v); return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -1220,6 +1270,6 @@
     fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, FRAUD_TYPES, fraudStats, fraudValues, parseFraudPaste, replaceFraudMonth, toCSV, clusterLabel, demo, num,
     parseCount, activeClusters, clusterCounts, normalizeIncident, setClusterCount,
     NATIONAL_SOURCES, parseNationalPeriod, parseNationalCount, findSector, validateNational, nationalByQuarter,
-    mixCompare, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
+    prevQuarter, radarExport, mixCompare, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
   };
 }));
