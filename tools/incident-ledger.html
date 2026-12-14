@@ -288,6 +288,16 @@ table.sheet { border-collapse: collapse; font-size: 12.5px; width: 100%; }
 .fadd label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .fadd input { width: 100%; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); }
 .fadd .err { grid-column: 1 / -1; font-size: 12px; color: var(--lv-high); }
+.nat-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; margin-top: 14px; }
+.nat-bar label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+.nat-bar select, .nat-bar input, .inline-sel { padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); font-weight: 400; color: var(--ink); }
+.nat-bar .spacer { flex: 1; }
+.natgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 12px; }
+.natnum { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.natnum span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.natnum input { width: 100%; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); text-align: right; font-variant-numeric: tabular-nums; }
+.sheet td.gapbig { font-weight: 700; }
+.sheet td.note { text-align: left; white-space: normal; min-width: 140px; color: var(--ink-2); }
 .fraud-io { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn:disabled { opacity: .5; cursor: not-allowed; filter: none; }
 .fpaste-top { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0 10px; }
@@ -391,7 +401,7 @@ document.getElementById('home').href = SITE_ROOT + '/index.html';
 document.getElementById('logo').src = SITE_ROOT + '/images/logo-small.png';
 
 const STORE = 'tlctc-incident-ledger/1';
-const DEMO_VERSION = 3;   // bump when the demo data changes: stored demos reload
+const DEMO_VERSION = 4;   // bump when the demo data changes: stored demos reload
 const UI_STORE = 'tlctc-incident-ledger/ui';
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -407,7 +417,7 @@ let ui = Object.assign({
   tab: 'overview', from: null, to: null, excludeFP: true, excludeTests: true, excludeBlocked: true,
   ovScope: 'Bank', statScope: 'all',
   inc: { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 },
-  sel: null, fraudQ: 'all', fraudType: '*', theme: null,
+  sel: null, fraudQ: 'all', fraudType: '*', theme: null, natSource: 'CH', natScope: 'Bank', natQ: 'all',
 }, safeParse(localStorage.getItem(UI_STORE)) || {});
 ui.inc = Object.assign({ scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 }, ui.inc || {});
 
@@ -428,6 +438,7 @@ function fromWorkbook(sheets, meta, keepEditsFrom) {
     fraud: r.fraud || (state && !state.meta.demo ? state.fraud || [] : []), eu: r.eu || (state && !state.meta.demo ? state.eu || [] : []),
     limits: r.limits || (state && state.limits && !state.meta.demo ? state.limits : L.defaultLimits()),
     aliases, meta: Object.assign({ importedAt: new Date().toISOString() }, meta), reports: r.reports, sheets: r.sheets,
+    national: meta && meta.demo ? { entries: L.demoNational(), own: {} } : (state && !state.meta.demo && state.national) || { entries: [], own: {} },
   };
   let kept = 0, manual = 0;
   const deleted = (state && !state.meta.demo && state.deletedIds) || [];
@@ -453,7 +464,7 @@ function fromWorkbook(sheets, meta, keepEditsFrom) {
 const EDIT_KEYS = ['cluster', 'clusters', 'scope', 'outcome', 'isFalsePositive', 'isTesting', 'isNearMiss', 'tags', 'dreTags', 'pathNotes',
   'name', 'created', 'quarter', 'currentStatus', 'count', 'description'];
 function emptyLedger() {
-  return { incidents: [], fraud: [], eu: [], limits: L.defaultLimits(), aliases: {}, deletedIds: [], meta: { source: 'Entered in this tool' } };
+  return { incidents: [], fraud: [], eu: [], national: { entries: [], own: {} }, limits: L.defaultLimits(), aliases: {}, deletedIds: [], meta: { source: 'Entered in this tool' } };
 }
 function loadDemo() {
   state = fromWorkbook(L.demo(), { demo: true, demoVersion: DEMO_VERSION, source: 'Demo workbook (synthetic numbers)' });
@@ -494,7 +505,7 @@ function hiddenCounts() {
 // ------------------------------------------------------------------ chrome
 const TABS = [
   ['overview', 'Risk levels'], ['incidents', 'Incidents'], ['stats', 'Threat statistics'],
-  ['fraud', 'Customer fraud'], ['eu', 'EU context'], ['limits', 'Limits'], ['data', 'Data'],
+  ['fraud', 'Customer fraud'], ['national', 'National context'], ['limits', 'Limits'], ['data', 'Data'],
 ];
 function renderTabs() {
   $('#tabs').innerHTML = TABS.map(([id, label]) => {
@@ -528,13 +539,15 @@ function renderLens() {
 }
 function render() {
   if (draft && $('#newform')) readDraft();
+  if (natDraft && $('#natform')) readNatDraft();
+  if (ui.tab === 'eu') ui.tab = 'national';   // the EU tab became National context
   if (ui.theme) document.documentElement.dataset.theme = ui.theme;
   renderTabs(); renderBanner(); renderLens();
   destroyCharts();
   const m = $('#main');
   if (!state) { m.innerHTML = '<div class="panel empty">Loading…</div>'; return; }
   const dr = $('.drawer'), drScroll = dr ? [dr.getAttribute('aria-label'), dr.scrollTop] : null;
-  ({ overview: renderOverview, incidents: renderIncidents, stats: renderStats, fraud: renderFraud, eu: renderEU, limits: renderLimits, data: renderData })[ui.tab](m);
+  ({ overview: renderOverview, incidents: renderIncidents, stats: renderStats, fraud: renderFraud, national: renderNational, limits: renderLimits, data: renderData })[ui.tab](m);
   // an edit re-renders the drawer: keep its scroll position
   const dr2 = $('.drawer'); if (dr2 && drScroll && dr2.getAttribute('aria-label') === drScroll[0]) dr2.scrollTop = drScroll[1];
   saveUi();
@@ -954,41 +967,56 @@ function editSel(fn) {
 }
 
 // ------------------------------------------------------------------ statistics
+// Counted values that are not a cluster get their own columns, so a block's Total equals what the lens counts.
+const STAT_EXTRA = [['UNK', 'Not classified'], ['AOR', 'Abuse of Rights'], ['SF', 'System Failure'], ['FP', 'False positive'], ['UNMAPPED', 'Unmapped']];
+// The blocks of the statistics: "All scopes" (every counted incident, those without a scope included) and one per scope.
+function statBlocks(scope) {
+  scope = scope || ui.statScope;
+  const qs = rangeQuarters();
+  const list = L.filterIncidents(state.incidents, lensFilter());
+  const agg = L.aggregate(list);
+  const all = L.aggregate(list.map(i => Object.assign({}, i, { scope: 'ALL' }))).ALL || {};
+  const noScope = list.filter(i => !i.scope).reduce((s, i) => s + (Number(i.count) || 0), 0);
+  const ids = scope === 'all' ? ['ALL'].concat(L.SCOPES.map(s => s.id)) : [scope];
+  return { qs, noScope, blocks: ids.map(id => {
+    const per = id === 'ALL' ? all : agg[id] || {};
+    const extra = STAT_EXTRA.filter(([c]) => qs.some(q => (per[q] || {})[c]));
+    const codes = L.CLUSTERS.map(c => c.code).concat(extra.map(([c]) => c));
+    const cell = (q, c) => (per[q] || {})[c] || 0;
+    return {
+      id, label: id === 'ALL' ? 'All scopes' : L.SCOPE_LABEL[id], per, extra, codes, cell,
+      totals: qs.map(q => codes.reduce((s, c) => s + cell(q, c), 0)),
+      colTot: codes.map(c => qs.reduce((s, q) => s + cell(q, c), 0)),
+    };
+  }) };
+}
 function renderStats(m) {
   if (!state.incidents.length) { m.innerHTML = emptyState(); return; }
-  const qs = rangeQuarters();
-  const agg = L.aggregate(L.filterIncidents(state.incidents, lensFilter()));
-  const scopes = ui.statScope === 'all' ? L.SCOPES.map(s => s.id) : [ui.statScope];
-  const codes = L.CLUSTERS.map(c => c.code);
+  const { qs, noScope, blocks } = statBlocks();
   m.innerHTML = `<div class="panel pad">
-    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat statistics</h2><p class="muted" style="margin-top:4px">Counts per quarter: an incident adds the count of every cluster it activates. The table has the layout of the Charts sheet: quarters down, clusters across.</p></div>
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat statistics</h2><p class="muted" style="margin-top:4px">Counts per quarter: an incident adds the count of every cluster it activates. The table has the layout of the Charts sheet: quarters down, clusters across. Each Total matches the counted figure above for the same scope.</p></div>
       <div class="seg" role="group" aria-label="Scope"><button aria-pressed="${ui.statScope === 'all'}" data-statscope="all">All scopes</button>${L.SCOPES.map(s => `<button aria-pressed="${ui.statScope === s.id}" data-statscope="${s.id}">${s.label}</button>`).join('')}</div>
       <button class="btn" data-act="statscsv">Export tables as CSV</button></div>
-    ${scopes.map(sc => {
-      const per = agg[sc] || {};
-      const totals = qs.map(q => codes.reduce((s, c) => s + ((per[q] || {})[c] || 0), 0));
-      const colTot = codes.map(c => qs.reduce((s, q) => s + ((per[q] || {})[c] || 0), 0));
-      return `<section class="scope-block">
+    ${blocks.map(b => `<section class="scope-block">
         <div class="grid2" style="align-items:start">
-          <div><h3 style="margin-bottom:8px">${L.SCOPE_LABEL[sc]}: incidents per quarter</h3><div class="chartbox"><canvas data-total="${sc}" aria-label="${L.SCOPE_LABEL[sc]} incidents per quarter" role="img"></canvas></div></div>
-          <div><h3 style="margin-bottom:8px">Per cluster, on one scale</h3><div class="multiples">${L.CLUSTERS.map((c, k) => `<div class="multiple"><h4>${c.code} ${esc(c.name)}<span>${colTot[k]}</span></h4><div class="chartbox"><canvas data-spark="${sc}|${c.code}" role="img" aria-label="${esc(c.name)} trend"></canvas></div></div>`).join('')}</div></div>
+          <div><h3 style="margin-bottom:8px">${esc(b.label)}: counted per quarter</h3><div class="chartbox"><canvas data-total="${b.id}" aria-label="${esc(b.label)} counted per quarter" role="img"></canvas></div>
+            ${b.id === 'ALL' && noScope ? `<p class="faint" style="margin-top:8px">${fmt(noScope)} counted without a scope: they appear only here. Set their scope in Incidents.</p>` : ''}</div>
+          <div><h3 style="margin-bottom:8px">Per cluster, on one scale</h3><div class="multiples">${L.CLUSTERS.map((c, k) => `<div class="multiple"><h4>${c.code} ${esc(c.name)}<span>${b.colTot[k]}</span></h4><div class="chartbox"><canvas data-spark="${b.id}|${c.code}" role="img" aria-label="${esc(c.name)} trend"></canvas></div></div>`).join('')}</div></div>
         </div>
-        <div style="overflow-x:auto;margin-top:16px"><table class="sheet"><thead><tr><th>${L.SCOPE_LABEL[sc]}</th>${L.CLUSTERS.map(c => `<th title="${esc(c.name)}">${c.code} ${esc(shortName(c.name))}</th>`).join('')}<th>Total</th></tr></thead>
-        <tbody>${qs.map((q, k) => `<tr><td>${q}</td>${codes.map(c => { const n = (per[q] || {})[c] || 0; return `<td class="${n ? '' : 'zero'}">${n}</td>`; }).join('')}<td><b>${totals[k]}</b></td></tr>`).join('')}
-        <tr class="tot"><td>Total</td>${colTot.map(n => `<td>${n}</td>`).join('')}<td>${colTot.reduce((a, b) => a + b, 0)}</td></tr></tbody></table></div>
-      </section>`;
-    }).join('')}
+        <div style="overflow-x:auto;margin-top:16px"><table class="sheet"><thead><tr><th>${esc(b.label)}</th>${L.CLUSTERS.map(c => `<th title="${esc(c.name)}">${c.code} ${esc(shortName(c.name))}</th>`).join('')}${b.extra.map(([c, l]) => `<th class="outside" title="${esc(L.clusterLabel(c))}: counted, no cluster">${esc(l)}</th>`).join('')}<th>Total</th></tr></thead>
+        <tbody>${qs.map((q, k) => `<tr><td>${q}</td>${b.codes.map(c => { const n = b.cell(q, c); return `<td class="${n ? '' : 'zero'}">${n}</td>`; }).join('')}<td><b>${b.totals[k]}</b></td></tr>`).join('')}
+        <tr class="tot"><td>Total</td>${b.colTot.map(n => `<td>${n}</td>`).join('')}<td>${b.colTot.reduce((a, x) => a + x, 0)}</td></tr></tbody></table></div>
+        ${b.extra.length ? `<p class="faint" style="margin-top:6px">${b.extra.map(([, l]) => l).join(', ')}: counted in the lens but not a cluster, so they have no limit and no small multiple.</p>` : ''}
+      </section>`).join('')}
   </div>`;
   chartDefaults();
-  for (const sc of scopes) {
-    const per = agg[sc] || {};
-    const sparkMax = Math.max(1, ...qs.map(q => Math.max(0, ...codes.map(c => (per[q] || {})[c] || 0))));
-    const totals = qs.map(q => codes.reduce((s, c) => s + ((per[q] || {})[c] || 0), 0));
-    mkChart($(`canvas[data-total="${sc}"]`), { type: 'bar', data: { labels: qs, datasets: [barDs('Counted incidents', totals, css('--s1'))] },
+  for (const b of blocks) {
+    const sparkMax = Math.max(1, ...qs.map(q => Math.max(0, ...L.CLUSTERS.map(c => b.cell(q, c.code)))));
+    mkChart($(`canvas[data-total="${b.id}"]`), { type: 'bar', data: { labels: qs, datasets: [barDs('Counted', b.totals, css('--s1'))] },
       options: { plugins: { legend: { display: false } }, scales: { y: yAxis(), x: xAxis() } } });
     for (const c of L.CLUSTERS) {
-      const data = qs.map(q => (per[q] || {})[c.code] || 0);
-      mkChart($(`canvas[data-spark="${sc}|${c.code}"]`), { type: 'bar', data: { labels: qs, datasets: [barDs(c.name, data, css('--s1'), { maxBarThickness: 10, borderRadius: 2 })] },
+      const data = qs.map(q => b.cell(q, c.code));
+      mkChart($(`canvas[data-spark="${b.id}|${c.code}"]`), { type: 'bar', data: { labels: qs, datasets: [barDs(c.name, data, css('--s1'), { maxBarThickness: 10, borderRadius: 2 })] },
         options: { plugins: { legend: { display: false } }, scales: { y: yAxis({ display: false, max: sparkMax }), x: xAxis({ display: false }) } } });
     }
   }
@@ -1230,29 +1258,247 @@ function importFraudFile(file) {
 }
 
 // ------------------------------------------------------------------ EU
-const EU_LABEL = { ddos: 'DDoS', dataBreach: 'Data breach', malware: 'Malware', ransomware: 'Ransomware', phishing: 'Phishing', other: 'Other' };
-function renderEU(m) {
-  const w = state.eu || [];
-  if (!w.length) { m.innerHTML = `<div class="panel empty"><h3 style="margin-bottom:6px">No EU data</h3><p>Import a workbook with an EU sheet (columns Year, Week, Count all EU Sectors, Sector Finance, Comment).</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" data-go="data">Import workbook</button></div></div>`; return; }
-  const all = w.reduce((s, x) => s + x.countAllSectors, 0), fin = w.reduce((s, x) => s + x.countFinance, 0);
-  const types = Object.keys(EU_LABEL).filter(k => w.some(x => x.financeTypes[k]));
-  m.innerHTML = `<div class="panel pad">
-    <div class="section-head"><div style="flex:1"><h2>EU context</h2><p class="muted" style="margin-top:4px">Reported incidents across EU sectors per week, and the share that hit finance. Outside view: these are not the bank's incidents.</p></div></div>
-    <div class="kpis"><div class="kpi"><span>Weeks</span><b>${w.length}</b><small>${esc(w[0].key)} to ${esc(w[w.length - 1].key)}</small></div><div class="kpi"><span>All sectors</span><b>${fmt(all)}</b></div><div class="kpi"><span>Finance</span><b>${fmt(fin)}</b></div><div class="kpi"><span>Finance share</span><b>${pct(all ? fin / all : null)}</b></div></div>
-    <div class="grid2" style="margin-top:18px">
-      <div><h3 style="margin-bottom:8px">Incidents per week</h3><div class="chartbox tall"><canvas id="eu1" role="img" aria-label="EU incidents per week, all sectors and finance"></canvas></div></div>
-      <div><h3 style="margin-bottom:8px">Finance share per week</h3><div class="chartbox tall"><canvas id="eu2" role="img" aria-label="Finance share per week"></canvas></div></div>
-      ${types.length ? `<div><h3 style="margin-bottom:8px">Finance incidents by type</h3><div class="chartbox tall"><canvas id="eu3" role="img" aria-label="Finance incidents by type per week"></canvas></div><p class="faint" style="margin-top:6px">Read from the Comment column, e.g. "3 DDOS 1 Data Breach 1 Malware".</p></div>` : ''}
+// ------------------------------------------------------------------ national context
+// Outside figures by month or quarter, per source (CH / EU / US): the ten clusters nationally, as the user
+// translated them into TLCTC, and the incidents reported per critical sector. Compared by shares.
+function nat() {
+  if (!state.national) state.national = { entries: [], own: {} };
+  if (!state.national.own) state.national.own = {};
+  if (!Array.isArray(state.national.entries)) state.national.entries = [];
+  return state.national;
+}
+const natSrc = () => L.NATIONAL_SOURCES[ui.natSource] || L.NATIONAL_SOURCES.CH;
+const natOwn = src => nat().own[src.id] || src.ownDefault;
+// by quarter, then the months of a quarter in order
+const natOrder = (a, b) => a.quarter !== b.quarter ? (a.quarter < b.quarter ? -1 : 1) : (a.period < b.period ? -1 : a.period > b.period ? 1 : 0);
+const secName = (src, id) => (src.sectors.find(s => s.id === id) || {}).name || id;
+let natDraft = null;            // the entry form: { editId, kind, period, clusters, sectors, note, errors }
+let natPaste = { open: false, text: '' };
+let natReport = null;           // last import: { lines: [], bad: [] }
+
+// The ledger's own counts per quarter: same lens rules as the risk levels, scope Bank or all scopes.
+function ownByQuarter(quarters) {
+  const list = L.filterIncidents(state.incidents, { excludeFP: ui.excludeFP, excludeTests: ui.excludeTests, excludeBlocked: ui.excludeBlocked,
+    quarters, scopes: ui.natScope === 'all' ? [] : ['Bank'] });
+  return L.aggregate(list.map(i => Object.assign({}, i, { scope: 'X' }))).X || {};
+}
+function quarterLabel(q, info) { return info && info.partial ? `${q} (${info.months} of 3 months)` : q; }
+
+function renderNational(m) {
+  const N = nat(), src = natSrc(), own = natOwn(src);
+  const entries = N.entries.filter(e => e.source === src.id).sort(natOrder);
+  const byQ = L.nationalByQuarter(N.entries, src.id);
+  const nq = Object.keys(byQ).sort(L.quarterSort);
+  const head = `<div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:300px"><h2>National context</h2><p class="muted" style="margin-top:4px">Outside figures by month or quarter: the ten clusters nationally, as you translated them into TLCTC, and the incidents reported per critical sector. These are not your incidents: they show where you stand.</p></div>
+      <div class="seg" role="group" aria-label="Source">${Object.values(L.NATIONAL_SOURCES).map(s => `<button aria-pressed="${s.id === src.id}" data-natsrc="${s.id}">${s.id} · ${esc(s.authority)}</button>`).join('')}</div></div>
+    <div class="nat-bar">
+      <label>Your sector (${esc(src.label)}) <select id="natown">${src.sectors.filter(s => s.id !== 'other').map(s => `<option value="${s.id}" ${s.id === own ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      <span class="spacer"></span>
+      <button class="btn primary" data-act="natadd">Add a period</button><button class="btn" data-act="natpaste">Paste rows</button>
+      <label class="btn" style="cursor:pointer">Import file<input type="file" id="natfile" accept=".xlsx,.xlsm,.xls,.csv" class="sr"></label>
+      <button class="btn" data-act="natxlsx" ${N.entries.length ? '' : 'disabled'}>Export Excel</button><button class="btn" data-act="natcsv" ${entries.length ? '' : 'disabled'}>Export CSV</button>
     </div>
+    <p class="faint" style="margin-top:8px">${esc(src.note)}</p>
+    ${natReport ? `<ul class="fpaste-msgs">${natReport.lines.map(l => `<li>${esc(l)}</li>`).join('')}${natReport.bad.map(l => `<li class="error">${esc(l)}</li>`).join('')}</ul>` : ''}
   </div>`;
-  chartDefaults();
-  const labels = w.map(x => `W${x.week}`);
-  mkChart($('#eu1'), { type: 'line', data: { labels, datasets: [lineDs('All EU sectors', w.map(x => x.countAllSectors), css('--s1')), lineDs('Finance', w.map(x => x.countFinance), css('--s2'))] }, options: { interaction: hoverIndex, scales: { y: yAxis(), x: xAxis() }, plugins: { tooltip: { callbacks: { title: it => w[it[0].dataIndex].key } } } } });
-  mkChart($('#eu2'), { type: 'line', data: { labels, datasets: [lineDs('Finance share', w.map(x => x.countAllSectors ? x.countFinance / x.countAllSectors * 100 : null), css('--s1'), { fill: 'origin', backgroundColor: css('--s1') + '22' })] }, options: { interaction: hoverIndex, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Finance share: ${c.raw === null ? '–' : c.raw.toFixed(1) + '%'}`, title: it => w[it[0].dataIndex].key } } }, scales: { y: yAxis({ ticks: { callback: v => v + '%' } }), x: xAxis() } } });
-  if (types.length) {
-    const cols = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6'];
-    mkChart($('#eu3'), { type: 'bar', data: { labels, datasets: types.map((k, j) => barDs(EU_LABEL[k], w.map(x => x.financeTypes[k] || 0), css(cols[j]), { maxBarThickness: 14 })) }, options: { interaction: hoverIndex, scales: { x: xAxis({ stacked: true }), y: yAxis({ stacked: true }) } } });
+  const forms = natFormHtml(src) + natPasteHtml(src);
+  if (!entries.length) {
+    m.innerHTML = `<div class="stack">${head}${forms}${natDraft || natPaste.open ? '' : `<div class="panel empty"><h3 style="margin-bottom:6px">No figures for ${esc(src.label)} yet</h3><p>Add a month or a quarter, paste rows from Excel, or import a file with the columns Period, #1 … #10 and the sector names.</p></div>`}</div>`;
+    return;
   }
+  // ---- comparison: quarters with national cluster figures, inside the ledger's own range
+  const ownQs = new Set(allQuarters());
+  const commonQs = nq.filter(q => ownQs.has(q) && L.sumValues(byQ[q].clusters) > 0);
+  if (ui.natQ !== 'all' && !commonQs.includes(ui.natQ)) ui.natQ = 'all';
+  const selQs = ui.natQ === 'all' ? commonQs : [ui.natQ];
+  const ownQ = ownByQuarter(selQs);
+  const sumQ = (qs, pick) => { const o = {}; for (const q of qs) for (const [k, n] of Object.entries(pick(q) || {})) o[k] = (o[k] || 0) + n; return o; };
+  const ownMix = sumQ(selQs, q => ownQ[q]), natMix = sumQ(selQs, q => byQ[q].clusters);
+  const mix = L.mixCompare(ownMix, natMix);
+  const secQs = nq.filter(q => L.sumValues(byQ[q].sectors) > 0);
+  const secSel = ui.natQ === 'all' ? secQs : secQs.filter(q => q === ui.natQ);
+  const secSum = sumQ(secSel, q => byQ[q].sectors), secTot = L.sumValues(secSum);
+  const totalNat = L.sumValues(sumQ(nq, q => byQ[q].clusters)), totalRep = L.sumValues(sumQ(secQs, q => byQ[q].sectors)), ownRep = sumQ(secQs, q => byQ[q].sectors)[own] || 0;
+  const pp = g => { if (g === null) return '–'; const v = Math.round(g * 1000) / 10; return v === 0 ? '0 pp' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace(/\.0$/, '')} pp`; };
+  const scopeName = ui.natScope === 'all' ? 'all scopes' : 'Bank';
+  m.innerHTML = `<div class="stack">${head}${forms}
+  <div class="panel pad">
+    <div class="kpis">
+      <div class="kpi"><span>Periods entered</span><b>${fmt(entries.length)}</b><small>${esc(entries[0].period)} to ${esc(entries[entries.length - 1].period)}</small></div>
+      <div class="kpi"><span>National, all clusters</span><b>${fmt(totalNat)}</b><small>${fmt(nq.length)} quarters</small></div>
+      <div class="kpi"><span>Reported incidents</span><b>${fmt(totalRep)}</b><small>${secQs.length ? `${esc(secQs[0])} to ${esc(secQs[secQs.length - 1])}` : 'no sector figures yet'}</small></div>
+      <div class="kpi"><span>${esc(secName(src, own))}, share of reports</span><b>${pct(totalRep ? ownRep / totalRep : null)}</b><small>${fmt(ownRep)} reported</small></div>
+    </div>
+  </div>
+  <div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>You and the national picture</h2><p class="muted" style="margin-top:4px">Shares, not absolute numbers: each side as a share of its own total. Your counts follow the switches in the lens (false positives, tests, blocked attempts).</p></div>
+      <label class="muted">Quarter <select id="natq" class="inline-sel"><option value="all">All ${commonQs.length} common quarters</option>${commonQs.slice().reverse().map(q => `<option ${q === ui.natQ ? 'selected' : ''}>${q}</option>`).join('')}</select></label>
+      <div class="seg" role="group" aria-label="Your counts"><button aria-pressed="${ui.natScope !== 'all'}" data-natscope="Bank">Bank</button><button aria-pressed="${ui.natScope === 'all'}" data-natscope="all">All scopes</button></div></div>
+    ${commonQs.length ? `<div class="grid2">
+      <div><h3 style="margin-bottom:8px">Cluster mix: yours (${scopeName}) and national</h3><div class="chartbox tall"><canvas id="nat1" role="img" aria-label="Cluster shares, yours and national"></canvas></div></div>
+      <div style="overflow-x:auto"><table class="sheet"><thead><tr><th>Cluster</th><th>National</th><th>Share</th><th>Yours</th><th>Share</th><th>Gap</th></tr></thead><tbody>
+        ${mix.map(r => `<tr><td>${r.code} ${esc(shortName(r.name))}</td><td>${fmt(r.nat)}</td><td>${pct(r.natShare)}</td><td>${fmt(r.own)}</td><td>${pct(r.ownShare)}</td><td class="${r.gap !== null && Math.abs(r.gap) >= 0.1 ? 'gapbig' : ''}">${pp(r.gap)}</td></tr>`).join('')}
+        <tr class="tot"><td>Total</td><td>${fmt(L.sumValues(natMix))}</td><td></td><td>${fmt(L.sumValues(ownMix))}</td><td></td><td></td></tr></tbody></table>
+        <p class="faint" style="margin-top:6px">Gap = your share minus the national share, in percentage points. Bold from 10 points.${selQs.some(q => byQ[q].partial) ? ' Some quarters hold fewer than 3 months.' : ''}</p></div>
+    </div>` : `<p class="faint">No quarter has both national cluster figures and incidents in your ledger yet.</p>`}
+  </div>
+  <div class="panel pad">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Reported incidents per sector</h2><p class="muted" style="margin-top:4px">${esc(src.authority)}: incidents reported per critical sector${ui.natQ === 'all' ? ', all quarters' : ', ' + esc(ui.natQ)}. Your sector is ${esc(secName(src, own))}.</p></div></div>
+    ${secTot ? `<div class="grid2">
+      <div><h3 style="margin-bottom:8px">By sector</h3><div class="chartbox tall"><canvas id="nat2" role="img" aria-label="Reported incidents by sector"></canvas></div></div>
+      <div><h3 style="margin-bottom:8px">Over time: your counts, your sector, the country</h3><div class="chartbox tall"><canvas id="nat3" role="img" aria-label="Index of your counts, your sector's reports and the national total"></canvas></div>
+        <p class="faint" style="margin-top:6px">Index: each line is 100 in its first quarter with figures, so their trends compare although their sizes differ. Your counts: ${scopeName}.</p></div>
+    </div>` : `<p class="faint">No sector figures${ui.natQ === 'all' ? '' : ' in ' + esc(ui.natQ)} yet.</p>`}
+  </div>
+  <div class="panel pad">
+    <div class="section-head"><div style="flex:1"><h2>Entered figures, ${esc(src.label)}</h2><p class="muted" style="margin-top:4px">One row per month or quarter. An empty cell is "not stated", not 0.</p></div></div>
+    <div style="overflow-x:auto"><table class="sheet"><thead><tr><th>Period</th>${L.CLUSTERS.map(c => `<th title="${esc(c.name)}">${c.code}</th>`).join('')}<th>Clusters</th><th>Reported</th><th title="${esc(secName(src, own))}">Your sector</th><th>Note</th><th></th></tr></thead><tbody>
+      ${entries.slice().reverse().map(e => `<tr><td>${esc(e.period)}${e.kind === 'quarter' ? '' : ' <span class="faint">month</span>'}</td>${L.CLUSTERS.map(c => `<td class="${e.clusters[c.code] ? '' : 'zero'}">${e.clusters[c.code] === undefined ? '' : fmt(e.clusters[c.code])}</td>`).join('')}
+        <td><b>${fmt(L.sumValues(e.clusters))}</b></td><td>${Object.keys(e.sectors).length ? fmt(L.sumValues(e.sectors)) : ''}</td><td>${e.sectors[own] === undefined ? '' : fmt(e.sectors[own])}</td>
+        <td class="note">${esc(e.note)}</td><td class="act"><button class="btn" data-natedit="${esc(e.id)}">Edit</button> <button class="btn danger" data-natdel="${esc(e.id)}">Delete</button></td></tr>`).join('')}
+    </tbody></table></div>
+  </div></div>`;
+  chartDefaults();
+  if (commonQs.length) {
+    mkChart($('#nat1'), { type: 'bar', data: { labels: mix.map(r => r.code), datasets: [
+      barDs('Yours', mix.map(r => r.ownShare === null ? 0 : r.ownShare * 100), css('--s1'), { maxBarThickness: 12 }),
+      barDs('National', mix.map(r => r.natShare === null ? 0 : r.natShare * 100), css('--ink-3'), { maxBarThickness: 12 })] },
+      options: { indexAxis: 'y', interaction: { mode: 'index', intersect: false, axis: 'y' }, scales: { x: yAxis({ ticks: { callback: v => v + '%' } }), y: xAxis({ ticks: { autoSkip: false } }) },
+        plugins: { tooltip: { callbacks: { title: it => L.clusterLabel(mix[it[0].dataIndex].code), label: c => `${c.dataset.label}: ${c.raw.toFixed(1)}%` } } } } });
+  }
+  if (secTot) {
+    const secs = src.sectors.filter(s => secSum[s.id] !== undefined).sort((a, b) => (secSum[b.id] || 0) - (secSum[a.id] || 0));
+    mkChart($('#nat2'), { type: 'bar', data: { labels: secs.map(s => s.name), datasets: [barDs('Reported', secs.map(s => secSum[s.id]), secs.map(s => s.id === own ? css('--s2') : css('--s1')), { maxBarThickness: 16 })] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmt(c.raw)} reported, ${pct(secTot ? c.raw / secTot : null)}` } } }, scales: { x: yAxis(), y: xAxis({ ticks: { autoSkip: false } }) } } });
+    // index lines over the quarters from the first sector quarter on
+    const allOwn = ownByQuarter(secQs);
+    const index = vals => { const b = vals.find(v => v > 0); return vals.map(v => b ? Math.round(v / b * 1000) / 10 : null); };
+    const ownV = secQs.map(q => L.sumValues(allOwn[q])), secV = secQs.map(q => byQ[q].sectors[own] || 0), natV = secQs.map(q => L.sumValues(byQ[q].sectors));
+    mkChart($('#nat3'), { type: 'line', data: { labels: secQs.map(q => quarterLabel(q, byQ[q])), datasets: [
+      lineDs(`Your counts (${scopeName})`, index(ownV), css('--s1'), { pointRadius: 3 }),
+      lineDs(`${secName(src, own)}, reported`, index(secV), css('--s2'), { pointRadius: 3 }),
+      lineDs('All sectors, reported', index(natV), css('--ink-3'), { pointRadius: 3, borderDash: [5, 4] })] },
+      options: { interaction: hoverIndex, scales: { y: yAxis({ beginAtZero: false }), x: xAxis() },
+        plugins: { tooltip: { callbacks: { label: c => { const raw = [ownV, secV, natV][c.datasetIndex][c.dataIndex]; return `${c.dataset.label}: ${c.raw === null ? '–' : c.raw} (${fmt(raw)})`; } } } } } });
+  }
+}
+
+const QUARTER_CHOICES = () => { const y = new Date().getFullYear(); return L.quarterRange(`${y - 6}-Q1`, `${y}-Q4`).reverse(); };
+function natFormHtml(src) {
+  if (!natDraft) return '';
+  const d = natDraft, own = natOwn(src);
+  const num = (attr, key, val, label) => `<label class="natnum"><span>${label}</span><input type="text" inputmode="numeric" ${attr}="${esc(key)}" value="${esc(val === undefined ? '' : val)}" placeholder="–" aria-label="${esc(label)}"></label>`;
+  const qPick = d.kind === 'quarter'
+    ? `<select id="natperiod">${QUARTER_CHOICES().map(q => `<option ${q === d.period ? 'selected' : ''}>${q}</option>`).join('')}</select>`
+    : `<input type="month" id="natperiod" value="${esc(d.period)}">`;
+  return `<div class="panel pad" id="natform">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>${d.editId ? 'Edit ' + esc(d.period) : 'Add a period'}: ${esc(src.label)}</h2><p class="muted" style="margin-top:4px">Whole numbers, 0 or more. Leave a field empty when the source does not state it.</p></div>
+      <button class="btn ghost" data-act="natcancel">Close</button></div>
+    <div class="nat-bar" style="margin-bottom:14px">
+      <div class="seg" role="group" aria-label="Period type"><button aria-pressed="${d.kind === 'month'}" data-natkind="month">Month</button><button aria-pressed="${d.kind === 'quarter'}" data-natkind="quarter">Quarter</button></div>
+      <label>Period ${qPick}</label>
+      <label style="flex:1;min-width:220px">Note <input type="text" id="natnote" value="${esc(d.note)}" placeholder="e.g. BACS half-year report 2026/1, p. 12" autocomplete="off"></label>
+    </div>
+    <h3 style="margin-bottom:8px">The ten clusters, nationally</h3>
+    <div class="natgrid">${L.CLUSTERS.map(c => num('data-natc', c.code, d.clusters[c.code], `${c.code} ${c.name}`)).join('')}</div>
+    <h3 style="margin:16px 0 8px">Reported incidents per sector</h3>
+    <div class="natgrid">${src.sectors.map(s => num('data-nats', s.id, d.sectors[s.id], s.name + (s.id === own ? ' (yours)' : ''))).join('')}</div>
+    ${d.errors && d.errors.length ? `<ul class="fpaste-msgs" role="alert">${d.errors.map(e => `<li class="error">${esc(e)}</li>`).join('')}</ul>` : ''}
+    <div class="row" style="margin-top:14px;gap:8px"><button class="btn primary" data-act="natsave">${d.editId ? 'Save changes' : 'Add period'}</button><button class="btn" data-act="natcancel">Cancel</button></div>
+  </div>`;
+}
+function readNatDraft() {
+  if (!natDraft || !$('#natform')) return;
+  const p = $('#natperiod'), n = $('#natnote');
+  if (p) natDraft.period = p.value; if (n) natDraft.note = n.value;
+  natDraft.clusters = {}; natDraft.sectors = {};
+  $$('[data-natc]').forEach(i => { if (i.value.trim() !== '') natDraft.clusters[i.dataset.natc] = i.value.trim(); });
+  $$('[data-nats]').forEach(i => { if (i.value.trim() !== '') natDraft.sectors[i.dataset.nats] = i.value.trim(); });
+}
+function newNatDraft() {
+  const d = new Date(); d.setMonth(d.getMonth() - 1);
+  return { editId: null, kind: 'month', period: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, clusters: {}, sectors: {}, note: '', errors: [] };
+}
+function saveNat() {
+  readNatDraft();
+  const N = nat(), src = natSrc(), d = natDraft;
+  const v = L.validateNational(N.entries, { id: null, source: src.id, period: d.period, clusters: d.clusters, sectors: d.sectors, note: d.note }, d.editId);
+  if (v.errors.length) { d.errors = v.errors; render(); return; }
+  N.entries = N.entries.filter(e => e.id !== d.editId && !(e.source === v.entry.source && e.period === v.entry.period));
+  N.entries.push(v.entry);
+  natDraft = null; natReport = null; save(true); render();
+  toast(`${d.editId ? 'Saved' : 'Added'} ${v.entry.period} for ${src.label}.`);
+}
+
+function natPasteHtml(src) {
+  if (!natPaste.open) return '';
+  return `<div class="panel pad" id="natpastepanel">
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Paste rows: ${esc(src.label)}</h2><p class="muted" style="margin-top:4px">Copy rows from Excel with their header row and paste them below. Columns are found by name: Period (2026-03 or 2026-Q1), #1 … #10 or the cluster names, and the sector names of ${esc(src.authority)}. A period that is already entered is replaced.</p></div>
+      <button class="btn ghost" data-act="natpasteclose">Close</button></div>
+    <label class="sr" for="natpastetext">Pasted rows</label>
+    <textarea id="natpastetext" class="fpaste-text" spellcheck="false" placeholder="Period&#9;#1&#9;#2&#9;…&#9;Finance&#9;Health&#10;2026-Q3&#9;12&#9;4&#9;…&#9;3&#9;2">${esc(natPaste.text)}</textarea>
+    <div id="natpastepreview" aria-live="polite">${natPastePreview()}</div>
+  </div>`;
+}
+function pastedRows(text) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  const sep = lines.some(l => l.includes('\t')) ? '\t' : ';';
+  return lines.map(l => l.split(sep));
+}
+function natPastePreview() {
+  if (!natPaste.text.trim()) return '';
+  const src = natSrc(), r = L.parseNationalRows(pastedRows(natPaste.text), src.id);
+  const replaced = r.entries.filter(e => nat().entries.some(s => s.source === e.source && (s.period === e.period || s.quarter === e.period || s.period === e.quarter))).length;
+  return `<ul class="fpaste-msgs">
+      <li>${fmt(r.entries.length)} ${r.entries.length === 1 ? 'period' : 'periods'} read${replaced ? `, ${replaced} of them replace figures already entered` : ''}.</li>
+      ${r.ignored.length ? `<li class="warn">Columns not recognised, ignored: ${esc(r.ignored.join(', '))}.</li>` : ''}
+      ${r.errors.map(e => `<li class="error">${esc(e)}</li>`).join('')}</ul>
+    <div class="fpaste-foot"><span class="faint">${r.errors.length ? 'Fix the rows above, then import.' : ''}</span><button class="btn primary" data-act="natpasteok" ${r.errors.length || !r.entries.length ? 'disabled' : ''}>Import ${fmt(r.entries.length)} ${r.entries.length === 1 ? 'period' : 'periods'}</button></div>`;
+}
+function importNatEntries(entries, label) {
+  const N = nat();
+  N.entries = L.mergeNational(N.entries, entries);
+  save(true);
+  return `${label}: ${fmt(entries.length)} ${entries.length === 1 ? 'period' : 'periods'} imported.`;
+}
+// Excel: one sheet per source (sheet name CH / EU / US, or Switzerland / Europe / United States); others go to the shown source.
+function importNatFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const wb = XLSX.read(rd.result, { type: 'array', cellDates: true });
+      const lines = [], bad = [];
+      for (const name of wb.SheetNames) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' });
+        const l = name.toLowerCase();
+        const sid = /^ch\b|switz|schweiz|bacs/.test(l) ? 'CH' : /^eu\b|europ|enisa|nis2/.test(l) ? 'EU' : /^us\b|united states|usa|cisa/.test(l) ? 'US' : natSrc().id;
+        const r = L.parseNationalRows(rows, sid);
+        if (r.errors.length && !r.entries.length) { if (rows.length) bad.push(`${name}: ${r.errors[0]}`); continue; }
+        r.errors.forEach(e => bad.push(`${name}: ${e}`));
+        lines.push(importNatEntries(r.entries, `${name} (${sid})`) + (r.ignored.length ? ` Ignored columns: ${r.ignored.join(', ')}.` : ''));
+      }
+      natReport = { lines: lines.length ? lines : ['Nothing imported.'], bad };
+      render();
+    } catch (e) { console.error(e); toast('Could not read this file: ' + e.message); }
+  };
+  rd.readAsArrayBuffer(file);
+}
+function exportNat(act) {
+  const day = new Date().toISOString().slice(0, 10), N = nat();
+  if (act === 'natcsv') {
+    const src = natSrc(), rows = L.nationalToRows(N.entries, src.id);
+    download(`national-context-${src.id}-${day}.csv`, '﻿' + rows.map(r => r.map(v => /[";\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(';')).join('\r\n'), 'text/csv');
+    return;
+  }
+  const wb = XLSX.utils.book_new();
+  for (const s of Object.values(L.NATIONAL_SOURCES)) {
+    if (!N.entries.some(e => e.source === s.id)) continue;
+    const rows = L.nationalToRows(N.entries, s.id), ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = rows[0].map((h, i) => ({ wch: i === 0 ? 10 : Math.min(28, Math.max(8, String(h).length + 2)) }));
+    XLSX.utils.book_append_sheet(wb, ws, s.id);
+  }
+  XLSX.writeFile(wb, `national-context-${day}.xlsx`);
 }
 
 // ------------------------------------------------------------------ limits
@@ -1286,9 +1532,9 @@ function renderData(m) {
   m.innerHTML = `<div class="stack">
   <div class="panel pad">
     <h2 style="margin-bottom:6px">Import the workbook</h2>
-    <p class="muted" style="margin-bottom:14px;max-width:80ch">Choose the Excel file. The tool looks for the sheets DataSources, Kunde-Social or CyberCrime, EU and Limits, and finds the header row in each by its column names. Quarter values like 23/01 become 2023-Q1. Your classification edits are kept for incidents with the same ID.</p>
+    <p class="muted" style="margin-bottom:14px;max-width:80ch">Choose the Excel file. The tool looks for the sheets DataSources, Kunde-Social or CyberCrime and Limits (national figures have their own import in National context), and finds the header row in each by its column names. Quarter values like 23/01 become 2023-Q1. Your classification edits are kept for incidents with the same ID.</p>
     <div class="drop" id="drop"><p style="margin-bottom:10px">Drop the workbook here</p><label class="btn primary" style="cursor:pointer">Choose a file<input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" class="sr"></label></div>
-    <p class="faint" style="margin-top:10px">Current data: ${esc(state.meta.source || '–')}${state.meta.importedAt ? `, loaded ${esc(new Date(state.meta.importedAt).toLocaleString('de-CH'))}` : ''}. ${fmt(state.incidents.length)} incidents, ${fmt((state.fraud || []).length)} fraud rows, ${fmt((state.eu || []).length)} EU weeks.</p>
+    <p class="faint" style="margin-top:10px">Current data: ${esc(state.meta.source || '–')}${state.meta.importedAt ? `, loaded ${esc(new Date(state.meta.importedAt).toLocaleString('de-CH'))}` : ''}. ${fmt(state.incidents.length)} incidents, ${fmt((state.fraud || []).length)} fraud rows, ${fmt(nat().entries.length)} national periods.</p>
     ${reps.length ? `<ul class="report" style="margin-top:12px;padding-left:18px">${reps.map(reportLine).join('')}</ul>` : ''}
   </div>
   ${um.length ? `<div class="panel pad">
@@ -1362,7 +1608,7 @@ const INC_COLS = [
 
 // ------------------------------------------------------------------ events
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-go],[data-act],[data-ovscope],[data-statscope],[data-drill],[data-iscope],[data-sort],[data-dre],[data-untag],[data-nscope],[data-ndre],[data-ftype],[data-fdel],[data-fedit],tr[data-id],#theme');
+  const t = e.target.closest('[data-tab],[data-go],[data-act],[data-ovscope],[data-statscope],[data-drill],[data-iscope],[data-sort],[data-dre],[data-untag],[data-nscope],[data-ndre],[data-ftype],[data-fdel],[data-fedit],[data-natsrc],[data-natscope],[data-natkind],[data-natedit],[data-natdel],tr[data-id],#theme');
   if (!t) return;
   if (t.id === 'theme') { const dark = document.documentElement.dataset.theme !== 'dark'; ui.theme = dark ? 'dark' : 'light'; document.documentElement.dataset.theme = ui.theme; render(); return; }
   if (t.dataset.tab || t.dataset.go) { ui.tab = t.dataset.tab || t.dataset.go; render(); window.scrollTo(0, 0); return; }
@@ -1371,6 +1617,26 @@ document.addEventListener('click', e => {
   if (t.dataset.drill) { drill(t.dataset.drill); return; }
   if (t.dataset.iscope) { const s = t.dataset.iscope, a = ui.inc.scopes; ui.inc.scopes = a.includes(s) ? a.filter(x => x !== s) : a.concat(s); ui.inc.show = 200; render(); return; }
   if (t.dataset.sort) { const k = t.dataset.sort; if (k === 'flags') return; ui.inc.dir = ui.inc.sort === k ? -ui.inc.dir : 1; ui.inc.sort = k; render(); return; }
+  if (t.dataset.natsrc) { readNatDraft(); natDraft = null; natPaste = { open: false, text: '' }; natReport = null; ui.natSource = t.dataset.natsrc; ui.natQ = 'all'; render(); return; }
+  if (t.dataset.natscope) { ui.natScope = t.dataset.natscope; render(); return; }
+  if (t.dataset.natkind) {
+    readNatDraft(); if (natDraft.kind === t.dataset.natkind) return;
+    const p = L.parseNationalPeriod(natDraft.period);
+    natDraft.kind = t.dataset.natkind;
+    natDraft.period = natDraft.kind === 'quarter' ? (p ? p.quarter : L.parseNationalPeriod(newNatDraft().period).quarter) : (p && p.kind === 'month' ? p.period : p ? `${p.quarter.slice(0, 4)}-${String((+p.quarter.slice(-1) - 1) * 3 + 1).padStart(2, '0')}` : newNatDraft().period);
+    const old = $('#natperiod'); if (old) old.remove();   // render() must not read the other kind's value back
+    render(); return;
+  }
+  if (t.dataset.natedit) {
+    const e = nat().entries.find(x => x.id === t.dataset.natedit); if (!e) return;
+    natDraft = { editId: e.id, kind: e.kind, period: e.period, clusters: Object.assign({}, e.clusters), sectors: Object.assign({}, e.sectors), note: e.note || '', errors: [] };
+    natPaste.open = false; render(); const f = $('#natform'); if (f) f.scrollIntoView({ block: 'start' }); return;
+  }
+  if (t.dataset.natdel) {
+    if (!confirmArm(t, 'Select again', 'Delete')) return;
+    const N = nat(), e = N.entries.find(x => x.id === t.dataset.natdel); if (!e) return;
+    N.entries = N.entries.filter(x => x !== e); save(true); render(); toast(`Deleted ${e.period}.`); return;
+  }
   if (t.dataset.ftype) { ui.fraudType = t.dataset.ftype; fraudDraft = { errors: '' }; fraudEdit = null; render(); return; }
   if (t.dataset.fedit !== undefined) {
     const rec = state.fraud[+t.dataset.fedit]; if (!rec) return;
@@ -1398,6 +1664,17 @@ document.addEventListener('click', e => {
   else if (act === 'fesave') saveFraudEdit();
   else if (act === 'fecancel') { fraudEdit = null; render(); }
   else if (act === 'addnext') addIncident(true);
+  else if (act === 'natadd') { natDraft = newNatDraft(); natPaste.open = false; render(); const f = $('#natform'); if (f) f.scrollIntoView({ block: 'start' }); const x = $('#natperiod'); if (x) x.focus({ preventScroll: true }); }
+  else if (act === 'natcancel') { natDraft = null; render(); }
+  else if (act === 'natsave') saveNat();
+  else if (act === 'natpaste') { natPaste.open = true; natDraft = null; render(); const x = $('#natpastetext'); if (x) { x.scrollIntoView({ block: 'center' }); x.focus({ preventScroll: true }); } }
+  else if (act === 'natpasteclose') { natPaste = { open: false, text: '' }; render(); }
+  else if (act === 'natpasteok') {
+    const r = L.parseNationalRows(pastedRows(natPaste.text), natSrc().id);
+    if (r.errors.length || !r.entries.length) return;
+    natReport = { lines: [importNatEntries(r.entries, 'Pasted rows')], bad: [] }; natPaste = { open: false, text: '' }; render();
+  }
+  else if (act === 'natxlsx' || act === 'natcsv') exportNat(act);
   else if (act === 'delinc') {
     if (!confirmArm(t, 'Select again to delete', 'Delete incident')) return;
     const i = state.incidents.find(x => x.id === ui.sel); if (!i) return;
@@ -1414,7 +1691,7 @@ document.addEventListener('click', e => {
   else if (act === 'backup') { state.meta.backupAt = new Date().toISOString(); save(); render(); download(`incident-ledger-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 1), 'application/json'); }
   else if (act === 'template') { const wb = XLSX.utils.book_new(); for (const [n, rows] of Object.entries(L.demo())) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n); XLSX.writeFile(wb, 'incident-ledger-sample.xlsx'); }
   else if (act === 'resetlimits') { state.limits = L.defaultLimits(); save(); render(); toast('Limits reset to the defaults.'); }
-  else if (act === 'wipe') { if (confirmWipe(t)) { localStorage.removeItem(STORE); state = { incidents: [], fraud: [], eu: [], limits: L.defaultLimits(), aliases: {}, meta: { source: 'Empty' } }; save(); render(); toast('All data deleted from this browser.'); } }
+  else if (act === 'wipe') { if (confirmWipe(t)) { localStorage.removeItem(STORE); state = { incidents: [], fraud: [], eu: [], national: { entries: [], own: {} }, limits: L.defaultLimits(), aliases: {}, meta: { source: 'Empty' } }; save(); render(); toast('All data deleted from this browser.'); } }
 });
 // Export in Jo's FraudStats model: per month one row per fraud type plus the month's Total row.
 function exportFraud(act) {
@@ -1489,6 +1766,9 @@ document.addEventListener('change', e => {
   else if (t.id === 'istatus') { ui.inc.status = t.value; render(); }
   else if (t.id === 'inm') { ui.inc.nearMissOnly = t.checked; render(); }
   else if (t.id === 'fq') { ui.fraudQ = t.value; render(); }
+  else if (t.id === 'natown') { nat().own[natSrc().id] = t.value; save(true); render(); }
+  else if (t.id === 'natq') { ui.natQ = t.value; render(); }
+  else if (t.id === 'natfile' && t.files[0]) importNatFile(t.files[0]);
   else if (t.id === 'ffile' && t.files[0]) importFraudFile(t.files[0]);
   else if (t.id === 'file' && t.files[0]) importFile(t.files[0]);
   else if (t.id === 'restore' && t.files[0]) {
@@ -1545,6 +1825,7 @@ document.addEventListener('input', e => {
     const g = e.target.closest('[data-clgrid="n"]'); if (g) refreshGrid(g);
     return;
   }
+  if (e.target.id === 'natpastetext') { natPaste.text = e.target.value; const p = $('#natpastepreview'); if (p) p.innerHTML = natPastePreview(); return; }
   if (e.target.id === 'fp-text' || e.target.id === 'fp-month') {
     pasteDraft[e.target.id === 'fp-text' ? 'text' : 'month'] = e.target.value;
     const p = $('#fp-preview'); if (p) p.innerHTML = fraudPastePreview();
@@ -1567,12 +1848,13 @@ function drill(spec) {
   ui.tab = 'incidents'; ui.sel = null; render(); window.scrollTo(0, 0);
 }
 function statsCsv() {
-  const qs = rangeQuarters(), agg = L.aggregate(L.filterIncidents(state.incidents, lensFilter()));
+  // always every block, whatever scope the page shows: All scopes first, then each scope
+  const { qs, blocks } = statBlocks('all');
   const out = [];
-  for (const s of L.SCOPES) {
-    const per = agg[s.id] || {};
-    out.push([s.label].concat(L.CLUSTERS.map(c => `${c.code} ${c.name}`), ['Total']).join(';'));
-    for (const q of qs) { const v = L.CLUSTERS.map(c => (per[q] || {})[c.code] || 0); out.push([q].concat(v, [v.reduce((a, b) => a + b, 0)]).join(';')); }
+  for (const b of blocks) {
+    out.push([b.label].concat(L.CLUSTERS.map(c => `${c.code} ${c.name}`), b.extra.map(([, l]) => l), ['Total']).join(';'));
+    qs.forEach((q, k) => out.push([q].concat(b.codes.map(c => b.cell(q, c)), [b.totals[k]]).join(';')));
+    out.push(['Total'].concat(b.colTot, [b.colTot.reduce((a, x) => a + x, 0)]).join(';'));
     out.push('');
   }
   return out.join('\r\n');

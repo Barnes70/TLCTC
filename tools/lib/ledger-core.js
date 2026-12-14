@@ -868,6 +868,225 @@
     return { events, reports };
   }
 
+  // ---------------------------------------------------------------- national context
+  // Outside figures by month or quarter: the ten clusters nationally (translated into TLCTC by the user)
+  // and the mandatorily reported incidents per critical sector. One catalogue of sectors per source.
+  const sec = (id, name, aliases) => ({ id, name, aliases: (aliases || []).concat(name.toLowerCase()) });
+  const OTHER_SECTOR = sec('other', 'Other / not stated', ['other', 'others', 'andere', 'übrige', 'not stated', 'unknown', 'unbekannt']);
+  const NATIONAL_SOURCES = {
+    CH: {
+      id: 'CH', label: 'Switzerland', authority: 'BACS',
+      note: 'Reporting duty for cyberattacks on critical infrastructure since 1 April 2025 (to BACS within 24 h). Sectors of the national critical-infrastructure framework.',
+      sectors: [
+        sec('authorities', 'Public authorities', ['behörden', 'authorities', 'öffentliche verwaltung', 'public administration']),
+        sec('energy', 'Energy', ['energie']),
+        sec('waste', 'Waste disposal', ['entsorgung']),
+        sec('finance', 'Finance', ['finanzen', 'finanz', 'finance and insurance', 'finanzen und versicherungen']),
+        sec('health', 'Health', ['gesundheit', 'public health']),
+        sec('ict', 'Information and communication', ['information und kommunikation', 'ikt', 'ict', 'it und telekommunikation']),
+        sec('food', 'Food', ['nahrung']),
+        sec('safety', 'Public safety', ['öffentliche sicherheit']),
+        sec('transport', 'Transport', ['verkehr']),
+        OTHER_SECTOR,
+      ],
+      ownDefault: 'finance',
+    },
+    EU: {
+      id: 'EU', label: 'European Union', authority: 'ENISA / NIS2',
+      note: 'NIS2 Directive (EU) 2022/2555: Annex I sectors of high criticality, Annex II other critical sectors.',
+      sectors: [
+        sec('energy', 'Energy'), sec('transport', 'Transport'), sec('banking', 'Banking'),
+        sec('fmi', 'Financial market infrastructures', ['financial market infrastructure', 'fmi']),
+        sec('health', 'Health'), sec('drinkingwater', 'Drinking water'), sec('wastewater', 'Waste water'),
+        sec('digitalinfra', 'Digital infrastructure'), sec('ictsm', 'ICT service management (B2B)', ['ict service management']),
+        sec('publicadmin', 'Public administration'), sec('space', 'Space'),
+        sec('postal', 'Postal and courier services', ['postal']), sec('waste', 'Waste management'),
+        sec('chemicals', 'Chemicals', ['manufacture, production and distribution of chemicals']),
+        sec('food', 'Food', ['production, processing and distribution of food']),
+        sec('manufacturing', 'Manufacturing'), sec('digitalproviders', 'Digital providers'), sec('research', 'Research'),
+        OTHER_SECTOR,
+      ],
+      ownDefault: 'banking',
+    },
+    US: {
+      id: 'US', label: 'United States', authority: 'CISA',
+      note: 'The 16 critical infrastructure sectors. Mandatory reporting under CIRCIA is not in force yet: enter what is published.',
+      sectors: [
+        sec('chemical', 'Chemical'), sec('commercial', 'Commercial Facilities'), sec('communications', 'Communications'),
+        sec('manufacturing', 'Critical Manufacturing'), sec('dams', 'Dams'), sec('defense', 'Defense Industrial Base', ['dib']),
+        sec('emergency', 'Emergency Services'), sec('energy', 'Energy'), sec('financial', 'Financial Services', ['financial']),
+        sec('food', 'Food and Agriculture'), sec('government', 'Government Services and Facilities', ['government facilities']),
+        sec('health', 'Healthcare and Public Health'), sec('it', 'Information Technology'),
+        sec('nuclear', 'Nuclear Reactors, Materials, and Waste', ['nuclear']), sec('transport', 'Transportation Systems'),
+        sec('water', 'Water and Wastewater Systems', ['water']),
+        OTHER_SECTOR,
+      ],
+      ownDefault: 'financial',
+    },
+  };
+
+  // "2026-03", "03.2026", "3/2026", "März 2026"-free: months; "2026-Q1", "Q1 2026", "26/01": quarters.
+  function parseNationalPeriod(raw) {
+    if (raw instanceof Date && !isNaN(raw)) return monthPeriod(raw.getFullYear(), raw.getMonth() + 1);
+    if (typeof raw === 'number' && raw > 20000 && raw < 80000) { const d = excelDate(raw); return monthPeriod(d.getFullYear(), d.getMonth() + 1); }
+    const s = str(raw).toUpperCase();
+    if (!s) return null;
+    let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})$/))) return monthPeriod(+m[1], +m[2]);
+    if ((m = s.match(/^(\d{1,2})\s*[.\/]\s*(\d{4})$/))) return monthPeriod(+m[2], +m[1]);
+    if (/Q/.test(s) || /^\d{2}\s*\/\s*0?[1-4]$/.test(s)) {
+      const q = parseQuarter(s);
+      return q ? { period: q, kind: 'quarter', quarter: q } : null;
+    }
+    const d = parseDate(raw);
+    return d ? monthPeriod(d.getFullYear(), d.getMonth() + 1) : null;
+  }
+  function monthPeriod(y, mo) {
+    if (!(y >= 1990 && y <= 2100 && mo >= 1 && mo <= 12)) return null;
+    return { period: `${y}-${pad2(mo)}`, kind: 'month', quarter: `${y}-Q${Math.floor((mo - 1) / 3) + 1}` };
+  }
+  // A national figure: a whole number, 0 or more. '' -> null (not stated). Anything else -> NaN (invalid).
+  function parseNationalCount(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : NaN;
+    const s = str(v).replace(/['’\s]/g, '');
+    if (!s) return null;
+    return /^\d+$/.test(s) ? Number(s) : NaN;
+  }
+  function findSector(source, raw) {
+    const l = low(raw);
+    if (!l) return null;
+    const list = (NATIONAL_SOURCES[source] || {}).sectors || [];
+    return (list.find(s => s.id === l || s.aliases.includes(l)) || {}).id || null;
+  }
+  // Checks one entry against the others of its source. Returns { errors: [], entry } with counts cleaned.
+  function validateNational(entries, e, editingId) {
+    const errors = [];
+    const src = NATIONAL_SOURCES[e.source];
+    if (!src) errors.push('Choose a source.');
+    const p = parseNationalPeriod(e.period);
+    if (!p) errors.push('Enter a month (2026-03) or a quarter (2026-Q1).');
+    const label = k => CLUSTER_BY_CODE[k] ? k : ((src && src.sectors.find(x => x.id === k)) || {}).name || k;
+    const clean = obj => {
+      const out = {};
+      for (const [k, v] of Object.entries(obj || {})) {
+        const n = parseNationalCount(v);
+        if (n === null) continue;
+        if (isNaN(n)) errors.push(`${label(k)}: enter a whole number, 0 or more.`);
+        else out[k] = n;
+      }
+      return out;
+    };
+    const clusters = clean(e.clusters), sectors = clean(e.sectors);
+    for (const k of Object.keys(clusters)) if (!CLUSTER_BY_CODE[k]) delete clusters[k];
+    if (src) for (const k of Object.keys(sectors)) if (!src.sectors.some(s => s.id === k)) delete sectors[k];
+    if (!errors.length && !Object.keys(clusters).length && !Object.keys(sectors).length) errors.push('Enter at least one count.');
+    if (p && src) {
+      const others = (entries || []).filter(x => x.source === e.source && x.id !== editingId);
+      if (others.some(x => x.period === p.period)) errors.push(`${p.period} is already entered for ${src.label}. Edit that entry instead.`);
+      else if (p.kind === 'quarter' && others.some(x => x.kind === 'month' && x.quarter === p.quarter)) errors.push(`${p.quarter} already has monthly figures for ${src.label}. A quarter holds either months or one quarterly figure.`);
+      else if (p.kind === 'month' && others.some(x => x.kind === 'quarter' && x.period === p.quarter)) errors.push(`${p.quarter} already has a quarterly figure for ${src.label}. A quarter holds either months or one quarterly figure.`);
+    }
+    const entry = p ? { id: e.id || `${e.source}-${p.period}`, source: e.source, period: p.period, kind: p.kind, quarter: p.quarter, clusters, sectors, note: str(e.note) } : null;
+    return { errors, entry };
+  }
+  // source -> quarter -> { clusters, sectors, months, kind, partial }
+  function nationalByQuarter(entries, source) {
+    const out = {};
+    for (const e of entries || []) {
+      if (e.source !== source) continue;
+      const q = out[e.quarter] || (out[e.quarter] = { clusters: {}, sectors: {}, months: 0, kind: e.kind, partial: false });
+      if (e.kind === 'month') q.months++;
+      for (const [k, n] of Object.entries(e.clusters || {})) q.clusters[k] = (q.clusters[k] || 0) + n;
+      for (const [k, n] of Object.entries(e.sectors || {})) q.sectors[k] = (q.sectors[k] || 0) + n;
+    }
+    for (const q of Object.values(out)) q.partial = q.kind === 'month' && q.months < 3;
+    return out;
+  }
+  const sumValues = o => Object.values(o || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+  // Cluster mix: each side's share of its own total, and the gap in percentage points.
+  function mixCompare(own, nat) {
+    const ot = sumValues(own), nt = sumValues(nat);
+    return CLUSTERS.map(c => {
+      const o = own[c.code] || 0, n = nat[c.code] || 0;
+      const os = ot ? o / ot : null, ns = nt ? n / nt : null;
+      return { code: c.code, name: c.name, own: o, nat: n, ownShare: os, natShare: ns, gap: os === null || ns === null ? null : os - ns };
+    });
+  }
+  function nationalHeader(source) {
+    return ['Period'].concat(CLUSTERS.map(c => `${c.code} ${c.name}`), NATIONAL_SOURCES[source].sectors.map(s => s.name), ['Note']);
+  }
+  function nationalToRows(entries, source) {
+    const src = NATIONAL_SOURCES[source];
+    const list = (entries || []).filter(e => e.source === source).sort((a, b) => a.quarter !== b.quarter ? (a.quarter < b.quarter ? -1 : 1) : (a.period < b.period ? -1 : 1));
+    return [nationalHeader(source)].concat(list.map(e => [e.period]
+      .concat(CLUSTERS.map(c => e.clusters[c.code] === undefined ? '' : e.clusters[c.code]))
+      .concat(src.sectors.map(s => e.sectors[s.id] === undefined ? '' : e.sectors[s.id]))
+      .concat([e.note || ''])));
+  }
+  // Rows (Excel sheet or pasted table, header row first) -> entries. Columns found by name.
+  function parseNationalRows(rows, source) {
+    const src = NATIONAL_SOURCES[source];
+    const res = { entries: [], errors: [], warnings: [], ignored: [] };
+    rows = (rows || []).filter(r => r && r.some(c => str(c) !== ''));
+    if (!rows.length) { res.errors.push('No rows.'); return res; }
+    const head = rows[0].map(str);
+    const map = head.map(h => {
+      const l = h.toLowerCase();
+      if (/^(period|periode|zeitraum|month|monat|quarter|quartal)$/.test(l)) return { t: 'period' };
+      if (/^(note|notes|bemerkung|comment|quelle|source)$/.test(l)) return { t: 'note' };
+      const code = normalizeThreat(h);
+      if (CLUSTER_BY_CODE[code]) return { t: 'cluster', k: code };
+      const sid = findSector(source, h);
+      if (sid) return { t: 'sector', k: sid };
+      return null;
+    });
+    if (!map.some(x => x && x.t === 'period')) { res.errors.push('No Period column in the first row.'); return res; }
+    head.forEach((h, i) => { if (!map[i] && h) res.ignored.push(h); });
+    for (let r = 1; r < rows.length; r++) {
+      const e = { source, clusters: {}, sectors: {}, note: '' };
+      rows[r].forEach((v, i) => {
+        const m = map[i]; if (!m) return;
+        if (m.t === 'period') e.period = v;
+        else if (m.t === 'note') e.note = str(v);
+        else if (m.t === 'cluster') e.clusters[m.k] = v;
+        else e.sectors[m.k] = v;
+      });
+      const v = validateNational(res.entries, e);
+      if (v.errors.length) res.errors.push(`Row ${r + 1}: ${v.errors.join(' ')}`);
+      else res.entries.push(v.entry);
+    }
+    if (!src) res.errors.push('Unknown source.');
+    return res;
+  }
+  // Merges imported entries into the stored ones: same source and period replaced; conflicts between
+  // a quarter and its months resolved in favour of the import.
+  function mergeNational(stored, incoming) {
+    const keep = (stored || []).filter(s => !incoming.some(e => e.source === s.source &&
+      (e.period === s.period || (e.kind === 'quarter' && s.kind === 'month' && s.quarter === e.period) || (e.kind === 'month' && s.kind === 'quarter' && s.period === e.quarter))));
+    return keep.concat(incoming);
+  }
+
+  // Synthetic Swiss figures for the demo: quarterly up to 2026-Q2, monthly in 2026-Q3. Sector counts only
+  // from 2025-Q2, when the reporting duty began.
+  function demoNational(seed) {
+    let s = seed || 20261214;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    const base = { '#1': 14, '#2': 9, '#3': 4, '#4': 22, '#5': 2, '#6': 18, '#7': 16, '#8': 1, '#9': 30, '#10': 3 };
+    const secBase = { authorities: 9, energy: 4, waste: 1, finance: 8, health: 6, ict: 8, food: 1, safety: 2, transport: 3, other: 2 };
+    const out = [];
+    const add = (period, f) => {
+      const p = parseNationalPeriod(period);
+      const clusters = {}, sectors = {};
+      for (const [k, b] of Object.entries(base)) clusters[k] = Math.max(0, Math.round(b * f * (0.7 + rnd() * 0.6)));
+      if (p.quarter >= '2025-Q2') for (const [k, b] of Object.entries(secBase)) sectors[k] = Math.max(0, Math.round(b * f * (0.6 + rnd() * 0.8)));
+      out.push({ id: 'CH-' + p.period, source: 'CH', period: p.period, kind: p.kind, quarter: p.quarter, clusters, sectors, note: 'Demo: synthetic figures' });
+    };
+    quarterRange('2023-Q1', '2026-Q2').forEach((q, i) => add(q, 1 + i * 0.05));
+    ['2026-07', '2026-08', '2026-09'].forEach(m => add(m, 0.6));
+    return out;
+  }
+
   // ---------------------------------------------------------------- export
   function toCSV(rows, cols) {
     const esc = v => { const s = Array.isArray(v) ? v.join(' ') : str(v); return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -1000,5 +1219,7 @@
     isCountable, filterIncidents, statusBucket, aggregate, defaultLimits, riskLevel,
     fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, FRAUD_TYPES, fraudStats, fraudValues, parseFraudPaste, replaceFraudMonth, toCSV, clusterLabel, demo, num,
     parseCount, activeClusters, clusterCounts, normalizeIncident, setClusterCount,
+    NATIONAL_SOURCES, parseNationalPeriod, parseNationalCount, findSector, validateNational, nationalByQuarter,
+    mixCompare, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
   };
 }));
