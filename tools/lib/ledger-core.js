@@ -165,6 +165,63 @@
     return null;
   }
 
+  // ---------------------------------------------------------------- cluster counts
+  // An incident can activate any of the ten clusters, each with its own count: a whole number, 1 or more.
+  //   inc.clusters = { '#9': 1, '#4': 2 }
+  // With no cluster active, inc.cluster holds the value that is not a cluster (UNK, AOR, SF, FP, UNMAPPED)
+  // and inc.count its count. With clusters active, inc.cluster is '' and inc.count is their sum.
+  // inc.count is therefore always the incident's total count.
+  function parseCount(v) {
+    if (typeof v === 'number') return Number.isInteger(v) && v >= 1 ? v : null;
+    const s = str(v);
+    if (!/^\d+$/.test(s)) return null;
+    const n = Number(s);
+    return n >= 1 && Number.isSafeInteger(n) ? n : null;
+  }
+  function activeClusters(inc) {
+    const out = {};
+    const src = inc && inc.clusters;
+    if (src && typeof src === 'object') for (const c of CLUSTERS) { const n = parseCount(src[c.code]); if (n) out[c.code] = n; }
+    return out;
+  }
+  // code -> count for statistics: the active clusters, or the one value that is not a cluster
+  function clusterCounts(inc) {
+    const out = activeClusters(inc);
+    if (Object.keys(out).length) return out;
+    const code = inc.cluster && !CLUSTER_BY_CODE[inc.cluster] ? inc.cluster : 'UNK';
+    return { [code]: Number(inc.count) || 0 };
+  }
+  // Brings any record (older single-cluster ones included) to the model above. Idempotent.
+  function normalizeIncident(inc) {
+    const act = activeClusters(inc);
+    if (CLUSTER_BY_CODE[inc.cluster] && !act[inc.cluster]) {
+      const n = Math.round(Number(inc.count));
+      if (n >= 1) act[inc.cluster] = n;
+      else inc.cluster = 'UNK';   // a zero row counted nothing: it stays at nothing
+    }
+    inc.clusters = act;
+    const codes = Object.keys(act);
+    if (codes.length) {
+      inc.cluster = '';
+      inc.count = codes.reduce((s, c) => s + act[c], 0);
+    } else {
+      if (!inc.cluster || CLUSTER_BY_CODE[inc.cluster]) inc.cluster = 'UNK';
+      const n = Number(inc.count);
+      inc.count = isFinite(n) && n >= 0 ? n : 1;
+    }
+    return inc;
+  }
+  // n >= 1 activates the cluster with that count; 0 or null deactivates it.
+  function setClusterCount(inc, code, n) {
+    if (!CLUSTER_BY_CODE[code]) return inc;
+    const act = activeClusters(inc);
+    const had = Object.keys(act).length;
+    if (n) act[code] = n; else delete act[code];
+    inc.clusters = act;
+    if (!Object.keys(act).length && had) inc.cluster = 'UNK';
+    return normalizeIncident(inc);
+  }
+
   // ---------------------------------------------------------------- flags
   function deriveFlags(inc, rawThreat) {
     const text = `${inc.name || ''} ${inc.description || ''}`.toLowerCase();
@@ -282,7 +339,7 @@
       prev = inc;
       report.imported++;
     }
-    for (const inc of incidents) Object.assign(inc, deriveFlags(inc, inc.rawThreat));
+    for (const inc of incidents) { Object.assign(inc, deriveFlags(inc, inc.rawThreat)); normalizeIncident(inc); }
     for (const inc of incidents) if (inc.outcome === 'unassessed') {
       if (inc.isBlocked) inc.outcome = 'blocked';
       else if (inc.isNearMiss) inc.outcome = 'nearMiss';
@@ -327,7 +384,7 @@
       if (f.nearMissOnly && inc.outcome !== 'nearMiss') return false;
       if (q && !q.has(inc.quarter)) return false;
       if (sc && !sc.has(inc.scope)) return false;
-      if (cl && !cl.has(inc.cluster)) return false;
+      if (cl && !Object.keys(clusterCounts(inc)).some(code => cl.has(code))) return false;
       if (st && !st.has(statusBucket(inc.currentStatus))) return false;
       if (needle) {
         const hay = `${inc.id} ${inc.name} ${inc.description} ${(inc.tags || []).join(' ')} ${inc.pathNotes}`.toLowerCase();
@@ -344,14 +401,14 @@
     return 'unknown';
   }
 
-  // scope -> quarter -> code -> count (sum of `count`)
+  // scope -> quarter -> code -> count: every active cluster of an incident adds its own count
   function aggregate(incidents) {
     const out = {};
     for (const inc of incidents) {
       if (!inc.scope || !inc.quarter) continue;
       const s = out[inc.scope] || (out[inc.scope] = {});
       const q = s[inc.quarter] || (s[inc.quarter] = {});
-      q[inc.cluster] = (q[inc.cluster] || 0) + (Number(inc.count) || 0);
+      for (const [code, n] of Object.entries(clusterCounts(inc))) q[code] = (q[code] || 0) + n;
     }
     return out;
   }
@@ -942,5 +999,6 @@
     parseIncidents, parseFraud, parseEU, parseEuComment, parseLimits, parseRangeMax, importWorkbook,
     isCountable, filterIncidents, statusBucket, aggregate, defaultLimits, riskLevel,
     fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, FRAUD_TYPES, fraudStats, fraudValues, parseFraudPaste, replaceFraudMonth, toCSV, clusterLabel, demo, num,
+    parseCount, activeClusters, clusterCounts, normalizeIncident, setClusterCount,
   };
 }));

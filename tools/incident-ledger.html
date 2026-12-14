@@ -242,6 +242,27 @@ table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
 .dre { display: flex; flex-wrap: wrap; gap: 6px; }
 .dre button { min-width: 38px; padding: 4px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 12.5px; }
 .dre button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.clgrid { border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 10px 10px 8px; margin: 0; }
+.clgrid > legend { padding: 0 4px; margin-left: -4px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.clgrid > legend .faint { font-weight: 500; margin-left: 6px; }
+.clrows { display: grid; gap: 2px; }
+.clrow { display: grid; grid-template-columns: 1fr 76px; align-items: center; gap: 2px 8px; padding: 3px 4px; border-radius: var(--r-sm); }
+.clrow.on { background: var(--surface-2); }
+.clrow label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; min-width: 0; }
+.clrow label b { width: 26px; color: var(--ink-3); font-weight: 600; flex: none; }
+.clrow.on label b { color: var(--ink); }
+.clrow label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clrow input[type="number"] { width: 100%; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); text-align: right; font-variant-numeric: tabular-nums; }
+.clrow input[type="number"]:disabled { opacity: .35; background: transparent; }
+.clrow.bad { color: inherit; }
+.clrow.bad input[type="number"] { border-color: var(--lv-high); }
+.clrow .err { grid-column: 1 / -1; font-size: 12px; color: var(--lv-high); font-weight: 500; text-align: right; }
+.clother { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+.clother .field { margin-bottom: 4px; }
+.clchips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.clchip { white-space: nowrap; padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 12px; }
+.clchip b { font-weight: 600; }
+.clchip em { font-style: normal; color: var(--ink-3); margin-left: 3px; }
 .checks { display: grid; gap: 6px; }
 .checks label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .tagbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 5px; background: var(--surface); }
@@ -417,17 +438,19 @@ function fromWorkbook(sheets, meta, keepEditsFrom) {
     for (const inc of next.incidents) {
       const o = old.get(inc.id);
       if (!o) continue;
-      for (const k of EDIT_KEYS) if (k in o) inc[k] = o[k];
+      L.normalizeIncident(o);
+      for (const k of EDIT_KEYS) if (k in o) inc[k] = k === 'clusters' ? Object.assign({}, o[k]) : o[k];
       inc.edited = true; kept++;
     }
     // incidents entered in this tool have no row in the workbook: carry them over
     const ids = new Set(next.incidents.map(i => i.id));
     for (const o of keepEditsFrom) if (o.source === 'manual' && !ids.has(o.id)) { next.incidents.push(o); manual++; }
   }
+  next.incidents.forEach(L.normalizeIncident);
   next.meta.keptEdits = kept; next.meta.keptManual = manual;
   return next;
 }
-const EDIT_KEYS = ['cluster', 'scope', 'outcome', 'isFalsePositive', 'isTesting', 'isNearMiss', 'tags', 'dreTags', 'pathNotes',
+const EDIT_KEYS = ['cluster', 'clusters', 'scope', 'outcome', 'isFalsePositive', 'isTesting', 'isNearMiss', 'tags', 'dreTags', 'pathNotes',
   'name', 'created', 'quarter', 'currentStatus', 'count', 'description'];
 function emptyLedger() {
   return { incidents: [], fraud: [], eu: [], limits: L.defaultLimits(), aliases: {}, deletedIds: [], meta: { source: 'Entered in this tool' } };
@@ -510,7 +533,10 @@ function render() {
   destroyCharts();
   const m = $('#main');
   if (!state) { m.innerHTML = '<div class="panel empty">Loading…</div>'; return; }
+  const dr = $('.drawer'), drScroll = dr ? [dr.getAttribute('aria-label'), dr.scrollTop] : null;
   ({ overview: renderOverview, incidents: renderIncidents, stats: renderStats, fraud: renderFraud, eu: renderEU, limits: renderLimits, data: renderData })[ui.tab](m);
+  // an edit re-renders the drawer: keep its scroll position
+  const dr2 = $('.drawer'); if (dr2 && drScroll && dr2.getAttribute('aria-label') === drScroll[0]) dr2.scrollTop = drScroll[1];
   saveUi();
 }
 
@@ -577,7 +603,7 @@ function renderOverview(m) {
       <div class="section-head">
         <div style="flex:1;min-width:280px">
           <h2>Risk levels per cluster</h2>
-          <p class="muted" style="margin-top:4px">Counted incidents per quarter against the limits of the selected scope. Select a cell to see its incidents.</p>
+          <p class="muted" style="margin-top:4px">Counts per quarter against the limits of the selected scope. An incident adds the count of every cluster it activates. Select a cell to see its incidents.</p>
         </div>
         <div class="seg" role="group" aria-label="Scope">${L.SCOPES.map(s => `<button aria-pressed="${scope === s.id}" data-ovscope="${s.id}">${s.label}</button>`).join('')}</div>
       </div>
@@ -625,13 +651,23 @@ function incFilter() {
 function sortedIncidents() {
   const list = L.filterIncidents(state.incidents, incFilter());
   const k = ui.inc.sort, d = ui.inc.dir;
-  const val = i => k === 'cluster' ? clusterOrder(i.cluster) : k === 'count' ? Number(i.count) : (i[k] || '');
+  const val = i => k === 'cluster' ? clusterOrder(i) : k === 'count' ? Number(i.count) : (i[k] || '');
   return list.sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * d || (a.created < b.created ? 1 : -1); });
 }
-function clusterOrder(c) { const cl = L.CLUSTER_BY_CODE[c]; return cl ? cl.n : 20 + ['UNK', 'AOR', 'SF', 'FP', 'UNMAPPED'].indexOf(c); }
-function clusterCell(code) {
-  const c = L.CLUSTER_BY_CODE[code];
-  return c ? `<span class="cl"><b>${c.code}</b>${esc(c.name)}</span>` : `<span class="cl faint">${esc(L.clusterLabel(code))}</span>`;
+function codeOrder(c) { const cl = L.CLUSTER_BY_CODE[c]; return cl ? cl.n : 20 + ['UNK', 'AOR', 'SF', 'FP', 'UNMAPPED'].indexOf(c); }
+function incCodes(i) { return Object.keys(L.clusterCounts(i)).sort((a, b) => codeOrder(a) - codeOrder(b)); }
+// lowest active cluster first, then the number of active clusters
+function clusterOrder(i) { const c = incCodes(i); return codeOrder(c[0]) * 100 + c.length; }
+function clusterCell(i) {
+  const act = L.activeClusters(i), codes = incCodes(i);
+  if (!Object.keys(act).length) return `<span class="cl faint">${esc(L.clusterLabel(codes[0]))}</span>`;
+  if (codes.length === 1 && act[codes[0]] === 1) { const c = L.CLUSTER_BY_CODE[codes[0]]; return `<span class="cl"><b>${c.code}</b>${esc(c.name)}</span>`; }
+  return `<span class="clchips">${codes.map(code => `<span class="clchip" title="${esc(L.clusterLabel(code))}: ${act[code]}"><b>${code}</b>${act[code] > 1 ? `<em>×${act[code]}</em>` : ''}</span>`).join('')}</span>`;
+}
+// What the active clusters say, as text: "#9 ×1, #4 ×2" or the value that is not a cluster
+function clusterText(i) {
+  const act = L.activeClusters(i);
+  return Object.keys(act).length ? incCodes(i).map(c => `${c} ×${act[c]}`).join(', ') : L.clusterLabel(incCodes(i)[0]);
 }
 function flagsHtml(i) {
   return (i.outcome === 'nearMiss' ? '<span class="flag nm">Near miss</span>' : '') +
@@ -648,15 +684,17 @@ function renderIncidents(m) {
   const f = ui.inc;
   const list = sortedIncidents();
   const sel = isNew ? null : ui.sel && state.incidents.find(i => i.id === ui.sel);
-  const cols = [['id', 'ID'], ['quarter', 'Quarter'], ['created', 'Created'], ['name', 'Name'], ['cluster', 'Cluster'], ['scope', 'Scope'], ['currentStatus', 'Status'], ['count', 'Count'], ['flags', 'Flags']];
+  const cols = [['id', 'ID'], ['quarter', 'Quarter'], ['created', 'Created'], ['name', 'Name'], ['cluster', 'Clusters'], ['scope', 'Scope'], ['currentStatus', 'Status'], ['count', 'Count'], ['flags', 'Flags']];
   const shown = list.slice(0, f.show);
-  const total = list.reduce((s, i) => s + (Number(i.count) || 0), 0);
+  // with a cluster filter, count only that cluster's share of each incident (as the matrix cell does)
+  const fc = f.clusters.length ? new Set(f.clusters) : null;
+  const total = list.reduce((s, i) => s + (fc ? Object.entries(L.clusterCounts(i)).reduce((a, [c, n]) => a + (fc.has(c) ? n : 0), 0) : (Number(i.count) || 0)), 0);
   m.innerHTML = `
   <div class="inc-layout ${sel || isNew ? '' : 'closed'}">
     <div class="panel">
       <div class="pad stack" style="padding-bottom:14px">
         <div class="section-head" style="margin:0">
-          <div style="flex:1"><h2>Incidents</h2><p class="muted" style="margin-top:4px">${fmt(list.length)} ${list.length === 1 ? 'row' : 'rows'}, ${fmt(total)} counted ${total === 1 ? 'incident' : 'incidents'} in this view. Select a row to edit it.</p></div>
+          <div style="flex:1"><h2>Incidents</h2><p class="muted" style="margin-top:4px">${fmt(list.length)} ${list.length === 1 ? 'row' : 'rows'}, ${fmt(total)} counted${fc ? ' for ' + esc(f.clusters.map(c => L.CLUSTER_BY_CODE[c] ? c : L.clusterLabel(c)).join(', ')) : ''} in this view. Select a row to edit it.</p></div>
           <button class="btn primary" data-act="new" ${isNew ? 'aria-pressed="true"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New incident</button>
           <button class="btn" data-act="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export view as CSV</button>
         </div>
@@ -676,7 +714,7 @@ function renderIncidents(m) {
         <tbody>${shown.map(i => `<tr data-id="${esc(i.id)}" aria-selected="${ui.sel === i.id}">
           <td>${esc(i.id)}</td><td>${esc(i.quarter || i.rawQuarter)}</td><td>${esc(i.created)}</td>
           <td class="name">${esc(i.name)}${i.description ? `<small>${esc(i.description.split('\n')[0])}</small>` : ''}</td>
-          <td>${clusterCell(i.cluster)}</td><td>${esc(L.SCOPE_LABEL[i.scope] || i.rawParty || '–')}</td><td>${esc(i.currentStatus)}</td>
+          <td>${clusterCell(i)}</td><td>${esc(L.SCOPE_LABEL[i.scope] || i.rawParty || '–')}</td><td>${esc(i.currentStatus)}</td>
           <td class="num">${fmt(i.count)}</td><td>${flagsHtml(i)}</td></tr>`).join('')}</tbody></table>
           ${list.length > shown.length ? `<div class="pad" style="text-align:center"><button class="btn" data-act="more">Show ${Math.min(200, list.length - shown.length)} more of ${fmt(list.length - shown.length)}</button></div>` : ''}`
         : state.incidents.length ? `<div class="empty">No incidents match these filters. <button class="btn" data-act="clearinc">Clear filters</button></div>`
@@ -699,7 +737,7 @@ let draft = null;
 function blankDraft(keep) {
   const day = (keep && keep.created) || L.isoDate(new Date());
   return Object.assign({
-    id: nextId(day), created: day, name: '', scope: '', cluster: 'UNK', outcome: 'unassessed', count: 1, currentStatus: 'waiting',
+    id: nextId(day), created: day, name: '', scope: '', clusters: {}, cluster: 'UNK', outcome: 'unassessed', count: 1, currentStatus: 'waiting',
     description: '', isFalsePositive: false, isTesting: false, dreTags: [], tags: '', pathNotes: '', errors: {},
   }, keep || {});
 }
@@ -710,7 +748,57 @@ function nextId(isoDay) {
   for (const i of state.incidents) { const m = re.exec(i.id); if (m) max = Math.max(max, +m[1]); }
   return `INC-${y}-${String(max + 1).padStart(3, '0')}`;
 }
-const CLUSTER_OPTS = () => L.CLUSTERS.map(c => [c.code, `${c.code} ${c.name}`]).concat([['UNK', 'Not yet classified'], ['AOR', 'Abuse of Rights (no cluster)'], ['SF', 'System Failure (no cluster)'], ['FP', 'False positive']]);
+// values for an incident with no active cluster
+const OTHER_OPTS = () => [['UNK', 'Not yet classified'], ['AOR', 'Abuse of Rights (no cluster)'], ['SF', 'System Failure (no cluster)'], ['FP', 'False positive']];
+const COUNT_ERR = 'Enter a whole number, 1 or more.';
+// All ten clusters, each with a switch and a count. kind 'n' = new incident, 'e' = edit drawer.
+// counts: code -> value shown (a number, or the raw text of the draft); other/otherCount: the value without a cluster.
+function clusterGridHtml(kind, counts, other, otherCount, errs, extraOpts) {
+  errs = errs || {};
+  const codes = Object.keys(counts);
+  const total = codes.reduce((s, c) => s + (L.parseCount(counts[c]) || 0), 0);
+  const opts = (extraOpts || []).concat(OTHER_OPTS());
+  return `<fieldset class="clgrid field" data-clgrid="${kind}">
+    <legend>Clusters <span class="faint" data-cltotal>${gridTotalText(codes.length, total)}</span></legend>
+    <div class="clrows">${L.CLUSTERS.map(c => {
+      const on = codes.includes(c.code), e = errs[c.code];
+      return `<div class="clrow ${on ? 'on' : ''} ${e ? 'bad' : ''}" data-clrow="${c.code}">
+        <label title="${esc(c.gv)}"><input type="checkbox" data-clt="${c.code}" ${on ? 'checked' : ''}><b>${c.code}</b><span>${esc(c.name)}</span></label>
+        <input type="number" min="1" step="1" inputmode="numeric" data-clc="${c.code}" value="${on ? esc(counts[c.code]) : ''}" ${on ? '' : 'disabled'} aria-label="Count for ${c.code} ${esc(c.name)}">
+        <div class="err" role="alert" ${e ? '' : 'hidden'}>${esc(e || '')}</div></div>`;
+    }).join('')}</div>
+    <div class="help">Switch on every cluster whose generic vulnerability was exploited. Each one counts in the statistics with its own count.</div>
+    <div class="clother" ${codes.length ? 'hidden' : ''}>
+      <div class="field-row">
+        <div class="field"><label for="${kind}cl">With no cluster</label>
+          <select id="${kind}cl">${opts.map(([k, v]) => `<option value="${k}" ${other === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+        <div class="field ${errs.count ? 'bad' : ''}"><label for="${kind}count">Count</label>
+          <input type="number" id="${kind}count" min="1" step="1" inputmode="numeric" value="${esc(otherCount)}"></div>
+      </div>
+      ${errs.count ? `<div class="err">${esc(errs.count)}</div>` : `<div class="help" id="${kind}cl-help">${esc(clusterHelp(other))}</div>`}
+    </div>
+  </fieldset>`;
+}
+function gridTotalText(n, total) { return n ? `${n} active, ${fmt(total)} counted` : 'none active'; }
+// After a switch or a count changed in the grid: row state, total, the no-cluster block. Returns code -> raw text.
+function refreshGrid(grid) {
+  const counts = {};
+  let total = 0;
+  grid.querySelectorAll('[data-clrow]').forEach(row => {
+    const code = row.dataset.clrow, box = row.querySelector('[data-clt]'), inp = row.querySelector('[data-clc]');
+    row.classList.toggle('on', box.checked);
+    inp.disabled = !box.checked;
+    if (box.checked) { counts[code] = inp.value; total += L.parseCount(inp.value) || 0; }
+  });
+  const n = Object.keys(counts).length;
+  grid.querySelector('[data-cltotal]').textContent = gridTotalText(n, total);
+  grid.querySelector('.clother').hidden = n > 0;
+  return counts;
+}
+function showRowError(row, msg) {
+  row.classList.toggle('bad', !!msg);
+  const e = row.querySelector('.err'); e.textContent = msg || ''; e.hidden = !msg;
+}
 function clusterHelp(code) {
   const cl = L.CLUSTER_BY_CODE[code];
   return cl ? cl.gv : (L.NON_CLUSTER[code] || {}).note || 'Choose the cluster whose generic vulnerability was exploited.';
@@ -734,18 +822,12 @@ function newDrawerHtml() {
       </div>
       <div class="field ${e.scope ? 'bad' : ''}"><span class="lbl" id="nscope-l">Scope <span class="req" aria-hidden="true">*</span></span>
         <div class="seg" role="group" aria-labelledby="nscope-l">${L.SCOPES.map(s => `<button type="button" aria-pressed="${d.scope === s.id}" data-nscope="${s.id}">${s.label}</button>`).join('')}</div>${err('scope') || '<div class="help">Whose systems or people were hit</div>'}</div>
-      <div class="field"><label for="ncl">Cluster</label>
-        <select id="ncl">${CLUSTER_OPTS().map(([k, v]) => `<option value="${k}" ${d.cluster === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-        <div class="help" id="ncl-help">${esc(clusterHelp(d.cluster))}</div></div>
+      ${clusterGridHtml('n', d.clusters, d.cluster, d.count, Object.assign({}, e.clusters, e.count ? { count: e.count } : {}))}
       <div class="field"><label for="nout">Outcome</label>
         <select id="nout">${Object.entries(L.OUTCOMES).map(([k, v]) => `<option value="${k}" ${d.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
         <div class="help">Near misses count toward the risk level. Blocked attempts do not: nothing happened, the control worked.</div></div>
-      <div class="field-row">
-        <div class="field"><label for="nstatus">Status</label>
-          <select id="nstatus"><option value="waiting" ${d.currentStatus === 'waiting' ? 'selected' : ''}>Waiting</option><option value="completed" ${d.currentStatus === 'completed' ? 'selected' : ''}>Completed</option></select></div>
-        <div class="field ${e.count ? 'bad' : ''}"><label for="ncount">Count</label>
-          <input type="number" id="ncount" min="1" step="1" value="${esc(d.count)}">${err('count') || '<div class="help">Above 1 for a collected position</div>'}</div>
-      </div>
+      <div class="field"><label for="nstatus">Status</label>
+        <select id="nstatus"><option value="waiting" ${d.currentStatus === 'waiting' ? 'selected' : ''}>Waiting</option><option value="completed" ${d.currentStatus === 'completed' ? 'selected' : ''}>Completed</option></select></div>
       <div class="field"><label for="ndesc">Description</label>
         <textarea id="ndesc" placeholder="What was seen, what was done">${esc(d.description)}</textarea></div>
       <div class="field"><span class="lbl">Exclude from statistics</span>
@@ -769,6 +851,7 @@ function readDraft() {
   if (!$('#newform')) return;
   Object.assign(draft, {
     name: v('nname').trim(), created: v('ncreated'), id: v('nid').trim(), cluster: v('ncl'), outcome: v('nout'),
+    clusters: refreshGrid($('[data-clgrid="n"]')),
     currentStatus: v('nstatus'), count: v('ncount'), description: v('ndesc').trim(), tags: v('ntags'), pathNotes: v('npath').trim(),
     isFalsePositive: $('#nfp').checked, isTesting: $('#nts').checked,
   });
@@ -780,20 +863,26 @@ function addIncident(another) {
   if (!d.name) e.name = 'Give the incident a name.';
   if (!day) e.created = 'Enter the date it was detected.';
   if (!d.scope) e.scope = 'Choose Bank, Customer or Third party.';
-  const count = Math.round(Number(d.count));
-  if (!(count >= 1)) e.count = 'Enter 1 or more.';
+  // every active cluster needs a whole number, 1 or more; with none active, the incident's own count does
+  const counts = {}, ce = {};
+  for (const [code, raw] of Object.entries(d.clusters)) { const n = L.parseCount(raw); if (n) counts[code] = n; else ce[code] = COUNT_ERR; }
+  if (Object.keys(ce).length) e.clusters = ce;
+  const active = Object.keys(d.clusters).length > 0;
+  const count = active ? 0 : L.parseCount(d.count);
+  if (!active && !count) e.count = COUNT_ERR;
   const id = d.id || nextId(d.created);
   if (state.incidents.some(i => i.id === id)) e.id = `${id} is taken. Choose another.`;
   d.errors = e;
-  if (Object.keys(e).length) { render(); const first = $('.drawer .field.bad input, .drawer .field.bad button'); if (first) first.focus(); return; }
+  if (Object.keys(e).length) { render(); const first = $('.drawer .field.bad input, .drawer .field.bad button, .drawer .clrow.bad input[type="number"]'); if (first) first.focus(); return; }
   const inc = {
     id, rawQuarter: '', quarter, created: L.isoDate(day), name: d.name, currentStatus: d.currentStatus, runStatus: '',
-    rawThreat: '', cluster: d.cluster, rawParty: '', scope: d.scope, count, description: d.description,
+    rawThreat: '', cluster: active ? '' : d.cluster, clusters: counts, rawParty: '', scope: d.scope, count, description: d.description,
     outcome: d.outcome, isNearMiss: d.outcome === 'nearMiss', isBlocked: d.outcome === 'blocked',
-    isFalsePositive: d.isFalsePositive || d.cluster === 'FP', isTesting: d.isTesting,
+    isFalsePositive: d.isFalsePositive || (!active && d.cluster === 'FP'), isTesting: d.isTesting,
     dreTags: d.dreTags.slice(), pathNotes: d.pathNotes, tags: d.tags.split(',').map(s => s.trim()).filter(Boolean),
     source: 'manual', edited: false, enteredAt: new Date().toISOString(),
   };
+  L.normalizeIncident(inc);   // count = sum of the active clusters
   if (state.meta.demo && !state.incidents.some(i => i.source === 'manual')) toast('Added to the demo data. Start an empty ledger in the banner to keep only your own.');
   state.incidents.push(inc);
   save(true);
@@ -809,8 +898,7 @@ function addIncident(another) {
   }
 }
 function drawerHtml(i) {
-  const opts = CLUSTER_OPTS();
-  if (i.cluster === 'UNMAPPED') opts.unshift(['UNMAPPED', `Unmapped: "${i.rawThreat}"`]);
+  const extra = i.cluster === 'UNMAPPED' ? [['UNMAPPED', `Unmapped: "${i.rawThreat}"`]] : [];
   const manual = i.source === 'manual';
   const createdIso = (() => { const d = L.parseDate(i.created); return d ? L.isoDate(d) : ''; })();
   const st = L.statusBucket(i.currentStatus);
@@ -823,20 +911,14 @@ function drawerHtml(i) {
         <div class="field"><label for="ecreated">Detected on</label>
           <input type="date" id="ecreated" value="${esc(createdIso)}">
           <div class="help">${createdIso ? `Counts in ${esc(i.quarter || '–')}` : `As imported: ${esc(i.created || '–')}; quarter ${esc(i.quarter || i.rawQuarter || '–')}`}</div></div>
-        <div class="field"><label for="ecount">Count</label>
-          <input type="number" id="ecount" min="1" step="1" value="${esc(i.count)}">
-          <div class="help">${/Sammel/.test(i.id) ? 'Collected position' : 'Above 1 for a collected position'}</div></div>
+        <div class="field"><label for="estatus">Status</label>
+          <select id="estatus"><option value="waiting" ${st === 'waiting' ? 'selected' : ''}>Waiting</option><option value="completed" ${st === 'completed' ? 'selected' : ''}>Completed</option>${st === 'unknown' ? `<option value="" selected>${esc(i.currentStatus || 'Not set')}</option>` : ''}</select>
+          ${i.runStatus ? `<div class="help">Run status as imported: ${esc(i.runStatus)}</div>` : ''}</div>
       </div>
-      <div class="field"><label for="estatus">Status</label>
-        <select id="estatus"><option value="waiting" ${st === 'waiting' ? 'selected' : ''}>Waiting</option><option value="completed" ${st === 'completed' ? 'selected' : ''}>Completed</option>${st === 'unknown' ? `<option value="" selected>${esc(i.currentStatus || 'Not set')}</option>` : ''}</select>
-        ${i.runStatus ? `<div class="help">Run status as imported: ${esc(i.runStatus)}</div>` : ''}</div>
       <div class="field"><label for="edesc">Description</label>
         <textarea id="edesc">${esc(i.description || '')}</textarea></div>
       ${manual ? '' : `<dl class="kv"><dt>As imported</dt><dd class="faint">${esc(i.rawThreat || '–')} / ${esc(i.rawParty || '–')}</dd></dl>`}
-      <div class="field"><label for="ecl">Cluster</label>
-        <select id="ecl">${opts.map(([k, v]) => `<option value="${k}" ${i.cluster === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-        <div class="help">${esc(clusterHelp(i.cluster))}</div>
-      </div>
+      ${clusterGridHtml('e', L.activeClusters(i), i.cluster || 'UNK', i.count, null, extra)}
       <div class="field"><label for="esc">Scope</label>
         <select id="esc">${L.SCOPES.map(s => `<option value="${s.id}" ${i.scope === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}${!i.scope ? '<option selected value="">Not set</option>' : ''}</select>
       </div>
@@ -879,7 +961,7 @@ function renderStats(m) {
   const scopes = ui.statScope === 'all' ? L.SCOPES.map(s => s.id) : [ui.statScope];
   const codes = L.CLUSTERS.map(c => c.code);
   m.innerHTML = `<div class="panel pad">
-    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat statistics</h2><p class="muted" style="margin-top:4px">Counted incidents per quarter. The table has the layout of the Charts sheet: quarters down, clusters across.</p></div>
+    <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat statistics</h2><p class="muted" style="margin-top:4px">Counts per quarter: an incident adds the count of every cluster it activates. The table has the layout of the Charts sheet: quarters down, clusters across.</p></div>
       <div class="seg" role="group" aria-label="Scope"><button aria-pressed="${ui.statScope === 'all'}" data-statscope="all">All scopes</button>${L.SCOPES.map(s => `<button aria-pressed="${ui.statScope === s.id}" data-statscope="${s.id}">${s.label}</button>`).join('')}</div>
       <button class="btn" data-act="statscsv">Export tables as CSV</button></div>
     ${scopes.map(sc => {
@@ -1268,7 +1350,9 @@ function download(name, text, type) {
 }
 const INC_COLS = [
   { label: 'id', key: 'id' }, { label: 'quarter', key: 'quarter' }, { label: 'created', key: 'created' }, { label: 'name', key: 'name' },
-  { label: 'cluster', get: i => L.clusterLabel(i.cluster) }, { label: 'scope', get: i => L.SCOPE_LABEL[i.scope] || '' },
+  { label: 'clusters', get: clusterText },
+  ...L.CLUSTERS.map(c => ({ label: `${c.code} ${c.name}`, get: i => (L.activeClusters(i)[c.code] || '') })),
+  { label: 'scope', get: i => L.SCOPE_LABEL[i.scope] || '' },
   { label: 'currentStatus', key: 'currentStatus' }, { label: 'count', key: 'count' }, { label: 'outcome', get: i => L.OUTCOMES[i.outcome] },
   { label: 'falsePositive', get: i => i.isFalsePositive ? 'yes' : '' }, { label: 'testing', get: i => i.isTesting ? 'yes' : '' },
   { label: 'dre', get: i => (i.dreTags || []).join(' ') }, { label: 'tags', get: i => (i.tags || []).join(', ') }, { label: 'pathNotes', key: 'pathNotes' },
@@ -1373,8 +1457,29 @@ document.addEventListener('keydown', e => {
     ui.sel = null; render();
   }
 });
+// A cluster switched on or off, or its count changed. New incident: only the form changes.
+// Edit drawer: saved at once; a count that is not a whole number of 1 or more is not saved.
+function gridChange(grid, t) {
+  const kind = grid.dataset.clgrid, row = t.closest('[data-clrow]'), code = row.dataset.clrow, inp = row.querySelector('[data-clc]');
+  if (t.dataset.clt) {
+    if (t.checked && !L.parseCount(inp.value)) inp.value = '1';
+    showRowError(row, '');
+    if (kind === 'e') editSel(i => L.setClusterCount(i, code, t.checked ? L.parseCount(inp.value) : 0));
+    if (kind === 'n') refreshGrid(grid); else render();
+    const n = $(`[data-clgrid="${kind}"] [data-clc="${code}"]`);
+    if (t.checked && n) { n.focus({ preventScroll: true }); n.select(); }
+    else { const b = $(`[data-clgrid="${kind}"] [data-clt="${code}"]`); if (b) b.focus({ preventScroll: true }); }
+    return;
+  }
+  const n = L.parseCount(t.value);
+  showRowError(row, n ? '' : COUNT_ERR);
+  if (kind === 'n') { refreshGrid(grid); return; }
+  if (n) { editSel(i => L.setClusterCount(i, code, n)); render(); }
+}
 document.addEventListener('change', e => {
   const t = e.target;
+  const grid = t.closest && t.closest('[data-clgrid]');
+  if (grid && (t.dataset.clt || t.dataset.clc)) { gridChange(grid, t); return; }
   if (t.id === 'lf') { ui.from = t.value; ui.inc.quarter = ''; render(); }
   else if (t.id === 'lt') { ui.to = t.value; ui.inc.quarter = ''; render(); }
   else if (t.id === 'xfp') { ui.excludeFP = t.checked; render(); }
@@ -1388,19 +1493,19 @@ document.addEventListener('change', e => {
   else if (t.id === 'file' && t.files[0]) importFile(t.files[0]);
   else if (t.id === 'restore' && t.files[0]) {
     const rd = new FileReader();
-    rd.onload = () => { const s = safeParse(rd.result); if (!s || !Array.isArray(s.incidents)) { toast('This file is not an Incident Ledger backup.'); return; } state = s; save(); render(); toast(`Backup restored: ${fmt(s.incidents.length)} incidents.`); };
+    rd.onload = () => { const s = safeParse(rd.result); if (!s || !Array.isArray(s.incidents)) { toast('This file is not an Incident Ledger backup.'); return; } s.incidents.forEach(L.normalizeIncident); state = s; save(); render(); toast(`Backup restored: ${fmt(s.incidents.length)} incidents.`); };
     rd.readAsText(t.files[0]);
   }
-  else if (t.id === 'ecl') editSel(i => { i.cluster = t.value; if (t.value === 'FP') i.isFalsePositive = true; else if (i.isFalsePositive && i.rawThreat && /false/i.test(i.rawThreat)) i.isFalsePositive = false; }), render();
+  else if (t.id === 'ecl') editSel(i => { i.cluster = t.value; L.normalizeIncident(i); if (t.value === 'FP') i.isFalsePositive = true; else if (i.isFalsePositive && i.rawThreat && /false/i.test(i.rawThreat)) i.isFalsePositive = false; }), render();
   else if (t.id === 'esc') editSel(i => { i.scope = t.value || null; }), render();
   else if (t.id === 'eout') editSel(i => { i.outcome = t.value; i.isNearMiss = t.value === 'nearMiss'; }), render();
-  else if (t.id === 'efp') editSel(i => { i.isFalsePositive = t.checked; if (!t.checked && i.cluster === 'FP') i.cluster = i.clusterBeforeFP || 'UNK'; }), render();
+  else if (t.id === 'efp') editSel(i => { i.isFalsePositive = t.checked; if (!t.checked && i.cluster === 'FP') { i.cluster = i.clusterBeforeFP || 'UNK'; L.normalizeIncident(i); } }), render();
   else if (t.id === 'ets') editSel(i => { i.isTesting = t.checked; }), render();
   else if (t.id === 'epath') editSel(i => { i.pathNotes = t.value; });
   else if (t.id === 'ename') { editSel(i => { i.name = t.value.trim(); }); render(); }
   else if (t.id === 'edesc') editSel(i => { i.description = t.value.trim(); });
   else if (t.id === 'estatus' && t.value) { editSel(i => { i.currentStatus = t.value; }); render(); }
-  else if (t.id === 'ecount') { const n = Math.round(Number(t.value)); if (n >= 1) { editSel(i => { i.count = n; }); render(); } }
+  else if (t.id === 'ecount') { const n = L.parseCount(t.value); if (n) editSel(i => { i.count = n; }); else toast(COUNT_ERR); render(); }
   else if (t.id === 'ecreated') {
     const d = L.parseDate(t.value); if (!d) return;
     editSel(i => { i.created = L.isoDate(d); i.quarter = L.quarterOfDate(d); });
@@ -1415,7 +1520,7 @@ document.addEventListener('change', e => {
   }
   else if (t.dataset.alias !== undefined && t.value) {
     const raw = t.dataset.alias; state.aliases[raw.toLowerCase()] = t.value;
-    let n = 0; for (const i of state.incidents) if (i.cluster === 'UNMAPPED' && i.rawThreat === raw) { i.cluster = t.value; if (t.value === 'FP') i.isFalsePositive = true; n++; }
+    let n = 0; for (const i of state.incidents) if (i.cluster === 'UNMAPPED' && i.rawThreat === raw) { i.cluster = t.value; L.normalizeIncident(i); if (t.value === 'FP') i.isFalsePositive = true; n++; }
     save(true); render(); toast(`"${raw}" mapped to ${L.clusterLabel(t.value)} for ${n} incidents.`);
   }
   else if (t.dataset.lim) {
@@ -1434,6 +1539,12 @@ document.addEventListener('change', e => {
 });
 let searchT;
 document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.clc) {
+    const v = e.target.value, bad = (e.target.validity && e.target.validity.badInput) || (v !== '' && !L.parseCount(v));
+    showRowError(e.target.closest('[data-clrow]'), bad ? COUNT_ERR : '');
+    const g = e.target.closest('[data-clgrid="n"]'); if (g) refreshGrid(g);
+    return;
+  }
   if (e.target.id === 'fp-text' || e.target.id === 'fp-month') {
     pasteDraft[e.target.id === 'fp-text' ? 'text' : 'month'] = e.target.value;
     const p = $('#fp-preview'); if (p) p.innerHTML = fraudPastePreview();
@@ -1475,6 +1586,7 @@ function statsCsv() {
   if (!state || !Array.isArray(state.incidents) || (state.meta && state.meta.demo && state.meta.demoVersion !== DEMO_VERSION)) loadDemo();
   state.limits = state.limits || L.defaultLimits();
   state.aliases = state.aliases || {};
+  state.incidents.forEach(L.normalizeIncident);   // older records carry one cluster: they become one active cluster
   render();
 })();
 </script>
