@@ -32,12 +32,56 @@
     UNK: { code: 'UNK', name: 'Not yet classified', note: 'An event happened but no cluster can be defended yet (the "?" of the notation).' },
   };
 
-  const SCOPES = [
-    { id: 'Bank', label: 'Bank', aliases: ['bank', 'intern', 'internal', 'org', '@org'] },
-    { id: 'Customer', label: 'Customer', aliases: ['kunde', 'kunden', 'customer', 'customers', 'client', 'clients'] },
-    { id: 'ThirdParty', label: 'Third party', aliases: ['partner', 'partners', '3rd parties', '3rd party', 'third party', 'third parties', 'vendor', 'supplier', 'drittpartei', 'dritte'] },
-  ];
-  const SCOPE_LABEL = Object.fromEntries(SCOPES.map(s => [s.id, s.label]));
+  // Scopes: whose incident it is. The first is always your own organisation; its id stays 'Bank' so that
+  // stored and imported records keep their scope. The list is configurable (applyScopeSettings): the other
+  // scopes can be renamed, switched off, added and deleted. SCOPES holds the scopes that are on, ALL_SCOPES
+  // every configured one (imports still map to a switched-off scope), SCOPE_LABEL the names of all of them.
+  const ORG_SCOPE = 'Bank';
+  const ORG_DEFAULT_LABEL = 'Your company';
+  const BUILTIN_SCOPES = {
+    Bank: { label: ORG_DEFAULT_LABEL, aliases: ['bank', 'intern', 'internal', 'org', '@org'] },
+    Customer: { label: 'Customer', aliases: ['kunde', 'kunden', 'customer', 'customers', 'client', 'clients'] },
+    ThirdParty: { label: 'Third party', aliases: ['partner', 'partners', '3rd parties', '3rd party', 'third party', 'third parties', 'vendor', 'supplier', 'drittpartei', 'dritte'] },
+  };
+  const SCOPES = [], ALL_SCOPES = [], SCOPE_LABEL = {};
+  function defaultScopeSettings() {
+    return { orgName: '', scopes: [{ id: 'Bank', on: true }, { id: 'Customer', label: 'Customer', aliases: '', on: true }, { id: 'ThirdParty', label: 'Third party', aliases: '', on: true }] };
+  }
+  const aliasList = t => String(t || '').split(/[,;]/).map(a => a.trim().toLowerCase()).filter(Boolean);
+  // Rebuilds SCOPES, ALL_SCOPES and SCOPE_LABEL in place (the page holds references to them).
+  function applyScopeSettings(st) {
+    st = st && Array.isArray(st.scopes) ? st : defaultScopeSettings();
+    const list = st.scopes.filter(x => x && x.id && x.id !== ORG_SCOPE);
+    const org = st.scopes.find(x => x && x.id === ORG_SCOPE) || { id: ORG_SCOPE };
+    const all = [Object.assign({}, org, { label: String(st.orgName || '').trim() || ORG_DEFAULT_LABEL, on: true })].concat(list);
+    ALL_SCOPES.length = 0; SCOPES.length = 0;
+    for (const k of Object.keys(SCOPE_LABEL)) delete SCOPE_LABEL[k];
+    all.forEach(x => {
+      const b = BUILTIN_SCOPES[x.id];
+      const label = String(x.label || '').trim() || (b ? b.label : x.id);
+      const aliases = [...new Set((b ? b.aliases : []).concat(aliasList(x.aliases), [label.toLowerCase()]))];
+      const sc = { id: x.id, label, aliases, on: x.on !== false, org: x.id === ORG_SCOPE, builtin: !!b };
+      ALL_SCOPES.push(sc); SCOPE_LABEL[sc.id] = label;
+      if (sc.on) SCOPES.push(sc);
+    });
+    return SCOPES;
+  }
+  // Checks a scope list before it is applied: names present, not too long, unique.
+  function validateScopeSettings(st) {
+    const errors = [], seen = new Set();
+    const org = String(st.orgName || '').trim();
+    if (org.length > 60) errors.push('The company name is longer than 60 characters.');
+    const names = [{ id: ORG_SCOPE, label: org || ORG_DEFAULT_LABEL }].concat(st.scopes.filter(x => x.id !== ORG_SCOPE));
+    names.forEach(x => {
+      const l = String(x.label || '').trim();
+      if (!l) { errors.push('Every scope needs a name.'); return; }
+      if (x.id !== ORG_SCOPE && l.length > 40) errors.push(`"${l.slice(0, 40)}…" is longer than 40 characters.`);
+      const k = l.toLowerCase();
+      if (seen.has(k)) errors.push(`Two scopes are called "${l}".`); else seen.add(k);
+    });
+    return [...new Set(errors)];
+  }
+  applyScopeSettings(defaultScopeSettings());
 
   const LEVELS = ['latent', 'low', 'medium', 'high'];
   const LEVEL_LABEL = { latent: 'Latent', low: 'Low', medium: 'Medium', high: 'High', none: 'No limit set' };
@@ -160,8 +204,8 @@
   function normalizeScope(raw) {
     const l = low(raw);
     if (!l) return null;
-    for (const s of SCOPES) if (s.id.toLowerCase() === l || s.aliases.includes(l)) return s.id;
-    for (const s of SCOPES) if (s.aliases.some(a => l.includes(a))) return s.id;
+    for (const s of ALL_SCOPES) if (s.id.toLowerCase() === l || s.aliases.includes(l)) return s.id;
+    for (const s of ALL_SCOPES) if (s.aliases.some(a => a.length > 2 && l.includes(a))) return s.id;
     return null;
   }
 
@@ -1120,7 +1164,13 @@
     const f = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
     return b.outer - f * (b.outer - b.inner);
   }
-  const RADAR_COLORS ={ Bank: '#257de0', Customer: '#f47230', ThirdParty: '#00b894' };
+  const RADAR_COLORS = { Bank: '#257de0', Customer: '#f47230', ThirdParty: '#00b894' };
+  const SCOPE_PALETTE = ['#f2a600', '#ee7fac', '#008a17', '#8e6bd8', '#c0392b', '#2c7a7b'];
+  function scopeColor(id) {
+    if (RADAR_COLORS[id]) return RADAR_COLORS[id];
+    const custom = ALL_SCOPES.filter(s => !RADAR_COLORS[s.id]).map(s => s.id);
+    return SCOPE_PALETTE[Math.max(0, custom.indexOf(id)) % SCOPE_PALETTE.length];
+  }
   function radarExport(incidents, limits, o) {
     o = o || {};
     const q = o.quarter, pq = prevQuarter(q);
@@ -1128,7 +1178,7 @@
     const noLimit = [];
     const sectors = SCOPES.map(s => {
       const cur = (agg[s.id] || {})[q] || {}, old = (agg[s.id] || {})[pq] || {};
-      const sec = { id: 'ledger-' + s.id.toLowerCase(), name: s.label, color: RADAR_COLORS[s.id], backgroundColor: 'rgba(52, 73, 94, 0.2)',
+      const sec = { id: 'ledger-' + s.id.toLowerCase(), name: s.label, color: scopeColor(s.id), backgroundColor: 'rgba(52, 73, 94, 0.2)',
         activeThreats: {}, values: {}, oldValues: {}, zoneLimits: {}, toBeReported: {}, riskToleranceCrashed: {}, visible: true, collapsed: false };
       for (const c of CLUSTERS) {
         const v = cur[c.code] || 0, ov = old[c.code] || 0;
@@ -1287,7 +1337,8 @@
   }
 
   return {
-    CLUSTERS, CLUSTER_BY_CODE, NON_CLUSTER, SCOPES, SCOPE_LABEL, LEVELS, LEVEL_LABEL, DRE_CODES, OUTCOMES, BASE_ALIASES,
+    CLUSTERS, CLUSTER_BY_CODE, NON_CLUSTER, SCOPES, ALL_SCOPES, SCOPE_LABEL, ORG_SCOPE, ORG_DEFAULT_LABEL,
+    BUILTIN_SCOPES, defaultScopeSettings, applyScopeSettings, validateScopeSettings, scopeColor, LEVELS, LEVEL_LABEL, DRE_CODES, OUTCOMES, BASE_ALIASES,
     parseQuarter, quarterOfDate, quarterRange, quarterSort, parseDate, isoDate, normalizeThreat, normalizeScope, deriveFlags,
     parseIncidents, parseFraud, parseEU, parseEuComment, parseLimits, parseRangeMax, importWorkbook,
     isCountable, filterIncidents, statusBucket, aggregate, defaultLimits, riskLevel,
