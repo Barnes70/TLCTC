@@ -1013,6 +1013,13 @@
       return { code: c.code, name: c.name, own: o, nat: n, ownShare: os, natShare: ns, gap: os === null || ns === null ? null : os - ns };
     });
   }
+  // Change of the cluster mix between two periods: share now minus share then, per side (null when a
+  // side has no figures in either period).
+  function mixChange(cur, prev) {
+    const d = (a, b) => a === null || b === null ? null : a - b;
+    return cur.map((r, i) => Object.assign({}, r, { prevNatShare: prev[i].natShare, prevOwnShare: prev[i].ownShare,
+      dNat: d(r.natShare, prev[i].natShare), dOwn: d(r.ownShare, prev[i].ownShare) }));
+  }
   function nationalHeader(source) {
     return ['Period'].concat(CLUSTERS.map(c => `${c.code} ${c.name}`), NATIONAL_SOURCES[source].sectors.map(s => s.name), ['Note']);
   }
@@ -1270,6 +1277,6 @@
     fraudSummary, fraudSeries, mergeFraud, fraudToRows, fraudRecord, importFraudFile, FRAUD_HEADER, FRAUD_TYPES, fraudStats, fraudValues, parseFraudPaste, replaceFraudMonth, toCSV, clusterLabel, demo, num,
     parseCount, activeClusters, clusterCounts, normalizeIncident, setClusterCount,
     NATIONAL_SOURCES, parseNationalPeriod, parseNationalCount, findSector, validateNational, nationalByQuarter,
-    prevQuarter, radarExport, mixCompare, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
+    prevQuarter, radarExport, mixCompare, mixChange, nationalHeader, nationalToRows, parseNationalRows, mergeNational, demoNational, sumValues,
   };
 }));

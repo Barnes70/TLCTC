@@ -417,7 +417,7 @@ let ui = Object.assign({
   tab: 'overview', from: null, to: null, excludeFP: true, excludeTests: true, excludeBlocked: true,
   ovScope: 'Bank', statScope: 'all',
   inc: { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 },
-  sel: null, fraudQ: 'all', fraudType: '*', theme: null, natSource: 'CH', natScope: 'Bank', natQ: 'all',
+  sel: null, fraudQ: 'all', fraudType: '*', theme: null, natSource: 'CH', natScope: 'Bank', natQ: 'all', natCmp: 'prev',
 }, safeParse(localStorage.getItem(UI_STORE)) || {});
 ui.inc = Object.assign({ scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 }, ui.inc || {});
 
@@ -1330,14 +1330,20 @@ function renderNational(m) {
   if (ui.natQ !== 'all' && !commonQs.includes(ui.natQ)) ui.natQ = 'all';
   const selQs = ui.natQ === 'all' ? commonQs : [ui.natQ];
   const ownQ = ownByQuarter(selQs);
+  const pp = g => { if (g === null) return '–'; const v = Math.round(g * 1000) / 10; return v === 0 ? '0 pp' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace(/\.0$/, '')} pp`; };
   const sumQ = (qs, pick) => { const o = {}; for (const q of qs) for (const [k, n] of Object.entries(pick(q) || {})) o[k] = (o[k] || 0) + n; return o; };
   const ownMix = sumQ(selQs, q => ownQ[q]), natMix = sumQ(selQs, q => byQ[q].clusters);
   const mix = L.mixCompare(ownMix, natMix);
+  // comparison with another quarter: the change of the mix (shares now minus shares then)
+  let cmpQ = null;
+  const cmpSet = ui.natCmp || 'prev', selIdx = commonQs.indexOf(ui.natQ), prevQ = selIdx > 0 ? commonQs[selIdx - 1] : null;
+  if (ui.natQ !== 'all' && cmpSet !== 'none') cmpQ = cmpSet !== 'prev' && cmpSet !== ui.natQ && commonQs.includes(cmpSet) ? cmpSet : prevQ;
+  const chg = cmpQ ? L.mixChange(mix, L.mixCompare(ownByQuarter([cmpQ])[cmpQ] || {}, byQ[cmpQ].clusters)) : null;
+  const bigMove = key => { const r = chg && chg.filter(x => x[key] !== null).sort((a, b) => Math.abs(b[key]) - Math.abs(a[key]))[0]; return r && r[key] !== 0 ? `${r.code} ${esc(shortName(r.name))} ${pp(r[key])}` : 'no change'; };
   const secQs = nq.filter(q => L.sumValues(byQ[q].sectors) > 0);
   const secSel = ui.natQ === 'all' ? secQs : secQs.filter(q => q === ui.natQ);
   const secSum = sumQ(secSel, q => byQ[q].sectors), secTot = L.sumValues(secSum);
   const totalNat = L.sumValues(sumQ(nq, q => byQ[q].clusters)), totalRep = L.sumValues(sumQ(secQs, q => byQ[q].sectors)), ownRep = sumQ(secQs, q => byQ[q].sectors)[own] || 0;
-  const pp = g => { if (g === null) return '–'; const v = Math.round(g * 1000) / 10; return v === 0 ? '0 pp' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace(/\.0$/, '')} pp`; };
   const scopeName = ui.natScope === 'all' ? 'all scopes' : 'Bank';
   m.innerHTML = `<div class="stack">${head}${forms}
   <div class="panel pad">
@@ -1351,25 +1357,32 @@ function renderNational(m) {
   <div class="panel pad">
     <div class="section-head"><div style="flex:1;min-width:280px"><h2>You and the national picture</h2><p class="muted" style="margin-top:4px">Shares, not absolute numbers: each side as a share of its own total. Your counts follow the switches in the lens (false positives, tests, blocked attempts).</p></div>
       <label class="muted">Quarter <select id="natq" class="inline-sel"><option value="all">All ${commonQs.length} common quarters</option>${commonQs.slice().reverse().map(q => `<option ${q === ui.natQ ? 'selected' : ''}>${q}</option>`).join('')}</select></label>
+      <label class="muted">Compare with <select id="natcmp" class="inline-sel" ${ui.natQ === 'all' ? 'disabled title="Choose one quarter first"' : ''}>${ui.natQ === 'all' ? '<option>Choose one quarter first</option>' : `<option value="prev" ${cmpSet === 'prev' || (cmpSet !== 'none' && !cmpQ) ? 'selected' : ''}>Previous quarter${prevQ ? ` (${prevQ})` : ' (none)'}</option><option value="none" ${cmpSet === 'none' ? 'selected' : ''}>No comparison</option>${commonQs.slice().reverse().filter(q => q !== ui.natQ && q !== prevQ).map(q => `<option value="${q}" ${q === cmpSet ? 'selected' : ''}>${q}</option>`).join('')}`}</select></label>
       <div class="seg" role="group" aria-label="Your counts"><button aria-pressed="${ui.natScope !== 'all'}" data-natscope="Bank">Bank</button><button aria-pressed="${ui.natScope === 'all'}" data-natscope="all">All scopes</button></div></div>
     ${commonQs.length ? `<div class="grid2">
       <div><h3 style="margin-bottom:8px">Cluster mix: yours (${scopeName}) and national</h3><div class="chartbox tall"><canvas id="nat1" role="img" aria-label="Cluster shares, yours and national"></canvas></div></div>
-      <div style="overflow-x:auto"><table class="sheet"><thead><tr><th>Cluster</th><th>National</th><th>Share</th><th>Yours</th><th>Share</th><th>Gap</th></tr></thead><tbody>
-        ${mix.map(r => `<tr><td>${r.code} ${esc(shortName(r.name))}</td><td>${fmt(r.nat)}</td><td>${pct(r.natShare)}</td><td>${fmt(r.own)}</td><td>${pct(r.ownShare)}</td><td class="${r.gap !== null && Math.abs(r.gap) >= 0.1 ? 'gapbig' : ''}">${pp(r.gap)}</td></tr>`).join('')}
-        <tr class="tot"><td>Total</td><td>${fmt(L.sumValues(natMix))}</td><td></td><td>${fmt(L.sumValues(ownMix))}</td><td></td><td></td></tr></tbody></table>
-        <p class="faint" style="margin-top:6px">Gap = your share minus the national share, in percentage points. Bold from 10 points.${selQs.some(q => byQ[q].partial) ? ' Some quarters hold fewer than 3 months.' : ''}</p></div>
-    </div>` : `<p class="faint">No quarter has both national cluster figures and incidents in your ledger yet.</p>`}
+      <div style="overflow-x:auto"><table class="sheet"><thead><tr><th>Cluster</th><th>National</th><th>Share</th>${chg ? `<th title="Change of the national share since ${cmpQ}">Δ ${cmpQ}</th>` : ''}<th>Yours</th><th>Share</th>${chg ? `<th title="Change of your share since ${cmpQ}">Δ ${cmpQ}</th>` : ''}<th>Gap</th></tr></thead><tbody>
+        ${mix.map((r, i) => { const dc = d => `<td class="${d !== null && Math.abs(d) >= 0.05 ? 'gapbig' : ''}">${pp(d)}</td>`;
+          return `<tr><td>${r.code} ${esc(shortName(r.name))}</td><td>${fmt(r.nat)}</td><td>${pct(r.natShare)}</td>${chg ? dc(chg[i].dNat) : ''}<td>${fmt(r.own)}</td><td>${pct(r.ownShare)}</td>${chg ? dc(chg[i].dOwn) : ''}<td class="${r.gap !== null && Math.abs(r.gap) >= 0.1 ? 'gapbig' : ''}">${pp(r.gap)}</td></tr>`; }).join('')}
+        <tr class="tot"><td>Total</td><td>${fmt(L.sumValues(natMix))}</td><td></td>${chg ? '<td></td>' : ''}<td>${fmt(L.sumValues(ownMix))}</td><td></td>${chg ? '<td></td>' : ''}<td></td></tr></tbody></table>
+        <p class="faint" style="margin-top:6px">Gap = your share minus the national share, in percentage points. Bold from 10 points.${chg ? ` Δ = the share in ${esc(ui.natQ)} minus the share in ${esc(cmpQ)}; bold from 5 points.` : ''}${selQs.concat(cmpQ ? [cmpQ] : []).some(q => byQ[q].partial) ? ' Some quarters hold fewer than 3 months.' : ''}</p></div>
+    </div>
+    ${chg ? `<div style="margin-top:18px"><h3 style="margin-bottom:4px">Change of the cluster mix: ${esc(ui.natQ)} against ${esc(cmpQ)}</h3>
+      <p class="muted" style="margin-bottom:8px">Largest move nationally: ${bigMove('dNat')}. Yours (${scopeName}): ${bigMove('dOwn')}.</p>
+      <div class="chartbox tall"><canvas id="nat1c" role="img" aria-label="Change of the cluster shares since ${esc(cmpQ)}, yours and national, in percentage points"></canvas></div></div>`
+      : ui.natQ === 'all' ? '<p class="faint" style="margin-top:12px">Choose one quarter to compare its cluster mix with an earlier one.</p>' : ''}` : `<p class="faint">No quarter has both national cluster figures and incidents in your ledger yet.</p>`}
   </div>
   <div class="panel pad">
     <div class="section-head"><div style="flex:1;min-width:280px"><h2>Reported incidents per sector</h2><p class="muted" style="margin-top:4px">${esc(src.authority)}: incidents reported per critical sector${ui.natQ === 'all' ? ', all quarters' : ', ' + esc(ui.natQ)}. Your sector is ${esc(secName(src, own))}.</p></div></div>
     ${secTot ? `<div class="grid2">
       <div><h3 style="margin-bottom:8px">By sector</h3><div class="chartbox tall"><canvas id="nat2" role="img" aria-label="Reported incidents by sector"></canvas></div></div>
-      <div><h3 style="margin-bottom:8px">Over time: your counts, your sector, the country</h3><div class="chartbox tall"><canvas id="nat3" role="img" aria-label="Index of your counts, your sector's reports and the national total"></canvas></div>
-        <p class="faint" style="margin-top:6px">Index: each line is 100 in its first quarter with figures, so their trends compare although their sizes differ. Your counts: ${scopeName}.</p></div>
+      <div><h3 style="margin-bottom:8px">Over time: all sectors, your sector, your counts</h3><div class="chartbox tall"><canvas id="nat3" role="img" aria-label="Reported incidents per quarter, all sectors and your sector, and your own counts"></canvas></div>
+        <p class="faint" style="margin-top:6px">Incidents per quarter. Your sector is part of all sectors. Your counts (${scopeName}) are the incidents in this ledger, not reports.</p></div>
     </div>` : `<p class="faint">No sector figures${ui.natQ === 'all' ? '' : ' in ' + esc(ui.natQ)} yet.</p>`}
   </div>
   <div class="panel pad">
-    <div class="section-head"><div style="flex:1"><h2>Entered figures, ${esc(src.label)}</h2><p class="muted" style="margin-top:4px">One row per month or quarter. An empty cell is "not stated", not 0.</p></div></div>
+    <div class="section-head"><div style="flex:1"><h2>Entered figures, ${esc(src.label)}</h2><p class="muted" style="margin-top:4px">One row per month or quarter. An empty cell is "not stated", not 0.</p></div>
+      <button class="btn primary" data-act="natadd">New record</button></div>
     <div style="overflow-x:auto"><table class="sheet"><thead><tr><th>Period</th>${L.CLUSTERS.map(c => `<th title="${esc(c.name)}">${c.code}</th>`).join('')}<th>Clusters</th><th>Reported</th><th title="${esc(secName(src, own))}">Your sector</th><th>Note</th><th></th></tr></thead><tbody>
       ${entries.slice().reverse().map(e => `<tr><td>${esc(e.period)}${e.kind === 'quarter' ? '' : ' <span class="faint">month</span>'}</td>${L.CLUSTERS.map(c => `<td class="${e.clusters[c.code] ? '' : 'zero'}">${e.clusters[c.code] === undefined ? '' : fmt(e.clusters[c.code])}</td>`).join('')}
         <td><b>${fmt(L.sumValues(e.clusters))}</b></td><td>${Object.keys(e.sectors).length ? fmt(L.sumValues(e.sectors)) : ''}</td><td>${e.sectors[own] === undefined ? '' : fmt(e.sectors[own])}</td>
@@ -1377,6 +1390,16 @@ function renderNational(m) {
     </tbody></table></div>
   </div></div>`;
   chartDefaults();
+  if (chg) {
+    const dv = k => chg.map(r => r[k] === null ? 0 : Math.round(r[k] * 1000) / 10);
+    mkChart($('#nat1c'), { type: 'bar', data: { labels: chg.map(r => r.code), datasets: [
+      barDs('Yours', dv('dOwn'), css('--s1'), { maxBarThickness: 12, borderSkipped: false }),
+      barDs('National', dv('dNat'), css('--ink-3'), { maxBarThickness: 12, borderSkipped: false })] },
+      options: { indexAxis: 'y', interaction: { mode: 'index', intersect: false, axis: 'y' },
+        scales: { x: yAxis({ beginAtZero: true, ticks: { callback: v => (v > 0 ? '+' : '') + v + ' pp' } }), y: xAxis({ ticks: { autoSkip: false } }) },
+        plugins: { tooltip: { callbacks: { title: it => L.clusterLabel(chg[it[0].dataIndex].code), label: c => { const r = chg[c.dataIndex], own = c.datasetIndex === 0;
+          return `${c.dataset.label}: ${pct(own ? r.prevOwnShare : r.prevNatShare)} → ${pct(own ? r.ownShare : r.natShare)} (${pp(own ? r.dOwn : r.dNat)})`; } } } } } });
+  }
   if (commonQs.length) {
     mkChart($('#nat1'), { type: 'bar', data: { labels: mix.map(r => r.code), datasets: [
       barDs('Yours', mix.map(r => r.ownShare === null ? 0 : r.ownShare * 100), css('--s1'), { maxBarThickness: 12 }),
@@ -1390,14 +1413,13 @@ function renderNational(m) {
       options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmt(c.raw)} reported, ${pct(secTot ? c.raw / secTot : null)}` } } }, scales: { x: yAxis(), y: xAxis({ ticks: { autoSkip: false } }) } } });
     // index lines over the quarters from the first sector quarter on
     const allOwn = ownByQuarter(secQs);
-    const index = vals => { const b = vals.find(v => v > 0); return vals.map(v => b ? Math.round(v / b * 1000) / 10 : null); };
-    const ownV = secQs.map(q => L.sumValues(allOwn[q])), secV = secQs.map(q => byQ[q].sectors[own] || 0), natV = secQs.map(q => L.sumValues(byQ[q].sectors));
+    const ownV = secQs.map(q => L.sumValues(allOwn[q])), secV = secQs.map(q => byQ[q].sectors[own] === undefined ? null : byQ[q].sectors[own]), natV = secQs.map(q => L.sumValues(byQ[q].sectors));
     mkChart($('#nat3'), { type: 'line', data: { labels: secQs.map(q => quarterLabel(q, byQ[q])), datasets: [
-      lineDs(`Your counts (${scopeName})`, index(ownV), css('--s1'), { pointRadius: 3 }),
-      lineDs(`${secName(src, own)}, reported`, index(secV), css('--s2'), { pointRadius: 3 }),
-      lineDs('All sectors, reported', index(natV), css('--ink-3'), { pointRadius: 3, borderDash: [5, 4] })] },
-      options: { interaction: hoverIndex, scales: { y: yAxis({ beginAtZero: false }), x: xAxis() },
-        plugins: { tooltip: { callbacks: { label: c => { const raw = [ownV, secV, natV][c.datasetIndex][c.dataIndex]; return `${c.dataset.label}: ${c.raw === null ? '–' : c.raw} (${fmt(raw)})`; } } } } } });
+      lineDs('All sectors, reported', natV, css('--ink-3'), { pointRadius: 3, borderDash: [5, 4] }),
+      lineDs(`${secName(src, own)}, reported`, secV, css('--s2'), { pointRadius: 3 }),
+      lineDs(`Your counts (${scopeName})`, ownV, css('--s1'), { pointRadius: 3 })] },
+      options: { interaction: hoverIndex, scales: { y: yAxis(), x: xAxis() },
+        plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw === null ? 'not stated' : fmt(c.raw)}${c.datasetIndex === 1 && c.raw !== null && natV[c.dataIndex] ? ` (${pct(c.raw / natV[c.dataIndex])} of all)` : ''}` } } } } });
   }
 }
 
@@ -1786,6 +1808,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'fq') { ui.fraudQ = t.value; render(); }
   else if (t.id === 'natown') { nat().own[natSrc().id] = t.value; save(true); render(); }
   else if (t.id === 'natq') { ui.natQ = t.value; render(); }
+  else if (t.id === 'natcmp') { ui.natCmp = t.value; render(); }
   else if (t.id === 'natfile' && t.files[0]) importNatFile(t.files[0]);
   else if (t.id === 'ffile' && t.files[0]) importFraudFile(t.files[0]);
   else if (t.id === 'file' && t.files[0]) importFile(t.files[0]);
