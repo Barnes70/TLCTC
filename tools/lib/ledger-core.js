@@ -422,10 +422,14 @@
     const sc = f.scopes && f.scopes.length ? new Set(f.scopes) : null;
     const cl = f.clusters && f.clusters.length ? new Set(f.clusters) : null;
     const st = f.statuses && f.statuses.length ? new Set(f.statuses) : null;
+    const oc = f.outcomes && f.outcomes.length ? new Set(f.outcomes) : null;
     const needle = low(f.search);
     return incidents.filter(inc => {
       if (!isCountable(inc, f)) return false;
       if (f.nearMissOnly && inc.outcome !== 'nearMiss') return false;
+      if (oc && !oc.has(inc.outcome || 'unassessed')) return false;
+      if (f.flagOnly === 'fp' && !inc.isFalsePositive) return false;
+      if (f.flagOnly === 'test' && !inc.isTesting) return false;
       if (q && !q.has(inc.quarter)) return false;
       if (sc && !sc.has(inc.scope)) return false;
       if (cl && !Object.keys(clusterCounts(inc)).some(code => cl.has(code))) return false;

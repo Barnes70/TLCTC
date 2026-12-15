@@ -440,10 +440,14 @@ let state = null;   // { incidents, fraud, eu, limits, aliases, meta }
 let ui = Object.assign({
   tab: 'overview', from: null, to: null, excludeFP: true, excludeTests: true, excludeBlocked: true,
   ovScope: 'Bank', statScope: 'all',
-  inc: { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 },
+  inc: { scopes: [], clusters: [], status: '', search: '', outcome: '', fpt: '', counted: false, quarter: '', sort: 'quarter', dir: -1, show: 200 },
   sel: null, fraudQ: 'all', fraudType: '*', theme: null, natSource: 'CH', natScope: 'Bank', natQ: 'all', natCmp: 'prev',
 }, safeParse(localStorage.getItem(UI_STORE)) || {});
-ui.inc = Object.assign({ scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', sort: 'quarter', dir: -1, show: 200 }, ui.inc || {});
+ui.inc = Object.assign({ scopes: [], clusters: [], status: '', search: '', outcome: '', fpt: '', counted: false, quarter: '', sort: 'quarter', dir: -1, show: 200 }, ui.inc || {});
+if (ui.inc.nearMissOnly) ui.inc.outcome = 'nearMiss';
+delete ui.inc.nearMissOnly;
+// the Incidents list's filters, all off: every incident shows
+const INC_CLEAR = () => ({ scopes: [], clusters: [], status: '', search: '', outcome: '', fpt: '', counted: false, quarter: '', show: 200 });
 
 function safeParse(s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function save(changed) {
@@ -549,7 +553,7 @@ function renderBanner() {
 }
 function renderLens() {
   const lens = $('#lens');
-  const lensTabs = ['overview', 'incidents', 'stats'];
+  const lensTabs = ['overview', 'stats'];   // the Incidents list has its own filters and shows every incident by default
   if (!state || !lensTabs.includes(ui.tab) || !state.incidents.length) { lens.style.display = 'none'; return; }
   lens.style.display = '';
   const qs = allQuarters(), rq = rangeQuarters();
@@ -786,13 +790,19 @@ function emptyState() {
 
 // ------------------------------------------------------------------ incidents
 const STATUS = { '': 'Any status', waiting: 'Waiting', completed: 'Completed', unknown: 'Unknown' };
+const OUTCOME_SHORT = { compromise: 'Compromise', nearMiss: 'Near miss', blocked: 'Blocked attempt', unassessed: 'Not assessed' };
+const FPT = { '': 'With false positives and tests', nofp: 'Without false positives and tests', fp: 'False positives only', test: 'Tests and red team only' };
+// Every incident by default. "Only what the risk levels count" applies the Risk levels switches (false positives, tests, blocked).
 function incFilter() {
-  const f = ui.inc;
-  return lensFilter({
-    scopes: f.scopes, clusters: f.clusters, statuses: f.status ? [f.status] : [], search: f.search, nearMissOnly: f.nearMissOnly,
-    quarters: f.quarter ? [f.quarter] : rangeQuarters(),
-  });
+  const f = ui.inc, c = f.counted;
+  return {
+    excludeFP: c ? ui.excludeFP : f.fpt === 'nofp', excludeTests: c ? ui.excludeTests : f.fpt === 'nofp', excludeBlocked: c ? ui.excludeBlocked : false,
+    flagOnly: f.fpt === 'fp' || f.fpt === 'test' ? f.fpt : '',
+    scopes: f.scopes, clusters: f.clusters, statuses: f.status ? [f.status] : [], search: f.search, outcomes: f.outcome ? [f.outcome] : [],
+    quarters: f.quarter ? [f.quarter] : [],
+  };
 }
+function incFiltered() { const f = ui.inc; return !!(f.scopes.length || f.clusters.length || f.status || f.search || f.outcome || f.fpt || f.counted || f.quarter); }
 function sortedIncidents() {
   const list = L.filterIncidents(state.incidents, incFilter());
   const k = ui.inc.sort, d = ui.inc.dir;
@@ -839,7 +849,7 @@ function renderIncidents(m) {
     <div class="panel">
       <div class="pad stack" style="padding-bottom:14px">
         <div class="section-head" style="margin:0">
-          <div style="flex:1"><h2>Incidents</h2><p class="muted" style="margin-top:4px">${fmt(list.length)} ${list.length === 1 ? 'row' : 'rows'}, ${fmt(total)} counted${fc ? ' for ' + esc(f.clusters.map(c => L.CLUSTER_BY_CODE[c] ? c : L.clusterLabel(c)).join(', ')) : ''} in this view. Select a row to edit it.</p></div>
+          <div style="flex:1"><h2>Incidents</h2><p class="muted" style="margin-top:4px">${incFiltered() ? `${fmt(list.length)} of ${fmt(state.incidents.length)} incidents` : `All ${fmt(list.length)} ${list.length === 1 ? 'incident' : 'incidents'}`}, count ${fmt(total)}${fc ? ' for ' + esc(f.clusters.map(c => L.CLUSTER_BY_CODE[c] ? c : L.clusterLabel(c)).join(', ')) : ''} in this view. Select a row to edit it.</p></div>
           <button class="btn primary" data-act="new" ${isNew ? 'aria-pressed="true"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New incident</button>
           <button class="btn" data-act="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Export view as CSV</button>
           ${radarBtn()}
@@ -850,9 +860,11 @@ function renderIncidents(m) {
           ${L.SCOPES.map(s => `<button class="chipbtn" aria-pressed="${f.scopes.includes(s.id)}" data-iscope="${s.id}">${esc(s.label)}</button>`).join('')}
           <select id="icluster" aria-label="Cluster"><option value="">Any cluster</option>${L.CLUSTERS.map(c => `<option value="${c.code}" ${f.clusters[0] === c.code ? 'selected' : ''}>${c.code} ${esc(c.name)}</option>`).join('')}${['UNK', 'AOR', 'SF', 'FP', 'UNMAPPED'].map(c => `<option value="${c}" ${f.clusters[0] === c ? 'selected' : ''}>${esc(L.clusterLabel(c))}</option>`).join('')}</select>
           <select id="istatus" aria-label="Status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${f.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-          <label class="switch"><input type="checkbox" id="inm" ${f.nearMissOnly ? 'checked' : ''}>Near misses only</label>
-          ${f.quarter ? `<span class="chip-active">Quarter ${f.quarter}<button data-act="clearq" aria-label="Remove quarter filter">×</button></span>` : ''}
-          ${(f.scopes.length || f.clusters.length || f.status || f.search || f.nearMissOnly || f.quarter) ? '<button class="btn ghost" data-act="clearinc">Clear filters</button>' : ''}
+          <select id="iout" aria-label="Outcome"><option value="">Any outcome</option>${Object.entries(OUTCOME_SHORT).map(([k, v]) => `<option value="${k}" ${f.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <select id="ifpt" aria-label="False positives and tests">${Object.entries(FPT).map(([k, v]) => `<option value="${k}" ${f.fpt === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <select id="iq" aria-label="Quarter"><option value="">Any quarter</option>${(() => { const qs = allQuarters().slice().reverse(); if (f.quarter && !qs.includes(f.quarter)) qs.unshift(f.quarter); return qs.map(q => `<option ${f.quarter === q ? 'selected' : ''}>${q}</option>`).join(''); })()}</select>
+          <label class="switch" title="Applies the switches of the Risk levels tab: hides false positives, tests and blocked attempts where they are hidden there, so the rows add up to the matrix cell."><input type="checkbox" id="icounted" ${f.counted ? 'checked' : ''}>Only what the risk levels count</label>
+          ${incFiltered() ? '<button class="btn ghost" data-act="clearinc">Show all incidents</button>' : ''}
         </div>
       </div>
       <div class="tablebox">
@@ -863,7 +875,7 @@ function renderIncidents(m) {
           <td>${clusterCell(i)}</td><td>${esc(L.SCOPE_LABEL[i.scope] || i.rawParty || '–')}</td><td>${esc(i.currentStatus)}</td>
           <td class="num">${fmt(i.count)}</td><td>${flagsHtml(i)}</td></tr>`).join('')}</tbody></table>
           ${list.length > shown.length ? `<div class="pad" style="text-align:center"><button class="btn" data-act="more">Show ${Math.min(200, list.length - shown.length)} more of ${fmt(list.length - shown.length)}</button></div>` : ''}`
-        : state.incidents.length ? `<div class="empty">No incidents match these filters. <button class="btn" data-act="clearinc">Clear filters</button></div>`
+        : state.incidents.length ? `<div class="empty">No incidents match these filters. <button class="btn" data-act="clearinc">Show all incidents</button></div>`
         : `<div class="empty">No incidents yet. The first one you add appears here.</div>`}
       </div>
     </div>
@@ -1035,12 +1047,16 @@ function addIncident(another) {
   // make sure the lens shows the new quarter
   if (ui.to && quarter > ui.to) ui.to = null;
   if (ui.from && quarter < ui.from) ui.from = quarter;
+  // and the list: clear its filters when they would hide the new incident
+  const unhid = !L.filterIncidents([inc], incFilter()).length;
+  if (unhid) Object.assign(ui.inc, INC_CLEAR());
+  const unhidNote = unhid ? ' The list filters would have hidden it, so they are cleared.' : '';
   $('#newform').remove();   // render() must not read the submitted values back into the next draft
   if (another) {
     draft = blankDraft({ created: d.created, scope: d.scope, currentStatus: d.currentStatus });
-    render(); toast(`Added ${id} to ${quarter}. Enter the next one.`);
+    render(); toast(`Added ${id} to ${quarter}. Enter the next one.${unhidNote}`);
   } else {
-    draft = null; ui.sel = id; render(); toast(`Added ${id} to ${quarter}.`);
+    draft = null; ui.sel = id; render(); toast(`Added ${id} to ${quarter}.${unhidNote}`);
   }
 }
 function drawerHtml(i) {
@@ -1921,7 +1937,7 @@ document.addEventListener('click', e => {
   else if (act === 'startempty') { state = emptyLedger(); ui.from = null; ui.to = null; ui.sel = null; draft = null; ui.tab = 'incidents'; save(); render(); toast('Empty ledger started. The default limits are set.'); }
   else if (act === 'more') { ui.inc.show += 200; render(); }
   else if (act === 'clearq') { ui.inc.quarter = ''; render(); }
-  else if (act === 'clearinc') { Object.assign(ui.inc, { scopes: [], clusters: [], status: '', search: '', nearMissOnly: false, quarter: '', show: 200 }); render(); }
+  else if (act === 'clearinc') { Object.assign(ui.inc, INC_CLEAR()); render(); }
   else if (act === 'radar') exportRadar();
   else if (act === 'radaropen') openRadar();
   else if (act === 'csv') { download(`incidents-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + L.toCSV(sortedIncidents(), INC_COLS), 'text/csv'); }
@@ -1998,14 +2014,17 @@ document.addEventListener('change', e => {
   const t = e.target;
   const grid = t.closest && t.closest('[data-clgrid]');
   if (grid && (t.dataset.clt || t.dataset.clc)) { gridChange(grid, t); return; }
-  if (t.id === 'lf') { ui.from = t.value; ui.inc.quarter = ''; render(); }
-  else if (t.id === 'lt') { ui.to = t.value; ui.inc.quarter = ''; render(); }
+  if (t.id === 'lf') { ui.from = t.value; render(); }
+  else if (t.id === 'lt') { ui.to = t.value; render(); }
   else if (t.id === 'xfp') { ui.excludeFP = t.checked; render(); }
   else if (t.id === 'xts') { ui.excludeTests = t.checked; render(); }
   else if (t.id === 'xbl') { ui.excludeBlocked = t.checked; render(); }
   else if (t.id === 'icluster') { ui.inc.clusters = t.value ? [t.value] : []; ui.inc.show = 200; render(); }
   else if (t.id === 'istatus') { ui.inc.status = t.value; render(); }
-  else if (t.id === 'inm') { ui.inc.nearMissOnly = t.checked; render(); }
+  else if (t.id === 'iout') { ui.inc.outcome = t.value; ui.inc.show = 200; render(); }
+  else if (t.id === 'ifpt') { ui.inc.fpt = t.value; ui.inc.show = 200; render(); }
+  else if (t.id === 'iq') { ui.inc.quarter = t.value; ui.inc.show = 200; render(); }
+  else if (t.id === 'icounted') { ui.inc.counted = t.checked; ui.inc.show = 200; render(); }
   else if (t.id === 'fq') { ui.fraudQ = t.value; render(); }
   else if (t.id === 'natown') { nat().own[natSrc().id] = t.value; save(true); render(); }
   else if (t.id === 'natq') { ui.natQ = t.value; render(); }
@@ -2088,7 +2107,7 @@ document.addEventListener('input', e => {
 });
 function drill(spec) {
   const [code, q, scope] = spec.split('|');
-  Object.assign(ui.inc, { scopes: [scope || ui.ovScope], clusters: [code], status: '', search: '', nearMissOnly: false, quarter: q, show: 200 });
+  Object.assign(ui.inc, INC_CLEAR(), { scopes: [scope || ui.ovScope], clusters: [code], quarter: q, counted: true });
   ui.tab = 'incidents'; ui.sel = null; render(); window.scrollTo(0, 0);
 }
 function statsCsv() {
