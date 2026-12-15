@@ -36,17 +36,32 @@
   // stored and imported records keep their scope. The list is configurable (applyScopeSettings): the other
   // scopes can be renamed, switched off, added and deleted. SCOPES holds the scopes that are on, ALL_SCOPES
   // every configured one (imports still map to a switched-off scope), SCOPE_LABEL the names of all of them.
+  // A scope can be excluded from the statistics (stats: false): its incidents stay in the Incidents list but
+  // are never counted (risk levels, threat statistics, radar, national comparison). STAT_SCOPES = on and counted.
   const ORG_SCOPE = 'Bank';
+  const NOSTATS_SCOPE = 'NoStats';
   const ORG_DEFAULT_LABEL = 'Your company';
   const BUILTIN_SCOPES = {
     Bank: { label: ORG_DEFAULT_LABEL, aliases: ['bank', 'intern', 'internal', 'org', '@org'] },
     Customer: { label: 'Customer', aliases: ['kunde', 'kunden', 'customer', 'customers', 'client', 'clients'] },
     ThirdParty: { label: 'Third party', aliases: ['partner', 'partners', '3rd parties', '3rd party', 'third party', 'third parties', 'vendor', 'supplier', 'drittpartei', 'dritte'] },
+    NoStats: { label: 'Excluded from stats', aliases: ['excluded from stats', 'not counted', 'no stats'] },
   };
-  const SCOPES = [], ALL_SCOPES = [], SCOPE_LABEL = {};
+  const SCOPES = [], ALL_SCOPES = [], STAT_SCOPES = [], SCOPE_LABEL = {};
+  const NO_STATS = new Set();   // ids of the scopes excluded from the statistics
+  const noStatsScope = () => ({ id: NOSTATS_SCOPE, label: 'Excluded from stats', aliases: '', on: true, stats: false });
   function defaultScopeSettings() {
-    return { orgName: '', scopes: [{ id: 'Bank', on: true }, { id: 'Customer', label: 'Customer', aliases: '', on: true }, { id: 'ThirdParty', label: 'Third party', aliases: '', on: true }] };
+    return { orgName: '', noStatsSeeded: true, scopes: [{ id: 'Bank', on: true }, { id: 'Customer', label: 'Customer', aliases: '', on: true }, { id: 'ThirdParty', label: 'Third party', aliases: '', on: true }, noStatsScope()] };
   }
+  // Settings saved before the scope existed get it once; deleted afterwards, it stays deleted.
+  function seedNoStatsScope(st) {
+    if (!st || !Array.isArray(st.scopes) || st.noStatsSeeded) return false;
+    st.noStatsSeeded = true;
+    if (st.scopes.some(x => x && (x.id === NOSTATS_SCOPE || x.stats === false))) return true;
+    st.scopes.push(noStatsScope());
+    return true;
+  }
+  const inStats = inc => !NO_STATS.has(inc && inc.scope);
   const aliasList = t => String(t || '').split(/[,;]/).map(a => a.trim().toLowerCase()).filter(Boolean);
   // Rebuilds SCOPES, ALL_SCOPES and SCOPE_LABEL in place (the page holds references to them).
   function applyScopeSettings(st) {
@@ -54,15 +69,17 @@
     const list = st.scopes.filter(x => x && x.id && x.id !== ORG_SCOPE);
     const org = st.scopes.find(x => x && x.id === ORG_SCOPE) || { id: ORG_SCOPE };
     const all = [Object.assign({}, org, { label: String(st.orgName || '').trim() || ORG_DEFAULT_LABEL, on: true })].concat(list);
-    ALL_SCOPES.length = 0; SCOPES.length = 0;
+    ALL_SCOPES.length = 0; SCOPES.length = 0; STAT_SCOPES.length = 0; NO_STATS.clear();
     for (const k of Object.keys(SCOPE_LABEL)) delete SCOPE_LABEL[k];
     all.forEach(x => {
       const b = BUILTIN_SCOPES[x.id];
       const label = String(x.label || '').trim() || (b ? b.label : x.id);
       const aliases = [...new Set((b ? b.aliases : []).concat(aliasList(x.aliases), [label.toLowerCase()]))];
-      const sc = { id: x.id, label, aliases, on: x.on !== false, org: x.id === ORG_SCOPE, builtin: !!b };
+      const sc = { id: x.id, label, aliases, on: x.on !== false, org: x.id === ORG_SCOPE, builtin: !!b, stats: x.id === ORG_SCOPE || x.stats !== false };
       ALL_SCOPES.push(sc); SCOPE_LABEL[sc.id] = label;
+      if (!sc.stats) NO_STATS.add(sc.id);
       if (sc.on) SCOPES.push(sc);
+      if (sc.on && sc.stats) STAT_SCOPES.push(sc);
     });
     return SCOPES;
   }
@@ -413,6 +430,7 @@
     if (f.excludeFP !== false && inc.isFalsePositive) return false;
     if (f.excludeTests !== false && inc.isTesting) return false;
     if (f.excludeBlocked !== false && inc.outcome === 'blocked') return false;
+    if (f.excludeNoStats !== false && !inStats(inc)) return false;
     return true;
   }
 
@@ -1180,7 +1198,7 @@
     const q = o.quarter, pq = prevQuarter(q);
     const agg = aggregate(filterIncidents(incidents, Object.assign({}, o.filter, { quarters: [q, pq] })));
     const noLimit = [];
-    const sectors = SCOPES.map(s => {
+    const sectors = STAT_SCOPES.map(s => {
       const cur = (agg[s.id] || {})[q] || {}, old = (agg[s.id] || {})[pq] || {};
       const sec = { id: 'ledger-' + s.id.toLowerCase(), name: s.label, color: scopeColor(s.id), backgroundColor: 'rgba(52, 73, 94, 0.2)',
         activeThreats: {}, values: {}, oldValues: {}, zoneLimits: {}, toBeReported: {}, riskToleranceCrashed: {}, visible: true, collapsed: false };
@@ -1341,7 +1359,7 @@
   }
 
   return {
-    CLUSTERS, CLUSTER_BY_CODE, NON_CLUSTER, SCOPES, ALL_SCOPES, SCOPE_LABEL, ORG_SCOPE, ORG_DEFAULT_LABEL,
+    CLUSTERS, CLUSTER_BY_CODE, NON_CLUSTER, SCOPES, ALL_SCOPES, STAT_SCOPES, SCOPE_LABEL, ORG_SCOPE, ORG_DEFAULT_LABEL, NOSTATS_SCOPE, seedNoStatsScope, inStats,
     BUILTIN_SCOPES, defaultScopeSettings, applyScopeSettings, validateScopeSettings, scopeColor, LEVELS, LEVEL_LABEL, DRE_CODES, OUTCOMES, BASE_ALIASES,
     parseQuarter, quarterOfDate, quarterRange, quarterSort, parseDate, isoDate, normalizeThreat, normalizeScope, deriveFlags,
     parseIncidents, parseFraud, parseEU, parseEuComment, parseLimits, parseRangeMax, importWorkbook,

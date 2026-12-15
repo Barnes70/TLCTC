@@ -232,6 +232,7 @@ table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
 .flag.nm { color: var(--lv-medium); border-color: currentColor; background: none; }
 .flag.bl { color: var(--ink-3); }
 .flag.fp, .flag.ts { text-decoration: line-through; }
+.flag.ns { color: var(--ink-3); border-style: dashed; }
 .flag.ed { color: var(--primary-ink); border-color: currentColor; background: none; }
 
 .drawer { position: sticky; top: 140px; max-height: calc(100vh - 160px); overflow: auto; }
@@ -521,7 +522,7 @@ function lensFilter(extra) {
 }
 function hiddenCounts() {
   const qs = new Set(rangeQuarters());
-  const inR = state.incidents.filter(i => qs.has(i.quarter));
+  const inR = state.incidents.filter(i => qs.has(i.quarter) && L.inStats(i));
   const sum = arr => arr.reduce((s, i) => s + (Number(i.count) || 0), 0);
   return {
     fp: sum(inR.filter(i => i.isFalsePositive)),
@@ -648,7 +649,7 @@ function renderOverview(m) {
           <h2>Risk levels per cluster</h2>
           <p class="muted" style="margin-top:4px">Counts per quarter against the limits of the selected scope. An incident adds the count of every cluster it activates. Select a cell to see its incidents.</p>
         </div>
-        <div class="seg" role="group" aria-label="Scope">${L.SCOPES.map(s => `<button aria-pressed="${scope === s.id}" data-ovscope="${s.id}">${esc(s.label)}</button>`).join('')}</div>
+        <div class="seg" role="group" aria-label="Scope">${L.STAT_SCOPES.map(s => `<button aria-pressed="${scope === s.id}" data-ovscope="${s.id}">${esc(s.label)}</button>`).join('')}</div>
         ${radarBtn()}
       </div>
       <p class="verdict" style="margin-bottom:18px">${verdict}</p>
@@ -718,7 +719,7 @@ function radarSvg(x) {
   for (const z of ['latent', 'low', 'medium', 'high']) out.push(`<text x="${C + 5}" y="${f1(C - (B[z].inner + B[z].outer) / 2 + 4)}" font-size="11" fill="var(--lv-${z})" font-weight="600">${L.LEVEL_LABEL[z]}</text>`);
   const bubbles = [];
   secs.forEach((sec, i) => {
-    const scope = L.SCOPES[i], a0 = ang(i);
+    const scope = L.STAT_SCOPES[i], a0 = ang(i);
     const am = a0 + span / 2, cs = Math.cos(am), [lx, ly] = P(am, R + 16);
     out.push(`<text x="${f1(lx)}" y="${f1(ly + 5 + Math.sin(am) * 8)}" text-anchor="${cs < -0.3 ? 'end' : cs > 0.3 ? 'start' : 'middle'}" font-size="14" font-weight="700" fill="${sec.color}">${esc(sec.name)}</text>`);
     const act = L.CLUSTERS.filter(c => sec.activeThreats[c.n]);
@@ -796,7 +797,7 @@ const FPT = { '': 'With false positives and tests', nofp: 'Without false positiv
 function incFilter() {
   const f = ui.inc, c = f.counted;
   return {
-    excludeFP: c ? ui.excludeFP : f.fpt === 'nofp', excludeTests: c ? ui.excludeTests : f.fpt === 'nofp', excludeBlocked: c ? ui.excludeBlocked : false,
+    excludeFP: c ? ui.excludeFP : f.fpt === 'nofp', excludeTests: c ? ui.excludeTests : f.fpt === 'nofp', excludeBlocked: c ? ui.excludeBlocked : false, excludeNoStats: c,
     flagOnly: f.fpt === 'fp' || f.fpt === 'test' ? f.fpt : '',
     scopes: f.scopes, clusters: f.clusters, statuses: f.status ? [f.status] : [], search: f.search, outcomes: f.outcome ? [f.outcome] : [],
     quarters: f.quarter ? [f.quarter] : [],
@@ -829,6 +830,7 @@ function flagsHtml(i) {
     (i.outcome === 'blocked' ? '<span class="flag bl">Blocked</span>' : '') +
     (i.isFalsePositive ? '<span class="flag fp">False positive</span>' : '') +
     (i.isTesting ? '<span class="flag ts">Test</span>' : '') +
+    (L.inStats(i) ? '' : '<span class="flag ns" title="Its scope is excluded from the statistics: shown here, never counted">Not in stats</span>') +
     (i.dreTags && i.dreTags.length ? `<span class="flag">DRE ${esc(i.dreTags.join(' '))}</span>` : '') +
     (i.source === 'manual' ? '<span class="flag mn" title="Entered in this tool, not imported">Entered here</span>' : '') +
     (i.edited && i.source !== 'manual' ? '<span class="flag ed" title="Changed in this tool">Edited</span>' : '');
@@ -863,7 +865,7 @@ function renderIncidents(m) {
           <select id="iout" aria-label="Outcome"><option value="">Any outcome</option>${Object.entries(OUTCOME_SHORT).map(([k, v]) => `<option value="${k}" ${f.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
           <select id="ifpt" aria-label="False positives and tests">${Object.entries(FPT).map(([k, v]) => `<option value="${k}" ${f.fpt === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
           <select id="iq" aria-label="Quarter"><option value="">Any quarter</option>${(() => { const qs = allQuarters().slice().reverse(); if (f.quarter && !qs.includes(f.quarter)) qs.unshift(f.quarter); return qs.map(q => `<option ${f.quarter === q ? 'selected' : ''}>${q}</option>`).join(''); })()}</select>
-          <label class="switch" title="Applies the switches of the Risk levels tab: hides false positives, tests and blocked attempts where they are hidden there, so the rows add up to the matrix cell."><input type="checkbox" id="icounted" ${f.counted ? 'checked' : ''}>Only what the risk levels count</label>
+          <label class="switch" title="Applies the switches of the Risk levels tab: hides false positives, tests and blocked attempts where they are hidden there, and the scopes excluded from stats, so the rows add up to the matrix cell."><input type="checkbox" id="icounted" ${f.counted ? 'checked' : ''}>Only what the risk levels count</label>
           ${incFiltered() ? '<button class="btn ghost" data-act="clearinc">Show all incidents</button>' : ''}
         </div>
       </div>
@@ -892,6 +894,8 @@ function backupNag() {
 // ------------------------------------------------------------------ new incident
 const NEW = '__new__';
 let draft = null;
+const NOSTATS_HELP = '<b>Excluded from the statistics:</b> listed here, never counted.';
+const scopeHelp = id => 'Whose systems or people were hit' + (id && !L.inStats({ scope: id }) ? '. ' + NOSTATS_HELP : '');
 function blankDraft(keep) {
   const day = (keep && keep.created) || L.isoDate(new Date());
   return Object.assign({
@@ -979,7 +983,7 @@ function newDrawerHtml() {
           <input type="text" id="nid" value="${esc(d.id)}" autocomplete="off">${err('id') || '<div class="help">Or your ticket number</div>'}</div>
       </div>
       <div class="field ${e.scope ? 'bad' : ''}"><span class="lbl" id="nscope-l">Scope <span class="req" aria-hidden="true">*</span></span>
-        <div class="seg" role="group" aria-labelledby="nscope-l">${L.SCOPES.map(s => `<button type="button" aria-pressed="${d.scope === s.id}" data-nscope="${s.id}">${esc(s.label)}</button>`).join('')}</div>${err('scope') || '<div class="help">Whose systems or people were hit</div>'}</div>
+        <div class="seg" role="group" aria-labelledby="nscope-l">${L.SCOPES.map(s => `<button type="button" aria-pressed="${d.scope === s.id}" data-nscope="${s.id}">${esc(s.label)}</button>`).join('')}</div>${err('scope') || `<div class="help" id="nscope-h">${scopeHelp(d.scope)}</div>`}</div>
       ${clusterGridHtml('n', d.clusters, d.cluster, d.count, Object.assign({}, e.clusters, e.count ? { count: e.count } : {}))}
       <div class="field"><label for="nout">Outcome</label>
         <select id="nout">${Object.entries(L.OUTCOMES).map(([k, v]) => `<option value="${k}" ${d.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -1083,6 +1087,7 @@ function drawerHtml(i) {
       ${clusterGridHtml('e', L.activeClusters(i), i.cluster || 'UNK', i.count, null, extra)}
       <div class="field"><label for="esc">Scope</label>
         <select id="esc">${L.ALL_SCOPES.filter(s => s.on || s.id === i.scope).map(s => `<option value="${s.id}" ${i.scope === s.id ? 'selected' : ''}>${esc(s.label)}${s.on ? '' : ' (switched off)'}</option>`).join('')}${!i.scope ? '<option selected value="">Not set</option>' : ''}</select>
+        ${L.inStats(i) ? '' : `<div class="help">${NOSTATS_HELP}</div>`}
       </div>
       <div class="field"><label for="eout">Outcome</label>
         <select id="eout">${Object.entries(L.OUTCOMES).map(([k, v]) => `<option value="${k}" ${i.outcome === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -1126,7 +1131,7 @@ function statBlocks(scope) {
   const agg = L.aggregate(list);
   const all = L.aggregate(list.map(i => Object.assign({}, i, { scope: 'ALL' }))).ALL || {};
   const noScope = list.filter(i => !i.scope).reduce((s, i) => s + (Number(i.count) || 0), 0);
-  const ids = scope === 'all' ? ['ALL'].concat(L.SCOPES.map(s => s.id)) : [scope];
+  const ids = scope === 'all' ? ['ALL'].concat(L.STAT_SCOPES.map(s => s.id)) : [scope];
   return { qs, noScope, blocks: ids.map(id => {
     const per = id === 'ALL' ? all : agg[id] || {};
     const extra = STAT_EXTRA.filter(([c]) => qs.some(q => (per[q] || {})[c]));
@@ -1144,7 +1149,7 @@ function renderStats(m) {
   const { qs, noScope, blocks } = statBlocks();
   m.innerHTML = `<div class="panel pad">
     <div class="section-head"><div style="flex:1;min-width:280px"><h2>Threat statistics</h2><p class="muted" style="margin-top:4px">Counts per quarter: an incident adds the count of every cluster it activates. The table has the layout of the Charts sheet: quarters down, clusters across. Each Total matches the counted figure above for the same scope.</p></div>
-      <div class="seg" role="group" aria-label="Scope"><button aria-pressed="${ui.statScope === 'all'}" data-statscope="all">All scopes</button>${L.SCOPES.map(s => `<button aria-pressed="${ui.statScope === s.id}" data-statscope="${s.id}">${esc(s.label)}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="Scope"><button aria-pressed="${ui.statScope === 'all'}" data-statscope="all">All scopes</button>${L.STAT_SCOPES.map(s => `<button aria-pressed="${ui.statScope === s.id}" data-statscope="${s.id}">${esc(s.label)}</button>`).join('')}</div>
       <button class="btn" data-act="statscsv">Export tables as CSV</button></div>
     ${blocks.map(b => `<section class="scope-block">
         <div class="grid2" style="align-items:start">
@@ -1692,7 +1697,7 @@ function renderLimits(m) {
     <div class="section-head"><div style="flex:1;min-width:280px"><h2>Limits</h2><p class="muted" style="margin-top:4px">The highest count each level allows per quarter. Above the medium maximum the level is high. Leave a row empty when the scope has no limit for that cluster.</p></div>
       <button class="btn" data-act="resetlimits">Reset to the defaults</button></div>
     <p class="faint" style="margin-bottom:14px">Source: ${esc(state.limits.source || 'custom')}.</p>
-    <div class="limits-grid">${L.SCOPES.map(s => `<div style="overflow-x:auto"><h3 style="margin-bottom:8px">${esc(s.label)}</h3><table class="limits"><thead><tr><th>Cluster</th><th>Latent up to</th><th>Low up to</th><th>Medium up to</th><th>Bands</th></tr></thead><tbody>
+    <div class="limits-grid">${L.STAT_SCOPES.map(s => `<div style="overflow-x:auto"><h3 style="margin-bottom:8px">${esc(s.label)}</h3><table class="limits"><thead><tr><th>Cluster</th><th>Latent up to</th><th>Low up to</th><th>Medium up to</th><th>Bands</th></tr></thead><tbody>
       ${L.CLUSTERS.map(c => { const t = (state.limits[s.id] || {})[c.code];
         const inp = (k) => `<input type="number" min="0" step="1" data-lim="${s.id}|${c.code}|${k}" value="${t ? t[k] : ''}" aria-label="${esc(s.label)} ${esc(c.name)} ${k}">`;
         return `<tr><td>${c.code} ${esc(c.name)}</td><td>${inp('latentMax')}</td><td>${inp('lowMax')}</td><td>${inp('mediumMax')}</td><td class="band">${t ? bands(t) : '<span class="faint">No limit</span>'}</td></tr>`; }).join('')}
@@ -1715,10 +1720,11 @@ function unmappedValues() {
 let scopeDraft = null;          // the scope list while it is edited: { orgName, scopes: [{ id, label, aliases, on }], errors }
 function applySettings() {
   if (!state.settings || !Array.isArray(state.settings.scopes)) state.settings = L.defaultScopeSettings();
+  if (L.seedNoStatsScope(state.settings)) save();
   L.applyScopeSettings(state.settings);
-  const on = new Set(L.SCOPES.map(s => s.id));
-  if (!on.has(ui.ovScope)) ui.ovScope = L.ORG_SCOPE;
-  if (ui.statScope !== 'all' && !on.has(ui.statScope)) ui.statScope = 'all';
+  const on = new Set(L.SCOPES.map(s => s.id)), counted = new Set(L.STAT_SCOPES.map(s => s.id));
+  if (!counted.has(ui.ovScope)) ui.ovScope = L.ORG_SCOPE;
+  if (ui.statScope !== 'all' && !counted.has(ui.statScope)) ui.statScope = 'all';
   ui.inc.scopes = (ui.inc.scopes || []).filter(id => on.has(id));
 }
 function scopeCounts() { const o = {}; for (const i of state.incidents) if (i.scope) o[i.scope] = (o[i.scope] || 0) + 1; return o; }
@@ -1727,8 +1733,8 @@ function readScopeDraft() {
   const o = $('#setorg'); if (o) scopeDraft.orgName = o.value;
   $$('[data-scoperow]').forEach(tr => {
     const x = scopeDraft.scopes.find(y => y.id === tr.dataset.scoperow); if (!x) return;
-    const n = tr.querySelector('[data-sname]'), a = tr.querySelector('[data-salias]'), on = tr.querySelector('[data-son]');
-    if (n) x.label = n.value; if (a) x.aliases = a.value; if (on) x.on = on.checked;
+    const n = tr.querySelector('[data-sname]'), a = tr.querySelector('[data-salias]'), on = tr.querySelector('[data-son]'), st = tr.querySelector('[data-sstats]');
+    if (n) x.label = n.value; if (a) x.aliases = a.value; if (on) x.on = on.checked; if (st) x.stats = st.checked;
   });
 }
 function renderSettings(m) {
@@ -1746,6 +1752,7 @@ function renderSettings(m) {
       <td><input type="text" data-salias value="${esc(x.aliases || '')}" placeholder="words, separated by commas" aria-label="Also matches in imports">${b.length ? `<small class="faint">Built in: ${esc(b.join(', '))}</small>` : ''}</td>
       <td class="num">${fmt(cnt)}</td>
       <td>${org ? '<span class="faint">Always on</span>' : `<label class="switch"><input type="checkbox" data-son ${x.on !== false ? 'checked' : ''} aria-label="Scope on">${x.on !== false ? 'On' : 'Off'}</label>`}</td>
+      <td>${org ? '<span class="faint">Always counted</span>' : `<label class="switch" title="Off: the scope's incidents stay in the Incidents list but are not counted in the risk levels, threat statistics, radar or national comparison"><input type="checkbox" data-sstats ${x.stats !== false ? 'checked' : ''} aria-label="Counted in statistics">${x.stats !== false ? 'Counted' : 'Excluded'}</label>`}</td>
       <td class="act">${org ? '' : `<button class="btn danger" data-scopedel="${esc(x.id)}" ${cnt ? `disabled title="${cnt} incidents have this scope. Switch it off, or give them another scope first."` : ''}>Delete</button>`}</td>
     </tr>`;
   };
@@ -1753,9 +1760,9 @@ function renderSettings(m) {
     <div class="section-head"><div style="flex:1;min-width:280px"><h2>Your company and the scopes</h2><p class="muted" style="margin-top:4px">A scope says whose incident it is. The first scope is your own company: its name appears in every view, the radar and the exports. Add scopes for subsidiaries or business units, rename the others, or switch off what you do not use.</p></div></div>
     <div class="field" style="max-width:420px;margin-bottom:18px"><label for="setorg">Company name</label>
       <input type="text" id="setorg" value="${esc(d.orgName || '')}" maxlength="60" placeholder="${L.ORG_DEFAULT_LABEL}" autocomplete="organization"></div>
-    <div style="overflow-x:auto"><table class="sheet scopes-t"><thead><tr><th></th><th>Scope</th><th>Also matches in imports</th><th class="num">Incidents</th><th>Shown</th><th></th></tr></thead>
+    <div style="overflow-x:auto"><table class="sheet scopes-t"><thead><tr><th></th><th>Scope</th><th>Also matches in imports</th><th class="num">Incidents</th><th>Shown</th><th>In statistics</th><th></th></tr></thead>
       <tbody>${d.scopes.map(row).join('')}</tbody></table></div>
-    <p class="faint" style="margin-top:8px;max-width:90ch">A switched-off scope keeps its incidents and limits: they still count in "All scopes", but the scope leaves the pickers, the risk levels, the limits and the radar. Imports match the party column against each scope's name and words${unscoped ? `; ${fmt(unscoped)} incidents have no scope yet, and saving tries to place them` : ''}.</p>
+    <p class="faint" style="margin-top:8px;max-width:90ch">A scope excluded from the statistics is for incidents you want to keep but not count: they show in the Incidents list (flag "Not in stats") and nowhere else, not even in "All scopes". A switched-off scope keeps its incidents and limits: they still count in "All scopes", but the scope leaves the pickers, the risk levels, the limits and the radar. Imports match the party column against each scope's name and words${unscoped ? `; ${fmt(unscoped)} incidents have no scope yet, and saving tries to place them` : ''}.</p>
     ${d.errors && d.errors.length ? `<ul class="fpaste-msgs" role="alert">${d.errors.map(e => `<li class="error">${esc(e)}</li>`).join('')}</ul>` : ''}
     <div class="row" style="margin-top:14px;gap:8px"><button class="btn" data-act="scopeadd">Add a scope</button><span class="spacer" style="flex:1"></span><button class="btn" data-act="scopediscard">Discard changes</button><button class="btn primary" data-act="scopesave">Save settings</button></div>
   </div></div>`;
@@ -1763,8 +1770,8 @@ function renderSettings(m) {
 function saveScopes() {
   readScopeDraft();
   const d = scopeDraft;
-  const next = { orgName: String(d.orgName || '').trim(), scopes: d.scopes.map(x => x.id === L.ORG_SCOPE ? { id: x.id, aliases: String(x.aliases || '').trim(), on: true }
-    : { id: x.id, label: String(x.label || '').trim(), aliases: String(x.aliases || '').trim(), on: x.on !== false }) };
+  const next = { orgName: String(d.orgName || '').trim(), noStatsSeeded: true, scopes: d.scopes.map(x => x.id === L.ORG_SCOPE ? { id: x.id, aliases: String(x.aliases || '').trim(), on: true }
+    : { id: x.id, label: String(x.label || '').trim(), aliases: String(x.aliases || '').trim(), on: x.on !== false, stats: x.stats !== false }) };
   const errors = L.validateScopeSettings(next);
   if (errors.length) { d.errors = errors; render(); return; }
   const kept = new Set(next.scopes.map(x => x.id));
@@ -1899,7 +1906,7 @@ document.addEventListener('click', e => {
     const e = state.fraud[+t.dataset.fdel]; if (!e) return;
     state.fraud.splice(+t.dataset.fdel, 1); save(true); render(); toast(`Deleted ${monthLabel(e)}, ${e.fraudType}.`); return;
   }
-  if (t.dataset.nscope) { draft.scope = t.dataset.nscope; $$('[data-nscope]').forEach(b => b.setAttribute('aria-pressed', b === t)); return; }
+  if (t.dataset.nscope) { draft.scope = t.dataset.nscope; $$('[data-nscope]').forEach(b => b.setAttribute('aria-pressed', b === t)); const h = $('#nscope-h'); if (h) h.innerHTML = scopeHelp(draft.scope); return; }
   if (t.dataset.ndre) { const c = t.dataset.ndre; draft.dreTags = draft.dreTags.includes(c) ? draft.dreTags.filter(x => x !== c) : draft.dreTags.concat(c); t.setAttribute('aria-pressed', draft.dreTags.includes(c)); return; }
   if (t.dataset.dre) { const c = t.dataset.dre; editSel(i => { i.dreTags = (i.dreTags || []).includes(c) ? i.dreTags.filter(x => x !== c) : (i.dreTags || []).concat(c); }); render(); return; }
   if (t.dataset.untag) { const k = +t.dataset.untag; editSel(i => { i.tags.splice(k, 1); }); render(); return; }
