@@ -312,6 +312,10 @@ table.sheet { border-collapse: collapse; font-size: 12.5px; width: 100%; }
 .natnum { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 8px; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
 .natnum span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .natnum input { width: 100%; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); text-align: right; font-variant-numeric: tabular-nums; }
+.natnum input[aria-invalid="true"] { border-color: var(--lv-high); outline-color: var(--lv-high); }
+.natsum { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-top: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); font-size: 13px; }
+.natsum b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.natsum .error { color: var(--lv-high); }
 .sheet td.gapbig { font-weight: 700; }
 .sheet td.note { text-align: left; white-space: normal; min-width: 140px; color: var(--ink-2); }
 .fraud-io { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -1539,7 +1543,7 @@ const QUARTER_CHOICES = () => { const y = new Date().getFullYear(); return L.qua
 function natFormHtml(src) {
   if (!natDraft) return '';
   const d = natDraft, own = natOwn(src);
-  const num = (attr, key, val, label) => `<label class="natnum"><span>${label}</span><input type="text" inputmode="numeric" ${attr}="${esc(key)}" value="${esc(val === undefined ? '' : val)}" placeholder="–" aria-label="${esc(label)}"></label>`;
+  const num = (attr, key, val, label) => `<label class="natnum"><span>${label}</span><input type="text" inputmode="numeric" ${attr}="${esc(key)}" value="${esc(val === undefined ? '' : val)}" placeholder="–" aria-label="${esc(label)}" aria-invalid="${Number.isNaN(L.parseNationalCount(val))}"></label>`;
   const qPick = d.kind === 'quarter'
     ? `<select id="natperiod">${QUARTER_CHOICES().map(q => `<option ${q === d.period ? 'selected' : ''}>${q}</option>`).join('')}</select>`
     : `<input type="month" id="natperiod" value="${esc(d.period)}">`;
@@ -1553,11 +1557,25 @@ function natFormHtml(src) {
     </div>
     <h3 style="margin-bottom:8px">The ten clusters, nationally</h3>
     <div class="natgrid">${L.CLUSTERS.map(c => num('data-natc', c.code, d.clusters[c.code], `${c.code} ${c.name}`)).join('')}</div>
+    <div class="natsum" data-natsum="c" aria-live="polite">${natSumHtml('c', L.CLUSTERS.map(c => d.clusters[c.code]))}</div>
     <h3 style="margin:16px 0 8px">Reported incidents per sector</h3>
     <div class="natgrid">${src.sectors.map(s => num('data-nats', s.id, d.sectors[s.id], s.name + (s.id === own ? ' (yours)' : ''))).join('')}</div>
+    <div class="natsum" data-natsum="s" aria-live="polite">${natSumHtml('s', src.sectors.map(s => d.sectors[s.id]))}</div>
     ${d.errors && d.errors.length ? `<ul class="fpaste-msgs" role="alert">${d.errors.map(e => `<li class="error">${esc(e)}</li>`).join('')}</ul>` : ''}
     <div class="row" style="margin-top:14px;gap:8px"><button class="btn primary" data-act="natsave">${d.editId ? 'Save changes' : 'Add period'}</button><button class="btn" data-act="natcancel">Cancel</button></div>
   </div>`;
+}
+// Running total under each grid of the entry form, to check the typed figures against the report's own total.
+function natSumHtml(kind, vals) {
+  let sum = 0, filled = 0, bad = 0;
+  for (const v of vals) { const n = L.parseNationalCount(v); if (n === null) continue; if (Number.isNaN(n)) { bad++; continue; } sum += n; filled++; }
+  const what = kind === 'c' ? 'Sum of the ten clusters' : 'Sum of reported incidents, all sectors';
+  return `<span>${what}: <b>${filled ? fmt(sum) : '–'}</b></span><span class="faint">${filled} of ${vals.length} fields filled</span>${bad ? `<span class="error">${bad} ${bad === 1 ? 'field is' : 'fields are'} not a whole number and not counted</span>` : ''}`;
+}
+function refreshNatSum(kind) {
+  const inputs = $$(kind === 'c' ? '[data-natc]' : '[data-nats]'), box = $(`[data-natsum="${kind}"]`);
+  inputs.forEach(i => i.setAttribute('aria-invalid', Number.isNaN(L.parseNationalCount(i.value)) ? 'true' : 'false'));
+  if (box) box.innerHTML = natSumHtml(kind, inputs.map(i => i.value));
 }
 function readNatDraft() {
   if (!natDraft || !$('#natform')) return;
@@ -2050,6 +2068,7 @@ document.addEventListener('input', e => {
     const g = e.target.closest('[data-clgrid="n"]'); if (g) refreshGrid(g);
     return;
   }
+  if (e.target.dataset && (e.target.dataset.natc || e.target.dataset.nats)) { refreshNatSum(e.target.dataset.natc ? 'c' : 's'); return; }
   if (e.target.id === 'natpastetext') { natPaste.text = e.target.value; const p = $('#natpastepreview'); if (p) p.innerHTML = natPastePreview(); return; }
   if (e.target.id === 'fp-text' || e.target.id === 'fp-month') {
     pasteDraft[e.target.id === 'fp-text' ? 'text' : 'month'] = e.target.value;
