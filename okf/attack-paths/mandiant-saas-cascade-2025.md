@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[api][@External→@SaaSProvider]|| #2 →[Δt=~1h] #7 (FEC) →[Δt=~1d] #1 →[Δt=~6h] #1 + [DRE: C] →[Δt=~1h] ||[auth][@External→@Customer]|| #4 →[Δt=~1h] #1 + [DRE: C]
+#2 ||[api][@External→@SaaSProvider]|| →[Δt=~1h] #7 (FEC) →[Δt=~1d] #1 →[Δt=~6h] #1 + [DRE: C] →[Δt=~1h] #4 ||[auth][@External→@Customer]|| →[Δt=~1h] #1 + [DRE: C]
 ```
 
 # Schema

@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@External→@Victim]|| #9 →[Δt=~1h] #7 (FEC) + [DRE: C] →[Δt=<30s] #4 →[Δt=~hours] (#1 + #7)
+#9 ||[human][@External→@Victim]|| →[Δt=~1h] #7 (FEC) + [DRE: C] →[Δt=<30s] #4 →[Δt=~hours] (#1 + #7)
 ```
 
 # Schema

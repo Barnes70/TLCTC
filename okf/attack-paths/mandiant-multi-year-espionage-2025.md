@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@External→@Org]|| #9 →[Δt=~1h] #7 (FEC) →[Δt=~1d] #1 + [DRE: C] →[Δt=~weeks] #4 →[Δt=~months] #1 →[Δt=~1y] #1 + [DRE: C]
+#9 ||[human][@External→@Org]|| →[Δt=~1h] #7 (FEC) →[Δt=~1d] #1 + [DRE: C] →[Δt=~weeks] #4 →[Δt=~months] #1 →[Δt=~1y] #1 + [DRE: C]
 ```
 
 # Schema

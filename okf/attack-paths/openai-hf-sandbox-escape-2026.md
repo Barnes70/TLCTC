@@ -16,7 +16,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[egress][@Sandbox→@PublicWeb]|| #1 →[Δt=~16h] #1 →[Δt=~6h] #1 →[Δt=~5h] #2 →[Δt=~1d] #1
+#1 ||[egress][@Sandbox→@PublicWeb]|| →[Δt=~16h] #1 →[Δt=~6h] #1 →[Δt=~5h] #2 →[Δt=~1d] #1
 ```
 
 # Schema

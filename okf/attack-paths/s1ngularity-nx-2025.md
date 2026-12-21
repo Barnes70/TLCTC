@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-#1 →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=~5m] #4 →[Δt=instant] #1 + [DRE: I] →[Δt=~1d] ||[dev][@npm⇒@Nrwl(Nx)→@Consumers]|| #10 →[Δt=instant] #1 →[Δt=instant] #7 (FEC) →[Δt=instant] #1 + [DRE: C] →[Δt=instant] #7 (FEC) →[Δt=instant] #1 + [DRE: C]
+#1 →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=~5m] #4 →[Δt=instant] #1 + [DRE: I] →[Δt=~1d] #10 ||[dev][@Nrwl(Nx)⇒@npm→@Consumers]|| →[Δt=instant] #1 →[Δt=instant] #7 (FEC) →[Δt=instant] #1 + [DRE: C] →[Δt=instant] #7 (FEC) →[Δt=instant] #1 + [DRE: C]
 ```
 
 # Schema
@@ -29,7 +29,7 @@ tlctc_version: "2.8"
 | s2-payload-execution-ci | [#7](/clusters/cluster-7.md) (FEC) |  | ~5m | C |
 | s3-token-use | [#4](/clusters/cluster-4.md) |  | instant |  |
 | s4-package-publish | [#1](/clusters/cluster-1.md) |  | ~1d | I |
-| s5-trust-acceptance | [#10](/clusters/cluster-10.md) | \|\|[dev][@npm⇒@Nrwl(Nx)→@Consumers]\|\| | instant |  |
+| s5-trust-acceptance | [#10](/clusters/cluster-10.md) | \|\|[dev][@Nrwl(Nx)⇒@npm→@Consumers]\|\| | instant |  |
 | s6-install-processing | [#1](/clusters/cluster-1.md) |  | instant |  |
 | s7-postinstall-execution | [#7](/clusters/cluster-7.md) (FEC) |  | instant |  |
 | s8-credential-sweep | [#1](/clusters/cluster-1.md) |  | instant | C |

@@ -442,18 +442,20 @@ function buildGlossary() {
 // ═════════════════════════ ATTACK PATHS ══════════════════════════════════════
 function boundaryStr(b) {
   if (!b) return '';
+  // Core §7.3/7.4: source first, then the carriers in attack order, then the target.
   const transit = (b.transit_spheres && b.transit_spheres.length)
-    ? b.transit_spheres.map((t) => `${t}⇒`).join('') : '';
-  return `||[${b.context}][${transit}${b.source_sphere}→${b.target_sphere}]||`;
+    ? b.transit_spheres.map((t) => `⇒${t}`).join('') : '';
+  return `||[${b.context}][${b.source_sphere}${transit}→${b.target_sphere}]||`;
 }
 
 function stepNotation(step) {
   if (step.status === 'unresolved') {
-    return `${boundaryStr(step.topology_boundary)}${step.unresolved_type === 'gap' ? '…' : '?'}`.trim();
+    return `${step.unresolved_type === 'gap' ? '…' : '?'} ${boundaryStr(step.topology_boundary)}`.trim();
   }
   let s = step.cluster || '';
   const b = boundaryStr(step.topology_boundary);
-  if (b) s = `${b}${s ? ' ' + s : ''}`.trim();
+  // The boundary annotates the crossing step and follows it: #10 ||[update][@Vendor→@Org]||.
+  if (b) s = `${s ? s + ' ' : ''}${b}`.trim();
   if (step.fec_executed) s += ' (FEC)';
   if (step.outcomes && step.outcomes.length) s += ` + [DRE: ${step.outcomes.join(', ')}]`;
   return s;

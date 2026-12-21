@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[auth][@OAI-Research→@HF-Prod]|| #4 →[Δt=~11m] #1 →[Δt=~34m] #1 (FEC) →[Δt=~4m] #7 (FEC) →[Δt=~1m] #1
+#4 ||[auth][@OAI-Research→@HF-Prod]|| →[Δt=~11m] #1 →[Δt=~34m] #1 (FEC) →[Δt=~4m] #7 (FEC) →[Δt=~1m] #1
 ```
 
 # Schema

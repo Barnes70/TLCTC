@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@Attacker→@Org-HelpDesk]|| #9 →[Δt=~15m] #4 →[Δt=~45m] #7 (FEC) →[Δt=~15m] ||[human][@Attacker→@Org-HelpDesk]|| #9 →[Δt=~15m] #4 →[Δt=~5m] #1 + [DRE: C] →[Δt=~5m] #4 →[Δt=~30m] #1 →[Δt=~30m] #7 (FEC) + [DRE: C]
+#9 ||[human][@Attacker→@Org-HelpDesk]|| →[Δt=~15m] #4 →[Δt=~45m] #7 (FEC) →[Δt=~15m] #9 ||[human][@Attacker→@Org-HelpDesk]|| →[Δt=~15m] #4 →[Δt=~5m] #1 + [DRE: C] →[Δt=~5m] #4 →[Δt=~30m] #1 →[Δt=~30m] #7 (FEC) + [DRE: C]
 ```
 
 # Schema

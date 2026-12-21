@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-#2 (FEC) →[Δt=~12h] #7 (FEC) →[Δt=?] ||[relay][@Modal-Cust→@Internet]|| #1 →[Δt=?] ||[auth][@Agents→@Org1]|| #4 →[Δt=instant] #1 + [DRE: I] →[Δt=~2d] #1 (FEC) →[Δt=instant] ||[render][@Agents→@ScreenshotSvc]|| #7 (FEC) →[Δt=instant] ||[auth][@ScreenshotSvc→@HF-Prod]|| #4 →[Δt=instant] #1 + [DRE: C]
+#2 (FEC) →[Δt=~12h] #7 (FEC) →[Δt=?] #1 ||[relay][@Modal-Cust→@Internet]|| →[Δt=?] #4 ||[auth][@Agents→@Org1]|| →[Δt=instant] #1 + [DRE: I] →[Δt=~2d] #1 (FEC) →[Δt=instant] #7 ||[render][@Agents→@ScreenshotSvc]|| (FEC) →[Δt=instant] #4 ||[auth][@ScreenshotSvc→@HF-Prod]|| →[Δt=instant] #1 + [DRE: C]
 ```
 
 # Schema

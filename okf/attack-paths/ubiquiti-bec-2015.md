@@ -15,7 +15,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@External→@Ubiquiti]|| #9 + [DRE: I]
+#9 ||[human][@External→@Ubiquiti]|| + [DRE: I]
 ```
 
 # Schema

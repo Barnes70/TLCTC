@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[physical][@ClumsyToad→@ThaiGov]|| #8 →[Δt=?] #7 (FEC) →[Δt=instant] #1 + [DRE: C]
+#8 ||[physical][@ClumsyToad→@ThaiGov]|| →[Δt=?] #7 (FEC) →[Δt=instant] #1 + [DRE: C]
 ```
 
 # Schema

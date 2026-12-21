@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@RottenShrew→@UkrainianMilitary]|| #9 →[Δt=~5m] #4 →[Δt=~1m] #1 + [DRE: C]
+#9 ||[human][@RottenShrew→@UkrainianMilitary]|| →[Δt=~5m] #4 →[Δt=~1m] #1 + [DRE: C]
 ```
 
 # Schema

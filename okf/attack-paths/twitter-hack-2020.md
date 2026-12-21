@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@External→@Twitter]|| #9 →[Δt=~10m] #4 →[Δt=~5m] #1 →[Δt=~30m] #4 →[Δt=~5m] #1 + [DRE: C] →[Δt=~minutes] #1 + [DRE: I]
+#9 ||[human][@External→@Twitter]|| →[Δt=~10m] #4 →[Δt=~5m] #1 →[Δt=~30m] #4 →[Δt=~5m] #1 + [DRE: C] →[Δt=~minutes] #1 + [DRE: I]
 ```
 
 # Schema

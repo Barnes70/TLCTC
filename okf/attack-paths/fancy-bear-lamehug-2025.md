@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@FancyBear→@UA-Govt]|| #9 →[Δt=?] #7 (FEC) →[Δt=?] #1 →[Δt=~5m] #1 + [DRE: C] →[Δt=?] #1 + [DRE: C]
+#9 ||[human][@FancyBear→@UA-Govt]|| →[Δt=?] #7 (FEC) →[Δt=?] #1 →[Δt=~5m] #1 + [DRE: C] →[Δt=?] #1 + [DRE: C]
 ```
 
 # Schema

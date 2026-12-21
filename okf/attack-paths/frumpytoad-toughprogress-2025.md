@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[email][@FrumpyToad→@Victim]|| #9 →[Δt=~1h] #7 (FEC) →[Δt=instant] #1 + [DRE: C]
+#9 ||[email][@FrumpyToad→@Victim]|| →[Δt=~1h] #7 (FEC) →[Δt=instant] #1 + [DRE: C]
 ```
 
 # Schema

@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[email][@PhaaS-Operator→@Victim]|| #9 →[Δt=~5m] #5 →[Δt=instant] #4 →[Δt=~1h] #1 + [DRE: C]
+#9 ||[email][@PhaaS-Operator→@Victim]|| →[Δt=~5m] #5 →[Δt=instant] #4 →[Δt=~1h] #1 + [DRE: C]
 ```
 
 # Schema

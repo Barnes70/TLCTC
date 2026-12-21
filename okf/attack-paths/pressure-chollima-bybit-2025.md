@@ -19,7 +19,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@PressureChollima→@SafeWallet-Dev]|| #9 →[Δt=?] #7 (FEC) + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: I] →[Δt=?] ||[update][@SafeWallet→@Bybit]|| #10 →[Δt=instant] #1 + [DRE: C, I] →[Δt=instant] #1
+#9 ||[human][@PressureChollima→@SafeWallet-Dev]|| →[Δt=?] #7 (FEC) + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: I] →[Δt=?] #10 ||[update][@SafeWallet→@Bybit]|| →[Δt=instant] #1 + [DRE: C, I] →[Δt=instant] #1
 ```
 
 # Schema

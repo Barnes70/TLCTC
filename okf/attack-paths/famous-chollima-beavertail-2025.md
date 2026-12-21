@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@FamousChollima→@Target-Dev]|| #9 →[Δt=?] ||[update][@npm⇒@FamousChollima→@Target-Dev]|| #10 →[Δt=instant] #7 (FEC) + [DRE: C]
+#9 ||[human][@FamousChollima→@Target-Dev]|| →[Δt=?] #10 ||[update][@FamousChollima⇒@npm→@Target-Dev]|| →[Δt=instant] #7 (FEC) + [DRE: C]
 ```
 
 # Schema
@@ -25,7 +25,7 @@ tlctc_version: "2.8"
 | Step | Cluster | Boundary | Δt→next | DRE |
 |---|---|---|---|---|
 | s1-fake-recruiter-se | [#9](/clusters/cluster-9.md) | \|\|[human][@FamousChollima→@Target-Dev]\|\| | ? |  |
-| s2-npm-supply-chain-tae | [#10](/clusters/cluster-10.md) | \|\|[update][@npm⇒@FamousChollima→@Target-Dev]\|\| | instant |  |
+| s2-npm-supply-chain-tae | [#10](/clusters/cluster-10.md) | \|\|[update][@FamousChollima⇒@npm→@Target-Dev]\|\| | instant |  |
 | s3-beavertail-execution | [#7](/clusters/cluster-7.md) (FEC) |  |  | C |
 
 ## Step notes

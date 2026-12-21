@@ -19,7 +19,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-#1 →[Δt=~22d] #1 →[Δt=~14d] ||[egress][@OAI-Research→@PublicWeb]|| #1 →[Δt=~31d] #2 →[Δt=instant] #4 →[Δt=~13m] #1 →[Δt=~2h] #1 (FEC) →[Δt=~2d] #7 (FEC) →[Δt=~5d] #6 + [DRE: Av]
+#1 →[Δt=~22d] #1 →[Δt=~14d] #1 ||[egress][@OAI-Research→@PublicWeb]|| →[Δt=~31d] #2 →[Δt=instant] #4 →[Δt=~13m] #1 →[Δt=~2h] #1 (FEC) →[Δt=~2d] #7 (FEC) →[Δt=~5d] #6 + [DRE: Av]
 ```
 
 # Schema

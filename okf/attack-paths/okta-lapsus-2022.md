@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@Lapsus→@Sitel]|| #9 →[Δt=~1h] #4 →[Δt=~5d] #1 →[Δt=~25m] ||[auth][@Sitel→@Okta]|| #4 →[Δt=~30m] #1 + [DRE: C]
+#9 ||[human][@Lapsus→@Sitel]|| →[Δt=~1h] #4 →[Δt=~5d] #1 →[Δt=~25m] #4 ||[auth][@Sitel→@Okta]|| →[Δt=~30m] #1 + [DRE: C]
 ```
 
 # Schema

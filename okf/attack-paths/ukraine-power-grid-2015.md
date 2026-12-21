@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@External→@PowerCompany]|| #9 →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=~180d] #4 →[Δt=~2h] #1 →[Δt=~4h] #1 + [DRE: I] →[Δt=instant] #7 (FEC) + [DRE: Av]
+#9 ||[human][@External→@PowerCompany]|| →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=~180d] #4 →[Δt=~2h] #1 →[Δt=~4h] #1 + [DRE: I] →[Δt=instant] #7 (FEC) + [DRE: Av]
 ```
 
 # Schema

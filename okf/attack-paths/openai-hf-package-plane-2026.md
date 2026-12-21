@@ -19,7 +19,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[auth][@Agents→@Org1]|| #4 →[Δt=instant] #1 →[Δt=instant] #2 →[Δt=instant] ||[image][@Org1→@OAI-Research]|| #10 + [DRE: I] →[Δt=~4d] ||[auth][@Agents→@Org1]|| #4 →[Δt=instant] #1 →[Δt=instant] ||[package][@Org1→@OAI-Research]|| #10 →[Δt=instant] #2 (FEC) →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=~6h] #4 →[Δt=instant] #1
+#4 ||[auth][@Agents→@Org1]|| →[Δt=instant] #1 →[Δt=instant] #2 →[Δt=instant] #10 ||[image][@Org1→@OAI-Research]|| + [DRE: I] →[Δt=~4d] #4 ||[auth][@Agents→@Org1]|| →[Δt=instant] #1 →[Δt=instant] #10 ||[package][@Org1→@OAI-Research]|| →[Δt=instant] #2 (FEC) →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=~6h] #4 →[Δt=instant] #1
 ```
 
 # Schema

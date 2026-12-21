@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@ChattySpider→@LawFirm]|| #9 →[Δt=~2m] #7 (FEC) →[Δt=~10s] #1 + [DRE: C]
+#9 ||[human][@ChattySpider→@LawFirm]|| →[Δt=~2m] #7 (FEC) →[Δt=~10s] #1 + [DRE: C]
 ```
 
 # Schema

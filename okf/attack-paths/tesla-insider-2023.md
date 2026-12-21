@@ -16,7 +16,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-#1 + [DRE: C] →[Δt=~2w] ||[physical][@Tesla→@External]|| #8 + [DRE: C]
+#1 + [DRE: C] →[Δt=~2w] #8 ||[physical][@Tesla→@External]|| + [DRE: C]
 ```
 
 # Schema

@@ -19,7 +19,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@External→@Maintainer(Qix)]|| #9 + [DRE: C] →[Δt=<1d] #4 →[Δt=instant] #1 + [DRE: I] →[Δt=~12h] ||[update][@npm⇒@Maintainer(Qix)→@Consumers]|| #10 →[Δt=instant] #1 →[Δt=instant] #7 (FEC) →[Δt=instant] #1 + [DRE: C, I]
+#9 ||[human][@External→@Maintainer(Qix)]|| + [DRE: C] →[Δt=<1d] #4 →[Δt=instant] #1 + [DRE: I] →[Δt=~12h] #10 ||[update][@Maintainer(Qix)⇒@npm→@Consumers]|| →[Δt=instant] #1 →[Δt=instant] #7 (FEC) →[Δt=instant] #1 + [DRE: C, I]
 ```
 
 # Schema
@@ -29,7 +29,7 @@ tlctc_version: "2.8"
 | s1-phishing | [#9](/clusters/cluster-9.md) | \|\|[human][@External→@Maintainer(Qix)]\|\| | <1d | C |
 | s2-credential-use | [#4](/clusters/cluster-4.md) |  | instant |  |
 | s3-package-publish | [#1](/clusters/cluster-1.md) |  | ~12h | I |
-| s4-trust-acceptance | [#10](/clusters/cluster-10.md) | \|\|[update][@npm⇒@Maintainer(Qix)→@Consumers]\|\| | instant |  |
+| s4-trust-acceptance | [#10](/clusters/cluster-10.md) | \|\|[update][@Maintainer(Qix)⇒@npm→@Consumers]\|\| | instant |  |
 | s5-install-processing | [#1](/clusters/cluster-1.md) |  | instant |  |
 | s6-payload-execution | [#7](/clusters/cluster-7.md) (FEC) |  | instant |  |
 | s7-browser-api-abuse | [#1](/clusters/cluster-1.md) |  |  | C, I |

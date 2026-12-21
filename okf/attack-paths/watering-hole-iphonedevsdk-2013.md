@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-#2 →[Δt=~14d] #3 →[Δt=instant] #7 (FEC) →[Δt=~60d] #1 + [DRE: C]
+#2 →[Δt=~14d] #3 ||[browser][@Attacker⇒@iPhoneDevSDK→@Org]|| →[Δt=instant] #7 (FEC) →[Δt=~60d] #1 + [DRE: C]
 ```
 
 # Schema
@@ -26,7 +26,7 @@ tlctc_version: "2.8"
 | Step | Cluster | Boundary | Δt→next | DRE |
 |---|---|---|---|---|
 | s1-forum-server-compromise | [#2](/clusters/cluster-2.md) |  | ~14d |  |
-| s2-browser-java-exploit | [#3](/clusters/cluster-3.md) |  | instant |  |
+| s2-browser-java-exploit | [#3](/clusters/cluster-3.md) | \|\|[browser][@Attacker⇒@iPhoneDevSDK→@Org]\|\| | instant |  |
 | s3-rat-installation | [#7](/clusters/cluster-7.md) (FEC) |  | ~60d |  |
 | s4-source-code-exfiltration | [#1](/clusters/cluster-1.md) |  |  | C |
 
@@ -39,4 +39,4 @@ tlctc_version: "2.8"
 
 # Citations
 
-Watering hole attack targeting Apple, Facebook, Twitter, and Microsoft employees, February 2013. Attackers compromised the iPhoneDevSDK.com developer forum and injected a Java browser exploit (CVE-2013-0422). Developers from major tech companies visited the forum and had their browsers exploited, leading to RAT installation on corporate machines. Multiple tech companies confirmed employee compromises. Attack path: #2 →[Δt=~14d] #3 →[Δt=instant] #7 →[Δt=~60d] #1 + [DRE: C]. Sources: Facebook Security blog (February 2013), Apple and Twitter incident confirmations, iPhoneDevSDK.com compromise disclosure, Oracle CVE-2013-0422 advisory. v2.6 requalification (2026-09-23): checked against the v2.6 changes - #10 subversion test (planting counts as subversion), federation (#4 unless the identity provider was subverted), successes only, the data-vs-code boundary and the R-SPECIFIC consolidation - classification unchanged.
+Watering hole attack targeting Apple, Facebook, Twitter, and Microsoft employees, February 2013. Attackers compromised the iPhoneDevSDK.com developer forum and injected a Java browser exploit (CVE-2013-0422). Developers from major tech companies visited the forum and had their browsers exploited, leading to RAT installation on corporate machines. Multiple tech companies confirmed employee compromises. Attack path: #2 →[Δt=~14d] #3 ||[browser][@Attacker⇒@iPhoneDevSDK→@Org]|| →[Δt=instant] #7 →[Δt=~60d] #1 + [DRE: C]. The responsibility sphere changes between s1 and s2: the #2 happens in the forum operator's sphere (@iPhoneDevSDK), the #3, #7 and #1 in the visiting developers' employers (@Org). The compromised forum is a transit carrier of the exploit delivery, not a #10: no trust artifact became authoritative inside @Org (2026-12-21 boundary annotation, no change of classification). Sources: Facebook Security blog (February 2013), Apple and Twitter incident confirmations, iPhoneDevSDK.com compromise disclosure, Oracle CVE-2013-0422 advisory. v2.6 requalification (2026-09-23): checked against the v2.6 changes - #10 subversion test (planting counts as subversion), federation (#4 unless the identity provider was subverted), successes only, the data-vs-code boundary and the R-SPECIFIC consolidation - classification unchanged.

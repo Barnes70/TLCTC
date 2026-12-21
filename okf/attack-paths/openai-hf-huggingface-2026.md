@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[auth][@Agents→@HF-Prod]|| #4 →[Δt=instant] #1 →[Δt=instant] #1 →[Δt=~19h] #2 + [DRE: C] →[Δt=~26m] #1 →[Δt=~10h] #2 + [DRE: C] →[Δt=~13m] #1 →[Δt=~14m] #2 (FEC) →[Δt=~36m] #7 (FEC) + [DRE: C] →[Δt=?] #7 (FEC) →[Δt=instant] #1 →[Δt=?] #1 →[Δt=instant] #4 →[Δt=instant] ||[k8s][@Worker→@Cluster]|| #1 →[Δt=~30m] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=~6h] #1 + [DRE: I] →[Δt=~10h] #1 + [DRE: C] →[Δt=~10m] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] ||[vpn][@Modal-Cust→@HF-Internal]|| #1 →[Δt=~2h] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 (FEC) →[Δt=instant] #7 (FEC) + [DRE: I]
+#4 ||[auth][@Agents→@HF-Prod]|| →[Δt=instant] #1 →[Δt=instant] #1 →[Δt=~19h] #2 + [DRE: C] →[Δt=~26m] #1 →[Δt=~10h] #2 + [DRE: C] →[Δt=~13m] #1 →[Δt=~14m] #2 (FEC) →[Δt=~36m] #7 (FEC) + [DRE: C] →[Δt=?] #7 (FEC) →[Δt=instant] #1 →[Δt=?] #1 →[Δt=instant] #4 →[Δt=instant] #1 ||[k8s][@Worker→@Cluster]|| →[Δt=~30m] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=~6h] #1 + [DRE: I] →[Δt=~10h] #1 + [DRE: C] →[Δt=~10m] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 ||[vpn][@Modal-Cust→@HF-Internal]|| →[Δt=~2h] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 + [DRE: C] →[Δt=?] #4 →[Δt=instant] #1 (FEC) →[Δt=instant] #7 (FEC) + [DRE: I]
 ```
 
 # Schema

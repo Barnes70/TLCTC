@@ -18,7 +18,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[prod][@External→@Org]|| #2 →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=<=6d] #4 →[Δt=instant] #7 (FEC) →[Δt=~days] #1 →[Δt=~hours] #1 →[Δt=~minutes] #7 (FEC) →[Δt=~1d] #4 →[Δt=~minutes] #1 →[Δt=~hours] ||[cloud][@Microsoft⇒@External→@Org]|| #1 →[Δt=~1d] #7 (FEC) →[Δt=~minutes] #1 →[Δt=?] … →[Δt=?] #4 →[Δt=~seconds] #1 →[Δt=~seconds] #7 (FEC) →[Δt=~seconds] #2 →[Δt=<2h] #1 →[Δt=~hours] #7 (FEC) + [DRE: Ac]
+#2 ||[prod][@External→@Org]|| →[Δt=instant] #7 (FEC) + [DRE: C] →[Δt=<=6d] #4 →[Δt=instant] #7 (FEC) →[Δt=~days] #1 →[Δt=~hours] #1 →[Δt=~minutes] #7 (FEC) →[Δt=~1d] #4 →[Δt=~minutes] #1 →[Δt=~hours] #1 ||[cloud][@External⇒@Microsoft→@Org]|| →[Δt=~1d] #7 (FEC) →[Δt=~minutes] #1 →[Δt=?] … →[Δt=?] #4 →[Δt=~seconds] #1 →[Δt=~seconds] #7 (FEC) →[Δt=~seconds] #2 →[Δt=<2h] #1 →[Δt=~hours] #7 (FEC) + [DRE: Ac]
 ```
 
 # Schema
@@ -34,7 +34,7 @@ tlctc_version: "2.8"
 | s7-dll-sideloading | [#7](/clusters/cluster-7.md) (FEC) |  | ~1d |  |
 | s8-admin-session-hosts-3-5 | [#4](/clusters/cluster-4.md) |  | ~minutes |  |
 | s9-local-admin-membership | [#1](/clusters/cluster-1.md) |  | ~hours |  |
-| s10-vscode-tunnel | [#1](/clusters/cluster-1.md) | \|\|[cloud][@Microsoft⇒@External→@Org]\|\| | ~1d |  |
+| s10-vscode-tunnel | [#1](/clusters/cluster-1.md) | \|\|[cloud][@External⇒@Microsoft→@Org]\|\| | ~1d |  |
 | s11-netexec-exec | [#7](/clusters/cluster-7.md) (FEC) |  | ~minutes |  |
 | s12-ad-enum-remote-exec | [#1](/clusters/cluster-1.md) |  | ? |  |
 | s13-domain-credential-acquisition | … (unresolved) |  | ? | |

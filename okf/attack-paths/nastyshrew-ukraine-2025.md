@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[email][@NastyShrew→@UkrainianGov]|| #9 →[Δt=~1h] #7 (FEC) →[Δt=~5m] #1 →[Δt=~30m] #1 + [DRE: C]
+#9 ||[email][@NastyShrew→@UkrainianGov]|| →[Δt=~1h] #7 (FEC) →[Δt=~5m] #1 →[Δt=~30m] #1 + [DRE: C]
 ```
 
 # Schema

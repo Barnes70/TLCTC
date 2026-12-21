@@ -18,14 +18,14 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@MSTeams⇒@Attacker→@Org]|| #9 →[Δt=?] #4 →[Δt=?] #1 →[Δt=?] #4 →[Δt=?] #1 →[Δt=~5s] #7 (FEC) →[Δt=?] #7 (FEC) + [DRE: C]
+#9 ||[human][@Attacker⇒@MSTeams→@Org]|| →[Δt=?] #4 →[Δt=?] #1 →[Δt=?] #4 →[Δt=?] #1 →[Δt=~5s] #7 (FEC) →[Δt=?] #7 (FEC) + [DRE: C]
 ```
 
 # Schema
 
 | Step | Cluster | Boundary | Δt→next | DRE |
 |---|---|---|---|---|
-| s1-teams-vishing-screenshare | [#9](/clusters/cluster-9.md) | \|\|[human][@MSTeams⇒@Attacker→@Org]\|\| | ? |  |
+| s1-teams-vishing-screenshare | [#9](/clusters/cluster-9.md) | \|\|[human][@Attacker⇒@MSTeams→@Org]\|\| | ? |  |
 | s2-first-credential-auth | [#4](/clusters/cluster-4.md) |  | ? |  |
 | s3-mfa-self-enrollment-hijack | [#1](/clusters/cluster-1.md) |  | ? |  |
 | s4-mfa-completed-reauth | [#4](/clusters/cluster-4.md) |  | ? |  |

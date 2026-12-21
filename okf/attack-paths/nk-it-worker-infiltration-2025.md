@@ -16,7 +16,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-||[human][@DPRK→@WesternOrg]|| #9 →[Δt=~30d] #1 + [DRE: C]
+#9 ||[human][@DPRK→@WesternOrg]|| →[Δt=~30d] #1 + [DRE: C]
 ```
 
 # Schema
