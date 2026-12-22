@@ -461,12 +461,25 @@ function stepNotation(step) {
   return s;
 }
 
+// v2.8 replication multiplier (core §6.3, R-REPL-1..8): ×N, ×~N, ×?, ×* with per-generation annotations.
+function multiplierStr(m) {
+  if (!m) return '×?';
+  if (m.kind === 'exact') return `×${m.count}`;
+  if (m.kind === 'approximate') return `×~${m.count}`;
+  if (m.kind === 'recursive') {
+    return '×*' + (m.generation_delta_t ? `[Δt=${m.generation_delta_t}]` : '') + (m.generations ? `[gen=${m.generations}]` : '');
+  }
+  return '×?';
+}
+
 function buildNotation(seq) {
   const parts = [];
   for (const item of seq) {
     let token;
     if (item.mode === 'parallel' && item.steps) {
       token = '(' + item.steps.map((s) => s.cluster).join(' + ') + ')';
+    } else if (item.mode === 'replicated' && item.steps) {
+      token = '(' + buildNotation(item.steps) + ')' + multiplierStr(item.multiplier);
     } else {
       token = stepNotation(item);
     }
@@ -503,10 +516,15 @@ function buildAttackPaths() {
     body.push('## Attack path', '', '```', buildNotation(seq), '```', '');
     body.push('# Schema', '', '| Step | Cluster | Boundary | Δt→next | DRE |', '|---|---|---|---|---|');
     const eb = (b) => boundaryStr(b).replace(/\|/g, '\\|');
-    for (const item of seq) {
+    const rows = (list, inGroup) => { for (const item of list) {
+      if (item.mode === 'replicated') {
+        body.push(`| ${item.group_id || 'replicated'} | replication group ${multiplierStr(item.multiplier)} | | ${item.delta_t_to_next || ''} | |`);
+        rows(item.steps, true);
+        continue;
+      }
       if (item.mode === 'parallel') {
         const cl = item.steps.map((s) => `[${s.cluster}](/clusters/cluster-${clusterNum(s.cluster)}.md)`).join(' + ');
-        body.push(`| ${item.group_id || 'parallel'} | ${cl} | | ${item.delta_t_to_next || ''} | |`);
+        body.push(`| ${inGroup ? '↳ ' : ''}${item.group_id || 'parallel'} | ${cl} | | ${item.delta_t_to_next || ''} | |`);
         continue;
       }
       if (item.status === 'unresolved') {
@@ -515,13 +533,16 @@ function buildAttackPaths() {
       }
       const cl = item.cluster ? `[${item.cluster}](/clusters/cluster-${clusterNum(item.cluster)}.md)` : '';
       const dre = (item.outcomes || []).join(', ');
-      body.push(`| ${item.step_id} | ${cl}${item.fec_executed ? ' (FEC)' : ''} | ${eb(item.topology_boundary)} | ${item.delta_t_to_next || ''} | ${dre} |`);
-    }
+      body.push(`| ${inGroup ? '↳ ' : ''}${item.step_id} | ${cl}${item.fec_executed ? ' (FEC)' : ''} | ${eb(item.topology_boundary)} | ${item.delta_t_to_next || ''} | ${dre} |`);
+    } };
+    rows(seq, false);
     body.push('');
     body.push('## Step notes', '');
-    for (const item of seq) {
+    const notes = (list) => { for (const item of list) {
       if (item.notes) body.push(`- **${item.step_id || item.group_id || 'step'}:** ${item.notes}`);
-    }
+      if (item.mode === 'replicated' && item.steps) notes(item.steps);
+    } };
+    notes(seq);
     body.push('');
     if (meta.notes) body.push('# Citations', '', meta.notes, '');
     const incidentSlug = f.replace(/\.json$/, '');
