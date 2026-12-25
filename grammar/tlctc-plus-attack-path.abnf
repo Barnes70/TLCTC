@@ -1,10 +1,13 @@
 ; TLCTC+ Attack Path / Record Notation — Formal Grammar
 ; Version: TLCTC+ v0.10 (base framework: TLCTC v2.8, dictionary
-;          tlctc-framework.v2.8.json). Strict RFC 5234 ABNF (prefix
-;          repetition *SP / 1*SP), adds v2.8 REPL_GROUP, fixes
+;          tlctc-framework.v2.8.json). ABNF with RFC 5234 prefix
+;          repetition (*SP / 1*SP), adds v2.8 REPL_GROUP, fixes
 ;          CODE_FAMILY (BRE-3P.*), non-greedy IMPACT_VALUE, and
 ;          OPERATIONAL_BRIDGE R-BOUNDARY enforcement.
-; Format:  ABNF (RFC 5234), UTF-8 source encoding required.
+; Format:  ABNF after RFC 5234, UTF-8 source encoding required. Two
+;          deviations, shared with the core grammar: rule names use "_"
+;          (and 2DIG starts with a digit), and literals such as "→" are
+;          written as quoted UTF-8. Strict ABNF tools need both rewritten.
 ; Canonical prose specification: documentation/tlctc-plus-specification.md
 ;          §8 (notation) and §10 (minimal grammar, constraints V-1…V-8)
 ; License: CC BY 4.0
@@ -88,7 +91,7 @@
 ;       (R-SRE). The grammar admits zero or several markers and does not
 ;       fix their position.
 ;   - V-5: a pure-#9 record carries at least one DRE or BRE annotation,
-;       or sets averted_next in the data model (a true near miss per v2.8).
+;       or sets averted_next in the data model (a near miss per v2.8).
 ;   - V-6: reporting_pivot_step names a cluster step present in the path
 ;       (a data-model field; it has no notation).
 ;   - V-7: an attempt record states held_by and stopped_at (data model).
@@ -185,17 +188,24 @@ PHASE           = ANNOTATED_STEP / PAR_GROUP / REPL_GROUP
 ; A PAR_GROUP (core §7.1) requires at least one "+" (two or more steps)
 ; and MAY carry step annotations applied to the group as a whole
 ; (e.g., "(#1 + #7) + [DRE: Ac]" or "(#4 + #7) + [SRE]").
-PAR_GROUP       = "(" *SP STEP 1*(*SP "+" *SP STEP) *SP ")" *(*SP STEP_ANN)
+PAR_GROUP       = "(" *SP PAR_MEMBER 1*(*SP "+" *SP PAR_MEMBER) *SP ")" *(*SP STEP_ANN)
+PAR_MEMBER      = GROUP_STEP / UNRESOLVED_STEP
+
+; A step inside a group may carry its own DRE (as in the core, e.g.
+; "(#1 → #7 + [DRE: Ac])×?") and its own Pattern, never the SRE marker: that sits on the
+; enclosing group (V-2).
+GROUP_STEP      = CLASSIFIED_STEP *(*SP GROUP_STEP_ANN)
+GROUP_STEP_ANN  = DRE_TAG / PATTERN_TAG
 
 ; v2.8 replication group (core §7.8; R-REPL-1..8): one homogeneous
 ; subpath instantiated many times. Groups do not nest and contain no
 ; unresolved step; counts 0 and 1 are not replication.
 REPL_GROUP      = REPL_BODY MULTIPLIER *(*SP STEP_ANN)
-REPL_BODY       = "(" *SP CLASSIFIED_STEP *(*SP EDGE *SP REPL_ITEM) *SP ")"
+REPL_BODY       = "(" *SP GROUP_STEP *(*SP EDGE *SP REPL_ITEM) *SP ")"
                 / "(" *SP CLASSIFIED_PAR 1*(*SP EDGE *SP REPL_ITEM) *SP ")"
-                / "(" *SP CLASSIFIED_STEP 1*(*SP "+" *SP CLASSIFIED_STEP) *SP ")"
-REPL_ITEM       = CLASSIFIED_STEP / CLASSIFIED_PAR
-CLASSIFIED_PAR  = "(" *SP CLASSIFIED_STEP 1*(*SP "+" *SP CLASSIFIED_STEP) *SP ")" *(*SP STEP_ANN)
+                / "(" *SP GROUP_STEP 1*(*SP "+" *SP GROUP_STEP) *SP ")"
+REPL_ITEM       = GROUP_STEP / CLASSIFIED_PAR
+CLASSIFIED_PAR  = "(" *SP GROUP_STEP 1*(*SP "+" *SP GROUP_STEP) *SP ")" *(*SP GROUP_STEP_ANN)
 MULTIPLIER      = ("×" / "x") (["~"] COUNT / "?" / "*" *GEN_ANN)
 COUNT           = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
 GEN_ANN         = DT_ANN / "[gen=" ["~"] (1*DIGIT / "?") "]"   ; ×* only
@@ -217,7 +227,6 @@ RECORD_ANN      = BRE_TAG / IMPACT_TAG / REPORT_TAG
 ; Core step (core v2.8 §7, replicated for self-containment)
 ; =====================================================================
 
-STEP            = CLASSIFIED_STEP / UNRESOLVED_STEP
 CLASSIFIED_STEP = BRIDGE_STEP / INTERNAL_STEP
 
 ; R-BOUNDARY: bridge clusters (#8/#9/#10 and operational TLCTC-08/09/10.xx)

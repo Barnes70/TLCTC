@@ -11,7 +11,7 @@
 
 > **Companion document:** This proposal explains why NCSCs, CERTs, CSIRTs, regulators, financial institutions, fraud teams, and adjacent peer groups should adopt TLCTC+. The implementation details — grammar, conformance, catalogues, JSON records, and decision procedure — are defined in `tlctc-plus-specification.md`.
 >
-> **v0.10 (TLCTC v2.8 & ENISA alignment):** Re-based on canonical **TLCTC v2.8**. Under v2.8, an attempt stopped by a preventive control (a reported lure nobody acted on, a filtered campaign, a blocked exploit) records no SRE and is **KCI (control-side) evidence**, not a KRI near miss (a true near miss in v2.8 is an incident record whose SRE occurred without real business impact). The `[Attempt: …]` record is therefore named `attempt_record` (formerly `near_miss_record` in v0.9). Also carried from v2.8: a normative edge may start at **any event** meeting a norm's condition — including the System Risk Event directly (e.g., NIS2 Art. 23 reporting duty arising at the SRE once significant), while GDPR Art. 33 arises at the DRE; and §11 adds alignment with ENISA's CRA Single Reporting Platform (`REPORT-CRA.*`) and TF-CSIRT RSIT.
+> **v0.10 (TLCTC v2.8 & ENISA alignment):** Re-based on canonical **TLCTC v2.8**. Under v2.8, an attempt stopped by a preventive control (a reported lure nobody acted on, a filtered campaign, a blocked exploit) records no SRE and is **KCI (control-side) evidence**, not a KRI near miss (a near miss in v2.8 is an incident record whose SRE occurred without real business impact; NIS2 Art. 6(5) uses the word for prevented events as well, see §6.4). The `[Attempt: …]` record is therefore named `attempt_record` (formerly `near_miss_record` in v0.9). Also carried from v2.8: a normative edge may start at **any event** meeting a norm's condition — including the System Risk Event directly (e.g., NIS2 Art. 23 reporting duty arising at the SRE once significant), while GDPR Art. 33 arises at the DRE; and §11 adds alignment with ENISA's CRA Single Reporting Platform (`REPORT-CRA.*`) and TF-CSIRT RSIT.
 >
 > **Notation policy:** This proposal follows TLCTC+ v0.10 (base framework TLCTC v2.8). Scam, fraud, extortion, and manipulation labels are recorded as `[Pattern: PATTERN-XXX.YY ...]` on the cause-side step. Consequence-side events are recorded as structured BRE codes: `+ [BRE: BRE-XXX.YY ...]`. The first direct System Risk Event is marked `+ [SRE]` (every cluster step records its own SRE; a pure #9 record renders no marker). Data/resource impact is recorded as `+ [DRE: C|I|Ii|If|A|Av|Ac]`. Measurements are recorded as `+ [Impact: ...]`. Procedural filings and workflow states are recorded as `+ [Report: ...]`. Free-text BRE labels are not conformant.
 
@@ -264,7 +264,7 @@ Credential acquisition is classified by the enabling cluster. Credential use is 
 
 TLCTC records steps that succeeded. A `#9` step succeeds when the person performs the unsafe action the lure aimed at: pays, discloses, installs or approves. A lure that a citizen received and reported without acting on it, or a phishing campaign a filter blocked, is therefore not a `#9` step and not an incident. Counting it as one would turn a measure of control success into a count of compromises.
 
-### 6.4 Attempt Record (and True Near Misses under v2.8)
+### 6.4 Attempt Record (and Near Misses under v2.8)
 
 The attacker still acted, and the control that held is valuable evidence. Under TLCTC v2.8, a stopped attempt records no SRE and is **KCI (control-side) evidence** — never an incident and never a KRI near miss. TLCTC+ records such stopped attempts as an `attempt_record`, written so that the attempted step can never be read as a path step:
 
@@ -275,7 +275,9 @@ The attacker still acted, and the control that held is valuable evidence. Under 
 
 An `attempt_record` names the cluster the attack aimed at, the pattern for public warnings, and any reports (such as citizen reports or voluntary NIS2 Art. 30 / CRA Art. 15 threat notifications). It has no System, Data or Business Risk Event and no Impact, because nothing left its owner's control. In the case database it states which preventive control held (`held_by`) and whether the attack stopped at delivery or at the target (`stopped_at`). One record may stand for a whole campaign, with a report count, so that a thousand forwarded copies of the same message are one record.
 
-Where a path succeeded up to a point (an SRE occurred) and the next step was averted with no resulting business impact (no BRE), the incident record is a **true v2.8 near miss** (counted in KRI) and names the averted step in `averted_next` (KCI evidence for the control that held). A phishing victim who discloses a password and resets it before use is a `#9` near miss (`pure_9_record` with `[DRE: C]` and `averted_next: "#4"`).
+Where a path succeeded up to a point (an SRE occurred) and the next step was averted with no resulting business impact (no BRE other than a reporting duty), the incident record is a **near miss in the TLCTC v2.8 sense** (counted in KRI) and names the averted step in `averted_next` (KCI evidence for the control that held). A phishing victim who discloses a password and resets it before use is a `#9` near miss (`pure_9_record` with `[DRE: C]` and `averted_next: "#4"`).
+
+**The legal term is wider.** In NIS2 Art. 6(5), and in the Cyber Resilience Act through its Art. 3(45), a "near miss" includes events that were successfully prevented. A TLCTC+ `attempt_record` will usually be a near miss in that legal sense and can be notified voluntarily as one (NIS2 Art. 30, CRA Art. 15), while in TLCTC statistics it stays KCI evidence. The specification (§4.4) sets the two terms side by side.
 
 ---
 
@@ -430,7 +432,7 @@ Data loss or resource impact      → DRE + IMPACT-DATA
 Critical service impact           → BRE-SVC
 Clients / transactions            → IMPACT-CUS / IMPACT-OPS
 Economic impact                   → IMPACT-FIN
-DORA filing stages                → REPORT-DORA (4h Initial Notification from classification, max 24h from detection, Delegated Reg. (EU) 2025/301)
+DORA filing stages                → REPORT-DORA (4h Initial Notification from classification, max 24h from awareness, Delegated Reg. (EU) 2025/301 Art. 5)
 ```
 
 ### 11.3 Payment Fraud and Financial-Crime Reporting

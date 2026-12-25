@@ -7,7 +7,7 @@ Machine-ingestable formal grammar for TLCTC attack path notation.
 | File | Contents |
 | --- | --- |
 | `tlctc-attack-path.abnf` | ABNF (RFC 5234) grammar for the **core** attack-path notation, covering v2.8 (v2.0 core, v2.1 transit/intra-system/unresolved extensions, v2.8 replication groups `×N`/`×~N`/`×?`/`×*`), and the legacy v0.1 TLCTC+ free-text BRE annotation |
-| `tlctc-plus-attack-path.abnf` | ABNF (RFC 5234) grammar for **TLCTC+ v0.10 records** (base TLCTC v2.8) — adds the `+ [SRE]` first-direct-SRE step marker, `+ [DRE: ...]` (already in core), `+ [BRE: BRE-XXX.YY ...]` (structured codes only, including `BRE-3P.*`), `+ [Impact: ...]`, `+ [Report: ...]` (including `REPORT-CRA.*`), `[Attempt: ...]` for KCI attempt records, and the cause-side `[Pattern: PATTERN-XXX.YY]` step annotation. Enforces R-BOUNDARY (both strategic `#8/#9/#10` and operational `TLCTC-08/09/10.xx` require boundary) and R-PATTERN-POSITION (Pattern is bracket-only) at the grammar level. |
+| `tlctc-plus-attack-path.abnf` | ABNF (after RFC 5234; deviations listed in the file header) grammar for **TLCTC+ v0.10 records** (base TLCTC v2.8) — adds the `+ [SRE]` first-direct-SRE step marker, `+ [DRE: ...]` (already in core), `+ [BRE: BRE-XXX.YY ...]` (structured codes only, including `BRE-3P.*`), `+ [Impact: ...]`, `+ [Report: ...]` (including `REPORT-CRA.*`), `[Attempt: ...]` for KCI attempt records, and the cause-side `[Pattern: PATTERN-XXX.YY]` step annotation. Enforces R-BOUNDARY (both strategic `#8/#9/#10` and operational `TLCTC-08/09/10.xx` require boundary) and R-PATTERN-POSITION (Pattern is bracket-only) at the grammar level. |
 
 The canonical *prose* specifications live in:
 

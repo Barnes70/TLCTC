@@ -87,6 +87,6 @@ test('chain note: phishing DRE is potential and sits on the #9 step', () => {
 test('attempt note says no successful step, not "not an incident"', () => {
   const { mapping, misp } = load();
   const el = tlctcElement(mapping.entries.find((e) => e.rsit_id === 'intrusion-attempts/brute-force'), misp);
-  assert.ok(el.note.includes('a near miss, not a successful step'), el.note);
+  assert.ok(el.note.includes('control evidence, not a successful step'), el.note);
   assert.ok(!el.note.includes('not an incident'));
 });

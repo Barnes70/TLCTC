@@ -41,7 +41,7 @@ const TYPE_FIELDS = {
   'no-cluster': ['partition_row', 'basis', 'out_of_scope', 'excluded'],
   unresolved: [],
   context: ['context'],
-  attempt: ['targets', 'near_miss'],
+  attempt: ['targets', 'kci_evidence'],
   exposure: ['exposes', 'dre_potential'],
   indicator: ['implies'],
 };
@@ -137,7 +137,7 @@ function validateMapping(mapping, machinev1, dictionary) {
     }
     if (t === 'attempt') {
       list(id, 'targets', e.targets, 1).forEach((x) => clusterTarget(id, 'target', x));
-      if (e.near_miss !== true) fail(`${id}: attempt requires near_miss: true`);
+      if (e.kci_evidence !== true) fail(`${id}: attempt requires kci_evidence: true`);
     }
     if (t === 'exposure') list(id, 'exposes', e.exposes, 1).forEach((x) => clusterTarget(id, 'exposes', x));
     if (t === 'indicator') list(id, 'implies', e.implies, 1).forEach((x) => clusterTarget(id, 'implies', x));

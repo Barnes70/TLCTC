@@ -45,7 +45,7 @@ Seven values carry a machine tag: Scanning (#1), Information Gathering / Social 
 | `direct` | one cluster | 4 |
 | `chain` | one cluster; the rules require a step before or after that RSIT does not record | 3 |
 | `conditional` | several clusters; the condition decides | 7 |
-| `attempt` | an attempted step; when blocked, a near miss (no successful step) | 3 |
+| `attempt` | an attempted step; when blocked, control evidence (no successful step) | 3 |
 | `exposure` | a state of the target that enables a cluster; no step | 5 |
 | `indicator` | attacker infrastructure, not a victim event | 4 |
 | `outcome` | a data state (confidentiality, integrity, availability), not a cause | 4 |

@@ -9,7 +9,7 @@
 **License:** CC BY 4.0  
 **Core thesis:** Keep TLCTC pure. Extend the reporting layer.
 
-> **v0.10 intent (TLCTC v2.8 & ENISA alignment):** Re-based TLCTC+ from TLCTC v2.7 to canonical **TLCTC v2.8** (`tlctc-framework.v2.8.json`), resolved formal ABNF and data-model defects, and aligned EU regulatory coverage for ENISA / EU CSIRT review: (1) **v2.8 KCI vs. KRI / Near Miss alignment (owner ruling 2026-12-08):** under core v2.8, an attempt stopped by a preventive control records no SRE, is no risk event, and is **KCI evidence** — never a near miss (a true **near miss** in v2.8 is an incident without real business impact: an SRE occurred, typically with a DRE or `averted_next`, and no BRE followed, counted in KRI). The third record type `[Attempt: …]` is therefore renamed from `near_miss_record` to **`attempt_record`** (rule `R-ATTEMPT`), keeping blocked attempts and unacted-upon lures strictly in KCI / warning / voluntary-threat statistics. (2) **v2.8 C2 & C3 & C1:** a normative edge may now start at **any event** meeting a norm's condition — **SRE, DRE, or preceding BRE** (e.g., NIS2 Art. 23 reporting duty arising at the SRE once significant; GDPR Art. 33 at the DRE); v2.8 replication groups (`×N`, `×~N`, `×?`, `×*`) are admitted in `compromise_record` paths; and §3 notes that v2.8 C1 moves certificate-validation weaknesses from `#5` to `#4` (`#2/#3 → #4` when broken in code). (3) **Formal ABNF & schema hardening:** converted `grammar/tlctc-plus-attack-path.abnf` to strict RFC 5234 prefix repetition (`*SP`, `1*SP`), added `REPL_GROUP`, fixed `CODE_FAMILY` so `BRE-3P.*` parses, fixed `IMPACT_VALUE` so multi-impact expressions with `= <value>` (§19.10) do not greedily swallow subsequent nodes, split `OPERATIONAL_BRIDGE` (`TLCTC-08/09/10.xx`) under `BRIDGE_CLUSTER` for `R-BOUNDARY`, aligned §10 with `PAR_GROUP` / `REPL_GROUP`, and published `json-schemas/layer-3/tlctc-plus-record.schema.json`. (4) **Consistency & EU/ENISA regulatory alignment:** removed retired pre-v2.7 phrases (`§8.3` stopping-rule wording; `BRE-REG.11` *"Triggered"* → *"Arisen"*), fixed `R-UNRES-2` → `R-UNRES-3`, fixed JSON Example 18.2 and Examples 19.5–19.6, added `timestamp_aware` / `timestamp_classified` (§17.2), `parents[]` (§17.6), and technical `held_by` values (§17.10); upgraded REPORT to **v0.3** with NIS2 Art. 23(4)(e) Progress Report, NIS2 Art. 30 Voluntary Notification, NIS2 Art. 23(1)/(2) Recipient Notification, and **§15.5 CRA** (`REPORT-CRA.*`) for ENISA's Single Reporting Platform; refined DORA clock semantics (§8.7); and positioned TLCTC+ alongside ENISA TF-CSIRT RSIT (§16).
+> **v0.10 intent (TLCTC v2.8 & ENISA alignment):** Re-based TLCTC+ from TLCTC v2.7 to canonical **TLCTC v2.8** (`tlctc-framework.v2.8.json`), resolved formal ABNF and data-model defects, and aligned EU regulatory coverage for ENISA / EU CSIRT review: (1) **v2.8 KCI vs. KRI / Near Miss alignment (owner ruling 2026-12-08):** under core v2.8, an attempt stopped by a preventive control records no SRE, is no risk event, and is **KCI evidence** — never a near miss (a true **near miss** in v2.8 is an incident without real business impact: an SRE occurred, typically with a DRE or `averted_next`, and no BRE other than a reporting duty followed, counted in KRI; the wider NIS2/CRA legal term is bridged in §4.4). The third record type `[Attempt: …]` is therefore renamed from `near_miss_record` to **`attempt_record`** (rule `R-ATTEMPT`), keeping blocked attempts and unacted-upon lures strictly in KCI / warning / voluntary-threat statistics. (2) **v2.8 C2 & C3 & C1:** a normative edge may now start at **any event** meeting a norm's condition — **SRE, DRE, or preceding BRE** (e.g., NIS2 Art. 23 reporting duty arising at the SRE once significant; GDPR Art. 33 at the DRE); v2.8 replication groups (`×N`, `×~N`, `×?`, `×*`) are admitted in `compromise_record` paths; and §3 notes that v2.8 C1 moves certificate-validation weaknesses from `#5` to `#4` (`#2/#3 → #4` when broken in code). (3) **Formal ABNF & schema hardening:** converted `grammar/tlctc-plus-attack-path.abnf` to RFC 5234 prefix repetition (`*SP`, `1*SP`), added `REPL_GROUP`, fixed `CODE_FAMILY` so `BRE-3P.*` parses, fixed `IMPACT_VALUE` so multi-impact expressions with `= <value>` (§19.10) do not greedily swallow subsequent nodes, split `OPERATIONAL_BRIDGE` (`TLCTC-08/09/10.xx`) under `BRIDGE_CLUSTER` for `R-BOUNDARY`, aligned §10 with `PAR_GROUP` / `REPL_GROUP`, and published `json-schemas/layer-3/tlctc-plus-record.schema.json`. (4) **Consistency & EU/ENISA regulatory alignment:** removed retired pre-v2.7 phrases (`§8.3` stopping-rule wording; `BRE-REG.11` *"Triggered"* → *"Arisen"*), fixed `R-UNRES-2` → `R-UNRES-3`, fixed JSON Example 18.2 and Examples 19.5–19.6, added `timestamp_aware` / `timestamp_classified` (§17.2), `parents[]` (§17.6), and technical `held_by` values (§17.10); upgraded REPORT to **v0.3** with NIS2 Art. 23(4)(e) Progress Report, NIS2 Art. 30 Voluntary Notification, NIS2 Art. 23(1)/(2) Recipient Notification, and **§15.5 CRA** (`REPORT-CRA.*`) for ENISA's Single Reporting Platform; refined DORA clock semantics (§8.7); and positioned TLCTC+ alongside ENISA TF-CSIRT RSIT (§16).
 >
 > **v0.9 intent (retained):** Re-based TLCTC+ from TLCTC v2.5.1 to TLCTC v2.7, and added a third record type for near misses. Both core releases are classification-preserving: no existing record type, catalogue code or track changes, and every v0.8 record stays valid after its version fields are updated. From v2.6: a cluster step is recorded only if it succeeded (§4.3). A reported lure nobody acted on, or a blocked attempt, is therefore not an incident; but the attacker did act, and the application companion counts such events as **near misses** per cluster (its §10, Key Risk Indicators). v0.9 gives them a record of their own, the `near_miss_record` (§4.4), written `[Attempt: …]` so that the attempted step is an annotation, never a path step; it carries no SRE, DRE, BRE or Impact and never enters incident statistics. Where a path stopped because a later step was averted, `averted_next` names that step. Also from v2.6: #10 requires that the trusted third party or its artifact was subverted before acceptance (R-SUPPLY). From v2.7: a BRE is reached by a **causal** edge (brought about, after a Δt) or a **normative** edge (a duty arises or a norm is violated, no Δt); a statutory deadline such as the NIS2 24-hour early warning bounds the separate response process from awareness and is never a Δt; a BRE entered directly by a normative edge, with no cluster before it, is compliance risk outside TLCTC+; and the DRE stopping rule uses the v2.7 wording. The BRE edge kind is recorded in the data model (§17.6), not in the notation. The grammar gains one production, the near-miss record; the other productions are unchanged.
 >
@@ -35,7 +35,7 @@ It supports two structurally distinct incident realities, split on the compositi
 
 1. **Compromise records** — a TLCTC attack path contains at least one cluster step other than #9, i.e. at least one **direct SRE**: the system itself is made to behave outside its owner's control (a function abused, a flaw exploited, a credential applied, a path intercepted, capacity exhausted, content executed, hardware reached, a trust artifact accepted). This single class covers cases historically described as "core cyber incidents" (cyber-side reporting interest, BRE-SVC.* / BRE-DATA.* / BRE-REG.* dominant) and "hybrid cyber-enabled harms" (consequence-side reporting interest, BRE-FIN.* / BRE-ENT.* / BRE-CUS.* dominant). The structural reality — a TLCTC path containing a direct SRE — is the same; the difference is downstream consequence dominance, captured in the BRE family selection.
 2. **Pure #9-anchored digital-harm records** — the path is a single #9 step: the case is digitally mediated and manipulation-driven, and no IT system is compromised by the attacker directly. Per core §3.4 the #9 step still records a System Risk Event — the loss of control lands on the system the manipulated person operates, exercised through the victim's own action — but this SRE is **induced**, not direct: no step made a system misbehave; a person was made to act. No `+ [SRE]` marker is rendered.
-3. **Attempt records** (v0.10; formerly `near_miss_record` in v0.9) — the attacker acted, but no step succeeded because a preventive control held: a lure delivered and reported without anyone acting on it, a campaign filtered before delivery, an exploit blocked. The attempted step is written inside `[Attempt: …]` and is not a path step; the record carries no SRE, DRE, BRE or Impact. Under TLCTC v2.8, a stopped attempt is **KCI (control-side) evidence**, not a risk event and not a near miss (a true near miss is an incident record whose SRE occurred without real business impact, counted in KRI). Attempt records never enter incident or KRI statistics; for national centres they are usually the largest share of citizen reports and drive public warnings and voluntary threat notifications (e.g., NIS2 Art. 30).
+3. **Attempt records** (v0.10; formerly `near_miss_record` in v0.9) — the attacker acted, but no step succeeded because a preventive control held: a lure delivered and reported without anyone acting on it, a campaign filtered before delivery, an exploit blocked. The attempted step is written inside `[Attempt: …]` and is not a path step; the record carries no SRE, DRE, BRE or Impact. Under TLCTC v2.8, a stopped attempt is **KCI (control-side) evidence**, not a risk event and not a near miss in the TLCTC sense (a TLCTC near miss is an incident record whose SRE occurred without real business impact, counted in KRI; NIS2 and the CRA use the word differently, see §4.4). Attempt records never enter incident or KRI statistics; for national centres they are usually the largest share of citizen reports and drive public warnings and voluntary threat notifications (e.g., NIS2 Art. 30).
 
 Under TLCTC (since v2.5.1, unchanged in v2.8) "no SRE" means "no cluster" (Failure, Error in Use, Abuse of Rights — see §5). An incident record therefore always has at least one SRE; what distinguishes the two incident record types is the kind of SRE the path contains — direct system-level loss of control versus manipulation-induced loss of control. The distinction is between two SRE kinds, not between "technical" and "human" steps: #8 and #10 are bridge clusters, and both produce direct SREs.
 
@@ -136,7 +136,7 @@ BRE catalogue v0.4 is a catalogue release within TLCTC+ v0.9: the catalogues are
 
 v0.9 re-bases the profile from TLCTC v2.5.1 to TLCTC v2.7, carries the v2.6 and v2.7 doctrine that a reporting profile must state (successful steps only, the subversion test for #10, causal and normative BRE edges, deadlines from awareness), and adds the `near_miss_record`. v0.8 sharpened the v0.7 re-base (direct/induced SRE kinds, deterministic marker plus `reporting_pivot_step`, step-level grammar); v0.7 re-based the profile from TLCTC v2.1 to TLCTC v2.5.1 and changed the record-type split criterion from SRE presence to path composition (see the intent boxes and §23). None of them adds, removes, or renumbers catalogue entries. The v0.5 catalogue decisions remain in force.
 
-`framework_version` in a v0.10 record is `"2.8"` (`"2.7"` remains accepted for existing v0.9 records). Note that TLCTC v2.8 is classification-preserving except for change C1: certificate-validation weaknesses classified `#5` under v2.7 move to `#4` (or `#2/#3 → #4` when a designed check is broken in code). Existing v0.9 records migrate to v0.10 by updating the version fields, renaming `near_miss_record` → `attempt_record` where no step succeeded, re-checking any certificate-validation steps against v2.8 C1, and adopting `timestamp_aware` / `parents[]` where applicable. The v2.3 and v2.4 dictionaries are frozen records; v0.10 records MUST NOT declare them.
+`framework_version` in a v0.10 record is `"2.8"` (`"2.7"` remains accepted for existing v0.9 records, which keep `tlctc_plus_version` `"0.9"`, the record type `near_miss_record` and the BRE field `parent`; the two version fields always go together, and v0.9 and v0.10 names are not mixed in one record). Note that TLCTC v2.8 is classification-preserving except for change C1: certificate-validation weaknesses classified `#5` under v2.7 move to `#4` (or `#2/#3 → #4` when a designed check is broken in code). Existing v0.9 records migrate to v0.10 by updating the version fields, renaming `near_miss_record` → `attempt_record` where no step succeeded, re-checking any certificate-validation steps against v2.8 C1, and adopting `timestamp_aware` / `parents[]` where applicable. The v2.3 and v2.4 dictionaries are frozen records; v0.10 records MUST NOT declare them.
 
 ---
 
@@ -202,13 +202,13 @@ Credential acquisition is classified by the enabling cluster. Credential use is 
 
 ### 4.3 Successful Steps Only
 
-A cluster assignment asserts the step's SRE, so a TLCTC+ path contains only steps that succeeded (core §3.4, since v2.6). An attempted step stopped by a preventive control records no SRE, is no risk event, and is not a step of the path. Under TLCTC v2.8 (glossary `KCI`, `Near Miss`; application companion §10), a stopped attempt is **KCI (control-side) evidence**, not a KRI risk event and not a near miss.
+A cluster assignment asserts the step's SRE, so a TLCTC+ path contains only steps that succeeded (core §3.4, since v2.6). An attempted step stopped by a preventive control records no SRE, is no risk event, and is not a step of the path. Under TLCTC v2.8 (glossary `KCI`, `Near Miss`; application companion §10), a stopped attempt is **KCI (control-side) evidence**, not a KRI risk event and not a near miss. (NIS2 Art. 6(5) uses "near miss" in a wider sense that includes prevented events; see §4.4.)
 
 For a #9 step, success means the manipulation produced the unsafe action it aimed at: the person paid, disclosed, installed, approved, or otherwise acted. A lure that was received and recognised, reported but not acted on, or filtered before delivery, is not a #9 step. Counting it as an incident would turn a measure of control success into a count of compromises. It is recorded as an `attempt_record` instead (§4.4).
 
 The same applies inside a path: where a later step was attempted and averted, the path ends at the last step that succeeded, and the averted step is named in `averted_next` (§17.3), never written as a step.
 
-### 4.4 Attempt Record (and True Near Misses under v2.8)
+### 4.4 Attempt Record (and Near Misses under v2.8)
 
 An `attempt_record` (renamed from `near_miss_record` in v0.10 to align with TLCTC v2.8) records an attack in which the attacker acted but a preventive control held before any step succeeded. Under core v2.8, because no System Risk Event occurred, the stopped attempt is **KCI evidence** (measuring preventive control effectiveness, block rates, and recipient recognition) — never an incident and never a KRI near miss. An `attempt_record` has:
 
@@ -228,7 +228,17 @@ Attempt records arrive in volume. A record MAY stand for one campaign rather tha
 
 Attempt records never enter incident or KRI statistics. They feed technical **Key Control Indicators (KCIs)** per cluster (block rates, filter catch rates, share of lures recognised by recipients), public warnings, and voluntary threat notifications.
 
-**True Near Misses (incidents without real business impact, v2.8).** Under TLCTC v2.8, a **near miss** is an incident record (`pure_9_record` or `compromise_record`) in which a System Risk Event *did* occur — typically with a Data Risk Event — but no real business impact (no BRE) followed because a later control held or the attacker went no further. The credential-phishing case is the canonical v2.8 example: the credential was disclosed (`#9 + [DRE: C]`), the victim reported it, and the password was reset before the attacker presented it, averting `#4`. That is a `pure_9_record` with `averted_next: "#4"`: it counts as a `#9` **near miss** in the cluster's KRI (an incident without real business impact), while `averted_next: "#4"` records KCI evidence for the `#4` control that held. `averted_next` is set only where a control is known to have held — a credential revoked, a login blocked by MFA, an execution stopped by an allowlist — not merely because the next step has not been observed yet.
+**Near misses (incidents without real business impact, v2.8).** Under TLCTC v2.8, a **near miss** is an incident record (`pure_9_record` or `compromise_record`) in which a System Risk Event *did* occur — typically with a Data Risk Event — but no real business impact followed because a later control held or the attacker went no further: no BRE is recorded **other than a reporting duty**. A reporting duty (`BRE-REG.11`, `BRE-REG.17`) is reached by a normative edge and may arise at the SRE itself (§8.5), so it does not show that the business was harmed; a reportable incident can still be a near miss. The credential-phishing case is the canonical v2.8 example: the credential was disclosed (`#9 + [DRE: C]`), the victim reported it, and the password was reset before the attacker presented it, averting `#4`. That is a `pure_9_record` with `averted_next: "#4"`: it counts as a `#9` **near miss** in the cluster's KRI (an incident without real business impact), while `averted_next: "#4"` records KCI evidence for the `#4` control that held. `averted_next` is set only where a control is known to have held — a credential revoked, a login blocked by MFA, an execution stopped by an allowlist — not merely because the next step has not been observed yet.
+
+**"Near miss" in EU law is a different term.** NIS2 Art. 6(5) defines a near miss as an event that could have compromised the availability, authenticity, integrity or confidentiality of data or services, but that was successfully prevented from materialising or did not materialise; the Cyber Resilience Act uses the same definition (Art. 3(45)). The legal term therefore includes prevented events, which TLCTC v2.8 counts as KCI evidence and not as near misses:
+
+```text
+TLCTC+ record                                   TLCTC v2.8 term        NIS2 / CRA term
+attempt_record (no step succeeded)              attempt, KCI evidence  usually a near miss (Art. 6(5))
+incident record, at most a reporting duty       near miss, KRI         often already an incident (NIS2 Art. 6(6))
+```
+
+An `attempt_record` can therefore be filed as a *near miss* under NIS2 Art. 30 or CRA Art. 15 (`REPORT-NIS2.17`, `REPORT-CRA.14`) without becoming a near miss in TLCTC statistics. Wherever this document says "near miss" without naming a law, it means the TLCTC v2.8 term. Which legal category an event falls under is decided by the regime, not by the record type.
 
 ---
 
@@ -504,7 +514,7 @@ Impact measures harm on the SRE, DRE or BRE it is linked to. It is not the core 
 + [Report: REPORT-NIS2.11 24h Early Warning Filed]
 ```
 
-A statutory deadline (NIS2 Art. 23(4) 24 h early warning and 72 h notification, CRA Art. 14 24 h early warning and 72 h notification, GDPR Art. 33 72 h notification, DORA Art. 19 / Delegated Regulation (EU) 2025/301 4 h initial notification) bounds the response process rather than the attack chain. Its clock starts at the legal anchor the regime defines — **awareness** for NIS2, CRA, and GDPR (`timestamp_aware`), and **classification as major** (capped at 24 h from detection) for DORA (`timestamp_classified` / `timestamp_detected`). It is never a Δt: it does not measure a causal interval between two events in the chain. Deadlines are recorded on the Report track (`timestamp_due`, §17.9).
+A statutory deadline (NIS2 Art. 23(4) 24 h early warning and 72 h notification, CRA Art. 14 24 h early warning and 72 h notification, GDPR Art. 33 72 h notification, DORA Art. 19 / Delegated Regulation (EU) 2025/301 4 h initial notification) bounds the response process rather than the attack chain. Its clock starts at the legal anchor the regime defines — **awareness** for NIS2, CRA, and GDPR (`timestamp_aware`), and for DORA **classification as major** (4 h, `timestamp_classified`), at the latest 24 h from **awareness** of the incident (`timestamp_aware`); where the incident is classified as major only after those 24 h, the 4 h from classification apply (Delegated Regulation (EU) 2025/301, Art. 5). It is never a Δt: it does not measure a causal interval between two events in the chain. Deadlines are recorded on the Report track (`timestamp_due`, §17.9).
 
 ### 8.8 Attempt (attempt records)
 
@@ -589,7 +599,7 @@ Inside `[BRE: ...]`, `→` expresses a consequence-side transition between BREs 
 
 ### R-BRE-EDGE
 
-Each BRE is reached by a causal edge (from a DRE or preceding BRE) or by a normative edge (from **any** event meeting the norm's condition — an SRE, a DRE, or a preceding BRE, per core v2.8 C2 §3.4). Where a structured record states the edge kind (`edge`, §17.6), a causal edge MAY carry a Δt and a normative edge MUST NOT. A duty arising or a norm being violated — a NIS2 notification obligation arising at the SRE, a GDPR duty arising at a DRE, a deadline missed — is reached by a normative edge; an event brought about by the preceding one — an outage, a payment, a filing, a fine imposed after a supervisory process — by a causal edge. A statutory deadline is never recorded as a Δt; it belongs on the Report track as `timestamp_due`, counted from `timestamp_aware` (or `timestamp_classified`/`timestamp_detected` under DORA).
+Each BRE is reached by a causal edge (from a DRE or preceding BRE) or by a normative edge (from **any** event meeting the norm's condition — an SRE, a DRE, or a preceding BRE, per core v2.8 C2 §3.4). Where a structured record states the edge kind (`edge`, §17.6), a causal edge MAY carry a Δt and a normative edge MUST NOT. A duty arising or a norm being violated — a NIS2 notification obligation arising at the SRE, a GDPR duty arising at a DRE, a deadline missed — is reached by a normative edge; an event brought about by the preceding one — an outage, a payment, a filing, a fine imposed after a supervisory process — by a causal edge. A statutory deadline is never recorded as a Δt; it belongs on the Report track as `timestamp_due`, counted from `timestamp_aware` (under DORA from `timestamp_classified`, capped from `timestamp_aware`).
 
 ### R-SUCCESS
 
@@ -650,8 +660,10 @@ New records MUST use structured BRE codes. Free-text labels may be retained for 
 
 <annotated-path>    ::= <phase> (<edge-operator> <phase>)*
 <phase>             ::= <annotated-step> | <par-group> | <repl-group>
-<par-group>         ::= "(" <step> ("+" <step>)+ ")" <step-annotation>*
-<repl-group>        ::= <repl-body> <multiplier> <step-annotation>*     ; core v2.8 §7.8, R-REPL-1..8
+<par-group>         ::= "(" <group-step> ("+" <group-step>)+ ")" <step-annotation>*
+<group-step>        ::= <cluster-step> (<dre-annotation> | <pattern-annotation>)* | <unresolved-step>
+<repl-group>        ::= <repl-body> <multiplier> <step-annotation>*     ; core v2.8 §7.8, R-REPL-1..8;
+                                                                     ; body of <group-step>s, none unresolved
 <annotated-step>    ::= <cluster-step> <step-annotation>* | <unresolved-step>
 <annotated-9-step>  ::= ("#9" | "TLCTC-09." 2DIG) <boundary-annotation> <core-epistemic>* (<pattern-annotation> | <dre-annotation>)*
 
@@ -665,7 +677,7 @@ New records MUST use structured BRE codes. Free-text labels may be retained for 
 <record-annotation> ::= <bre-annotation> | <impact-annotation> | <report-annotation>
 ```
 
-Step annotations attach to the step (or group) they follow; record annotations follow the whole path. `<step>`, `<par-group>`, `<repl-group>`, and `<edge-operator>` mirror the core v2.8 attack-path grammar (core §7; `grammar/tlctc-plus-attack-path.abnf`). The grammar admits more than R-* allows; the following constraints are enforced by the validator, not by the grammar:
+Step annotations attach to the step (or group) they follow; record annotations follow the whole path. A step inside a parallel or replication group may carry its own DRE, as in the core, and its own Pattern — `(#1 → #7 + [DRE: Ac])×?` records an accessibility loss at each instance — while the `+ [SRE]` marker always sits on the enclosing group (V-2). `<step>`, `<par-group>`, `<repl-group>`, and `<edge-operator>` mirror the core v2.8 attack-path grammar (core §7; `grammar/tlctc-plus-attack-path.abnf`). The grammar admits more than R-* allows; the following constraints are enforced by the validator, not by the grammar:
 
 ```text
 V-1  a <compromise-record> contains at least one <cluster-step> other than "#9"
@@ -1105,7 +1117,7 @@ REPORT-NIS2.13 Intermediate Report Filed                             ; Art. 23(4
 REPORT-NIS2.14 Final Report Filed                                    ; Art. 23(4)(d)/(e), 1m after notification or handling
 REPORT-NIS2.15 Cross-Border Impact Indication Filed                  ; Art. 23(4)(a)/(d)
 REPORT-NIS2.16 Progress Report Filed                                 ; Art. 23(4)(e), at 1m when incident is still ongoing
-REPORT-NIS2.17 Voluntary Cyber Threat / Attempt Notification Filed   ; Art. 30 (pairs directly with attempt_record or near miss)
+REPORT-NIS2.17 Voluntary Cyber Threat / Attempt Notification Filed   ; Art. 30 (incidents, cyber threats, near misses in the sense of Art. 6(5): attempt_record or incident record, §4.4)
 REPORT-NIS2.18 Service Recipient Notification Issued                 ; Art. 23(1)/(2), informing affected recipients
 ```
 
@@ -1138,7 +1150,7 @@ REPORT-CRA.00 CRA Reporting — reserved
 REPORT-CRA.11 24h Early Warning Filed                                ; Art. 14(2)(a) / 14(4)(a), from awareness
 REPORT-CRA.12 72h Vulnerability or Incident Notification Filed       ; Art. 14(2)(b) / 14(4)(b), from awareness
 REPORT-CRA.13 Final Report Filed                                     ; Art. 14(2)(c) (14d after fix) / 14(4)(c) (1m after 72h)
-REPORT-CRA.14 Voluntary Near-Miss or Unexploited Vulnerability Notification Filed ; Art. 15
+REPORT-CRA.14 Voluntary Near-Miss or Unexploited Vulnerability Notification Filed ; Art. 15 (also cyber threats and incidents; near miss as in NIS2 Art. 6(5), via Art. 3(45))
 REPORT-CRA.15 User Notification of Actively Exploited Vulnerability or Severe Incident Issued ; Art. 14(8)
 ```
 
@@ -1156,9 +1168,9 @@ Scam/fraud/crime narrative     → Pattern
 Observable consequence         → BRE (causal from DRE/BRE; normative from SRE, DRE, or BRE per v2.8 C2)
 Severity / magnitude           → Impact
 Filing / workflow state        → Report
-Statutory deadline             → Report timestamp_due, counted from awareness or classification/detection (never a Δt)
-Attempt, stopped by control    → attempt_record (KCI evidence / NIS2 Art. 30 / CRA Art. 15, never an incident or KRI)
-Incident without business impact → compromise_record or pure_9_record with no BRE / averted_next (true v2.8 near miss, KRI)
+Statutory deadline             → Report timestamp_due, counted from awareness, under DORA from classification (never a Δt)
+Attempt, stopped by control    → attempt_record (KCI evidence, never an incident or KRI; a "near miss" under NIS2 Art. 30 / CRA Art. 15, §4.4)
+Incident without business impact → compromise_record or pure_9_record with no BRE other than a reporting duty (TLCTC v2.8 near miss, KRI)
 ```
 
 This structure supports NCSC/CERT reporting, NIS2 incident and voluntary threat reporting (Directive (EU) 2022/2555 & Implementing Regulation (EU) 2024/2690 — where NIS2 Art. 23 reporting duties arise by a normative edge directly at the SRE per v2.8 C2), CRA product vulnerability and severe-incident reporting via ENISA's Single Reporting Platform (Regulation (EU) 2024/2847), DORA ICT incident reporting (Regulation (EU) 2022/2554 & Delegated Regulation (EU) 2025/301), GDPR data-protection reporting (normative edge at the DRE), financial-sector fraud reporting, and internal OpRisk aggregation while preserving the cause/effect separation of core TLCTC.
@@ -1194,7 +1206,7 @@ sector
 country
 timestamp_reported
 timestamp_detected
-timestamp_aware              OPTIONAL (RECOMMENDED whenever statutory deadlines apply: NIS2/CRA/GDPR clock start)
+timestamp_aware              OPTIONAL (RECOMMENDED whenever statutory deadlines apply: NIS2/CRA/GDPR clock start, DORA 24h cap)
 timestamp_classified         OPTIONAL (DORA clock start for 4h Initial Notification under Delegated Reg. 2025/301)
 confidence
 ```
@@ -1206,8 +1218,8 @@ tlctc_path                         compromise_record: pure unannotated TLCTC v2.
 tlctc_steps[]
 attempted_step                     attempt_record only: the [Attempt: ...] content, e.g. "#9 ||[messaging][@External→@Citizen]||"
 averted_next                       OPTIONAL — incident records only: the cluster of the next step known to have been
-                                   averted by a control (e.g. "#4"); records KCI evidence for that control (and where no
-                                   BRE follows, the incident record itself is a v2.8 near miss counted in KRI)
+                                   averted by a control (e.g. "#4"); records KCI evidence for that control (and where no BRE
+                                   other than a reporting duty follows, the record is a v2.8 near miss counted in KRI)
 patterns[]
 evidence[]
 actor_attribution_optional
@@ -1215,7 +1227,7 @@ actor_attribution_optional
 
 ## 17.4 SRE Fields
 
-The `sre` block describes the **marked SRE**: in a `compromise_record` the first direct SRE (the step carrying `+ [SRE]`); in a `pure_9_record` the #9 step's induced SRE. Other steps' SREs are not enumerated at v0.9; they are implied by `tlctc_steps[]`.
+The `sre` block describes the **marked SRE**: in a `compromise_record` the first direct SRE (the step carrying `+ [SRE]`); in a `pure_9_record` the #9 step's induced SRE. Other steps' SREs are not enumerated at v0.10; they are implied by `tlctc_steps[]`.
 
 ```text
 kind: direct | induced             direct for compromise_record (non-#9 step); induced for pure_9_record (#9)
@@ -1251,7 +1263,8 @@ confidence
 code
 label
 status: observed | confirmed | disputed | retracted | open
-parents[]                          OPTIONAL — parent BRE code(s) in the chain (array supports co-realized merges)
+parents[]                          OPTIONAL — parent BRE code(s) in the chain (array supports co-realized merges;
+                                   v0.9 records use the single field parent)
 operator: → | +
 edge: causal | normative           OPTIONAL — how this BRE is reached from its parent, DRE or SRE (R-BRE-EDGE)
 delta_t                            OPTIONAL — causal interval from the parent event; only where edge = causal
@@ -1298,7 +1311,7 @@ code
 label
 reporting_regime
 stage
-timestamp_due                      deadline set by the regime, counted from timestamp_aware (or timestamp_classified/timestamp_detected for DORA); not a Δt (§8.7)
+timestamp_due                      deadline set by the regime, counted from timestamp_aware (DORA: from timestamp_classified, capped from timestamp_aware); not a Δt (§8.7)
 timestamp_filed
 authority
 status
@@ -1328,7 +1341,7 @@ first_seen, last_seen              OPTIONAL
 
 # 18. Example JSON Records
 
-All three examples below validate against `json-schemas/layer-3/tlctc-plus-record.schema.json`, include all required §17.2 metadata fields, and keep pure unannotated cause strings in `tlctc_path` / `tlctc_anchor` while structured tracks carry SRE, DRE, Pattern, BRE, Impact, and Report objects.
+All three examples below validate against `json-schemas/layer-3/tlctc-plus-record.schema.json` and pass `npm run validate-tlctc-plus`, which adds the checks a schema cannot express (path syntax, V-1, V-2, V-6, references to steps). They include all required §17.2 metadata fields, and keep pure unannotated cause strings in `tlctc_path` / `tlctc_anchor` while structured tracks carry SRE, DRE, Pattern, BRE, Impact, and Report objects.
 
 ## 18.1 Pure #9 Digital Harm
 
@@ -1670,7 +1683,7 @@ An employee opens an attachment from a convincing invoice email; application all
 #9 ||[email][@External→@Org]|| [Pattern: PATTERN-FIN.22 Invoice / Mandate Fraud]
 ```
 
-A `pure_9_record` with `averted_next: "#7"`: the manipulation succeeded (the employee acted), so `#9` recorded an induced SRE with no resulting BRE — a true **near miss** (incident without real business impact, counted in `#9` KRI under v2.8) — while `averted_next: "#7"` records KCI evidence for the allowlisting control. No DRE and no BRE are needed; V-5 is met by `averted_next`.
+A `pure_9_record` with `averted_next: "#7"`: the manipulation succeeded (the employee acted), so `#9` recorded an induced SRE with no resulting BRE — a TLCTC **near miss** (incident without real business impact, counted in `#9` KRI under v2.8) — while `averted_next: "#7"` records KCI evidence for the allowlisting control. No DRE and no BRE are needed; V-5 is met by `averted_next`.
 
 ---
 
@@ -1698,7 +1711,7 @@ A `pure_9_record` with `averted_next: "#7"`: the manipulation succeeded (the emp
    Attach `+ [Impact: ...]`.
 
 8. **Was a report filed, required, or routed?**  
-   Attach `+ [Report: ...]`. If an obligation was triggered, also attach the regulatory BRE. Record each deadline as `timestamp_due`, counted from `timestamp_aware` (or `timestamp_classified`/`timestamp_detected` under DORA), never as a Δt.
+   Attach `+ [Report: ...]`. If an obligation was triggered, also attach the regulatory BRE. Record each deadline as `timestamp_due`, counted from `timestamp_aware` (under DORA from `timestamp_classified`, capped from `timestamp_aware`), never as a Δt.
 
 ---
 
@@ -1757,11 +1770,11 @@ In that future architecture:
 ## 23.0 v0.10 changes from v0.9 (TLCTC v2.8 & ENISA-Readiness Revision)
 
 1. **Re-based to canonical TLCTC v2.8** (`tlctc-framework.v2.8.json`, DOI `10.5281/zenodo.24987472`, concept DOI `10.5281/zenodo.20633176`; `framework_version: "2.8"`, `tlctc_plus_version: "0.10"`):
-   - **KCI vs. KRI / Near Miss alignment (v2.8 owner ruling 2026-12-08):** under core v2.8, a stopped attempt records no SRE and is **KCI evidence**, never a near miss (a true near miss is an incident without real business impact: SRE occurred, no BRE followed, counted in KRI). Renamed `near_miss_record` → `attempt_record` and `R-NEAR-MISS` → `R-ATTEMPT` accordingly, and aligned §4.3, §4.4, §8.8, §17.10, Examples 18.3 and 19.11–19.13, §21, and §24.
+   - **KCI vs. KRI / Near Miss alignment (v2.8 owner ruling 2026-12-08):** under core v2.8, a stopped attempt records no SRE and is **KCI evidence**, never a near miss (a true near miss is an incident without real business impact: SRE occurred, no BRE other than a reporting duty followed, counted in KRI). NIS2 Art. 6(5) and CRA Art. 3(45) use the word for prevented events as well; §4.4 bridges the two terms. Renamed `near_miss_record` → `attempt_record` and `R-NEAR-MISS` → `R-ATTEMPT` accordingly, and aligned §4.3, §4.4, §8.8, §17.10, Examples 18.3 and 19.11–19.13, §21, and §24.
    - **Normative edge from any event (v2.8 C2):** updated §8.5, `R-BRE-EDGE`, §16, Example 19.6, and §24 so a normative edge may start at an SRE (e.g., NIS2 Art. 23 reporting duty at System Compromise), a DRE (e.g., GDPR Art. 33), or a preceding BRE.
    - **Replication groups (v2.8 C3):** admitted `REPL_GROUP` (`×N`, `×~N`, `×?`, `×*`; `R-REPL-1..8`) in §8.1, §10, and `grammar/tlctc-plus-attack-path.abnf`.
    - **Certificate validation (v2.8 C1):** noted in §3 that certificate-validation weaknesses move from `#5` to `#4` (or `#2/#3 → #4` when broken in code).
-2. **Formal ABNF & JSON Schema hardening:** converted `grammar/tlctc-plus-attack-path.abnf` to strict RFC 5234 prefix repetition (`*SP`, `1*SP`), fixed `CODE_FAMILY` for `BRE-3P.*`, fixed `IMPACT_VALUE` so multi-impact expressions with `= <value>` (§19.10) split cleanly, split `OPERATIONAL_BRIDGE` (`TLCTC-08/09/10.xx`) under `BRIDGE_CLUSTER` for `R-BOUNDARY`, aligned §10 with `PAR_GROUP` / `REPL_GROUP`, cleaned stale ABNF comments, and added `json-schemas/layer-3/tlctc-plus-record.schema.json`.
+2. **Formal ABNF & JSON Schema hardening:** converted `grammar/tlctc-plus-attack-path.abnf` to RFC 5234 prefix repetition (`*SP`, `1*SP`), fixed `CODE_FAMILY` for `BRE-3P.*`, fixed `IMPACT_VALUE` so multi-impact expressions with `= <value>` (§19.10) split cleanly, split `OPERATIONAL_BRIDGE` (`TLCTC-08/09/10.xx`) under `BRIDGE_CLUSTER` for `R-BOUNDARY`, aligned §10 with `PAR_GROUP` / `REPL_GROUP`, cleaned stale ABNF comments, and added `json-schemas/layer-3/tlctc-plus-record.schema.json` with the validator `scripts/validate-tlctc-plus.js` (part of `npm run validate`).
 3. **Consistency & Example Fixes:** removed retired consequence-chain phrases (§8.3 stopping-rule wording; `BRE-REG.11` *"Triggered"* → *"Arisen"*), fixed `R-UNRES-2` → `R-UNRES-3` (§8.1), disambiguated `PATTERN-FIN.18` vs `PATTERN-EXT.11`, tightened Examples 19.5 and 19.6, and aligned JSON Examples 18.1–18.3 with full §17.2 metadata and unannotated `tlctc_path`.
 4. **Data Model (§17) & ENISA / EU Regulatory Alignment (REPORT v0.3):** added `timestamp_aware` and `timestamp_classified` (§17.2), `parents[]` (§17.6), expanded technical `held_by` values (§17.10), added `REPORT-NIS2.16` (Art. 23(4)(e) Progress Report), `REPORT-NIS2.17` (Art. 30 Voluntary Notification), `REPORT-NIS2.18` (Art. 23(1)/(2) Service Recipient Notification), and **§15.5 `REPORT-CRA.*`** (Regulation (EU) 2024/2847 Art. 14–16 ENISA Single Reporting Platform); refined DORA clock semantics (§8.7); and positioned TLCTC+ alongside ENISA TF-CSIRT RSIT (§16).
 
@@ -1849,11 +1862,11 @@ The notation `[Attempt: #X …]` that opens an `attempt_record` (§8.8). It encl
 
 ## `averted_next`
 
-Optional field on an incident record naming the cluster of a next step that a control is known to have averted (§4.4, §17.3). Records KCI evidence for that control; where no BRE follows, the incident record itself is a v2.8 near miss counted in KRI.
+Optional field on an incident record naming the cluster of a next step that a control is known to have averted (§4.4, §17.3). Records KCI evidence for that control; where no BRE other than a reporting duty follows, the incident record itself is a v2.8 near miss counted in KRI.
 
 ## Near miss *(v2.8)*
 
-An incident without real business impact: a System Risk Event occurred (typically with a DRE or `averted_next`), but no Business Risk Event followed because a later control held or the attacker went no further. Counted in the cluster's KRI together with incidents that had impact. An attempt stopped by a preventive control before any step succeeded is **not** a near miss — it records no SRE and is KCI evidence (`attempt_record`).
+An incident without real business impact: a System Risk Event occurred (typically with a DRE or `averted_next`), but no Business Risk Event other than a reporting duty (`BRE-REG.11`, `BRE-REG.17`) followed, because a later control held or the attacker went no further. Counted in the cluster's KRI together with incidents that had impact. An attempt stopped by a preventive control before any step succeeded is **not** a near miss in this sense — it records no SRE and is KCI evidence (`attempt_record`). NIS2 Art. 6(5), and the CRA through Art. 3(45), use "near miss" as a legal term that does include prevented events; see §4.4.
 
 ## Abuse of Rights
 
@@ -1877,7 +1890,7 @@ A discrete, observable business, citizen, service, legal, regulatory, third-part
 
 ## Causal edge / Normative edge
 
-The two ways a BRE is reached (core §3.4, v2.7; widened in v2.8 C2; R-BRE-EDGE). *Causal:* the BRE is brought about by a DRE or preceding BRE, after a Δt. *Normative:* a duty arises or a norm is violated from any event meeting the norm's condition (SRE, DRE, or preceding BRE — e.g., NIS2 Art. 23 duty arising at the SRE, GDPR Art. 33 at the DRE); nothing propagates and no Δt is defined. A statutory deadline belongs to neither: it bounds the response process from `timestamp_aware` (or classification/detection under DORA) and is recorded on the Report track.
+The two ways a BRE is reached (core §3.4, v2.7; widened in v2.8 C2; R-BRE-EDGE). *Causal:* the BRE is brought about by a DRE or preceding BRE, after a Δt. *Normative:* a duty arises or a norm is violated from any event meeting the norm's condition (SRE, DRE, or preceding BRE — e.g., NIS2 Art. 23 duty arising at the SRE, GDPR Art. 33 at the DRE); nothing propagates and no Δt is defined. A statutory deadline belongs to neither: it bounds the response process from `timestamp_aware` (under DORA from classification, capped from awareness) and is recorded on the Report track.
 
 ## DRE — Data Risk Event
 

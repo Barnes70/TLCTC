@@ -70,7 +70,7 @@ function noteFor(e) {
     return `${path}${rule}; RSIT does not record the ${e.companion.after ? 'following' : 'preceding'} step.${ask(e)}`;
   }
   if (t === 'conditional') return `One of: ${e.targets.map(alt).join('; ')}${dre(e)}.${ask(e)}`;
-  if (t === 'attempt') return `Attempt, success not asserted: ${e.targets.map(alt).join('; ')}. A blocked attempt is a near miss, not a successful step.${ask(e)}`;
+  if (t === 'attempt') return `Attempt, success not asserted: ${e.targets.map(alt).join('; ')}. A blocked attempt is control evidence, not a successful step.${ask(e)}`;
   if (t === 'exposure') return `Exposure: a state with no step and no SRE; enables ${e.exposes.map(alt).join('; ')}${e.dre_potential ? ` (potential DRE ${e.dre_potential})` : ''}.`;
   if (t === 'indicator') return `Indicator: attacker infrastructure, not a victim event; serves ${e.implies.map(alt).join('; ')}.${ask(e)}`;
   if (t === 'outcome') {

@@ -49,7 +49,7 @@ where it does not. Some examples:
 - Malicious Code / Infected System → #7 (the code ran); open question: how did it arrive?
 - Intrusions / Unprivileged Account Compromise → #4 (a credential was used); open question: how was it obtained?
 - Availability / Denial of Service → #6 (capacity) or #2/#3 (a defect crashes the component)
-- Intrusion Attempts → the cluster of the attempted step; when blocked, a near miss (no successful step)
+- Intrusion Attempts → the cluster of the attempted step; when blocked, control evidence (no successful step)
 - Vulnerable → the cluster the exposure enables; no event
 - Availability / Outage → no attacker, no cluster
 

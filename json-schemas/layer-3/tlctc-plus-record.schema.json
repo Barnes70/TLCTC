@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.tlctc.net/schemas/layer-3/tlctc-plus-record.schema.json",
   "title": "TLCTC+ Reporting Record Schema (v0.10 / TLCTC v2.8)",
-  "description": "Machine-validatable JSON Schema for TLCTC+ v0.10 reporting records anchored in TLCTC v2.8. Enforces the three record types (compromise_record, pure_9_record, attempt_record), §17 metadata (including timestamp_aware for NIS2/CRA/GDPR and timestamp_classified for DORA), R-SRE / R-SRE-9, R-BRE-EDGE (no delta_t on normative edges; normative edges allowed from SRE, DRE, or BRE per v2.8 C2), R-ATTEMPT (V-7/V-8), and catalogue code syntax (including BRE-3P.* and REPORT-CRA.*).",
+  "description": "JSON Schema for TLCTC+ reporting records: v0.10 on TLCTC v2.8, and complete v0.9 records on TLCTC v2.7. Covers the record types, the §17 metadata, R-SRE / R-SRE-9, R-BRE-EDGE (no delta_t on a normative edge), R-ATTEMPT (V-7/V-8), V-5 and catalogue code syntax. It does not check path syntax, V-1/V-2 on the path, V-6 or references between steps: scripts/validate-tlctc-plus.js does (npm run validate-tlctc-plus).",
   "type": "object",
   "required": [
     "case_id",
@@ -24,7 +24,8 @@
     },
     "record_type": {
       "type": "string",
-      "enum": ["compromise_record", "pure_9_record", "attempt_record"]
+      "enum": ["compromise_record", "pure_9_record", "attempt_record", "near_miss_record"],
+      "description": "near_miss_record is the v0.9 name of attempt_record and is accepted only with tlctc_plus_version 0.9."
     },
     "framework_version": {
       "type": "string",
@@ -61,12 +62,12 @@
     "timestamp_aware": {
       "type": ["string", "null"],
       "format": "date-time",
-      "description": "Moment the entity became aware of the significant incident or actively exploited vulnerability (clock start for NIS2 Art. 23(4), CRA Art. 14, GDPR Art. 33)."
+      "description": "Moment the entity became aware of the incident or actively exploited vulnerability: clock start for NIS2 Art. 23(4), CRA Art. 14 and GDPR Art. 33, and the start of the 24 h cap on the DORA initial notification (Delegated Regulation (EU) 2025/301, Art. 5)."
     },
     "timestamp_classified": {
       "type": ["string", "null"],
       "format": "date-time",
-      "description": "Optional moment an incident was classified as major (clock start for DORA Initial Notification under Delegated Regulation (EU) 2025/301)."
+      "description": "Moment an incident was classified as major: start of the 4 h for the DORA initial notification (Delegated Regulation (EU) 2025/301, Art. 5), capped at 24 h from timestamp_aware."
     },
     "confidence": {
       "type": "string",
@@ -102,12 +103,12 @@
     "attempted_step": {
       "type": "string",
       "minLength": 2,
-      "description": "Attempted classified cluster step (inside [Attempt: ...]) for attempt_record."
+      "description": "Attempted classified cluster step (inside [Attempt: ...]) for attempt_record (v0.9: near_miss_record)."
     },
     "averted_next": {
       "type": "string",
       "pattern": "^(#(10|[1-9])|TLCTC-(0[1-9]|10)\\.[0-9]{2})$",
-      "description": "Cluster of the next step known to have been averted by a control (incident records only, V-8). When no BRE follows, the incident record represents a v2.8 Near Miss (KRI) and KCI evidence for the averted step."
+      "description": "Cluster of the next step known to have been averted by a control (incident records only, V-8). When no BRE other than a reporting duty follows, the incident record is a TLCTC v2.8 near miss (KRI), and KCI evidence for the averted step."
     },
     "patterns": {
       "type": "array",
@@ -189,6 +190,7 @@
                 "items": { "type": "string" },
                 "description": "Parent BRE code(s) in the chain; array form supports co-realized merges such as (BRE-DATA.11 + BRE-DATA.13) → BRE-ORG.16."
               },
+              "parent": { "type": "string", "description": "v0.9 field, replaced by parents[] in v0.10." },
               "operator": { "type": "string", "enum": ["→", "->", "+"] },
               "edge": { "type": "string", "enum": ["causal", "normative"] },
               "delta_t": { "type": "string", "minLength": 1 },
@@ -273,13 +275,17 @@
       "then": {
         "required": ["tlctc_path", "sre"],
         "properties": {
-          "sre": { "properties": { "kind": { "const": "direct" } } }
+          "sre": { "properties": { "kind": { "const": "direct" } } },
+          "tlctc_steps": {
+            "contains": { "type": "object", "required": ["cluster"], "properties": { "cluster": { "type": "string", "pattern": "^(#(10|[1-8])|TLCTC-(0[1-8]|10)\\.[0-9]{2})$" } } }
+          }
         },
         "not": {
           "anyOf": [
             { "required": ["attempted_step"] },
             { "required": ["held_by"] },
-            { "required": ["stopped_at"] }
+            { "required": ["stopped_at"] },
+            { "required": ["tlctc_anchor"] }
           ]
         }
       }
@@ -289,7 +295,8 @@
       "then": {
         "required": ["tlctc_anchor", "sre"],
         "properties": {
-          "sre": { "properties": { "kind": { "const": "induced" } } }
+          "sre": { "properties": { "kind": { "const": "induced" } } },
+          "tlctc_steps": { "maxItems": 1, "items": { "properties": { "cluster": { "pattern": "^(#9|TLCTC-09\\.[0-9]{2})$" } } } }
         },
         "anyOf": [
           { "properties": { "dre": { "type": "array", "minItems": 1 } }, "required": ["dre"] },
@@ -300,13 +307,14 @@
           "anyOf": [
             { "required": ["attempted_step"] },
             { "required": ["held_by"] },
-            { "required": ["stopped_at"] }
+            { "required": ["stopped_at"] },
+            { "required": ["tlctc_path"] }
           ]
         }
       }
     },
     {
-      "if": { "properties": { "record_type": { "const": "attempt_record" } } },
+      "if": { "properties": { "record_type": { "enum": ["attempt_record", "near_miss_record"] } } },
       "then": {
         "required": ["attempted_step", "held_by", "stopped_at"],
         "not": {
@@ -317,9 +325,27 @@
             { "required": ["dre"] },
             { "required": ["bre_chain"] },
             { "required": ["impact"] },
-            { "required": ["averted_next"] }
+            { "required": ["averted_next"] },
+            { "required": ["tlctc_steps"] }
           ]
         }
+      }
+    },
+    {
+      "if": { "properties": { "tlctc_plus_version": { "const": "0.9" } }, "required": ["tlctc_plus_version"] },
+      "then": {
+        "properties": {
+          "framework_version": { "const": "2.7" },
+          "record_type": { "enum": ["compromise_record", "pure_9_record", "near_miss_record"] }
+        },
+        "not": { "required": ["bre_chain"], "properties": { "bre_chain": { "required": ["nodes"], "properties": { "nodes": { "contains": { "required": ["parents"] } } } } } }
+      },
+      "else": {
+        "properties": {
+          "framework_version": { "const": "2.8" },
+          "record_type": { "enum": ["compromise_record", "pure_9_record", "attempt_record"] }
+        },
+        "not": { "required": ["bre_chain"], "properties": { "bre_chain": { "required": ["nodes"], "properties": { "nodes": { "contains": { "required": ["parent"] } } } } } }
       }
     }
   ],

@@ -18,7 +18,7 @@ is the walk.
 
 | RSIT class | Reading |
 |---|---|
-| **Intrusion Attempts** | An attempt: the cluster it would be (#2 \| #3 for exploits, #4 for login attempts). Blocked: a near miss, counted per cluster, never as an incident. Succeeded: reclassify under Intrusions. |
+| **Intrusion Attempts** | An attempt: the cluster it would be (#2 \| #3 for exploits, #4 for login attempts). Blocked: control evidence (KCI) per cluster, never an incident. Succeeded: reclassify under Intrusions. |
 | **Vulnerable** | An exposure: a state, no step. Note the cluster it enables (weak crypto → #5, unwanted services → #4/#1, information disclosure → #1, vulnerable system → #2 \| #3, DDoS amplifier → #6 against third parties). |
 | **Malicious Code** C2 Server, Malware Distribution, Malware Configuration; **Abusive Content** Spam | Attacker infrastructure. At the victims it serves #7 (or #9 for spam that carries a lure). |
 
