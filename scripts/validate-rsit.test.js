@@ -39,9 +39,9 @@ test('pairing: exposure with targets rejected', () => {
   assert.ok(has(validateMapping(mapping, machinev1, dictionary), 'vulnerable/weak-crypto'));
 });
 
-test('pairing: attempt requires near_miss true', () => {
+test('pairing: attempt requires kci_evidence true', () => {
   const { mapping, machinev1, dictionary } = load();
-  delete entry(mapping, 'intrusion-attempts/brute-force').near_miss;
+  delete entry(mapping, 'intrusion-attempts/brute-force').kci_evidence;
   assert.ok(has(validateMapping(mapping, machinev1, dictionary), 'intrusion-attempts/brute-force'));
 });
 

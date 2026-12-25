@@ -22,7 +22,7 @@ attacks at all.
 | `direct` — one cluster | 4 | `information-gathering/scanner` → #1 (as ATT&CK T1595); `availability/ddos` → #6 |
 | `chain` — one cluster plus a step RSIT does not record | 3 | `malicious-code/infected-system` → `<enabler> → #7` (R-EXEC); `fraud/phishing` → `#9 → #4` (R-CRED) |
 | `conditional` — several clusters, a condition decides | 7 | `availability/dos` → #6 \| #2 \| #3 (R-SPECIFIC); `availability/sabotage` → #8 \| #1 \| Abuse of Rights |
-| `attempt` — an attempted step; a blocked one is a near miss | 3 | `intrusion-attempts/brute-force` → #4; `intrusion-attempts/ids-alert` → #2 \| #3 |
+| `attempt` — an attempted step; a blocked one is control evidence (KCI) | 3 | `intrusion-attempts/brute-force` → #4; `intrusion-attempts/ids-alert` → #2 \| #3 |
 | `exposure` — a state that enables a cluster; no step, no SRE | 5 | `vulnerable/weak-crypto` → enables #5 |
 | `indicator` — attacker infrastructure, not a victim event | 4 | `malicious-code/c2-server` → serves #7 on the infected clients |
 | `outcome` — a data state, not a cause (Axiom III) | 4 | `information-content-security/unauthorised-information-access` → DRE C; causes RSIT names: #4, #5, #8 |
@@ -36,9 +36,10 @@ The rules that shape the table:
   values carry a TLCTC MISP machine tag and UUID, because only there does the RSIT state prove the
   step happened. Every other value lists candidate clusters as plain text with the deciding question.
   A cluster tag on an attempt, an exposure or a data state would count a non-attack as an attack.
-- **Attempts are near misses.** Intrusion Attempts values assert no successful step. Blocked, they
-  are near misses (TLCTC+ v0.9 `near_miss_record`; application paper §10, near misses per cluster
-  as a KRI); successful, they belong under the matching Intrusions value.
+- **Blocked attempts are control evidence.** Intrusion Attempts values assert no successful step.
+  Blocked, they are evidence about the control that held (KCI; TLCTC+ `attempt_record`; application
+  paper §10), not incidents and not near misses in the TLCTC v2.8 sense. NIS2 Art. 6(5) does call a
+  prevented event a near miss. Successful, they belong under the matching Intrusions value.
 - **Exposures have no SRE.** The Vulnerable class describes a state of the target. It names the
   cluster the state enables (weak cryptography → #5, as CWE-326/327/757), never a step.
 - **Credentials are two steps.** Unprivileged Account Compromise is #4 with the acquisition step

@@ -25,7 +25,7 @@
       "no-cluster": "Off the threat axis or no step against an IT system: the cause-side partition row, or out_of_scope, or excluded.",
       "unresolved": "The value says something happened without naming it; no cluster can be defended (notation ?, R-UNRES-9).",
       "context": "Reserved for parity with the VERIS mapping (boundary annotations); RSIT has no vector field, so no entry uses it.",
-      "attempt": "An attempted step whose success the value does not assert: the cluster it would be, counted as a near miss when blocked, never as an incident.",
+      "attempt": "An attempted step whose success the value does not assert: the cluster it would be. When blocked it is control evidence (KCI), never an incident.",
       "exposure": "A state of the target that enables a cluster: no step and no SRE (exposes lists the clusters).",
       "indicator": "Attacker infrastructure or an artefact, not a victim event (implies lists the cluster it serves at the victim)."
     }
@@ -186,9 +186,9 @@
           "condition": "the flawed component consumes attacker content (client role)"
         }
       ],
-      "near_miss": true,
+      "kci_evidence": true,
       "next_question": "Did it succeed? If so, classify the record under the matching Intrusions value.",
-      "rationale": "Exploiting a vulnerability with a known identifier is #2 or #3 by the role of the flawed component (R-ROLE). An attempt asserts no successful step, so no cluster is recorded as having occurred. A blocked attempt is a near miss (TLCTC+ near_miss_record; application paper §10), counted per cluster but never as an incident."
+      "rationale": "Exploiting a vulnerability with a known identifier is #2 or #3 by the role of the flawed component (R-ROLE). An attempt asserts no successful step, so no cluster is recorded as having occurred. A blocked attempt is evidence about the control that stopped it (KCI; TLCTC+ attempt_record; application paper §10), never an incident or a TLCTC near miss; NIS2 Art. 6(5) would call it a near miss."
     },
     {
       "rsit_id": "intrusion-attempts/brute-force",
@@ -200,9 +200,9 @@
           "rule": "R-CRED"
         }
       ],
-      "near_miss": true,
+      "kci_evidence": true,
       "next_question": "Did any attempt authenticate? If so, classify the record under Unprivileged or Privileged Account Compromise.",
-      "rationale": "Guessing, cracking or spraying passwords against a login is credential application: #4 (R-CRED, as ATT&CK T1110). RSIT also uses this value as an indicator for the attacking resource. An attempt asserts no successful step, so no cluster is recorded as having occurred. A blocked attempt is a near miss (TLCTC+ near_miss_record; application paper §10), counted per cluster but never as an incident."
+      "rationale": "Guessing, cracking or spraying passwords against a login is credential application: #4 (R-CRED, as ATT&CK T1110). RSIT also uses this value as an indicator for the attacking resource. An attempt asserts no successful step, so no cluster is recorded as having occurred. A blocked attempt is evidence about the control that stopped it (KCI; TLCTC+ attempt_record; application paper §10), never an incident or a TLCTC near miss; NIS2 Art. 6(5) would call it a near miss."
     },
     {
       "rsit_id": "intrusion-attempts/exploit",
@@ -220,9 +220,9 @@
           "condition": "the flawed component consumes attacker content (client role)"
         }
       ],
-      "near_miss": true,
+      "kci_evidence": true,
       "next_question": "Did it succeed? If so, classify the record under the matching Intrusions value.",
-      "rationale": "An unknown exploit targets an implementation flaw: #2 or #3 by the role of the flawed component (R-ROLE). An attempt asserts no successful step, so no cluster is recorded as having occurred. A blocked attempt is a near miss (TLCTC+ near_miss_record; application paper §10), counted per cluster but never as an incident."
+      "rationale": "An unknown exploit targets an implementation flaw: #2 or #3 by the role of the flawed component (R-ROLE). An attempt asserts no successful step, so no cluster is recorded as having occurred. A blocked attempt is evidence about the control that stopped it (KCI; TLCTC+ attempt_record; application paper §10), never an incident or a TLCTC near miss; NIS2 Art. 6(5) would call it a near miss."
     },
     {
       "rsit_id": "intrusions/privileged-account-compromise",
@@ -303,7 +303,7 @@
           "condition": "a flaw in a server-role component was exploited"
         }
       ],
-      "next_question": "Which act gave the attacker the system? RSIT also files attempts on honeypots here; a failed attempt is a near miss, not a compromise.",
+      "next_question": "Which act gave the attacker the system? RSIT also files attempts on honeypots here; a failed attempt is control evidence, not a compromise.",
       "rationale": "RSIT records the compromised state. Unauthorised logins are #4; commands through designed functions are #1; a code flaw is #2."
     },
     {
