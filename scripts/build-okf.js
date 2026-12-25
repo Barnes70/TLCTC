@@ -810,7 +810,7 @@ a risk-appetite-derived target.
   hardware MFA (#4), % endpoints with application allowlisting (#7), and what the preventive
   controls stopped: blocked credential-stuffing volume (#4), blocked executions (#7).
 - **Procedural KCI** — process performance ("how fast/well?"): mean time to patch critical CVEs
-  (#1/#2), mean time to revoke compromised tokens (#4).
+  (#2/#3), mean time to revoke compromised tokens (#4).
 
 ## KPI — Key Performance Indicators
 The procedural KCIs viewed as process-performance measures; KPI is the performance facet of KCI,
