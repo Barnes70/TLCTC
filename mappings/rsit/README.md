@@ -91,6 +91,9 @@ which is CC0. `pinned/machinev1` is RSIT's own file (CC0).
 ## Deliberately not included
 
 - No empirical study and no classifier: there is no public RSIT-tagged dataset comparable to VCDB.
-- No TLCTC MISP galaxy and no change to the TLCTC MISP taxonomy ([MISP/misp-taxonomies#348](https://github.com/MISP/misp-taxonomies/pull/348) is open).
+- No RSIT values in the TLCTC MISP galaxy, which is part of MISP since
+  [MISP/misp-galaxy#1355](https://github.com/MISP/misp-galaxy/pull/1355) was merged. The separate
+  taxonomy proposal ([MISP/misp-taxonomies#348](https://github.com/MISP/misp-taxonomies/pull/348))
+  is closed.
 - No new RSIT classes and no edits to RSIT descriptions.
 - No attack path is emitted from a single RSIT tag: a tag cannot order steps it does not record.
