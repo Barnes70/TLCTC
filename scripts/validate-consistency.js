@@ -381,7 +381,7 @@ for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.8-appli
   for (const bad of ['proper certificate/path validation', 'missing certificate validation', 'no hostname verification', 'TLCTC v2.6 attack path notation']) {
     if (tm.includes(bad)) note(`tools/threat-modeling.html: "${bad}" (C1 / version)`);
   }
-  for (const [label, t] of [['application paper', appTxt], ['glossary', glossary]]) {
+  for (const [label, t] of [['application paper', appTxt], ['glossary', glossary], ['OKF generator', read('scripts/build-okf.js')], ['OKF indicators', read('okf/controls/indicators.md')], ['RSIT mapping', read('mappings/rsit/tlctc-rsit.json')]]) {
     if (/blocked[^.]{0,40}near.?miss/i.test(t)) note(`${label}: a blocked attempt is labelled a near miss; it is KCI evidence (owner 2026-12-08)`);
   }
 }
