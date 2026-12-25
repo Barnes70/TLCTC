@@ -25,7 +25,10 @@ Context on the repository as of 2026-11-03 (`master` still at the pinned commit 
 - Issue [#128](https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/issues/128): a maintainer (sebix) wrote that RSIT is "about the current state of an incident … not about how it came to be", and that a mapping to a related taxonomy "would be surely great to have".
 - Issue [#126](https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/issues/126): governance under discussion (open consensus-based GitHub model proposed); contributions procedure in the README is marked deprecated.
 
-## 1. Issue (owner opens)
+## 1. Issue (owner opens) — opened 2026-12-25 as [#129](https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/issues/129)
+
+Posted with the cluster numbers in backticks and without hard line breaks: GitHub would otherwise link
+`#7` to RSIT issue 7. Next: wait for the maintainers; sections 2 and 3 only if they welcome it.
 
 **Title:** Proposal: rsit2tlctc — link RSIT values to a cause taxonomy (TLCTC), in the rsit2attck shape
 
@@ -100,7 +103,7 @@ The copies come from the committed blobs on `main` (LF), so the TLCTC branch mus
 cd C:/Users/bkrei/Downloads/rsit
 gh pr create --repo enisaeu/Reference-Security-Incident-Taxonomy-Task-Force --base master --head Barnes70:rsit2tlctc \
   --title "Add rsit2tlctc: RSIT → TLCTC crosswalk" \
-  --body "As proposed in #<issue>: adds working_copy/rsit2tlctc/ in the shape of rsit2attck — machinetag.json (machinev1 1003 + a tlctc field per value, ignored by MISP), the generated rsit_2_tlctc.md and machinetag2tlctc.py to regenerate it. No change to any RSIT class or description. Contributed under CC0 1.0. Rationales per value: https://github.com/Barnes70/TLCTC/tree/main/mappings/rsit"
+  --body "As proposed in #129: adds working_copy/rsit2tlctc/ in the shape of rsit2attck — machinetag.json (machinev1 1003 + a tlctc field per value, ignored by MISP), the generated rsit_2_tlctc.md and machinetag2tlctc.py to regenerate it. No change to any RSIT class or description. Contributed under CC0 1.0. Rationales per value: https://github.com/Barnes70/TLCTC/tree/main/mappings/rsit"
 ```
 
 ## 4. If maintainers ask for changes
