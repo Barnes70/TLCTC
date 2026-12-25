@@ -28,7 +28,8 @@ Context on the repository as of 2026-11-03 (`master` still at the pinned commit 
 ## 1. Issue (owner opens) — opened 2026-12-25 as [#129](https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/issues/129)
 
 Posted with the cluster numbers in backticks and without hard line breaks: GitHub would otherwise link
-`#7` to RSIT issue 7. Next: wait for the maintainers; sections 2 and 3 only if they welcome it.
+`#7` to RSIT issue 7. The use case (asked for by the group's Terms of Reference) and the disclosure were
+added the same day. Next: wait for the maintainers; sections 2 and 3 only if they welcome it.
 
 **Title:** Proposal: rsit2tlctc — link RSIT values to a cause taxonomy (TLCTC), in the rsit2attck shape
 
@@ -68,6 +69,13 @@ TLCTC MISP galaxy: https://github.com/MISP/misp-galaxy/blob/main/clusters/tlctc.
 If this is welcome, I would open a pull request adding working_copy/rsit2tlctc/. The files would be
 contributed under CC0 1.0, like the rest of this repository. Feedback on any individual value is
 very welcome.
+
+**Use case:** a CSIRT that already classifies incidents with RSIT can also report what caused them,
+for example how many "Infected System" cases began with phishing, a stolen credential or a supplier
+update. The open question per value shows the analyst what to ask next. Teams that use MISP can do
+this today: the cause is a TLCTC galaxy tag on the event, next to the RSIT tag.
+
+**Disclosure:** I am the author of TLCTC.
 ```
 
 The links to `mappings/rsit` on `main` work only after the branch is merged and pushed in the TLCTC
