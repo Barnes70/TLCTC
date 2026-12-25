@@ -54,6 +54,19 @@ test('redact keeps sentences that only describe what happened', () => {
   ]) assert.equal(T.redact(s), s);
 });
 
+test('redact drops a sentence that is only a timestamp or a branch label', () => {
+  for (const s of ['07-19.', '07-19 16:50 and 17:00.', '05-12 to 05-13.', '07-11 23:5x.', '07-11 evening.', '07-12 09:50 onward.', 'Up to 2026-07-28.',
+    '2026-07-28 (first logged instance).', '[inferred] 2026-07-28/29.', 'Day 9.', 'Branch (a), CVE-2026-66384.', 'Branch (b), 07-13 03:06.', 'Branch (a), from 07-09.']) {
+    assert.equal(T.redact(`${s} Tokens were read.`), 'Tokens were read.', s);
+  }
+  for (const s of ['956 secrets enumerated and read.', 'On 07-19 the tokens were read.', 'Responsibly disclosed to JFrog.', 'The attacker returned on day 9.']) assert.equal(T.redact(s), s);
+});
+
+test('studyId covers the label rule too', () => {
+  const p = { seed: 's', n: 20, corpus_hash: '711fd5f3' };
+  assert.notEqual(T.studyId(p), T.studyId(p, T.LEAK_PATTERNS));
+});
+
 test('studyId changes with the corpus and with the redaction filter, so sheets with other scenarios are not pooled', () => {
   const p = { seed: 'tlctc-study-1', n: 20, corpus_hash: '711fd5f3aaaa' };
   assert.match(T.studyId(p), /^tlctc-study-1-20-711fd5f3-[0-9a-f]{4}$/);

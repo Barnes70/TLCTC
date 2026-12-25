@@ -45,9 +45,14 @@
     /\b(this|that|prior|previous|next|separate|earlier|later|subsequent|undocumented) step\b/i,
   ];
 
+  // What a label is made of: many notes open with a timestamp or branch label ("07-19 15:59.",
+  // "Branch (a), from 07-09."). A sentence with nothing else in it is dropped.
+  const LABEL_PARTS = /\[[a-z=]+\]|\bday \d+|\bbranch \([a-z]\)|\bCVE-[\d-]+|\(first logged instance\)|\b(from|up to|to|and|onward|early|late|morning|evening)\b|\d[\dx:\/-]*|[\s,.]/gi;
+  const isLabel = (s) => s.replace(LABEL_PARTS, '') === '';
+
   const splitSentences = (t) => String(t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z("'\d])/).filter(Boolean);
   function redact(text) {
-    return splitSentences(text).filter((s) => !LEAK_PATTERNS.some((re) => re.test(s))).join(' ').trim();
+    return splitSentences(text).filter((s) => !isLabel(s) && !LEAK_PATTERNS.some((re) => re.test(s))).join(' ').trim();
   }
 
   const normCluster = (v) => { const m = /^#?0*(\d{1,2})$/.exec(String(v == null ? '' : v).trim()); return m && +m[1] >= 1 && +m[1] <= 10 ? `#${+m[1]}` : null; };
@@ -111,7 +116,7 @@
   }
 
   // The scenarios depend on the records and on the redaction filter, so the id carries both.
-  const studyId = ({ seed, n, corpus_hash }, patterns = LEAK_PATTERNS) => `${seed}-${n}-${String(corpus_hash || '').slice(0, 8)}-${hash(patterns.join('\n')).toString(16).padStart(8, '0').slice(-4)}`;
+  const studyId = ({ seed, n, corpus_hash }, patterns = LEAK_PATTERNS.concat(LABEL_PARTS)) => `${seed}-${n}-${String(corpus_hash || '').slice(0, 8)}-${hash(patterns.join('\n')).toString(16).padStart(8, '0').slice(-4)}`;
 
   // Balanced practice draw: a uniformly random cluster, then a random item of it.
   function pickBalanced(items, rand = Math.random, avoid = new Set()) {

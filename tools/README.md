@@ -192,7 +192,7 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 
 ### Classification Trainer
 
-**Scenarios** are the classified steps of the `attack-paths/` records. Their notes were written as analyses and usually state the answer, so each scenario keeps only the sentences that describe what happened: a sentence is dropped when it names a cluster (`#4`, "Identity Theft"), cites a rule or axiom (`R-CRED`, "Axiom X"), uses boundary/sphere notation, or argues the classification ("a designed function", "legitimate APIs, abused scope", "no exploit was used", "foreign code", "this step"). Steps with fewer than 80 characters left are not used. The steps of a replication group are ordinary, ordered steps of the path, shown with the multiplier. The full notes are shown after the answer. The redaction patterns live in `tools/lib/trainer-core.js`; `scripts/test-trainer-core.js` checks that no scenario in the corpus still contains one.
+**Scenarios** are the classified steps of the `attack-paths/` records. Their notes were written as analyses and usually state the answer, so each scenario keeps only the sentences that describe what happened: a sentence is dropped when it names a cluster (`#4`, "Identity Theft"), cites a rule or axiom (`R-CRED`, "Axiom X"), uses boundary/sphere notation, or argues the classification ("a designed function", "legitimate APIs, abused scope", "no exploit was used", "foreign code", "this step"). A sentence that is only a timestamp or branch label ("07-19 15:59.") is dropped as well. Steps with fewer than 80 characters left are not used. The steps of a replication group are ordinary, ordered steps of the path, shown with the multiplier. The full notes are shown after the answer. The redaction patterns live in `tools/lib/trainer-core.js`; `scripts/test-trainer-core.js` checks that no scenario in the corpus still contains one.
 
 **The key** is the record's classification — one analyst's reviewed reading, not ground truth. Agreement *between raters* (Fleiss' κ) is the reproducibility measure; match with the key is a prompt for discussion.
 
@@ -203,7 +203,7 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 ```jsonc
 {
   "schema": "tlctc-rating-sheet.v1",
-  "study_id": "tlctc-study-1-20-711fd5f3-980f",   // seed-size-corpus hash-filter hash
+  "study_id": "tlctc-study-1-20-711fd5f3-f586",   // seed-size-corpus hash-filter hash
   "seed": "tlctc-study-1", "n": 20, "corpus_hash": "711fd5f3…", "tlctc_version": "2.8",
   "rater": "analyst-3", "started": "ISO-8601", "finished": "ISO-8601",
   "answers": [ { "item": "attack-paths/capital-one-2019.json#s2-iam-credential-use", "answer": "#4", "ms": 18250 } ]
