@@ -32,7 +32,13 @@
     /server[- ]role|client[- ]role/i,
     // the reasoning vocabulary of #1 ("designed function, abused scope")
     /\b(as|by|is) designed\b|designed (platform )?(function|feature|capability)|designed, legitimate|not flawed|legitimate (function|feature)s?\b|scope is abused|authority scope/i,
-    /\bdesigned\b[^.;]{0,40}\bfunction/i, /\bno flaw\b|\bnot a (flaw|bug|vulnerability)\b/i,
+    /\bdesigned\b(?!\s+(for|to|by)\b)/i, /\bintended\b/i, /\babused scope\b/i,
+    /\blegitimate\b[^.;:()]{0,40}\b(functions?|features?|APIs?|API calls|capabilit(y|ies)|mechanisms?|protocols?|operations|means|commands?)\b/i,
+    /\babus(e|es|ed|ing)\b[^.;:]{0,60}\b(functions?|APIs?|protocols?|mechanisms?|capabilit(y|ies)|management|tooling)\b/i,
+    /\bno flaw\b|\bnot a (flaw|bug|vulnerability)\b/i,
+    /\b(no|not)\b[^.;,:()]{0,30}\b(vulnerabilit(y|ies)|exploits?|exploitation|bugs?|defects?)\b/i,
+    // the reasoning vocabulary of #7
+    /\bforeign[- ]code\b|\bforeign to the target\b/i,
     // boundary / sphere notation and the analyst talking about the path itself
     /\|\||⇒|\[@|@[A-Z][\w-]*\s*(→|->)/, /\btransit\b/i, /\bBoundary:/, /\b(included|omit) (when|if)\b/i,
     /\bboundary annotation\b|\bintra-system\b|\bresponsibility sphere\b/i,
@@ -104,7 +110,8 @@
     return picked.sort((a, b) => hash(`${seed}|order|${a.id}`) - hash(`${seed}|order|${b.id}`));
   }
 
-  const studyId = ({ seed, n, corpus_hash }) => `${seed}-${n}-${String(corpus_hash || '').slice(0, 8)}`;
+  // The scenarios depend on the records and on the redaction filter, so the id carries both.
+  const studyId = ({ seed, n, corpus_hash }, patterns = LEAK_PATTERNS) => `${seed}-${n}-${String(corpus_hash || '').slice(0, 8)}-${hash(patterns.join('\n')).toString(16).padStart(8, '0').slice(-4)}`;
 
   // Balanced practice draw: a uniformly random cluster, then a random item of it.
   function pickBalanced(items, rand = Math.random, avoid = new Set()) {

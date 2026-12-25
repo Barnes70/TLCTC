@@ -37,7 +37,7 @@
   <script src="data/path-corpus.js?v=20261225"></script>
   <script src="data/tlctc-canon.js?v=20261225"></script>
   <script src="lib/path-stats.js?v=20261225"></script>
-  <script src="lib/trainer-core.js?v=20261225"></script>
+  <script src="lib/trainer-core.js?v=20261225b"></script>
 
   <script>
     tailwind.config = {
@@ -406,7 +406,7 @@
 
     // ------------------------------------------------------------ STUDY
     let study = store.get(STUDY_KEY);   // { rater, seed, n, study_id, ids, answers:{id:{answer,ms}}, i, started, finished }
-    if (study && (!Array.isArray(study.ids) || study.study_id !== T.studyId({ seed: study.seed, n: study.n, corpus_hash: CORPUS.corpus_hash }))) study = null; // corpus changed
+    if (study && (!Array.isArray(study.ids) || study.study_id !== T.studyId({ seed: study.seed, n: study.n, corpus_hash: CORPUS.corpus_hash }))) study = null; // corpus or filter changed
     let shownAt = 0;
     function startStudy() {
       const rater = $('s-rater').value.trim() || 'anonymous';

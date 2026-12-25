@@ -23,6 +23,45 @@ test('redact drops every sentence that names the answer or cites the framework',
   assert.equal(T.redact('The dropper installs malware on the host.'), 'The dropper installs malware on the host.');
 });
 
+test('redact drops the reasoning vocabulary of #1 and #7, taken from real records', () => {
+  for (const s of [
+    'TruffleHog scans the filesystem for secrets using its designed pattern-matching capabilities.',
+    'All accessed through designed OS interfaces.',
+    'The C2 protocol all functioned exactly as Absolute Software designed them.',
+    'Legitimate OS functions, abused scope.',
+    'All legitimate vCenter administrative operations, abused scope.',
+    'The access uses legitimate APIs and file transfer functions.',
+    'Trojanized versions published via the legitimate npm publish API.',
+    'Abuse of Active Directory group management to add an account to the ESX Admins group.',
+    'The attacker abuses this legitimate capability because they hold a stolen identity.',
+    'The event description field is used within its intended parameters.',
+    'No exploit was used; no software vulnerability was triggered.',
+    'No bug, no exploit — the CI system is doing what it was configured to do.',
+    'The RAT is distinct foreign code delivered by the exploit chain.',
+    'WinSCP is a known client, but it is foreign to the target system and introduced by the attacker.',
+  ]) assert.equal(T.redact(s), '', s);
+});
+
+test('redact keeps sentences that only describe what happened', () => {
+  for (const s of [
+    'TOUGHPROGRESS is a custom malware family designed for cloud-to-cloud C2 operations.',
+    'Emails redirect through a chain of serverless platforms (legitimate cloud services abused for redirection) to malicious ZIP archives.',
+    'The killer abuses K7RKScan.sys, a signed but vulnerable driver, to terminate security processes.',
+    'The attacker impersonated legitimate military personnel to access systems.',
+    'Attacker moved laterally using legitimate remote access tools.',
+    'The malware was signed with stolen certificates to appear legitimate.',
+    'The source confirms an escape but does not identify the exploited component.',
+  ]) assert.equal(T.redact(s), s);
+});
+
+test('studyId changes with the corpus and with the redaction filter, so sheets with other scenarios are not pooled', () => {
+  const p = { seed: 'tlctc-study-1', n: 20, corpus_hash: '711fd5f3aaaa' };
+  assert.match(T.studyId(p), /^tlctc-study-1-20-711fd5f3-[0-9a-f]{4}$/);
+  assert.equal(T.studyId(p), T.studyId(p));
+  assert.notEqual(T.studyId(p), T.studyId({ ...p, corpus_hash: 'ffffffff' }));
+  assert.notEqual(T.studyId(p), T.studyId(p, T.LEAK_PATTERNS.slice(1)));
+});
+
 test('buildItems: one item per classified step with enough text, previous step as context', () => {
   const long = (s) => `${s} ${'x'.repeat(90)}.`;
   const rec = { file: 'attack-paths/a.json', source: 'repo', metadata: { incident_id: 'A-1' }, path_sequence: [
