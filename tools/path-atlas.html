@@ -282,6 +282,7 @@
 
     <!-- Stat tiles -->
     <section class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5" id="tiles" aria-label="Totals"></section>
+    <section class="hidden flex flex-wrap items-center gap-x-3 gap-y-1 mb-5 -mt-2" id="replication" aria-label="Replication groups"></section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
       <!-- Transition matrix -->
@@ -290,7 +291,7 @@
           <h2 id="matrix-title" class="font-display text-lg font-bold">Transition matrix</h2>
           <span id="matrix-unit" class="text-xs text-muted-foreground"></span>
         </div>
-        <p class="text-xs text-muted-foreground mb-3">Rows: the step's cluster. Columns: the next step's cluster. Parallel groups link to the step before and after them, never within the group. Click a cell for its velocity profile.</p>
+        <p class="text-xs text-muted-foreground mb-3">Rows: the step's cluster. Columns: the next step's cluster. Parallel groups link to the step before and after them, never within the group. A replicated subpath counts once. Click a cell for its velocity profile.</p>
         <div class="overflow-x-auto"><div id="matrix"></div></div>
         <div id="matrix-legend" class="mt-3"></div>
       </section>
@@ -470,6 +471,15 @@
         [a.total, state.unit === 'incidents' ? 'transitions (per incident)' : 'transitions'], [a.dropped, 'dropped at unresolved steps'],
       ];
       $('tiles').innerHTML = tiles.map(([v, l]) => `<div class="card px-4 py-3"><div class="tile-num num" data-tile="${esc(l)}">${v}</div><div class="tile-label mt-1">${esc(l)}</div></div>`).join('');
+      // R-REPL-3: the multipliers are a scale dimension of their own, never part of the tiles above
+      const g = a.replication;
+      $('replication').classList.toggle('hidden', !g.length);
+      $('replication').innerHTML = g.length ? `<button class="btn btn-outline" id="btn-replication"><i data-lucide="repeat" class="h-4 w-4"></i> ${g.length} replication group${g.length === 1 ? '' : 's'}: ${esc(g.map((x) => x.label).join(', '))}</button>
+        <span class="text-xs text-muted-foreground">A subpath that ran against many targets counts once in every number on this page. Its multiplier is listed here and is not added.</span>` : '';
+      if (g.length) $('btn-replication').addEventListener('click', () => openDrawer('Replication groups', `${g.length} group(s); each counts once`, g.map((x) => `<li class="py-3 border-b border-border">
+        <div class="flex items-center justify-between gap-2"><span class="font-mono text-xs truncate" title="${esc(x.file)}">${esc(String(x.file).split('/').pop())}</span><span class="pill">${esc(x.label)}</span></div>
+        <div class="font-mono text-xs mt-1">${esc(x.chain)}</div>
+        <p class="text-xs text-muted-foreground mt-1">${esc(x.notes)}</p></li>`)));
     }
 
     // ------------------------------------------------------------------ render: matrix
@@ -634,7 +644,7 @@
     const excerpt = (s) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > 200 ? `${t.slice(0, 200)}…` : t; };
     function transitionRows(items) {
       return items.map((t) => `<li class="py-3 border-b border-border">
-        <div class="flex items-center justify-between gap-2"><span class="font-mono text-xs truncate" title="${esc(t.file)}">${esc(t.file.split('/').pop())}</span><span class="pill">Δt ${esc(t.dt.raw == null ? '—' : t.dt.raw)}</span></div>
+        <div class="flex items-center justify-between gap-2"><span class="font-mono text-xs truncate" title="${esc(t.file)}">${esc(t.file.split('/').pop())}</span><span class="whitespace-nowrap">${t.replication ? `<span class="pill" title="Inside a replication group: this happens in every instance and counts once (R-REPL-3)">${esc(t.replication)}</span> ` : ''}<span class="pill">Δt ${esc(t.dt.raw == null ? '—' : t.dt.raw)}</span></span></div>
         <div class="text-xs mt-1"><span class="pill">${esc(t.from)}</span> <span class="font-mono text-muted-foreground">${esc(t.fromStep)}</span> → <span class="pill">${esc(t.to)}</span> <span class="font-mono text-muted-foreground">${esc(t.toStep)}</span></div>
         ${state.grouped.has(t.incident) ? `<div class="text-[11px] text-muted-foreground mt-0.5">incident ${esc(t.incident)} (several records)</div>` : ''}
         <p class="text-xs text-muted-foreground mt-1">${esc(excerpt(t.fromNotes))}</p></li>`);

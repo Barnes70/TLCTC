@@ -41,6 +41,30 @@ test('buildItems: one item per classified step with enough text, previous step a
   assert.ok(items[1].notes.includes('Mailbox rules'), 'full notes kept for the feedback');
 });
 
+test('buildItems: the steps of a replication group are ordered steps of the path, each with its own previous step', () => {
+  const long = (s) => `${s} ${'x'.repeat(90)}.`;
+  const rec = { file: 'attack-paths/r.json', source: 'repo', metadata: {}, path_sequence: [
+    { step_id: 's1', cluster: '#4', notes: long('Logon to the server') },
+    { mode: 'replicated', group_id: 'g', notes: 'x', multiplier: { kind: 'unknown' }, steps: [
+      { step_id: 'g1', cluster: '#1', notes: long('Payload copied') },
+      { step_id: 'g2', cluster: '#7', notes: long('Payload started') },
+    ] },
+  ] };
+  assert.deepEqual(T.buildItems([rec]).map((i) => [i.step_id, i.position, i.of, i.prev && i.prev.cluster, i.replication]),
+    [['s1', 1, 3, null, null], ['g1', 2, 3, '#4', '×?'], ['g2', 3, 3, '#1', '×?']]);
+});
+
+test('buildItems: a parallel body inside a replication group stays parallel', () => {
+  const n = 'y'.repeat(90);
+  const rec = { file: 'attack-paths/n.json', source: 'repo', metadata: {}, path_sequence: [
+    { mode: 'replicated', group_id: 'g', notes: 'x', multiplier: { kind: 'exact', count: 2 }, steps: [
+      { mode: 'parallel', steps: [{ step_id: 'x', cluster: '#1', notes: n }, { step_id: 'y', cluster: '#7', notes: n }] },
+      { step_id: 'z', cluster: '#4', notes: n },
+    ] },
+  ] };
+  assert.deepEqual(T.buildItems([rec]).map((i) => [i.step_id, i.position, i.prev && i.prev.cluster]), [['x', 1, null], ['y', 1, null], ['z', 2, '#1 + #7']]);
+});
+
 test('studySet: deterministic, stratified across clusters, size-capped', () => {
   const items = [];
   for (const [c, n] of [['#1', 30], ['#4', 10], ['#5', 2], ['#9', 5]]) for (let i = 0; i < n; i++) items.push({ id: `${c}-${i}`, key: c });

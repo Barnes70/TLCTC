@@ -1,7 +1,7 @@
 /*
  * trainer-core.js — scenarios and agreement statistics for the Classification Trainer
- * (tools/classification-trainer.html). No DOM: runs in the browser (window.TLCTCTrainer)
- * and in Node, where scripts/test-trainer-core.js pins it.
+ * (tools/classification-trainer.html). No DOM: runs in the browser (window.TLCTCTrainer,
+ * after lib/path-stats.js) and in Node, where scripts/test-trainer-core.js pins it.
  *
  * Scenarios are the classified steps of the bundled attack-path records. Their notes were
  * written as analyses, so they usually state the answer ("R-CRED: … always #4"). redact()
@@ -14,9 +14,9 @@
  * is the reproducibility measure the core paper calls for.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.TLCTCTrainer = factory();
-}(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./path-stats.js'));
+  else root.TLCTCTrainer = factory(root.TLCTCPathStats);
+}(typeof self !== 'undefined' ? self : this, function (S) {
   'use strict';
 
   const CLUSTER_IDS = ['#1', '#2', '#3', '#4', '#5', '#6', '#7', '#8', '#9', '#10'];
@@ -50,10 +50,11 @@
   function buildItems(records, { minChars = 80 } = {}) {
     const items = [];
     for (const r of records) {
-      const slots = (r.path_sequence || []).map((it) => {
+      // a replication group is an ordered subpath that repeats: its steps are steps of the path
+      const slots = S.unrollGroups(r).map(({ item: it, group }) => {
         if (!it || it.status === 'unresolved') return { unresolved: true, steps: [], notes: it && it.notes };
         const steps = Array.isArray(it.steps) ? it.steps : [it];
-        return { unresolved: false, steps: steps.filter((s) => normCluster(s.cluster)) };
+        return { unresolved: false, steps: steps.filter((s) => normCluster(s.cluster)), replication: group ? S.multiplierLabel(group.multiplier) : null };
       });
       slots.forEach((slot, i) => {
         for (const s of slot.steps) {
@@ -70,7 +71,7 @@
             id: `${r.file}#${s.step_id}`, file: r.file, step_id: s.step_id,
             incident: (r.metadata && r.metadata.incident_id) || null,
             title: titleOf(r.file), position: i + 1, of: slots.length,
-            key: normCluster(s.cluster), text, notes: s.notes || '', prev,
+            key: normCluster(s.cluster), text, notes: s.notes || '', prev, replication: slot.replication,
           });
         }
       });

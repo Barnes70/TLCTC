@@ -36,6 +36,7 @@
   <!-- scenarios come from the bundled attack paths; canon quoted verbatim from the dictionary -->
   <script src="data/path-corpus.js"></script>
   <script src="data/tlctc-canon.js"></script>
+  <script src="lib/path-stats.js"></script>
   <script src="lib/trainer-core.js"></script>
 
   <script>
@@ -321,7 +322,7 @@
 
     // ------------------------------------------------------------ shared pieces
     function contextBox(it, reveal) {
-      const where = `<span class="text-muted-foreground">Step ${it.position} of ${it.of}${reveal ? ` · <span class="text-foreground font-medium">${esc(it.title)}</span>` : ''}</span>`;
+      const where = `<span class="text-muted-foreground">Step ${it.position} of ${it.of}${it.replication ? ` · repeated against many targets (${esc(it.replication)})` : ''}${reveal ? ` · <span class="text-foreground font-medium">${esc(it.title)}</span>` : ''}</span>`;
       let prev = '';
       if (it.prev) {
         const txt = it.prev.text ? esc(it.prev.text.length > 320 ? `${it.prev.text.slice(0, 320)}…` : it.prev.text)

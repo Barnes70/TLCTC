@@ -158,6 +158,7 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 
 **Counting rules** (`tools/lib/path-stats.js`, pinned by `scripts/test-path-stats.js`):
 - A transition is an ordered pair of *adjacent* positions in `path_sequence`. A parallel group fans out from the position before it and in to the position after it; there are no transitions inside a group (`(#X + #Y)` asserts no order).
+- A replication group (`(#X → #Y)×N`, v2.8) stands in the sequence once: its steps count in order, once (R-REPL-3). The multiplier (`×N`, `×~N`, `×?`, `×*`) is listed separately and never added to a count; the step back to the next generation of a `×*` group is not a transition.
 - Unresolved items (`?`/`…`) never form transitions (R-UNRES-3); each break is counted in `dropped_transitions`.
 - Δt = `delta_t_to_next` of the earlier position (a group's own value, else its first member's). `~7d` approximate, `<10m` upper bound, `~hours` qualitative (class only), `instant` = 0 s, `?` unknown.
 - Velocity classes are binned by the tool at <60 s VC-4, <60 min VC-3, <24 h VC-2, else VC-1 — a tool convention; the core paper defines the classes by scale only.
@@ -169,27 +170,29 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 ```jsonc
 {
   "schema": "tlctc-path-atlas-stats.v1",
-  "corpus_hash": "dbeea95f…",          // sha256 of the bundled records; null for an imported corpus
+  "corpus_hash": "711fd5f3…",          // sha256 of the bundled records; null for an imported corpus
   "unit": "transitions | incidents",
   "filters": { "corpus": "repo", "sources": ["repo"], "confidence": ["high", "medium", "low", "unspecified"] },
   "velocity_binning": "tool convention: <60s VC-4, <60min VC-3, <24h VC-2, else VC-1",
-  "records": 59, "steps": 331, "total_transitions": 273, "dropped_transitions": 1,
+  "records": 61, "steps": 351, "total_transitions": 289, "dropped_transitions": 3,
   "transitions": [{
-    "from": "#4", "to": "#1", "count": 59,
-    "delta_t": { "n": 59, "n_numeric": 51, "min_s": 0, "median_s": 300, "max_s": 2592000,
-                 "vc": { "VC-1": 7, "VC-2": 10, "VC-3": 14, "VC-4": 23 }, "n_upper": 0, "n_qualitative": 3, "n_unknown": 5 }
+    "from": "#4", "to": "#1", "count": 61,
+    "delta_t": { "n": 61, "n_numeric": 48, "min_s": 0, "median_s": 180, "max_s": 2592000,
+                 "p10_s": 0, "n_p10": 48,
+                 "vc": { "VC-1": 7, "VC-2": 10, "VC-3": 15, "VC-4": 24 }, "n_upper": 0, "n_qualitative": 8, "n_unknown": 5 }
   }],
   "entry": { "#1": 6, "#4": 13, "#9": 24, "none": 1, … },   // one key per cluster + "none"
-  "exit":  { "#1": 39, "#7": 12, "none": 0, … },
-  "dre":   { "#1": { "C": 62, "I": 15, "Ii": 1, "If": 1, "A": 8, "Av": 1, "Ac": 2 }, … }
+  "exit":  { "#1": 37, "#7": 16, "none": 0, … },
+  "dre":   { "#1": { "C": 60, "I": 15, "Ii": 1, "If": 1, "A": 3, "Av": 2, "Ac": 1 }, … },
+  "replication_groups": [{ "file": "attack-paths/ad-domain-admin-cascade-2025.json", "group_id": "g1-encrypt-per-server", "kind": "unknown" }, … ]   // + "count" for ×N and ×~N
 }
 ```
 
-(Values: the 59 `attack-paths/` records, per transition, at corpus hash `dbeea95f`; `…` marks omitted keys — every cluster appears in `entry`, `exit` and `dre`.)
+(Values: the 61 `attack-paths/` records, per transition, at corpus hash `711fd5f3`; `…` marks omitted keys — every cluster appears in `entry`, `exit` and `dre`.)
 
 ### Classification Trainer
 
-**Scenarios** are the classified steps of the `attack-paths/` records. Their notes were written as analyses and usually state the answer, so each scenario keeps only the sentences that describe what happened: a sentence is dropped when it names a cluster (`#4`, "Identity Theft"), cites a rule or axiom (`R-CRED`, "Axiom X"), uses boundary/sphere notation, or argues the classification ("a designed function", "this step"). Steps with fewer than 80 characters left are not used. The full notes are shown after the answer. The redaction patterns live in `tools/lib/trainer-core.js`; `scripts/test-trainer-core.js` checks that no scenario in the corpus still contains one.
+**Scenarios** are the classified steps of the `attack-paths/` records. Their notes were written as analyses and usually state the answer, so each scenario keeps only the sentences that describe what happened: a sentence is dropped when it names a cluster (`#4`, "Identity Theft"), cites a rule or axiom (`R-CRED`, "Axiom X"), uses boundary/sphere notation, or argues the classification ("a designed function", "this step"). Steps with fewer than 80 characters left are not used. The steps of a replication group are ordinary, ordered steps of the path, shown with the multiplier. The full notes are shown after the answer. The redaction patterns live in `tools/lib/trainer-core.js`; `scripts/test-trainer-core.js` checks that no scenario in the corpus still contains one.
 
 **The key** is the record's classification — one analyst's reviewed reading, not ground truth. Agreement *between raters* (Fleiss' κ) is the reproducibility measure; match with the key is a prompt for discussion.
 
@@ -200,8 +203,8 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 ```jsonc
 {
   "schema": "tlctc-rating-sheet.v1",
-  "study_id": "tlctc-study-1-20-dbeea95f",   // seed-size-corpus hash
-  "seed": "tlctc-study-1", "n": 20, "corpus_hash": "dbeea95f…", "tlctc_version": "2.8",
+  "study_id": "tlctc-study-1-20-711fd5f3",   // seed-size-corpus hash
+  "seed": "tlctc-study-1", "n": 20, "corpus_hash": "711fd5f3…", "tlctc_version": "2.8",
   "rater": "analyst-3", "started": "ISO-8601", "finished": "ISO-8601",
   "answers": [ { "item": "attack-paths/capital-one-2019.json#s2-iam-credential-use", "answer": "#4", "ms": 18250 } ]
 }
@@ -213,9 +216,9 @@ Each tool uses a distinct JSON schema. Below are the key structures for programm
 
 **Canon** (core §7.2, application §10.2–10.3): `DCS_d = TTD_P90 / Δt`, `DCS_c = TTC_P90 / Δt`. Below 1 the defender acts before the attacker completes the transition; 1 is marginal; above 1 the step completes first. Only `DCS_c < 1` stops a transition — `DCS_d < 1` with `DCS_c > 1` is *seen but not stopped*. A Δt distribution is read at P10. Below about a minute (VC-4) the target is prevention, not a faster DCS. A mean (MTTD/MTTC) is the special case where no P90 exists.
 
-**Tool conventions** (shown in the UI): a transition X → Y is measured against the defender times for X, the step the attacker is leaving; VC binning as in the Path Atlas; a Δt recorded as an upper bound (`<10m`) makes the scores lower bounds; unresolved steps break the chain; corpus P10 needs at least 3 measured values of that transition, otherwise the path's own Δt is used. The Control Matrix's five-band DCS labels are not used here — only the canonical reading.
+**Tool conventions** (shown in the UI): a transition X → Y is measured against the defender times for X, the step the attacker is leaving; VC binning as in the Path Atlas; a Δt recorded as an upper bound (`<10m`) makes the scores lower bounds; unresolved steps break the chain; the transitions inside a replication group are raced once and marked with the multiplier (they repeat per instance); corpus P10 needs at least 3 measured values of that transition, otherwise the path's own Δt is used. The Control Matrix's five-band DCS labels are not used here — only the canonical reading.
 
-**Export** (`dt-race.json`, schema `tlctc-dt-race.v1`): the path file, Δt source, corpus hash, the defender profile in seconds, the targets, a summary (`counts` per outcome, `interception` = index of the first contained transition) and one entry per transition (`from`, `to`, steps, `dt`, `ttd_s`, `ttc_s`, `dcs_d`, `dcs_c`, `outcome`, target checks). Outcomes: `contained`, `seen`, `missed`, `prevention-only`, `no-data`, `unknown-dt`.
+**Export** (`dt-race.json`, schema `tlctc-dt-race.v1`): the path file, Δt source, corpus hash, the defender profile in seconds, the targets, a summary (`counts` per outcome, `interception` = index of the first contained transition) and one entry per transition (`from`, `to`, steps, `replication` = multiplier or null, `dt`, `ttd_s`, `ttc_s`, `dcs_d`, `dcs_c`, `outcome`, target checks). Outcomes: `contained`, `seen`, `missed`, `prevention-only`, `no-data`, `unknown-dt`.
 
 ### Threat Modeling
 

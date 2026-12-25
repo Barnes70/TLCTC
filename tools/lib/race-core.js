@@ -91,6 +91,7 @@
         const meets = (score) => (target == null || score == null ? null : score <= target + 1e-9);
         edges.push({
           index: edges.length, from, to, fromStep: x.step_id, toStep: y.step_id, fromNotes: x.notes || '',
+          replication: S.sharedReplication(a, b),   // '×?' … when the transition repeats per instance
           profile_cluster: from, dt, ttd, ttc,
           dcs_d: dcsD, dcs_c: dcsC, reading_d: reading(dcsD), reading_c: reading(dcsC), outcome,
           target, meets_target_d: meets(dcsD), meets_target_c: meets(dcsC),

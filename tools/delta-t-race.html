@@ -377,17 +377,6 @@
       if (state.imported.length) h += `<optgroup label="imported">${state.imported.map((x) => opt(`import:${x.file}`, x.file)).join('')}</optgroup>`;
       $('path-select').innerHTML = h;
     }
-    function chainOf(record) {
-      return (record.path_sequence || []).map((it, i, arr) => {
-        let s;
-        if (!it || it.status === 'unresolved') s = it && it.unresolved_type === 'gap' ? '…' : '?';
-        else if (Array.isArray(it.steps)) s = `(${it.steps.map((x) => S.normCluster(x.cluster) || '?').join(' + ')})`;
-        else s = S.normCluster(it.cluster) || '?';
-        if (i === arr.length - 1) return s;
-        const dt = it && (it.delta_t_to_next != null ? it.delta_t_to_next : (Array.isArray(it.steps) ? (it.steps.find((x) => x.delta_t_to_next != null) || {}).delta_t_to_next : null));
-        return `${s} ${dt != null ? `→[${dt}]` : '→'} `;
-      }).join('');
-    }
     function renderTimes() {
       $('def-table').innerHTML = `<thead><tr><th class="lbl text-left pb-1.5">Cluster</th><th class="lbl text-left pb-1.5 pl-2">TTD</th><th class="lbl text-left pb-1.5 pl-2">TTC</th></tr></thead><tbody>` +
         IDS.map((c) => `<tr><td class="py-1 pr-1 whitespace-nowrap" title="${esc(NAMES[c])}"><span class="pill">${c}</span> <span class="text-muted-foreground">${esc(NAMES[c])}</span></td>
@@ -421,7 +410,7 @@
     function run() {
       const record = recordFor(state.path) || ALL.find((r) => r.source === 'repo');
       state.path = record.file && recordFor(state.path) ? state.path : record.file;
-      $('path-chain').textContent = chainOf(record);
+      $('path-chain').textContent = S.chainOf(record);
       document.querySelectorAll('[data-dt]').forEach((b) => b.classList.toggle('active', b.dataset.dt === state.dtSource));
       const res = R.analyzePath(record, profile(), { dtSource: state.dtSource, corpusCells, targets: targets() });
       state.result = { record, res };
@@ -457,7 +446,7 @@
           ${e.dt.seconds != null ? `<span class="deadline" style="left:${xOf(e.dt.seconds)}%"></span>` : ''}</div>`;
         const tgt = e.target == null ? '' : `<div class="text-[11px] text-muted-foreground">target ≤ ${e.target}: detection ${e.meets_target_d == null ? '—' : e.meets_target_d ? 'met' : 'not met'}, containment ${e.meets_target_c == null ? '—' : e.meets_target_c ? 'met' : 'not met'}</div>`;
         return `<div class="race-row" data-edge="${e.index}" tabindex="0">
-          <div class="min-w-0"><div class="text-sm"><span class="text-muted-foreground num">${e.index + 1}.</span> <span class="pill">${esc(e.from)}</span> → <span class="pill">${esc(e.to)}</span></div>
+          <div class="min-w-0"><div class="text-sm"><span class="text-muted-foreground num">${e.index + 1}.</span> <span class="pill">${esc(e.from)}</span> → <span class="pill">${esc(e.to)}</span>${e.replication ? ` <span class="pill" title="Inside a replication group: this happens in every instance and counts once (R-REPL-3)">${esc(e.replication)}</span>` : ''}</div>
             <div class="text-[11px] text-muted-foreground truncate" title="${esc(NAMES[e.from])} → ${esc(NAMES[e.to])}">${esc(NAMES[e.from])} → ${esc(NAMES[e.to])}</div>
             <div class="text-[11px] text-muted-foreground">Δt ${esc(e.dt.source === 'corpus-p10' ? `corpus ${e.dt.raw} (${fmt(e.dt.seconds)}; path: ${e.dt.incident_raw == null ? '—' : e.dt.incident_raw})` : (e.dt.raw == null ? '—' : e.dt.raw))}${e.dt.vc ? ` · ${e.dt.vc}` : ''}</div></div>
           ${plot}
@@ -466,7 +455,7 @@
       }).join('') || '<p class="text-sm text-muted-foreground py-4">No transitions to race.</p>';
       $('race').querySelectorAll('[data-edge]').forEach((row) => {
         const e = res.edges[+row.dataset.edge];
-        row.addEventListener('pointermove', (ev) => showTip(ev, `<strong>${esc(e.from)} ${esc(NAMES[e.from])} → ${esc(e.to)} ${esc(NAMES[e.to])}</strong><br><span class="font-mono">${esc(e.fromStep)} → ${esc(e.toStep)}</span><br>Δt ${fmt(e.dt.seconds)}${e.dt.bound ? ' (upper bound)' : ''} · TTD ${fmt(e.ttd)} · TTC ${fmt(e.ttc)}<br>DCS_d ${fmtDcs(e.dcs_d)} (${e.reading_d || '—'}) · DCS_c ${fmtDcs(e.dcs_c)} (${e.reading_c || '—'})${e.caveat ? `<br><em>${esc(e.caveat)}</em>` : ''}`));
+        row.addEventListener('pointermove', (ev) => showTip(ev, `<strong>${esc(e.from)} ${esc(NAMES[e.from])} → ${esc(e.to)} ${esc(NAMES[e.to])}</strong><br><span class="font-mono">${esc(e.fromStep)} → ${esc(e.toStep)}</span><br>Δt ${fmt(e.dt.seconds)}${e.dt.bound ? ' (upper bound)' : ''} · TTD ${fmt(e.ttd)} · TTC ${fmt(e.ttc)}<br>DCS_d ${fmtDcs(e.dcs_d)} (${e.reading_d || '—'}) · DCS_c ${fmtDcs(e.dcs_c)} (${e.reading_c || '—'})${e.replication ? `<br>Repeats in every instance (${esc(e.replication)}); raced once` : ''}${e.caveat ? `<br><em>${esc(e.caveat)}</em>` : ''}`));
         row.addEventListener('pointerleave', hideTip);
       });
     }
@@ -517,7 +506,7 @@
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-    const slim = (e) => ({ from: e.from, to: e.to, from_step: e.fromStep, to_step: e.toStep, dt: { raw: e.dt.raw, seconds: e.dt.seconds, source: e.dt.source, vc: e.dt.vc, upper_bound: e.dt.bound }, ttd_s: e.ttd, ttc_s: e.ttc, dcs_d: e.dcs_d === Infinity ? 'Infinity' : e.dcs_d, dcs_c: e.dcs_c === Infinity ? 'Infinity' : e.dcs_c, outcome: e.outcome, target: e.target, meets_target_d: e.meets_target_d, meets_target_c: e.meets_target_c });
+    const slim = (e) => ({ from: e.from, to: e.to, from_step: e.fromStep, to_step: e.toStep, replication: e.replication, dt: { raw: e.dt.raw, seconds: e.dt.seconds, source: e.dt.source, vc: e.dt.vc, upper_bound: e.dt.bound }, ttd_s: e.ttd, ttc_s: e.ttc, dcs_d: e.dcs_d === Infinity ? 'Infinity' : e.dcs_d, dcs_c: e.dcs_c === Infinity ? 'Infinity' : e.dcs_c, outcome: e.outcome, target: e.target, meets_target_d: e.meets_target_d, meets_target_c: e.meets_target_c });
     $('exp-json').addEventListener('click', () => {
       const { record, res } = state.result;
       download('dt-race.json', JSON.stringify({ schema: 'tlctc-dt-race.v1', path: record.file, dt_source: state.dtSource, corpus_hash: CORPUS.corpus_hash, profile_s: profile(), targets: targets(), summary: res.summary, broken_links: res.breaks, edges: res.edges.map(slim) }, null, 2) + '\n', 'application/json');

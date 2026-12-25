@@ -92,6 +92,14 @@ test('unresolved items break the race; parallel groups fan out and in', () => {
   assert.equal(out.breaks, 3);
 });
 
+test('a replication group is raced as an ordered subpath; its inner transitions carry the multiplier', () => {
+  const out = R.analyzePath(rec([
+    step('a', '#4', { delta_t_to_next: '1h' }),
+    { mode: 'replicated', group_id: 'g', notes: 'x', multiplier: { kind: 'unknown' }, steps: [step('g1', '#1', { delta_t_to_next: '10m' }), step('g2', '#7')] },
+  ]), uniform(60, 120));
+  assert.deepEqual(out.edges.map((e) => [e.from, e.to, e.replication]), [['#4', '#1', null], ['#1', '#7', '×?']]);
+});
+
 test('Δt source "corpus": the transition\'s P10 across the corpus, falling back to the incident when too few samples', () => {
   const corpus = [];
   for (let i = 0; i < 5; i++) corpus.push({ file: `c${i}.json`, source: 'repo', metadata: {}, path_sequence: [step('a', '#4', { delta_t_to_next: `${(i + 1) * 10}m` }), step('b', '#1')] });

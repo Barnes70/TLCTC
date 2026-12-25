@@ -201,17 +201,18 @@ test('bundled corpus: every adjacent position pair is either a transition or dro
   vm.runInNewContext(fs.readFileSync(BUNDLE, 'utf8'), ctx);
   const corpus = ctx.window.TLCTC_PATH_CORPUS;
   const repo = corpus.records.filter((r) => r.source === 'repo');
-  // records with a replication group stay out of the tool corpus (build-path-corpus.js, v2.8 Task 4 ruling)
-  const dir = path.join(__dirname, '..', 'attack-paths');
-  const repoFiles = fs.readdirSync(dir).filter((f) => f.endsWith('.json'))
-    .filter((f) => !JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).path_sequence.some((it) => it && it.mode === 'replicated'));
-  assert.equal(repo.length, repoFiles.length, 'one bundled record per attack-paths/*.json without a replication group');
+  const repoFiles = fs.readdirSync(path.join(__dirname, '..', 'attack-paths')).filter((f) => f.endsWith('.json'));
+  assert.equal(repo.length, repoFiles.length, 'one bundled record per attack-paths/*.json');
   assert.equal(Object.keys(corpus.clusters).length, 10);
 
-  // independent count: for adjacent items, (#members or 1) × (#members or 1)
+  // independent count: for adjacent items, (#members or 1) × (#members or 1); the subpath of a
+  // replication group stands in the sequence once (R-REPL-3)
   const width = (it) => (it.status === 'unresolved' ? 1 : Array.isArray(it.steps) ? it.steps.length : 1);
   let expected = 0;
-  for (const r of repo) for (let i = 0; i + 1 < r.path_sequence.length; i++) expected += width(r.path_sequence[i]) * width(r.path_sequence[i + 1]);
+  for (const r of repo) {
+    const seq = r.path_sequence.flatMap((it) => (it.mode === 'replicated' ? it.steps : [it]));
+    for (let i = 0; i + 1 < seq.length; i++) expected += width(seq[i]) * width(seq[i + 1]);
+  }
   const agg = S.aggregate(repo, { unit: 'transitions' });
   // a break at an unresolved item drops one pair per neighbouring member, which is exactly width × 1
   assert.equal(agg.total + agg.dropped, expected);
@@ -235,7 +236,60 @@ test('v2.8 replication group counts once (R-REPL-3); the multiplier is a separat
   assert.deepEqual(S.replicationScale(rec), [{ group_id: 'g', kind: 'approximate', count: 2000 }]);
 });
 
-test('tool corpus carries no replication group until the tools render one (v2.8 Task 4 ruling)', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'tools', 'data', 'path-corpus.js'), 'utf8');
-  assert.ok(!src.includes('"mode":"replicated"'), 'a replicated record reached tools/data/path-corpus.js');
+test('multiplierLabel: the four multiplier states, with the per-generation annotations of ×*', () => {
+  assert.equal(S.multiplierLabel({ kind: 'exact', count: 12 }), '×12');
+  assert.equal(S.multiplierLabel({ kind: 'approximate', count: 2000 }), '×~2000');
+  assert.equal(S.multiplierLabel({ kind: 'unknown' }), '×?');
+  assert.equal(S.multiplierLabel({ kind: 'recursive' }), '×*');
+  assert.equal(S.multiplierLabel({ kind: 'recursive', generation_delta_t: '~12h', generations: '~5' }), '×*[Δt=~12h][gen=~5]');
+});
+
+const replicated = (multiplier, steps, extra = {}) => ({ mode: 'replicated', group_id: 'g', notes: 'x', multiplier, steps, ...extra });
+
+test('chainOf writes a replication group as an ordered subpath with its multiplier, not as a parallel group', () => {
+  const r = rec('c.json', [
+    step('a', '#4', { delta_t_to_next: '~5m' }),
+    replicated({ kind: 'unknown' }, [step('g1', '#1', { delta_t_to_next: '~minutes' }), step('g2', '#7')], { delta_t_to_next: '1h' }),
+    step('b', '#1'),
+  ]);
+  assert.equal(S.chainOf(r), '#4 →[~5m] (#1 →[~minutes] #7)×? →[1h] #1');
+});
+
+test('chainOf keeps a parallel body and the older sequence items as they were', () => {
+  const par = { mode: 'parallel', steps: [step('x', '#1'), step('y', '#7')] };
+  assert.equal(S.chainOf(rec('p.json', [replicated({ kind: 'exact', count: 3 }, [par])])), '(#1 + #7)×3');
+  assert.equal(S.chainOf(rec('q.json', [
+    step('a', '#9'), { mode: 'parallel', steps: [step('x', '#1'), step('y', '#7', { delta_t_to_next: '2m' })] },
+    { step_id: 'q', status: 'unresolved', unresolved_type: 'gap', notes: 'n' }, { step_id: 'q2', status: 'unresolved', notes: 'n' },
+  ])), '#9 → (#1 + #7) →[2m] … → ?');
+});
+
+test('a transition names the replication group only when both ends are inside it', () => {
+  const r = rec('m.json', [
+    step('a', '#4'), replicated({ kind: 'unknown' }, [step('g1', '#1'), step('g2', '#7')]), step('b', '#1'),
+  ]);
+  assert.deepEqual(S.recordTransitions(r).list.map((t) => t.replication), [null, '×?', null]);
+});
+
+test('two adjacent replication groups: the transition between them belongs to neither', () => {
+  const r = rec('m2.json', [
+    replicated({ kind: 'exact', count: 2 }, [step('g1', '#1')]), replicated({ kind: 'exact', count: 2 }, [step('g2', '#7')]),
+  ]);
+  assert.deepEqual(S.recordTransitions(r).list.map((t) => t.replication), [null]);
+});
+
+test('aggregate reports the multipliers as a separate scale list and leaves every count unchanged (R-REPL-3)', () => {
+  const build = (m) => rec('s.json', [step('a', '#4'), replicated(m, [step('g1', '#1'), step('g2', '#7', { outcomes: ['Ac'] })])]);
+  const few = S.aggregate([build({ kind: 'exact', count: 2 })]), many = S.aggregate([build({ kind: 'approximate', count: 300000 })]);
+  assert.deepEqual([many.steps, many.total, many.dre['#7'].Ac.count], [few.steps, few.total, few.dre['#7'].Ac.count]);
+  assert.deepEqual([many.steps, many.total], [3, 2]);
+  assert.deepEqual(many.replication, [{ file: 's.json', group_id: 'g', kind: 'approximate', count: 300000, label: '×~300000', chain: '(#1 → #7)×~300000', notes: 'x' }]);
+  assert.deepEqual(S.toStatsJson(many).replication_groups, [{ file: 's.json', group_id: 'g', kind: 'approximate', count: 300000 }]);
+});
+
+test('bundled corpus carries the records with a replication group', { skip: !fs.existsSync(BUNDLE) && 'bundle not built' }, () => {
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(BUNDLE, 'utf8'), ctx);
+  const withGroup = ctx.window.TLCTC_PATH_CORPUS.records.filter((r) => S.replicationScale(r).length).map((r) => r.file);
+  for (const f of ['attack-paths/ad-domain-admin-cascade-2025.json', 'attack-paths/shai-hulud-worm-2025.json', 'json-schemas/layer-3/examples/wannacry-2017.json']) assert.ok(withGroup.includes(f), f);
 });

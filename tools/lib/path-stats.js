@@ -6,7 +6,8 @@
  * where scripts/test-path-stats.js pins every rule below.
  *
  * A record is { file, source, metadata, path_sequence } — path_sequence as in
- * json-schemas/layer-3 (steps, parallel groups with mode:"parallel", unresolved items).
+ * json-schemas/layer-3 (steps, parallel groups with mode:"parallel", unresolved items, and
+ * v2.8 replication groups with mode:"replicated").
  *
  * Rules (tools/README.md, "Path Atlas"):
  *  - a transition is an ordered pair of ADJACENT positions; a parallel group fans out from
@@ -16,6 +17,9 @@
  *    and R-UNRES-3 keeps them out of statistics; every such break is counted in `dropped`
  *  - Δt of a transition = delta_t_to_next of the earlier position (a group's own value, else
  *    its first member's)
+ *  - the subpath of a replication group counts once, in order; its multiplier is a separate
+ *    scale field, never added to a count (R-REPL-3). The step back to the next generation of
+ *    a self-propagating group (×*) is therefore no transition
  *  - velocity classes are binned at 60 s / 60 min / 24 h — a TOOL convention: core §7 gives
  *    the classes by scale only
  *  - DRE refinements count to their parent too (Ii, If → I; Av, Ac → A)
@@ -77,29 +81,72 @@
     return id ? String(id).replace(/-AP\d+$/i, '') : record.file;
   }
 
-  // Positions: { kind: 'steps' | 'unresolved', steps, dt }. A step whose cluster is not
+  const sequenceOf = (record) => ((record && Array.isArray(record.path_sequence)) ? record.path_sequence : []);
+  const isReplicated = (item) => !!item && item.mode === 'replicated' && Array.isArray(item.steps);
+
+  // The multiplier as the notation writes it: ×N, ×~N, ×?, ×* (core §6.3).
+  function multiplierLabel(m) {
+    if (m && m.kind === 'exact') return `×${m.count}`;
+    if (m && m.kind === 'approximate') return `×~${m.count}`;
+    if (m && m.kind === 'recursive') return `×*${m.generation_delta_t ? `[Δt=${m.generation_delta_t}]` : ''}${m.generations ? `[gen=${m.generations}]` : ''}`;
+    return '×?';
+  }
+
+  // The sequence with every replication group unrolled once (R-REPL-3): [{ item, group }],
+  // group = the replication group the item stands in, or null. The group's own
+  // delta_t_to_next leaves the group from its last member.
+  function unrollGroups(record) {
+    return sequenceOf(record).flatMap((item) => {
+      if (!isReplicated(item)) return [{ item, group: null }];
+      const last = item.steps.length - 1;
+      return item.steps.map((s, i) => ({
+        item: i === last && item.delta_t_to_next != null ? Object.assign({}, s, { delta_t_to_next: item.delta_t_to_next }) : s,
+        group: item,
+      }));
+    });
+  }
+
+  // Δt that leaves an item: its own value, else its first member's (parallel group).
+  function deltaOf(item) {
+    if (!item) return undefined;
+    if (item.delta_t_to_next != null || !Array.isArray(item.steps)) return item.delta_t_to_next;
+    return item.steps.map((s) => s.delta_t_to_next).find((d) => d != null);
+  }
+
+  // Positions: { kind: 'steps' | 'unresolved', steps, dt, group }. A step whose cluster is not
   // #1–#10, and a group with no classified member, are not classified: they break the chain.
   function positions(record) {
-    const raw = (record && Array.isArray(record.path_sequence)) ? record.path_sequence : [];
-    // v2.8 replication group: its subpath stands in the sequence once (R-REPL-3); the
-    // group's delta_t_to_next leaves the group from its last member.
-    const seq = raw.flatMap((item) => {
-      if (!item || item.mode !== 'replicated' || !Array.isArray(item.steps)) return [item];
-      const members = item.steps.slice();
-      const last = members.length - 1;
-      if (last >= 0 && item.delta_t_to_next != null) members[last] = Object.assign({}, members[last], { delta_t_to_next: item.delta_t_to_next });
-      return members;
+    return unrollGroups(record).map(({ item, group }) => {
+      const dt = deltaOf(item);
+      const members = !item || item.status === 'unresolved' ? [] : Array.isArray(item.steps) ? item.steps : [item];
+      const steps = members.filter((s) => normCluster(s.cluster));
+      return { kind: steps.length ? 'steps' : 'unresolved', steps, dt, group };
     });
-    return seq.map((item) => {
-      if (!item || item.status === 'unresolved') return { kind: 'unresolved', steps: [], dt: item && item.delta_t_to_next };
-      if (Array.isArray(item.steps)) {
-        const steps = item.steps.filter((s) => normCluster(s.cluster));
-        const memberDt = item.steps.map((s) => s.delta_t_to_next).find((d) => d != null);
-        const dt = item.delta_t_to_next != null ? item.delta_t_to_next : memberDt;
-        return steps.length ? { kind: 'steps', steps, dt } : { kind: 'unresolved', steps: [], dt };
+  }
+
+  // The multiplier of the replication group two neighbouring positions share, else null.
+  const sharedReplication = (a, b) => (a.group && a.group === b.group ? multiplierLabel(a.group.multiplier) : null);
+
+  // The path as one line of notation: #4 →[~5m] (#1 → #7)×?
+  function chainOf(record) {
+    const text = (item) => {
+      if (!item || item.status === 'unresolved') return item && item.unresolved_type === 'gap' ? '…' : '?';
+      if (isReplicated(item)) {
+        const body = chain(item.steps);
+        const parallelBody = item.steps.length === 1 && Array.isArray(item.steps[0].steps);
+        return (parallelBody ? body : `(${body})`) + multiplierLabel(item.multiplier);
       }
-      return normCluster(item.cluster) ? { kind: 'steps', steps: [item], dt: item.delta_t_to_next } : { kind: 'unresolved', steps: [], dt: item.delta_t_to_next };
-    });
+      if (Array.isArray(item.steps)) return `(${item.steps.map((s) => normCluster(s.cluster) || '?').join(' + ')})`;
+      return normCluster(item.cluster) || '?';
+    };
+    // as in unrollGroups: the group's own Δt, else that of its last member
+    const leaving = (item) => (isReplicated(item) && item.delta_t_to_next == null ? deltaOf(item.steps[item.steps.length - 1]) : deltaOf(item));
+    const chain = (items) => items.map((item, i) => {
+      if (i === items.length - 1) return text(item);
+      const dt = leaving(item);
+      return `${text(item)} ${dt != null ? `→[${dt}]` : '→'} `;
+    }).join('');
+    return chain(sequenceOf(record));
   }
 
   function recordTransitions(record) {
@@ -118,6 +165,7 @@
         list.push({
           from: normCluster(x.cluster), to: normCluster(y.cluster), dt,
           file: record.file, incident, fromStep: x.step_id, toStep: y.step_id, fromNotes: x.notes || '',
+          replication: sharedReplication(a, b),
         });
       }
     }
@@ -142,12 +190,21 @@
 
   // v2.8 replication groups as a separate scale dimension (R-REPL-3): never added to counts.
   function replicationScale(record) {
-    const seq = (record && Array.isArray(record.path_sequence)) ? record.path_sequence : [];
-    return seq.filter((it) => it && it.mode === 'replicated' && it.multiplier).map((it) => {
+    return sequenceOf(record).filter((it) => it && it.mode === 'replicated' && it.multiplier).map((it) => {
       const out = { group_id: it.group_id || null, kind: it.multiplier.kind };
       if (it.multiplier.count != null) out.count = it.multiplier.count;
       return out;
     });
+  }
+
+  // The same groups with what a reader needs to see them: label, notation, the analyst's note.
+  function replicationGroups(record) {
+    const items = sequenceOf(record).filter((it) => isReplicated(it) && it.multiplier);
+    return replicationScale({ path_sequence: items }).map((scale, i) => Object.assign({ file: record.file }, scale, {
+      label: multiplierLabel(items[i].multiplier),
+      chain: chainOf({ path_sequence: [items[i]] }),
+      notes: items[i].notes || '',
+    }));
   }
 
   function classifiedSteps(record) {
@@ -167,6 +224,7 @@
       unit, records: records.length, steps: 0, total: 0, dropped: 0,
       cells: {}, entry: byCluster(), exit: byCluster(),
       dre: Object.fromEntries(CLUSTER_IDS.map((c) => [c, Object.fromEntries(DRE_CODES.map((d) => [d, bucket()]))])),
+      replication: records.flatMap(replicationGroups),
     };
     for (const r of records) {
       const { list, dropped } = recordTransitions(r);
@@ -235,6 +293,7 @@
       transitions: sortedCells(agg).map((c) => ({ from: c.from, to: c.to, count: c.count, delta_t: summarizeDeltas(c.items) })),
       entry: counts(agg.entry), exit: counts(agg.exit),
       dre: Object.fromEntries(Object.entries(agg.dre).map(([c, codes]) => [c, counts(codes)])),
+      replication_groups: agg.replication.map(({ label, chain, notes, ...scale }) => scale),
     };
   }
 
@@ -250,6 +309,6 @@
   return {
     CLUSTER_IDS, DRE_CODES, VC_CLASSES,
     normCluster, vcOf, parseDelta, formatSeconds, quantile, incidentKey, positions, recordTransitions, entryExit,
-    dreCodes, classifiedSteps, replicationScale, filterRecords, aggregate, summarizeDeltas, sortedCells, toStatsJson, toTransitionsCsv,
+    multiplierLabel, unrollGroups, sharedReplication, chainOf, dreCodes, classifiedSteps, replicationScale, replicationGroups, filterRecords, aggregate, summarizeDeltas, sortedCells, toStatsJson, toTransitionsCsv,
   };
 }));
