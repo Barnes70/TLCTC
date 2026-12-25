@@ -18,13 +18,13 @@ This follows the pattern of [rsit2attck](../rsit2attck/README.md): one extra fie
 
 The field is a list with one element. MISP taxonomy processing ignores it, as it ignores `attck`, so the file can be used in a MISP environment unchanged.
 
-Where the RSIT value proves that the step happened, the element carries the TLCTC machine tag and the UUID of that entry in the TLCTC MISP taxonomy:
+Where the RSIT value proves that the step happened, the element carries the tag and the UUID of that cluster in the TLCTC MISP galaxy, as rsit2attck points to the ATT&CK galaxy:
 
 ```json
 "tlctc": [
-  { "machinetag": "tlctc:cluster=\"07-malware\"", "uuid": "b553d3b4-c6d9-507d-9c77-1a23c8ac73cd",
+  { "machinetag": "misp-galaxy:tlctc=\"Malware - #7\"", "uuid": "449eec0a-3329-5016-b69d-3e5b0042f37c",
     "mapping_type": "chain", "note": "<enabler> → #7 (R-EXEC); RSIT does not record the preceding step. Ask: How did the code arrive and start?",
-    "timestamp": 20261103 }
+    "timestamp": 20261225 }
 ]
 ```
 
@@ -34,7 +34,7 @@ Every other value carries the candidate clusters as plain text and the deciding 
 "tlctc": [
   { "candidates": ["#6", "#2", "#3"], "mapping_type": "conditional",
     "note": "One of: #6 (R-SPECIFIC) if volume or intensity exhausts finite resources; … Ask: Flaw or capacity?",
-    "timestamp": 20261103 }
+    "timestamp": 20261225 }
 ]
 ```
 
@@ -63,7 +63,7 @@ The `tlctc` fields themselves are maintained in the TLCTC repository (`mappings/
 ## References
 
 - TLCTC v2.8 core specification: <https://doi.org/10.5281/zenodo.24987472> (the classifications used here are unchanged since v2.6)
-- TLCTC MISP taxonomy (proposed): <https://github.com/MISP/misp-taxonomies/pull/348>
+- TLCTC MISP galaxy: <https://github.com/MISP/misp-galaxy/blob/main/clusters/tlctc.json>
 - Mapping source with rationales: <https://github.com/Barnes70/TLCTC/tree/main/mappings/rsit>
 
 ## Licence

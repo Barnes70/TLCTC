@@ -12,7 +12,7 @@
               ],
               "mapping_type": "indicator",
               "note": "Indicator: attacker infrastructure, not a victim event; serves #9 if a message carries a lure (link, attachment or request) to a person. Ask: Does the message carry a lure? Plain advertising involves no step against an IT system.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "spam"
@@ -25,7 +25,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "No cluster: harm to a person through content; no step against an IT system.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "harmful-speech"
@@ -38,7 +38,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "No cluster: harmful or illegal content; no step against an IT system.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "violence"
@@ -53,11 +53,11 @@
           "expanded": "Infected System",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"07-malware\"",
-              "uuid": "b553d3b4-c6d9-507d-9c77-1a23c8ac73cd",
+              "machinetag": "misp-galaxy:tlctc=\"Malware - #7\"",
+              "uuid": "449eec0a-3329-5016-b69d-3e5b0042f37c",
               "mapping_type": "chain",
               "note": "<enabler> → #7 (R-EXEC); RSIT does not record the preceding step. Ask: How did the code arrive and start?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "infected-system"
@@ -72,7 +72,7 @@
               ],
               "mapping_type": "indicator",
               "note": "Indicator: attacker infrastructure, not a victim event; serves #7 (R-EXEC) if on the infected systems that contact it.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "c2-server"
@@ -88,7 +88,7 @@
               ],
               "mapping_type": "indicator",
               "note": "Indicator: attacker infrastructure, not a victim event; serves #7 (R-EXEC) if a victim runs the downloaded code; #3 (R-ROLE) if an exploit kit on the site exploits the visiting browser or client before the code runs. Ask: Is the hosting site itself compromised? That is a separate path against its owner.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "malware-distribution"
@@ -103,7 +103,7 @@
               ],
               "mapping_type": "indicator",
               "note": "Indicator: attacker infrastructure, not a victim event; serves #7 (R-EXEC) if on the infected systems that load the configuration.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "malware-configuration"
@@ -118,11 +118,11 @@
           "expanded": "Scanning",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"01-abuse-of-functions\"",
-              "uuid": "01a9195c-8749-52ed-a883-e7ac3c5c31a6",
+              "machinetag": "misp-galaxy:tlctc=\"Abuse of Functions - #1\"",
+              "uuid": "d6083968-0ffc-59ec-8bdf-569aa2941652",
               "mapping_type": "direct",
               "note": "#1.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "scanner"
@@ -138,7 +138,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #1 if capture with designed functions (promiscuous mode) where the attacker already has access; #5 (R-MITM) if the attacker holds a position on the communication path + [DRE: C]. Ask: Where was the capture point?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "sniffing"
@@ -148,11 +148,11 @@
           "expanded": "Social Engineering",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"09-social-engineering\"",
-              "uuid": "b4c35957-b394-5157-8e7d-5c263c194c60",
+              "machinetag": "misp-galaxy:tlctc=\"Social Engineering - #9\"",
+              "uuid": "780ccec7-c1f1-5087-a30c-6084e7814d14",
               "mapping_type": "direct",
               "note": "#9 (potential DRE C).",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "social-engineering"
@@ -173,7 +173,7 @@
               ],
               "mapping_type": "attempt",
               "note": "Attempt, success not asserted: #2 (R-ROLE) if the flawed component serves the attacker (server role); #3 (R-ROLE) if the flawed component consumes attacker content (client role). A blocked attempt is control evidence, not a successful step. Ask: Did it succeed? If so, classify the record under the matching Intrusions value.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "ids-alert"
@@ -188,7 +188,7 @@
               ],
               "mapping_type": "attempt",
               "note": "Attempt, success not asserted: #4 (R-CRED). A blocked attempt is control evidence, not a successful step. Ask: Did any attempt authenticate? If so, classify the record under Unprivileged or Privileged Account Compromise.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "brute-force"
@@ -204,7 +204,7 @@
               ],
               "mapping_type": "attempt",
               "note": "Attempt, success not asserted: #2 (R-ROLE) if the flawed component serves the attacker (server role); #3 (R-ROLE) if the flawed component consumes attacker content (client role). A blocked attempt is control evidence, not a successful step. Ask: Did it succeed? If so, classify the record under the matching Intrusions value.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "exploit"
@@ -226,7 +226,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #4 (R-CRED) if administrative credentials were applied; their acquisition is a separate step before; #2 (R-ROLE) if a flaw in a privileged component was exploited (local privilege escalation); #1 if privileges were reached through designed functions or a misconfiguration. Ask: How were administrative privileges obtained?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "privileged-account-compromise"
@@ -236,11 +236,11 @@
           "expanded": "Unprivileged Account Compromise",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"04-identity-theft\"",
-              "uuid": "907f8173-72b3-5a2d-bbcd-83b4fd550bde",
+              "machinetag": "misp-galaxy:tlctc=\"Identity Theft - #4\"",
+              "uuid": "066baa45-8d90-5fd1-a854-35dc7ab49c9e",
               "mapping_type": "chain",
               "note": "<acquisition> → #4 (R-CRED); RSIT does not record the preceding step. Ask: How was the credential obtained?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "unprivileged-account-compromise"
@@ -256,7 +256,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #2 (R-ROLE) if the application serves the attacker (server role), e.g. SQL injection; #3 (R-ROLE) if the application processes attacker-supplied content (client role). Ask: Did the application serve the attacker or consume attacker content?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "application-compromise"
@@ -273,7 +273,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #4 (R-CRED) if an unauthorised login with a credential; #1 if commands run through designed functions; #2 (R-ROLE) if a flaw in a server-role component was exploited. Ask: Which act gave the attacker the system? RSIT also files attempts on honeypots here; a failed attempt is control evidence, not a compromise.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "system-compromise"
@@ -283,11 +283,11 @@
           "expanded": "Burglary",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"08-physical-attack\"",
-              "uuid": "ddc608a9-b0cb-57c6-9e2e-4c09793334b2",
+              "machinetag": "misp-galaxy:tlctc=\"Physical Attack - #8\"",
+              "uuid": "5dea53b6-c224-5b61-8174-6401ad33de66",
               "mapping_type": "direct",
               "note": "#8.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "burglary"
@@ -309,7 +309,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #6 (R-SPECIFIC) if volume or intensity exhausts finite resources; #2 (R-SPECIFIC) if an implementation defect crashes or hangs a server-role component; #3 (R-SPECIFIC) if an implementation defect crashes or hangs a client-role component + [DRE: A]. Ask: Flaw or capacity?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "dos"
@@ -319,11 +319,11 @@
           "expanded": "Distributed Denial of Service",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"06-flooding-attack\"",
-              "uuid": "0927b182-0401-5601-a513-50fb95999cd3",
+              "machinetag": "misp-galaxy:tlctc=\"Flooding Attack - #6\"",
+              "uuid": "83df246e-9e7e-59db-95f4-0ed06c9f6ad6",
               "mapping_type": "direct",
               "note": "#6 (R-SPECIFIC) + [DRE: A].",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "ddos"
@@ -336,7 +336,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "No cluster: Failure / external event (operational risk).",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "misconfiguration"
@@ -352,7 +352,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #8 if physical damage, e.g. cutting wires or arson; #1 if logical damage by an actor outside any grant, e.g. malicious firewall rules; how the actor reached the system is a separate step; no cluster, Abuse of Rights, if an entitled actor acting within the grant (R-SCOPE); no cluster (a threat with no act against the system, e.g. a bomb threat) if nothing was done to an IT system. Ask: Physical or logical? Was the actor acting within their access rights?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "sabotage"
@@ -365,7 +365,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "No cluster: Failure / external event (operational risk).",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "outage"
@@ -387,7 +387,7 @@
               ],
               "mapping_type": "outcome",
               "note": "Data state [DRE: C], not a cause; possible causes: #4 (R-CRED) if stolen login credentials were applied; #5 (R-MITM) if traffic was intercepted; #8 if physical documents were accessed. Ask: Which step gave the access?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "unauthorised-information-access"
@@ -403,7 +403,7 @@
               ],
               "mapping_type": "outcome",
               "note": "Data state [DRE: I], not a cause; possible causes: #4 (R-CRED) if stolen login credentials were applied; #7 (R-EXEC) if ransomware encrypted the data (DRE Ac: present but unusable); #7 (R-EXEC) if a defacement placed attacker content (as ATT&CK T1491; DRE Ii). Ask: Which step changed the data?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "unauthorised-information-modification"
@@ -418,7 +418,7 @@
               ],
               "mapping_type": "outcome",
               "note": "Data state [DRE: Av], not a cause; possible causes: no cluster, Failure / external event, if a hard disk or other failure; #8 if physical theft (confidentiality may be lost as well). Ask: Failure or theft?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "data-loss"
@@ -431,7 +431,7 @@
               "candidates": [],
               "mapping_type": "outcome",
               "note": "Data state [DRE: C], not a cause. Ask: Which step exposed the information?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "data-leak"
@@ -449,7 +449,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "No cluster: Abuse of Rights (operational risk). Ask: Was the access legitimately granted? If it was gained by an attack, the use is the outcome of that attack's path.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "unauthorised-use-of-resources"
@@ -462,7 +462,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "No cluster: intellectual-property infringement; no step against an IT system (compliance risk: a BRE entered by a normative edge).",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "copyright"
@@ -478,7 +478,7 @@
               ],
               "mapping_type": "conditional",
               "note": "One of: #9 if the impersonation deceives people; #4 (R-CRED) if the impersonator authenticates to a system as the entity. Ask: Were people deceived, or did a system authenticate the impersonator?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "masquerade"
@@ -488,11 +488,11 @@
           "expanded": "Phishing",
           "tlctc": [
             {
-              "machinetag": "tlctc:cluster=\"09-social-engineering\"",
-              "uuid": "b4c35957-b394-5157-8e7d-5c263c194c60",
+              "machinetag": "misp-galaxy:tlctc=\"Social Engineering - #9\"",
+              "uuid": "780ccec7-c1f1-5087-a30c-6084e7814d14",
               "mapping_type": "chain",
               "note": "#9 (potential DRE C) → #4; RSIT does not record the following step. Ask: Were the credentials used?",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "phishing"
@@ -512,7 +512,7 @@
               ],
               "mapping_type": "exposure",
               "note": "Exposure: a state with no step and no SRE; enables #5 if an attacker on the path can read or downgrade the channel (as CWE-326, CWE-327, CWE-757).",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "weak-crypto"
@@ -528,7 +528,7 @@
               ],
               "mapping_type": "exposure",
               "note": "Exposure: a state with no step and no SRE; enables #6 if against the victim the reflected traffic is sent to; #1 if the amplifier's designed response function is abused.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "ddos-amplifier"
@@ -544,7 +544,7 @@
               ],
               "mapping_type": "exposure",
               "note": "Exposure: a state with no step and no SRE; enables #4 (R-CRED) if credentials are applied to the exposed login; #1 if designed functions of the exposed service are used.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "potentially-unwanted-accessible"
@@ -559,7 +559,7 @@
               ],
               "mapping_type": "exposure",
               "note": "Exposure: a state with no step and no SRE; enables #1 if unauthenticated designed functions disclose data (as CWE-306) (potential DRE C).",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "information-disclosure"
@@ -576,7 +576,7 @@
               ],
               "mapping_type": "exposure",
               "note": "Exposure: a state with no step and no SRE; enables #2 (R-ROLE) if an outdated or flawed server-role component; #3 (R-ROLE) if an outdated or flawed client-role component; #5 if a proxy auto-discovery misconfiguration (WPAD) lets an attacker take the communication path.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "vulnerable-system"
@@ -594,7 +594,7 @@
               "candidates": [],
               "mapping_type": "unresolved",
               "note": "Unresolved (?): no cluster can be defended from the value. Ask: What happened? Reclassify once the record is understood.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "other"
@@ -607,7 +607,7 @@
               "candidates": [],
               "mapping_type": "unresolved",
               "note": "Unresolved (?): no cluster can be defended from the value. Ask: What happened? Reclassify once the record is understood.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "undetermined"
@@ -625,7 +625,7 @@
               "candidates": [],
               "mapping_type": "no-cluster",
               "note": "Excluded: test record, not an event.",
-              "timestamp": 20261103
+              "timestamp": 20261225
             }
           ],
           "value": "test"

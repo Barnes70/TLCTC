@@ -7,8 +7,8 @@
  *                               rsit2attck uses for `attck`); keys per entry sorted; 2-space; LF.
  *   upstream/rsit_2_tlctc.md  = rendered by upstream/machinetag2tlctc.py (single md generator).
  *
- * Tag rule (owner decision 2026-11-03): a `machinetag` + `uuid` (from the TLCTC MISP taxonomy) only
- * for direct and chain entries, where the RSIT value proves the step happened; every other value
+ * Tag rule (owner decision 2026-11-03): a `machinetag` + `uuid` (from the TLCTC MISP galaxy, merged as
+ * MISP/misp-galaxy#1355; the same kind of reference rsit2attck makes to ATT&CK) only for direct and chain entries, where the RSIT value proves the step happened; every other value
  * carries `candidates` (plain cluster ids) and a `note` with the deciding question.
  *
  * Usage: node scripts/build-rsit-mapping.js   Deps: Node builtins + python (3.10+) on PATH.
@@ -23,7 +23,7 @@ const DIR = path.join(ROOT, 'mappings/rsit');
 const PATHS = {
   mapping: path.join(DIR, 'tlctc-rsit.json'),
   machinev1: path.join(DIR, 'pinned/machinev1'),
-  misp: path.join(ROOT, 'integrations/misp/taxonomies/tlctc/machinetag.json'),
+  misp: path.join(ROOT, 'integrations/misp/galaxy/clusters/tlctc.json'),
   dictionary: path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json'),
   outJson: path.join(DIR, 'upstream/machinetag.json'),
   outMd: path.join(DIR, 'upstream/rsit_2_tlctc.md'),
@@ -34,20 +34,11 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const DICTIONARY = readJSON(PATHS.dictionary);
 const ROW_NAMES = Object.fromEntries(DICTIONARY.cause_side_partition.rows.map((r) => [r.row_id, r.name]));
 
-/** Expected TLCTC MISP value for a cluster id: "#7" -> "07-malware" (number + slug of the dictionary name). */
-function mispValueName(clusterId) {
-  const c = DICTIONARY.clusters[clusterId];
-  if (!c) throw new Error(`unknown cluster ${clusterId}`);
-  const slug = c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return `${clusterId.replace('#', '').padStart(2, '0')}-${slug}`;
-}
-
-/** The TLCTC MISP taxonomy entry (predicate `cluster`) for a cluster id. Throws naming the value if absent. */
-function mispCluster(clusterId, misp) {
-  const value = mispValueName(clusterId);
-  const group = misp.values.find((g) => g.predicate === 'cluster');
-  const e = group && group.entry.find((x) => x.value === value);
-  if (!e) throw new Error(`TLCTC MISP taxonomy has no cluster value ${value} (for ${clusterId})`);
+/** The cluster of the TLCTC MISP galaxy for a cluster id ("#7" -> "Malware - #7"). Throws naming the id if absent. */
+function galaxyCluster(clusterId, misp) {
+  if (!DICTIONARY.clusters[clusterId]) throw new Error(`unknown cluster ${clusterId}`);
+  const e = misp.values.find((x) => x.meta && x.meta.external_id === clusterId);
+  if (!e) throw new Error(`TLCTC MISP galaxy has no cluster ${clusterId}`);
   return e;
 }
 
@@ -98,12 +89,12 @@ function timestampOf(mapping) {
 /** The single `tlctc` list element for a mapping entry. Throws if a needed MISP value is missing. */
 function tlctcElement(entry, misp, timestamp = 20261103) {
   if (TAGGED_TYPES.includes(entry.mapping_type)) {
-    const m = mispCluster(entry.targets[0].tlctc, misp);
-    return { machinetag: `tlctc:cluster="${m.value}"`, uuid: m.uuid, mapping_type: entry.mapping_type, note: noteFor(entry), timestamp };
+    const m = galaxyCluster(entry.targets[0].tlctc, misp);
+    return { machinetag: `misp-galaxy:${misp.type}="${m.value}"`, uuid: m.uuid, mapping_type: entry.mapping_type, note: noteFor(entry), timestamp };
   }
-  // Untagged: still prove every candidate cluster exists in the MISP taxonomy.
+  // Untagged: still prove every candidate cluster exists in the MISP galaxy.
   const candidates = candidatesFor(entry);
-  candidates.forEach((c) => mispCluster(c, misp));
+  candidates.forEach((c) => galaxyCluster(c, misp));
   return { candidates, mapping_type: entry.mapping_type, note: noteFor(entry), timestamp };
 }
 

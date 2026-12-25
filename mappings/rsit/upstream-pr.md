@@ -4,25 +4,22 @@ Target: [enisaeu/Reference-Security-Incident-Taxonomy-Task-Force](https://github
 Route: **issue first, pull request second.** The session prepares the fork branch on request; the
 owner opens the issue and the pull request (identity and the CC0 dedication are the owner's).
 
-## 0. Gate: MISP first (owner decision 2026-11-03)
+## 0. Gate: MISP first (owner decision 2026-11-03) — met on 2026-12-11
 
-Do not open the RSIT issue until the TLCTC taxonomy is merged in MISP
-([MISP/misp-taxonomies#348](https://github.com/MISP/misp-taxonomies/pull/348)). The `tlctc` field
-references TLCTC MISP machine tags and UUIDs; before the merge they exist only in that pull request.
-State on 2026-11-03: #348 open, no reviewer comment, merge conflict (MISP merged #349 on
-2026-10-11) — rebase the fork branch and regenerate `MANIFEST.json` first
-(`integrations/misp/upstream-pr.md`).
+The RSIT issue had to wait until the tags it uses exist in MISP. They do: the TLCTC galaxy was merged
+on 2026-12-11 ([MISP/misp-galaxy#1355](https://github.com/MISP/misp-galaxy/pull/1355)), and since
+2026-12-25 the `tlctc` field uses its tags and UUIDs (`misp-galaxy:tlctc="Malware - #7"`). The
+earlier taxonomy proposal ([MISP/misp-taxonomies#348](https://github.com/MISP/misp-taxonomies/pull/348))
+was closed unmerged on 2026-12-10; its `tlctc:cluster` tags must not be used here.
 
-After the merge:
+Before opening the issue:
 
-1. `npm run validate-rsit` — the UUIDs must still equal the merged taxonomy (refresh
-   `integrations/misp/taxonomies/tlctc/machinetag.json` from MISP first if they changed anything).
-2. Replace "proposed" references to #348 with the merged taxonomy link in `upstream/README.md`,
-   the issue text below and the blog `tlctc-rsit-mapping.html` (source [5]).
-3. `npm run build-rsit && npm run validate-rsit`, commit, push.
-4. Then open the issue (section 1).
+1. Check that `integrations/misp/galaxy/clusters/tlctc.json` still equals `clusters/tlctc.json` in
+   MISP/misp-galaxy.
+2. `npm run build-rsit && npm run validate-rsit`; commit and push if anything changed.
+3. Then open the issue (section 1), on the owner's go.
 
-Context on the repository as of 2026-11-03:
+Context on the repository as of 2026-11-03 (`master` still at the pinned commit b9ad1f8 on 2026-12-25):
 
 - Issue [#70](https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/issues/70) (2019) asks to link RSIT to the ENISA threat taxonomy; the WG agreed in 2020 to sync "with upcoming version"; not done.
 - Issue [#128](https://github.com/enisaeu/Reference-Security-Incident-Taxonomy-Task-Force/issues/128): a maintainer (sebix) wrote that RSIT is "about the current state of an incident … not about how it came to be", and that a mapping to a related taxonomy "would be surely great to have".
@@ -56,12 +53,14 @@ where it does not. Some examples:
 The contribution would mirror working_copy/rsit2attck: a machinetag.json with one extra field,
 `tlctc`, per value (ignored by MISP taxonomy processing), a generated rsit_2_tlctc.md table and a
 small stdlib Python script to regenerate it. Only the seven values whose RSIT state proves the step
-carry a TLCTC MISP machine tag; the others carry candidate clusters and the deciding question.
+carry a tag from the TLCTC MISP galaxy (part of MISP since December 2026), as rsit2attck
+points to the ATT&CK galaxy; the others carry candidate clusters and the deciding question.
 
 The mapping and its rationales:
 https://github.com/Barnes70/TLCTC/tree/main/mappings/rsit
 Rendered table: https://github.com/Barnes70/TLCTC/blob/main/mappings/rsit/upstream/rsit_2_tlctc.md
-TLCTC core specification: https://doi.org/10.5281/zenodo.23437984
+TLCTC core specification: https://doi.org/10.5281/zenodo.24987472
+TLCTC MISP galaxy: https://github.com/MISP/misp-galaxy/blob/main/clusters/tlctc.json
 
 If this is welcome, I would open a pull request adding working_copy/rsit2tlctc/. The files would be
 contributed under CC0 1.0, like the rest of this repository. Feedback on any individual value is

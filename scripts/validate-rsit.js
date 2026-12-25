@@ -10,7 +10,7 @@
  *     v2.8 dictionary; metadata.tlctc_version equals the dictionary's.
  *  4. The pinned machinev1 sha256 (LF-normalised) equals the one recorded in PINNED.md.
  *  5. upstream/machinetag.json and upstream/rsit_2_tlctc.md equal fresh generator output
- *     (LF-normalised); tag rule: machinetag ⇔ direct/chain, exactly 7, uuid = TLCTC MISP entry.
+ *     (LF-normalised); tag rule: machinetag ⇔ direct/chain, exactly 7, tag and uuid = TLCTC MISP galaxy cluster of the target.
  *
  * Exports validateMapping(mapping, machinev1, dictionary) -> string[] (failures; [] = valid),
  * checkGenerated({...}) and checkTags(machinetag, mapping, misp).
@@ -169,11 +169,11 @@ function checkGenerated({ machinetagOnDisk, expectedMachinetag, mdOnDisk, expect
   return failures;
 }
 
-/** Tag rule: machinetag present <=> direct/chain; exactly 7 tagged; uuid equals the MISP entry. */
+/** Tag rule: machinetag present <=> direct/chain; exactly 7 tagged; tag and uuid are those of the target's galaxy cluster. */
 function checkTags(machinetag, mapping, misp) {
   const failures = [];
   const byId = new Map(mapping.entries.map((e) => [e.rsit_id, e]));
-  const mispByValue = new Map(misp.values.find((g) => g.predicate === 'cluster').entry.map((x) => [x.value, x.uuid]));
+  const galaxyById = new Map(misp.values.map((x) => [x.meta.external_id, x]));
   let tagged = 0;
   for (const g of machinetag.values) {
     for (const e of g.entry) {
@@ -184,8 +184,8 @@ function checkTags(machinetag, mapping, misp) {
       if (hasTag) tagged += 1;
       if (m && hasTag !== ['direct', 'chain'].includes(m.mapping_type)) failures.push(`${id}: machinetag present must equal mapping_type in {direct, chain} (is ${m.mapping_type})`);
       for (const x of els.filter((y) => y.machinetag)) {
-        const value = (x.machinetag.match(/^tlctc:cluster="([^"]+)"$/) || [])[1];
-        if (!value || mispByValue.get(value) !== x.uuid) failures.push(`${id}: ${x.machinetag} uuid ${x.uuid} does not match the TLCTC MISP taxonomy`);
+        const c = m && m.targets && galaxyById.get(m.targets[0].tlctc);
+        if (!c || x.machinetag !== `misp-galaxy:tlctc="${c.value}"` || x.uuid !== c.uuid) failures.push(`${id}: ${x.machinetag} uuid ${x.uuid} does not match the TLCTC MISP galaxy`);
       }
     }
   }

@@ -25,7 +25,7 @@ class RenderTests(unittest.TestCase):
 
     def test_tagged_cell(self):
         row = next(r for r in rows(m2t.render(generated())) if "| Infected System |" in r)
-        self.assertIn('tlctc:cluster="07-malware"', row)
+        self.assertIn('misp-galaxy:tlctc="Malware - #7"', row)
 
     def test_angle_brackets_escaped(self):
         row = next(r for r in rows(m2t.render(generated())) if "| Infected System |" in r)
