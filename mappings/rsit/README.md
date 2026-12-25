@@ -2,7 +2,7 @@
 
 Maps every value of the **Reference Security Incident Taxonomy** (RSIT, `machinev1` version 1003),
 the incident taxonomy of the TF-CSIRT working group hosted by ENISA and used by European CSIRTs and
-their tools (IntelMQ, MISP), to **TLCTC v2.6**. RSIT records the state of an incident; TLCTC
+their tools (IntelMQ, MISP), to **TLCTC v2.8**. RSIT records the state of an incident; TLCTC
 classifies its cause. For each RSIT value the mapping says what the value already proves about the
 cause, which question completes the path where it cannot, and which values are not successful
 attacks at all.
@@ -72,7 +72,7 @@ The mapping does not settle what these words mean. It maps each value by its des
 `conditional` and names the question that decides. Two records with the same RSIT tag can therefore
 have different causes, and the same cause can appear under different tags. Clearing up the
 terms is a question for the RSIT community and for whoever uses them; the TLCTC definitions are in
-the [core specification](../../documentation/tlctc-v2.7-core.md).
+the [core specification](../../documentation/tlctc-v2.8-core.md).
 
 ## Build and validate
 

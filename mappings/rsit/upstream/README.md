@@ -62,7 +62,7 @@ The `tlctc` fields themselves are maintained in the TLCTC repository (`mappings/
 
 ## References
 
-- TLCTC v2.7 core specification: <https://doi.org/10.5281/zenodo.23437984> (the classifications used here are those of v2.6, unchanged in v2.7)
+- TLCTC v2.8 core specification: <https://doi.org/10.5281/zenodo.24987472> (the classifications used here are unchanged since v2.6)
 - TLCTC MISP taxonomy (proposed): <https://github.com/MISP/misp-taxonomies/pull/348>
 - Mapping source with rationales: <https://github.com/Barnes70/TLCTC/tree/main/mappings/rsit>
 
