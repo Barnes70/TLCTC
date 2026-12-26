@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use TLCTC, please cite the core paper. The DOI below always resolves to its latest version."
+title: "TLCTC: Top Level Cyber Threat Clusters"
+type: dataset
+abstract: >-
+  A cause-oriented, axiomatic cyber threat taxonomy: ten non-overlapping
+  top-level threat clusters, each defined by the generic vulnerability it
+  exploits rather than by outcome or actor.
+authors:
+  - family-names: Kreinz
+    given-names: Bernhard
+    orcid: "https://orcid.org/0009-0005-2148-9903"
+version: "2.8"
+date-released: "2026-12-08"
+license: CC-BY-4.0
+url: "https://www.tlctc.net"
+repository-code: "https://github.com/Barnes70/TLCTC"
+keywords:
+  - cyber threat taxonomy
+  - cyber risk taxonomy
+  - cybersecurity ontology
+  - cyber threat classification
+  - threat modeling
+  - cause-oriented taxonomy
+  - TLCTC
+  - Top Level Cyber Threat Clusters
+preferred-citation:
+  type: generic
+  title: "A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework"
+  authors:
+    - family-names: Kreinz
+      given-names: Bernhard
+      orcid: "https://orcid.org/0009-0005-2148-9903"
+  year: 2026
+  version: "2.8"
+  doi: 10.5281/zenodo.20633176
+  url: "https://doi.org/10.5281/zenodo.20633176"
+  publisher:
+    name: Zenodo
