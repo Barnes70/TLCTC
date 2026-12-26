@@ -17,7 +17,7 @@ tlctc_version: "2.8"
 ## Attack path
 
 ```
-#9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~6h] #9 →[Δt=~1h] #4 →[Δt=~15m] #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~26d] #4 →[Δt=?] #1 →[Δt=?] #1 + [DRE: C]
+#9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~6h] #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~1h] #4 →[Δt=~15m] #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~26d] #4 →[Δt=?] #1 →[Δt=?] #1 + [DRE: C]
 ```
 
 # Schema
@@ -25,7 +25,7 @@ tlctc_version: "2.8"
 | Step | Cluster | Boundary | Δt→next | DRE |
 |---|---|---|---|---|
 | s1-initial-contact | [#9](/clusters/cluster-9.md) | \|\|[human][@CozyBear→@Target-NGO]\|\| | ~6h |  |
-| s2-oauth-phishing | [#9](/clusters/cluster-9.md) |  | ~1h |  |
+| s2-oauth-phishing | [#9](/clusters/cluster-9.md) | \|\|[human][@CozyBear→@Target-NGO]\|\| | ~1h |  |
 | s3-auth-code-exchange | [#4](/clusters/cluster-4.md) |  | ~15m |  |
 | s5-persistent-se | [#9](/clusters/cluster-9.md) | \|\|[human][@CozyBear→@Target-NGO]\|\| | ~26d |  |
 | s6-successful-reauth | [#4](/clusters/cluster-4.md) |  | ? |  |
@@ -44,4 +44,4 @@ tlctc_version: "2.8"
 
 # Citations
 
-COZY BEAR's multi-layered trust exploitation campaign targeting a U.S.-based NGO (August 2025). The adversary combined three techniques: (1) interpersonal trust exploitation via impersonation of known professional contacts using compromised legitimate accounts, (2) platform trust abuse via Entra ID OAuth 2.0 phishing that redirected to authentic Microsoft login pages (eliminating suspicious domain indicators), and (3) multi-channel social engineering across IM, email, and video conferencing spanning 31+ days. Despite conditional access policies blocking initial Outlook access, persistent social engineering and repeated authentication attempts eventually yielded Windows Hello for Business persistence on Day 31. Attack path: #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~6h] #9 →[Δt=~1h] #4 →[Δt=~15m] #9 →[Δt=~26d] #4 →[Δt=?] #1 →[Δt=?] #1 + [DRE: C]. Source: CrowdStrike 2026 Global Threat Report, pp. 42-43, Figure 20. v2.6 requalification (2026-09-23): step s4-outlook-blocked removed. v2.6 classifies successful steps only: the Day 1 14:33 Outlook access attempt was denied by the conditional access policy requiring Intune enrollment, recorded no System Risk Event and is not a step of the path. It is control-side evidence - an indicator that the conditional access control held (Axiom V) - and it motivated the persistent social engineering at s5. The s3 to s5 interval is now ~15m. Other steps unchanged.
+COZY BEAR's multi-layered trust exploitation campaign targeting a U.S.-based NGO (August 2025). The adversary combined three techniques: (1) interpersonal trust exploitation via impersonation of known professional contacts using compromised legitimate accounts, (2) platform trust abuse via Entra ID OAuth 2.0 phishing that redirected to authentic Microsoft login pages (eliminating suspicious domain indicators), and (3) multi-channel social engineering across IM, email, and video conferencing spanning 31+ days. Despite conditional access policies blocking initial Outlook access, persistent social engineering and repeated authentication attempts eventually yielded Windows Hello for Business persistence on Day 31. Attack path: #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~6h] #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~1h] #4 →[Δt=~15m] #9 ||[human][@CozyBear→@Target-NGO]|| →[Δt=~26d] #4 →[Δt=?] #1 →[Δt=?] #1 + [DRE: C]. Source: CrowdStrike 2026 Global Threat Report, pp. 42-43, Figure 20. v2.6 requalification (2026-09-23): step s4-outlook-blocked removed. v2.6 classifies successful steps only: the Day 1 14:33 Outlook access attempt was denied by the conditional access policy requiring Intune enrollment, recorded no System Risk Event and is not a step of the path. It is control-side evidence - an indicator that the conditional access control held (Axiom V) - and it motivated the persistent social engineering at s5. The s3 to s5 interval is now ~15m. Other steps unchanged.
