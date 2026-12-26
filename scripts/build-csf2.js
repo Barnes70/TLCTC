@@ -8,10 +8,14 @@
 // that act after the System Risk Event, at the Data Risk Event, carry `dre` (C, Ii, If, Av, Ac or "all")
 // with `clusters: null` and go to the DRE matrix instead of the cluster matrix.
 //
-// The mapping file is the single source. Cluster-specific subcategories become Local controls
-// in their rows; cluster-neutral ones ("all") become one shared control each, linked into the
-// Umbrella list of all ten rows of their function column; "none" (outside the threat axis) is
-// placed in no cell. `npm run validate` rebuilds both outputs, so a mapping change shows up as
+// The mapping file is the single source. A subcategory on named rows gets one control per row, named with
+// its `per_row` objective: an outcome that sits in several clusters must say what it means for each of them
+// (owner ruling 2026-12-26; required by the validation below). `scope: "umbrella"` = enterprise-wide reach
+// (application §9): those become one shared control per (subcategory, row), linked only into that row; the
+// others are Local. "all" = the activity is the same for every cause: one shared control, linked into the
+// Umbrella list of all ten rows of its function column. An `enabler` (input to detection, or response
+// capability) and "none" (outside the threat axis) are placed in no cell; enablers are listed in the
+// starter's enabling register. Same rules as scripts/build-cis.js. `npm run validate` rebuilds both outputs, so a mapping change shows up as
 // a git diff.
 //
 // Usage: node scripts/build-csf2.js
@@ -32,6 +36,8 @@ const errors = [];
 const FUNCS = ['GV', 'ID', 'PR', 'DE', 'RS', 'RC'];
 const CLUSTERS = Array.from({ length: 10 }, (_, i) => `#${i + 1}`);
 const KINDS = ['tech', 'org'];
+const ENABLERS = ['detection', 'response'];
+const PER_ROW_MAX = 120;
 const EXPECT = { functions: 6, categories: 22, subcategories: 106 }; // CSF 2.0 Core, CSWP 29 Appendix A
 for (const [k, n] of Object.entries(EXPECT)) if ((m[k] || []).length !== n) errors.push(`${k}: expected ${n}, found ${(m[k] || []).length}`);
 if (m.functions.map((f) => f.id).join() !== FUNCS.join()) errors.push(`functions must be ${FUNCS.join(', ')} in order`);
@@ -53,6 +59,20 @@ for (const s of m.subcategories) {
   if (!s.text || /\s{2}|^\s|\s$/.test(s.text)) errors.push(`${where}: text missing or not whitespace-normalised`);
   if (!KINDS.includes(s.kind)) errors.push(`${where}: kind must be ${KINDS.join(' or ')}`);
   if (!s.rationale) errors.push(`${where}: rationale required`);
+  if (s.enabler !== undefined) {
+    if (!ENABLERS.includes(s.enabler)) errors.push(`${where}: enabler must be one of ${ENABLERS.join(', ')}`);
+    if (s.clusters !== 'all') errors.push(`${where}: an enabler acts on no cluster step (clusters "all")`);
+  }
+  if (s.scope !== undefined && (s.scope !== 'umbrella' || !Array.isArray(s.clusters))) errors.push(`${where}: scope must be "umbrella", on a cluster array, or absent (local)`);
+  if (Array.isArray(s.clusters) && s.clusters.length > 1 && s.per_row === undefined) errors.push(`${where}: sits in ${s.clusters.length} rows and needs per_row, one objective for each`);
+  if (s.per_row !== undefined) {
+    const rows = Array.isArray(s.clusters) ? s.clusters : [];
+    const keys = Object.keys(s.per_row || {});
+    if (!rows.length || keys.length !== rows.length || rows.some((c) => !keys.includes(c))) errors.push(`${where}: per_row keys must equal its clusters`);
+    const texts = Object.values(s.per_row || {});
+    for (const v of texts) if (typeof v !== 'string' || !v.trim() || v.length > PER_ROW_MAX) errors.push(`${where}: per_row texts must have 1–${PER_ROW_MAX} characters`);
+    if (new Set(texts).size !== texts.length) errors.push(`${where}: per_row repeats a text; if it means the same for every cause, use "all"`);
+  }
   if (s.dre !== undefined && s.dre !== null) { // data-risk layer
     if (s.clusters !== null) errors.push(`${where}: either clusters or dre, not both (set clusters to null)`);
     if (Array.isArray(s.dre)) {
@@ -78,6 +98,9 @@ if (errors.length) {
 const fnOf = (id) => id.slice(0, 2);
 const catOf = (id) => id.slice(0, 5);
 const nameOf = (s) => `${s.id} — ${s.text}`;
+// The row's own objective comes first, so it stays readable where the tool truncates names.
+const rowNameOf = (s, c) => (s.per_row ? `${s.id} (${c}): ${s.per_row[c]}` : nameOf(s));
+const rowDescOf = (s) => (s.per_row ? `${s.text}. ${descOf(s)}` : descOf(s));
 const descOf = (s) => `${cats.get(catOf(s.id)).name} (${catOf(s.id)}). TLCTC: ${s.rationale}`;
 const LINK = m.meta.source.url;
 const emptyCde = () => ({ value: null, rationale: '', set_by: '', last_reviewed: '', review_trigger: '' });
@@ -85,10 +108,23 @@ const emptyCde = () => ({ value: null, rationale: '', set_by: '', last_reviewed:
 const cells = {};
 for (const c of CLUSTERS) for (const f of FUNCS) cells[`${c.slice(1)}-${f}`] = { local: [], umbrella: [] };
 const sharedControls = [];
+const enablers = [];
+const ENABLERS_NOTE = 'Enabling register: placed in no cell. detection = log sources, correlation, alert routing and threat intelligence: inputs the detection rules read, not controls. response = response and recovery capability; the cluster-specific actions are RS.MI-01, RS.MI-02 and RC.RP-02.';
 for (const s of m.subcategories) {
-  if (Array.isArray(s.clusters)) {
+  if (s.enabler !== undefined) {
+    enablers.push({ id: `csf-${s.id}`, name: nameOf(s), description: descOf(s), enabler: s.enabler, linkMore: LINK });
+  } else if (Array.isArray(s.clusters) && s.scope === 'umbrella') {
+    for (const c of s.clusters) {
+      const n = c.slice(1);
+      sharedControls.push({
+        id: `csf-${s.id}-r${n}`, name: rowNameOf(s, c), description: rowDescOf(s), linkMore: LINK,
+        ownerName: '', ownerOrgChart: '', kind: s.kind, scope: c, linkJira: '', cde_max: emptyCde(),
+      });
+      cells[`${n}-${fnOf(s.id)}`].umbrella.push({ id: `csf-${s.id}-r${n}-link`, sharedControlId: `csf-${s.id}-r${n}`, maturity: 0 });
+    }
+  } else if (Array.isArray(s.clusters)) {
     for (const c of s.clusters) cells[`${c.slice(1)}-${fnOf(s.id)}`].local.push({
-      id: `csf-${s.id}-${c.slice(1)}`, name: nameOf(s), description: descOf(s), linkMore: LINK,
+      id: `csf-${s.id}-${c.slice(1)}`, name: rowNameOf(s, c), description: rowDescOf(s), linkMore: LINK,
       ownerName: '', ownerOrgChart: '', kind: s.kind, maturity: 0, linkJira: '', role: '',
       cde_max: emptyCde(),
       cde_fitness: { target_velocity_class: '', fit: null, factor: null, rationale: '' },
@@ -124,6 +160,8 @@ const starter = {
   targetMaturity: 3,
   environments: [{ id: 'env-csf2', name: 'NIST CSF 2.0 Core', cells }],
   sharedControls,
+  enablers_note: ENABLERS_NOTE,
+  enablers,
 };
 
 const data = {
@@ -146,9 +184,12 @@ const r1 = write(OUT_STARTER, JSON.stringify(starter, null, 2) + '\n');
 const r3 = write(OUT_DRE, JSON.stringify(dreStarter, null, 2) + '\n');
 const r2 = write(OUT_DATA, `// GENERATED by scripts/build-csf2.js from ${SRC} — do not edit.\nwindow.TLCTC_CSF2 = ${JSON.stringify(data, null, 1)};\n`);
 
-const count = (k) => m.subcategories.filter((s) => (k === 'local' ? Array.isArray(s.clusters) : s.clusters === k)).length;
+const named = m.subcategories.filter((s) => Array.isArray(s.clusters));
 const locals = Object.values(cells).reduce((n, c) => n + c.local.length, 0);
-console.log(`build-csf2: ${m.subcategories.length} subcategories — ${count('local')} cluster-specific (${locals} Local placements), `
-  + `${count('all')} cluster-neutral (shared, Umbrella in 10 rows), ${count('none')} outside the threat axis, `
+const specific = new Set(named.flatMap((s) => s.clusters.map((c) => `${c}-${fnOf(s.id)}`)));
+console.log(`build-csf2: ${m.subcategories.length} subcategories — ${named.length} on named rows (${named.filter((s) => s.per_row).length} with per-row objectives; `
+  + `${named.reduce((n, s) => n + s.clusters.length, 0)} placements, ${locals} of them Local; ${specific.size} of 60 cells), `
+  + `${m.subcategories.filter((s) => s.clusters === 'all' && !s.enabler).length} shared by all rows, ${enablers.length} enablers in no cell, `
+  + `${m.subcategories.filter((s) => s.clusters === 'none').length} outside the threat axis, `
   + `${m.subcategories.filter((s) => s.dre != null).length} data-risk layer (DRE matrix)`);
 console.log(`  ${r1} ${OUT_STARTER}\n  ${r2} ${OUT_DATA}\n  ${r3} ${OUT_DRE}`);

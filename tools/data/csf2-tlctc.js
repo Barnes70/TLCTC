@@ -15,10 +15,13 @@ window.TLCTC_CSF2 = {
    "part": "Appendix A. CSF Core"
   },
   "text_policy": "Function, category and subcategory text is verbatim from CSWP 29 Appendix A (a U.S. Government work).",
-  "mapping_date": "2026-09-26",
-  "status": "AI-assisted starter guidance; owner review pending. Not a NIST product.",
+  "mapping_date": "2026-12-26",
+  "status": "AI-assisted starter guidance; placement rules decided by the TLCTC author, 2026-12-26. Not a NIST product.",
   "layers": "System-risk layer: clusters set, placed in the 10 x 6 control matrix. Data-risk layer: clusters null and dre set (C, Ii, If, Av, Ac or \"all\"), placed in the separate DRE matrix (owner ruling 2026-10-01; tools/dre-matrix.html).",
-  "clusters_field": "An array of cluster ids = the outcome addresses those rows (Local). \"all\" = cluster-neutral, applies to every row of its function column (Umbrella). \"none\" = outside the threat axis, placed in no cell."
+  "clusters_field": "An array of cluster ids = the rows the outcome acts on, each placement with its own objective. \"all\" = the activity is the same for every cause: one shared control in every row of its function column. \"none\" = outside the threat axis, placed in no cell.",
+  "per_row_field": "The objective of the outcome in each of its rows, at most 120 characters. Required as soon as an outcome sits in more than one row.",
+  "scope_field": "\"umbrella\" = enterprise-wide reach (application §9: umbrella is reach, not every row); absent = local.",
+  "enabler_field": "The outcome feeds a control but acts on no cluster step, so it is placed in no cell and listed in the starter's enabling register. \"detection\" = inputs the detection rules read; \"response\" = response and recovery capability."
  },
  "functions": [
   {
@@ -210,9 +213,33 @@ window.TLCTC_CSF2 = {
   {
    "id": "GV.RM-02",
    "text": "Risk appetite and risk tolerance statements are established, communicated, and maintained",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Risk appetite is stated per row in the matrix, but the outcome is cause-neutral."
+   "rationale": "Appetite is stated for each cause, set by looking along the path to the business consequence; the numbers are the organisation’s own.",
+   "per_row": {
+    "#1": "Accepted loss from one abused function, e.g. amount paid or records exported",
+    "#2": "Accepted number of exploited servers, separate for those holding critical data",
+    "#3": "Accepted number of exploited clients, stricter for administrator devices",
+    "#4": "Accepted number of account takeovers, near zero for privileged accounts",
+    "#5": "Accepted number of intercepted sessions, near zero where credentials or payments travel",
+    "#6": "Accepted outage time per critical service during a flooding attack",
+    "#7": "Accepted number of malware executions, near zero on servers and administrator devices",
+    "#8": "Accepted number of physical intrusions and stolen devices, by type of site",
+    "#9": "Accepted number of successful lures, weighed by where they lead (#9 → #4 → #1)",
+    "#10": "Accepted number of subverted components, near zero for those that update themselves"
+   }
   },
   {
    "id": "GV.RM-03",
@@ -259,9 +286,33 @@ window.TLCTC_CSF2 = {
   {
    "id": "GV.RR-02",
    "text": "Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Roles and authorities; the matrix adds one owner per row, the outcome is cause-neutral."
+   "rationale": "One accountable owner for each cluster (application paper §8.2: the cluster owner is cluster-specific).",
+   "per_row": {
+    "#1": "Owners of applications and business processes",
+    "#2": "Owners of servers and server-side applications",
+    "#3": "Owner of workplace devices and client software",
+    "#4": "Owner of identity and access management",
+    "#5": "Owner of network and cryptography",
+    "#6": "Owners of service availability and capacity",
+    "#7": "Owner of malware defence",
+    "#8": "Owner of physical security",
+    "#9": "Owner of security awareness, with HR",
+    "#10": "Owner of supplier management, with procurement"
+   }
   },
   {
    "id": "GV.RR-03",
@@ -273,16 +324,48 @@ window.TLCTC_CSF2 = {
   {
    "id": "GV.RR-04",
    "text": "Cybersecurity is included in human resources practices",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#4"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "HR practices (screening, on- and offboarding) touch several rows; actor identity never selects a cluster (Axiom IV)."
+   "rationale": "Onboarding, role change and offboarding (NIST Ex1) act on entitlements (#1) and credentials (#4). Screening addresses Abuse of Rights by entitled staff, which has no cluster (R-SCOPE).",
+   "per_row": {
+    "#1": "Access rights follow each role change",
+    "#4": "Accounts and credentials of leavers are revoked on the last day"
+   }
   },
   {
    "id": "GV.PO-01",
    "text": "Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and enforced",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Policy; cause-neutral."
+   "rationale": "One policy, with a statement for each cluster (application paper §8.2, GOVERN anchors).",
+   "per_row": {
+    "#1": "Policy on reviewing functions for abuse and on accepting business-logic risk",
+    "#2": "Secure development policy and patch deadlines for server-role software",
+    "#3": "Hardening and patch standard for client-role software",
+    "#4": "Identity and access policy, MFA mandate, certificate-trust rules",
+    "#5": "Cryptography and TLS standard, key management for protected channels",
+    "#6": "Availability tolerance, capacity rules, DDoS protection",
+    "#7": "Rules for which foreign code may run, and malware defence policy",
+    "#8": "Access policy for sites, devices and media",
+    "#9": "Awareness policy and rules for verifying unusual requests",
+    "#10": "Supplier onboarding policy, bill of materials, trust in update channels"
+   }
   },
   {
    "id": "GV.PO-02",
@@ -397,31 +480,78 @@ window.TLCTC_CSF2 = {
    "id": "GV.SC-10",
    "text": "Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement",
    "clusters": [
+    "#4",
     "#10"
    ],
    "kind": "org",
-   "rationale": "Post-relationship provisions (access, data, update channels); #10 row."
+   "rationale": "After the contract ends, leftover supplier accounts are a #4 exposure (NIST Ex3) and leftover trust in components and update channels a #10 exposure.",
+   "per_row": {
+    "#4": "Supplier accounts and credentials deactivated when the contract ends",
+    "#10": "Update channels and components of the former supplier no longer trusted"
+   }
   },
   {
    "id": "ID.AM-01",
    "text": "Inventories of hardware managed by the organization are maintained",
-   "clusters": "all",
+   "clusters": [
+    "#2",
+    "#3",
+    "#6",
+    "#8",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "tech",
-   "rationale": "Hardware inventory; the asset base every row is assessed against."
+   "rationale": "An inventory entry identifies a threat only if it carries the attribute that points to a cluster (same attributes as CIS 1.1).",
+   "per_row": {
+    "#2": "Server role yes/no, with exposure (internet, partner, internal)",
+    "#3": "Client role yes/no",
+    "#6": "Finite capacity reachable from untrusted networks yes/no",
+    "#8": "Location and physical accessibility, external ports, radio interfaces",
+    "#10": "Managed by a third party or updated by the vendor yes/no"
+   }
   },
   {
    "id": "ID.AM-02",
    "text": "Inventories of software, services, and systems managed by the organization are maintained",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#7",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "tech",
-   "rationale": "Software, service and system inventory; cause-neutral asset base."
+   "rationale": "An inventory entry identifies a threat only if it carries the attribute that points to a cluster (same attributes as CIS 2.1).",
+   "per_row": {
+    "#1": "Powerful functions enabled (administration, remote management, APIs)",
+    "#2": "Server-role software yes/no, with version",
+    "#3": "Client-role software yes/no, with version",
+    "#7": "Runs foreign code by design yes/no (interpreter, macros, plugins)",
+    "#10": "Publisher and update channel"
+   }
   },
   {
    "id": "ID.AM-03",
    "text": "Representations of the organization’s authorized network communication and internal and external network data flows are maintained",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#5",
+    "#6",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "tech",
-   "rationale": "Authorised network flows; baseline for spotting any cluster in traffic."
+   "rationale": "Authorised flows show where each cause can reach (NIST Ex2 third parties, Ex4 ports, protocols and services).",
+   "per_row": {
+    "#1": "Which administration functions may be reached, and from where",
+    "#2": "Which server-role services may be reached, on which ports",
+    "#5": "Which connections cross networks we do not control",
+    "#6": "Normal volume for each service",
+    "#10": "Which connections go to suppliers and update channels"
+   }
   },
   {
    "id": "ID.AM-04",
@@ -437,7 +567,7 @@ window.TLCTC_CSF2 = {
    "text": "Assets are prioritized based on classification, criticality, resources, and impact on the mission",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Asset prioritisation by impact; consequence side, cause-neutral."
+   "rationale": "Priority follows business impact, not cause."
   },
   {
    "id": "ID.AM-07",
@@ -450,9 +580,21 @@ window.TLCTC_CSF2 = {
   {
    "id": "ID.AM-08",
    "text": "Systems, hardware, software, services, and data are managed throughout their life cycles",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4"
+   ],
+   "scope": "umbrella",
    "kind": "tech",
-   "rationale": "Life-cycle management; cause-neutral."
+   "rationale": "Life-cycle steps that open or close a cause (NIST Ex4 to Ex6). Wiping and destroying media (Ex7 to Ex9) protects data and belongs to the data layer.",
+   "per_row": {
+    "#1": "Functions and settings reviewed before go-live",
+    "#2": "Server-role software retired before support ends",
+    "#3": "Client-role software retired before support ends",
+    "#4": "Accounts, keys and certificates retired with their system"
+   }
   },
   {
    "id": "ID.RA-01",
@@ -460,62 +602,138 @@ window.TLCTC_CSF2 = {
    "clusters": [
     "#1",
     "#2",
-    "#3"
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
    ],
    "kind": "tech",
-   "rationale": "Vulnerabilities in assets: implementation flaws by role (#2 server, #3 client) and exploitable configuration or function scope (#1)."
+   "rationale": "Each cluster has its own generic vulnerability, so each has its own weaknesses to look for. NIST’s examples include software, architecture, facilities (Ex4) and processes (Ex6).",
+   "per_row": {
+    "#1": "Functions, rights or settings that allow more than intended",
+    "#2": "Implementation flaws and missing patches in server-role software",
+    "#3": "Implementation flaws and missing patches in client-role software",
+    "#4": "Weak binding of credentials: no MFA, shared, default or reused secrets",
+    "#5": "Connections over uncontrolled paths without protection",
+    "#6": "Capacity limits that an outsider can exhaust",
+    "#7": "Places where foreign code can run without approval",
+    "#8": "Physical access and signal weaknesses at sites and devices",
+    "#9": "Processes where one person can be talked into an unsafe action",
+    "#10": "Supplier components and update channels accepted without a check"
+   }
   },
   {
    "id": "ID.RA-02",
    "text": "Cyber threat intelligence is received from information sharing forums and sources",
    "clusters": "all",
+   "enabler": "detection",
    "kind": "org",
-   "rationale": "Threat intelligence intake; classify it by cluster, the outcome is cause-neutral."
+   "rationale": "Intake of threat intelligence: an input to ID.RA-03 and to detection; sort it by cluster on arrival."
   },
   {
    "id": "ID.RA-03",
    "text": "Internal and external threats to the organization are identified and recorded",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Threat identification: the ten clusters are the register, so the outcome spans every row."
+   "rationale": "The ten clusters are the threat register: one entry for each cause.",
+   "per_row": {
+    "#1": "Attacker uses our legitimate functions against us",
+    "#2": "Attacker exploits a flaw in our server-role software",
+    "#3": "Attacker exploits a flaw in our client-role software",
+    "#4": "Attacker logs in with a stolen or forged credential",
+    "#5": "Attacker sits on the path between two parties and reads or changes traffic",
+    "#6": "Attacker exhausts a capacity limit",
+    "#7": "Attacker gets foreign code to run in our environment",
+    "#8": "Attacker reaches hardware, media or signals physically",
+    "#9": "Attacker manipulates a person into an unsafe action",
+    "#10": "Attacker subverts a third party’s component that we trust"
+   }
   },
   {
    "id": "ID.RA-04",
    "text": "Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and recorded",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Impact and likelihood; cause-neutral."
+   "rationale": "What has to be estimated differs for each cause.",
+   "per_row": {
+    "#1": "Payments, exports or mass changes that one abused function can trigger",
+    "#2": "What the server holds and which systems it reaches next",
+    "#3": "What the user of the exploited client can reach, administrators first",
+    "#4": "What the account is allowed to do, across all systems that accept it",
+    "#5": "Credentials, payments or orders that can be read or changed on the path",
+    "#6": "Cost per hour while the service is down",
+    "#7": "Spread from the first host, up to encryption of all reachable systems",
+    "#8": "Devices, media and lines within reach, and what they open",
+    "#9": "The step the lure opens, e.g. credential use (#4) or code execution (#7)",
+    "#10": "All systems that accept the same component or update at once"
+   }
   },
   {
    "id": "ID.RA-05",
    "text": "Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Inherent risk and prioritisation; cause-neutral."
+   "rationale": "Compares the ten clusters with each other, so it is one activity across all rows."
   },
   {
    "id": "ID.RA-06",
    "text": "Risk responses are chosen, prioritized, planned, tracked, and communicated",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Risk responses; cause-neutral."
+   "rationale": "Decides the response to each ID.RA-04 entry; one process for all rows."
   },
   {
    "id": "ID.RA-07",
    "text": "Changes and exceptions are managed, assessed for risk impact, recorded, and tracked",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Change and exception management; cause-neutral."
+   "rationale": "One change process; its check asks which clusters a change opens."
   },
   {
    "id": "ID.RA-08",
    "text": "Processes for receiving, analyzing, and responding to vulnerability disclosures are established",
    "clusters": [
+    "#1",
     "#2",
-    "#3"
+    "#3",
+    "#10"
    ],
    "kind": "org",
-   "rationale": "Vulnerability disclosure handling: reports of implementation flaws (#2 server-role, #3 client-role)."
+   "rationale": "Reports concern design weaknesses (#1), implementation flaws by role (#2, #3) and compromises disclosed by suppliers (#10, NIST Ex2).",
+   "per_row": {
+    "#1": "Reports of functions that allow more than intended",
+    "#2": "Reports of flaws in server-role software",
+    "#3": "Reports of flaws in client-role software",
+    "#10": "Suppliers’ reports that their product or service was compromised"
+   }
   },
   {
    "id": "ID.RA-09",
@@ -540,28 +758,28 @@ window.TLCTC_CSF2 = {
    "text": "Improvements are identified from evaluations",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Improvement from evaluations; cause-neutral."
+   "rationale": "One improvement process."
   },
   {
    "id": "ID.IM-02",
    "text": "Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Improvement from tests and exercises; cause-neutral."
+   "rationale": "One improvement process; record findings by cluster."
   },
   {
    "id": "ID.IM-03",
    "text": "Improvements are identified from execution of operational processes, procedures, and activities",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Improvement from operations; cause-neutral."
+   "rationale": "One improvement process."
   },
   {
    "id": "ID.IM-04",
    "text": "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Incident response and other plans; cause-neutral."
+   "rationale": "One plan; its playbooks are the ten rows of RS.MI-01."
   },
   {
    "id": "PR.AA-01",
@@ -598,16 +816,25 @@ window.TLCTC_CSF2 = {
     "#5"
    ],
    "kind": "tech",
-   "rationale": "Identity assertions verified (#4, point of authentication) and protected while conveyed (#5, communication path)."
+   "rationale": "The two verbs of the outcome belong to two clusters: “verified” is #4, “protected, conveyed” is #5.",
+   "per_row": {
+    "#4": "Assertions are checked before access is granted: issuer, signature, audience, expiry",
+    "#5": "Assertions travel only over protected connections"
+   }
   },
   {
    "id": "PR.AA-05",
    "text": "Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties",
    "clusters": [
-    "#1"
+    "#1",
+    "#4"
    ],
    "kind": "tech",
-   "rationale": "Least privilege and separation of duties bound the scope of legitimate functions an attacker can abuse (#1)."
+   "rationale": "Least privilege and separation of duties bound the functions an attacker can abuse (#1) and what a stolen credential opens (#4).",
+   "per_row": {
+    "#1": "Each role reaches only the functions it needs",
+    "#4": "Privileged rights kept off everyday accounts, so a stolen one opens little"
+   }
   },
   {
    "id": "PR.AA-06",
@@ -622,17 +849,43 @@ window.TLCTC_CSF2 = {
    "id": "PR.AT-01",
    "text": "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind",
    "clusters": [
+    "#3",
+    "#4",
+    "#7",
     "#9"
    ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "General awareness: humans can be influenced into unsafe actions (#9)."
+   "rationale": "General awareness: manipulation first (#9), and the everyday tasks NIST Ex2 names: updates (#3), passwords and credentials (#4), reporting (#7).",
+   "per_row": {
+    "#3": "Staff install updates and report missing ones",
+    "#4": "Staff use strong, separate passwords and never share credentials",
+    "#7": "Staff report a device that behaves strangely",
+    "#9": "Staff recognise lures, verify unusual requests and report them"
+   }
   },
   {
    "id": "PR.AT-02",
    "text": "Individuals in specialized roles are provided with awareness and training so that they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#8",
+    "#9"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Role-specific training (developers, administrators, responders) spans several rows."
+   "rationale": "Each specialised role works against its own causes (NIST Ex1 names physical security, finance and senior leadership).",
+   "per_row": {
+    "#1": "Administrators: secure configuration of powerful functions",
+    "#2": "Developers: avoiding server-side implementation flaws",
+    "#3": "Developers: avoiding client-side implementation flaws",
+    "#4": "Administrators and help desk: credential handling and identity checks",
+    "#8": "Physical security staff: access control and unknown devices",
+    "#9": "Finance staff and executives: verifying payment and urgent requests"
+   }
   },
   {
    "id": "PR.DS-01",
@@ -684,34 +937,57 @@ window.TLCTC_CSF2 = {
    "id": "PR.PS-02",
    "text": "Software is maintained, replaced, and removed commensurate with risk",
    "clusters": [
+    "#1",
     "#2",
-    "#3"
+    "#3",
+    "#7"
    ],
    "kind": "tech",
-   "rationale": "Software maintenance and removal (patching, end-of-life): implementation flaws by role."
+   "rationale": "Patching and replacement close implementation flaws by role (#2, #3); removal takes away unauthorised software (#7, NIST Ex4) and tools attackers might misuse (#1, Ex5).",
+   "per_row": {
+    "#1": "Unneeded system tools that attackers could misuse are removed",
+    "#2": "Server-role software patched in time and replaced at end of life",
+    "#3": "Client-role software patched in time and replaced at end of life",
+    "#7": "Unauthorised software is removed"
+   }
   },
   {
    "id": "PR.PS-03",
    "text": "Hardware is maintained, replaced, and removed commensurate with risk",
-   "clusters": "all",
+   "clusters": [
+    "#2",
+    "#3",
+    "#8"
+   ],
    "kind": "tech",
-   "rationale": "Hardware life cycle; cause-neutral (firmware flaws are #2/#3, physical access is PR.AA-06)."
+   "rationale": "Hardware that no longer gets fixes keeps its flaws open (#2, #3); tamper protection counters #8. Secure disposal (NIST Ex3) protects data and belongs to the data layer.",
+   "per_row": {
+    "#2": "Servers and network devices replaced when they no longer get fixes",
+    "#3": "Client devices replaced when they no longer get fixes",
+    "#8": "Hardware replaced when it lacks protection against physical tampering"
+   }
   },
   {
    "id": "PR.PS-04",
    "text": "Log records are generated and made available for continuous monitoring",
    "clusters": "all",
+   "enabler": "detection",
    "kind": "tech",
-   "rationale": "Log generation feeds detection for every row: an input the detection rules read, not a detection control (CSF itself files it under PROTECT, not DETECT)."
+   "rationale": "Log sources are an input to detection, not a control; the rules that read them sit under DE.AE-02 (CSF itself files logging under PROTECT)."
   },
   {
    "id": "PR.PS-05",
    "text": "Installation and execution of unauthorized software are prevented",
    "clusters": [
-    "#7"
+    "#7",
+    "#10"
    ],
    "kind": "tech",
-   "rationale": "Preventing unauthorised installation and execution: the #7 generic vulnerability is the designed capability to execute foreign code."
+   "rationale": "The #7 generic vulnerability is the designed capability to execute foreign code. Verifying source and integrity first (NIST Ex2) is the check before trust is accepted (#10).",
+   "per_row": {
+    "#7": "Only approved software may be installed and run",
+    "#10": "Source and integrity of new software are verified before installation"
+   }
   },
   {
    "id": "PR.PS-06",
@@ -722,14 +998,31 @@ window.TLCTC_CSF2 = {
     "#3"
    ],
    "kind": "org",
-   "rationale": "Secure development addresses design scope (#1) and implementation flaws (#2 server-role, #3 client-role)."
+   "rationale": "Secure development addresses design scope (#1) and implementation flaws by role (#2, #3).",
+   "per_row": {
+    "#1": "Abuse cases and least privilege are part of the design",
+    "#2": "Server-side code is reviewed and tested for flaws before release",
+    "#3": "Client-side code is reviewed and tested for flaws before release"
+   }
   },
   {
    "id": "PR.IR-01",
    "text": "Networks and environments are protected from unauthorized logical access and usage",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#4",
+    "#7"
+   ],
+   "scope": "umbrella",
    "kind": "tech",
-   "rationale": "Network protection and segmentation reduce reachability for several rows; cause-neutral."
+   "rationale": "Segmentation and admission control reduce what each cause can reach (NIST Ex1 to Ex4).",
+   "per_row": {
+    "#1": "Administration functions cannot be reached across segments",
+    "#2": "Server-role services can be reached only where needed",
+    "#4": "Credentials from one zone do not open another",
+    "#7": "Unhealthy or infected devices are not admitted"
+   }
   },
   {
    "id": "PR.IR-02",
@@ -741,9 +1034,14 @@ window.TLCTC_CSF2 = {
   {
    "id": "PR.IR-03",
    "text": "Mechanisms are implemented to achieve resilience requirements in normal and adverse situations",
-   "clusters": "all",
+   "clusters": [
+    "#6"
+   ],
    "kind": "tech",
-   "rationale": "Resilience mechanisms; consequence side, cause-neutral."
+   "rationale": "Capacity mechanisms answer finite capacity (#6, NIST Ex2). Redundancy against failures (Ex1, Ex3) answers System Failure, which is not a cluster.",
+   "per_row": {
+    "#6": "Load balancing and spare capacity absorb a flood"
+   }
   },
   {
    "id": "PR.IR-04",
@@ -757,9 +1055,25 @@ window.TLCTC_CSF2 = {
   {
    "id": "DE.CM-01",
    "text": "Networks and network services are monitored to find potentially adverse events",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#5",
+    "#6",
+    "#7",
+    "#8"
+   ],
+   "scope": "umbrella",
    "kind": "tech",
-   "rationale": "Network monitoring sees several rows (#5, #6, #7 command and control, lateral #1/#4); cause-neutral."
+   "rationale": "What network monitoring looks for differs for each cause (NIST Ex1 to Ex4).",
+   "per_row": {
+    "#1": "Administration protocols between hosts that never use them",
+    "#2": "Exploit traffic against server-role services",
+    "#5": "Changes in DNS or BGP, and rogue wireless networks",
+    "#6": "Traffic volume far above the normal level",
+    "#7": "Connections to known command-and-control systems",
+    "#8": "Unknown devices connected to the network"
+   }
   },
   {
    "id": "DE.CM-02",
@@ -778,174 +1092,374 @@ window.TLCTC_CSF2 = {
     "#4"
    ],
    "kind": "tech",
-   "rationale": "Personnel activity and technology usage monitoring: anomalous credential use (#4) and misuse of legitimate functions (#1)."
+   "rationale": "Misuse of legitimate functions (#1) and anomalous credential use (#4). An entitled insider misusing granted rights is Abuse of Rights and has no cluster (R-SCOPE).",
+   "per_row": {
+    "#1": "A user calls functions outside the usual pattern",
+    "#4": "A login that does not fit the holder: place, time, device; any use of a decoy account"
+   }
   },
   {
    "id": "DE.CM-06",
    "text": "External service provider activities and services are monitored to find potentially adverse events",
    "clusters": [
+    "#1",
+    "#4",
     "#10"
    ],
    "kind": "tech",
-   "rationale": "External service provider monitoring; #10 row."
+   "rationale": "Provider staff act through functions (#1) and accounts (#4) in the organisation’s systems (NIST Ex1); a stolen provider credential is #4, never #10. Changed behaviour of the delivered service points to #10.",
+   "per_row": {
+    "#1": "Provider staff use functions beyond the agreed work",
+    "#4": "Provider accounts used at unusual times or from unusual places",
+    "#10": "A provider’s service or update behaves differently than expected"
+   }
   },
   {
    "id": "DE.CM-09",
    "text": "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events",
    "clusters": [
+    "#1",
     "#2",
     "#3",
-    "#7"
+    "#4",
+    "#7",
+    "#8",
+    "#9"
    ],
    "kind": "tech",
-   "rationale": "Runtime monitoring of hardware, software and data (EDR): exploitation by role (#2, #3) and foreign code execution (#7)."
+   "rationale": "NIST Ex1 to Ex5 name phishing, authentication attempts, configuration drift, tampering and malware; exploitation shows by role (#2, #3).",
+   "per_row": {
+    "#1": "Configuration drifts from the approved baseline",
+    "#2": "Server process behaves abnormally after a request",
+    "#3": "Browser, mail or document software behaves abnormally after opening content",
+    "#4": "Attacks on logins and reuse of credentials",
+    "#7": "Unknown code starts, or known malware is found",
+    "#8": "Signs of tampering with hardware",
+    "#9": "Phishing messages found in mail and collaboration tools"
+   }
   },
   {
    "id": "DE.AE-02",
    "text": "Potentially adverse events are analyzed to better understand associated activities",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Event analysis; cause-neutral."
+   "rationale": "A log is not a control. The rule that reads it is, and each rule looks for one kind of event.",
+   "per_row": {
+    "#1": "Rule: a legitimate function used outside its normal purpose, scope or sequence",
+    "#2": "Rule: an unusual request followed by unexpected server behaviour",
+    "#3": "Rule: opened content followed by unexpected client behaviour",
+    "#4": "Rule: a valid login that does not match its holder",
+    "#5": "Rule: a changed certificate, route or name resolution on a known connection",
+    "#6": "Rule: load that grows faster than legitimate use explains",
+    "#7": "Rule: new or unusual code started, by which parent process",
+    "#8": "Rule: physical access or a new device without a matching order",
+    "#9": "Rule: an unusual message followed by an unusual action of the recipient",
+    "#10": "Rule: a trusted component or update changes its behaviour after installation"
+   }
   },
   {
    "id": "DE.AE-03",
    "text": "Information is correlated from multiple sources",
    "clusters": "all",
+   "enabler": "detection",
    "kind": "tech",
-   "rationale": "Correlation; cause-neutral."
+   "rationale": "Correlation links the steps of a path (#X → #Y); the platform is an input, the rules sit under DE.AE-02."
   },
   {
    "id": "DE.AE-04",
    "text": "The estimated impact and scope of adverse events are understood",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Impact and scope; consequence side."
+   "rationale": "Impact and scope sit on the consequence side."
   },
   {
    "id": "DE.AE-06",
    "text": "Information on adverse events is provided to authorized staff and tools",
    "clusters": "all",
+   "enabler": "detection",
    "kind": "org",
-   "rationale": "Information to staff and tools; cause-neutral."
+   "rationale": "Passing alerts to people and tools: serves the rules, detects nothing itself."
   },
   {
    "id": "DE.AE-07",
    "text": "Cyber threat intelligence and other contextual information are integrated into the analysis",
    "clusters": "all",
+   "enabler": "detection",
    "kind": "org",
-   "rationale": "Threat intelligence in analysis; cause-neutral."
+   "rationale": "Threat intelligence as an input to the rules; sort it by cluster on arrival."
   },
   {
    "id": "DE.AE-08",
    "text": "Incidents are declared when adverse events meet the defined incident criteria",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Incident declaration; cause-neutral."
+   "rationale": "The criterion is the moment the step succeeds: the System Risk Event of that cluster.",
+   "per_row": {
+    "#1": "The attacker used the function beyond any granted right",
+    "#2": "The flaw was exploited; scans and blocked attempts do not count",
+    "#3": "The flaw was exploited; content blocked before opening does not count",
+    "#4": "Someone other than the holder logged in with the credential",
+    "#5": "Traffic passed through a point the attacker controls",
+    "#6": "Capacity was exhausted; a peak that was absorbed does not count",
+    "#7": "Foreign code ran; a file stopped before execution does not count",
+    "#8": "Physical access, contact or interference succeeded",
+    "#9": "A person did what the attacker wanted",
+    "#10": "The subverted component was accepted as trusted in our environment"
+   }
   },
   {
    "id": "RS.MA-01",
    "text": "The incident response plan is executed in coordination with relevant third parties once an incident is declared",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Incident response plan execution; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.MA-02",
    "text": "Incident reports are triaged and validated",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Triage and validation; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.MA-03",
    "text": "Incidents are categorized and prioritized",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Categorisation; the attack path (#X → #Y) gives the categories, the outcome is cause-neutral."
+   "rationale": "One categorization step; the category is the attack path. NIST’s example mixes effects (data breach, ransomware) with causes (DDoS, account compromise)."
   },
   {
    "id": "RS.MA-04",
    "text": "Incidents are escalated or elevated as needed",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Escalation; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.MA-05",
    "text": "The criteria for initiating incident recovery are applied",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Recovery criteria; cause-neutral."
+   "rationale": "Recovery criteria follow impact, not cause."
   },
   {
    "id": "RS.AN-03",
    "text": "Analysis is performed to establish what has taken place during an incident and the root cause of the incident",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Root cause analysis; the attack path records the answer, the outcome is cause-neutral."
+   "rationale": "The root cause question of each cluster. The answers in order give the attack path.",
+   "per_row": {
+    "#1": "Which function was abused, and why did design or configuration allow it?",
+    "#2": "Which server-side flaw was exploited, and was it known?",
+    "#3": "Which client-side flaw was exploited, and was it known?",
+    "#4": "Why did the login accept the attacker? How the credential leaked is a separate step",
+    "#5": "How did the attacker get onto the path, and why was it unprotected?",
+    "#6": "Which capacity ran out, and how was the load generated?",
+    "#7": "How did the code arrive, and what allowed it to run?",
+    "#8": "How was physical access or signal reach gained?",
+    "#9": "Which pretext worked, over which channel, and what did the person do?",
+    "#10": "What was subverted at the supplier, and where did we accept it?"
+   }
   },
   {
    "id": "RS.AN-06",
    "text": "Actions performed during an investigation are recorded, and the records’ integrity and provenance are preserved",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Investigation records; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.AN-07",
    "text": "Incident data and metadata are collected, and their integrity and provenance are preserved",
    "clusters": "all",
+   "enabler": "response",
    "kind": "tech",
-   "rationale": "Incident data collection; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.AN-08",
    "text": "An incident’s magnitude is estimated and validated",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
+   "scope": "umbrella",
    "kind": "org",
-   "rationale": "Magnitude estimation; consequence side."
+   "rationale": "NIST Ex1: review other potential targets of the incident.",
+   "per_row": {
+    "#1": "Where else is the same function open to abuse?",
+    "#2": "Which other servers have the same flaw or the same traces?",
+    "#3": "Which other clients opened the same content or have the same flaw?",
+    "#4": "Where else was the same credential used or accepted?",
+    "#5": "Which other sessions used the same path?",
+    "#6": "Which other services depend on the exhausted resource?",
+    "#7": "On which other hosts did the same code run?",
+    "#8": "Which other devices were within the intruder’s reach?",
+    "#9": "Who else received the same lure, and who acted on it?",
+    "#10": "Where else is the same component or update installed?"
+   }
   },
   {
    "id": "RS.CO-02",
    "text": "Internal and external stakeholders are notified of incidents",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Notification; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.CO-03",
    "text": "Information is shared with designated internal and external stakeholders",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Information sharing; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RS.MI-01",
    "text": "Incidents are contained",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
    "kind": "tech",
-   "rationale": "Containment; cause-neutral."
+   "rationale": "Containment means a different action for each cause.",
+   "per_row": {
+    "#1": "Disable or restrict the abused function",
+    "#2": "Isolate the server or block the exploit traffic",
+    "#3": "Isolate the client and block the content source",
+    "#4": "Revoke sessions and tokens, lock the account",
+    "#5": "Cut the path and move traffic to a protected connection",
+    "#6": "Filter or absorb the flood, with the provider’s help",
+    "#7": "Isolate the host and block the code everywhere",
+    "#8": "Secure the site and disconnect the device",
+    "#9": "Stop the manipulated action, remove the lure from all mailboxes",
+    "#10": "Stop updates and block the supplier’s component"
+   }
   },
   {
    "id": "RS.MI-02",
    "text": "Incidents are eradicated",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
    "kind": "tech",
-   "rationale": "Eradication; cause-neutral."
+   "rationale": "Eradication removes what the step left behind, and that differs for each cluster.",
+   "per_row": {
+    "#1": "Undo what was changed through the function",
+    "#2": "Remove the attacker’s access and fix the flaw",
+    "#3": "Remove the attacker’s access and update the client software",
+    "#4": "Replace the credential and remove added keys, devices and accounts",
+    "#5": "Remove the interception point and replace exposed session keys",
+    "#6": "Block the sources and close the amplification point",
+    "#7": "Remove the code and its persistence, or rebuild the host",
+    "#8": "Remove implanted devices, change locks and badges",
+    "#9": "Take down the lure pages and sender domains",
+    "#10": "Remove the subverted component or go back to a verified version"
+   }
   },
   {
    "id": "RC.RP-01",
    "text": "The recovery portion of the incident response plan is executed once initiated from the incident response process",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Recovery plan execution; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RC.RP-02",
    "text": "Recovery actions are selected, scoped, prioritized, and performed",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
    "kind": "org",
-   "rationale": "Recovery actions; cause-neutral."
+   "rationale": "The cause decides which recovery actions fit.",
+   "per_row": {
+    "#1": "Return the function to service with a tighter scope",
+    "#2": "Rebuild or restore the server",
+    "#3": "Rebuild or restore the client device",
+    "#4": "Reissue credentials to the verified holder",
+    "#5": "Re-establish the connection over a verified path",
+    "#6": "Bring services back in stages as the load falls",
+    "#7": "Rebuild affected hosts from clean images",
+    "#8": "Replace or re-certify equipment at the site",
+    "#9": "Restore the normal process and support the affected person",
+    "#10": "Move to a clean version or another supplier"
+   }
   },
   {
    "id": "RC.RP-03",
@@ -964,35 +1478,61 @@ window.TLCTC_CSF2 = {
    "text": "Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms",
    "clusters": "all",
    "kind": "org",
-   "rationale": "Post-incident operational norms; cause-neutral."
+   "rationale": "Order of restoration follows business impact, not cause."
   },
   {
    "id": "RC.RP-05",
    "text": "The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed",
-   "clusters": "all",
+   "clusters": [
+    "#1",
+    "#2",
+    "#3",
+    "#4",
+    "#5",
+    "#6",
+    "#7",
+    "#8",
+    "#9",
+    "#10"
+   ],
    "kind": "tech",
-   "rationale": "Restored asset integrity; consequence side."
+   "rationale": "NIST Ex1: check that the root cause is remediated before production use. The root cause is the cluster.",
+   "per_row": {
+    "#1": "Confirm the function is limited as designed",
+    "#2": "Confirm the exploited flaw is fixed before the server goes online",
+    "#3": "Confirm the exploited flaw is fixed before the client is used",
+    "#4": "Confirm that old credentials and sessions no longer work",
+    "#5": "Confirm endpoints and certificates of the connection",
+    "#6": "Confirm that filtering and capacity hold under load",
+    "#7": "Confirm that no foreign code is left in the restored system",
+    "#8": "Confirm the integrity of the hardware before use",
+    "#9": "Confirm that the verification step for such requests is in place",
+    "#10": "Confirm source and integrity of the replacement component"
+   }
   },
   {
    "id": "RC.RP-06",
    "text": "The end of incident recovery is declared based on criteria, and incident-related documentation is completed",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "End of recovery; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RC.CO-03",
    "text": "Recovery activities and progress in restoring operational capabilities are communicated to designated internal and external stakeholders",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Recovery communication; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   },
   {
    "id": "RC.CO-04",
    "text": "Public updates on incident recovery are shared using approved methods and messaging",
    "clusters": "all",
+   "enabler": "response",
    "kind": "org",
-   "rationale": "Public updates; cause-neutral."
+   "rationale": "Response or recovery capability, the same for every cause; the cluster-specific actions sit under RS.MI and RC.RP-02 (as CIS 17.x)."
   }
  ]
 };
