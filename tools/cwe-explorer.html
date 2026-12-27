@@ -11296,6 +11296,16 @@
     "mapping_argument": "Per R-SPECIFIC (substrate) the exploited generic vulnerability is a defect in implemented logic, not a physical-layer property: the interconnect propagates a write request before the manager has supplied the data and does not bound the wait, so one manager can stall the bus. If every physical property behaved ideally the defect would remain. The stall is the consequence, not a capacity weakness (decision tree Q5 note). Decision tree Q2 -> #2 (hardware-logic family, as CWE-1264).",
     "Mapping_Notes": "Allowed",
     "CVE": "No Evidence found in V4.1"
+  },
+  {
+    "cwe_id": "CWE-1478",
+    "cwe_name": "Persistence of Data with Incorrect Type",
+    "cwe_status": "Incomplete",
+    "tlctc_mapping": "#2 | #3",
+    "tlctc_name": "Exploiting Server or Exploiting Client",
+    "mapping_argument": "A storage routine accepts and keeps data whose type does not match what later code expects (an array stored where an object is read back), so the wrong type surfaces on every later read. Data-handling code implementation flaw, neighbour of CWE-1287 and precursor of CWE-843. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. If the stored value then leads to a wrong login or an outage, that is a later step or the consequence, not the cluster of this weakness.",
+    "Mapping_Notes": "Allowed",
+    "CVE": "No Evidence found in V4.1"
   }
 ];
     

@@ -1,7 +1,7 @@
 ---
 type: "mapping-set"
 title: "CWE weaknesses → #2 Exploiting Server"
-description: "488 CWE weaknesses entries mapped to TLCTC #2 Exploiting Server."
+description: "489 CWE weaknesses entries mapped to TLCTC #2 Exploiting Server."
 resource: "tlctc:mapping:cwe:cluster-2"
 tags:
   - "mapping"
@@ -12,7 +12,7 @@ tags:
 
 > Source: MITRE CWE → TLCTC mapping (`mappings/mitre-cwe/`). AI-generated, human-reviewed; experimental.
 
-Mapped entries: **488**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md).
+Mapped entries: **489**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md).
 
 | CWE | Name | TLCTC | Verdict | Rationale |
 |---|---|---|---|---|
@@ -504,3 +504,4 @@ Mapped entries: **488**. Cluster: [#2 Exploiting Server](/clusters/cluster-2.md)
 | CWE-1474 | Non-Equivalent Data Transformation | #2 \| #3 | Allowed | Parsing or transforming data yields a result that is not semantically equivalent to the input (a web application firewall that parses multipart bodies differently from the application, a URL library that mis-parses leading whitespace). Data-handling code implementation flaw. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-1475 | Incomplete Data/State Propagation | #2 \| #3 | Allowed | A component hands control or data to another without the security-critical state the receiver needs (an archive tool that drops the Mark-of-the-Web, a service that does not pass on a token's expiry). Implementation flaw in the propagating component. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. |
 | CWE-1476 | Improper Request Propagation before Data Reception in Write Transactions in a Bus Architecture | #2 | Allowed | Per R-SPECIFIC (substrate) the exploited generic vulnerability is a defect in implemented logic, not a physical-layer property: the interconnect propagates a write request before the manager has supplied the data and does not bound the wait, so one manager can stall the bus. If every physical property behaved ideally the defect would remain. The stall is the consequence, not a capacity weakness (decision tree Q5 note). Decision tree Q2 -> #2 (hardware-logic family, as CWE-1264). |
+| CWE-1478 | Persistence of Data with Incorrect Type | #2 \| #3 | Allowed | A storage routine accepts and keeps data whose type does not match what later code expects (an array stored where an object is read back), so the wrong type surfaces on every later read. Data-handling code implementation flaw, neighbour of CWE-1287 and precursor of CWE-843. Decision tree Q2 -> server-role #2 or client-role #3 per R-ROLE. If the stored value then leads to a wrong login or an outage, that is a later step or the consequence, not the cluster of this weakness. |

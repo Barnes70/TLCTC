@@ -39,7 +39,7 @@ Four factors prevent universal one-to-one CWE→TLCTC mapping:
 
 | File | Description |
 |------|-------------|
-| [`tlctc-cwe.json`](tlctc-cwe.json) | 1,012 CWE mappings (CWE 5.0) with rationale, verdict, and CVE references |
+| [`tlctc-cwe.json`](tlctc-cwe.json) | 1,013 CWE mappings (CWE 5.1) with rationale, verdict, and CVE references |
 | [`decision-tree.md`](decision-tree.md) | Classification methodology for CWE→TLCTC mapping |
 | [`examples/cwe-to-control-walkthrough.md`](examples/cwe-to-control-walkthrough.md) | Worked example: vulnerability findings to risk controls |
 
@@ -67,9 +67,9 @@ Each entry in `tlctc-cwe.json` follows this structure:
 | Field | Type | Description |
 |-------|------|-------------|
 | `cweId` | string | CWE identifier (e.g., `CWE-79`) |
-| `cweName` | string | Weakness name, verbatim from CWE 5.0 |
+| `cweName` | string | Weakness name, verbatim from CWE 5.1 |
 | `cweCommonNames` | string[] | Optional. Names people actually search for: the alternate terms CWE 5.0 marks Common-Name, Acronym or Abbreviation, plus the common name a title carried before 5.0 (CWE 5.0 removed `('SQL Injection')`-style suffixes from the titles) |
-| `cweStatus` | string | CWE maturity status (`Stable`, `Draft`, `Incomplete`, `Deprecated`), verbatim from CWE 5.0; `Category / View` for grouping and view nodes |
+| `cweStatus` | string | CWE maturity status (`Stable`, `Draft`, `Incomplete`, `Deprecated`), verbatim from CWE 5.1; `Category / View` for grouping and view nodes |
 | `tlctcMapping` | string | TLCTC cluster mapping using path notation |
 | `tlctcMappingName` | string | Human-readable cluster name(s) |
 | `mappingRationale` | string | Argument explaining why this mapping applies |
@@ -93,25 +93,25 @@ Each mapping carries a confidence verdict:
 
 | Verdict | Count | Meaning |
 |---------|-------|---------|
-| **Allowed** | 714 | High confidence — CWE is specific enough for unambiguous classification |
+| **Allowed** | 715 | High confidence — CWE is specific enough for unambiguous classification |
 | **Allowed-with-Review** | 67 | Cluster genuinely depends on a use-context that varies between CVE instances — review at instance level (includes the 22 `enabling-condition` credential-protection CWEs) |
 | **Discouraged** | 174 | CWE is too abstract or generic for reliable mapping (umbrella CWE) OR is a code-quality / maintainability / consequence-only observation with no defensible threat cluster |
 | **Prohibited** | 57 | CWE is a category/view/list/deprecated entry, not a concrete weakness |
 
 ## Statistics
 
-Counts as of the 2026-12-08 authorization and authentication re-audits, on the 2026-11-11 update to **CWE 5.0** (`metadata.cwe_version` 5.0, `metadata.tlctc_version` 2.8). The file covers all 984 weaknesses of CWE 5.0 (956 not deprecated) plus 28 other ids: grouping and view nodes that real data cites, and the placeholder CWE-0. The same day's coverage fix had added four weaknesses that were missing (CWE-190, CWE-200, CWE-317, CWE-1426) and eight category ids that CISA KEV records cite. 791 entries carry a cluster mapping, 22 are enabling conditions, 199 are `N/A`.
+Counts as of the 2026-12-08 authorization and authentication re-audits, and the 2026-12-27 update to **CWE 5.1** (`metadata.cwe_version` 5.1, `metadata.tlctc_version` 2.8), which added one weakness, CWE-1478. The file covers all 985 weaknesses of CWE 5.1 (957 not deprecated) plus 28 other ids: grouping and view nodes that real data cites, and the placeholder CWE-0. The coverage fix of 2026-11-11 had added four weaknesses that were missing (CWE-190, CWE-200, CWE-317, CWE-1426) and eight category ids that CISA KEV records cite. 792 entries carry a cluster mapping, 22 are enabling conditions, 199 are `N/A`.
 
-- **1,012** total CWE entries
+- **1,013** total CWE entries
 - **34** unique mapping values
-- **297** context-dependent mappings
-- **714** high-confidence (`Allowed`) mappings
+- **298** context-dependent mappings
+- **715** high-confidence (`Allowed`) mappings
 
 ### Cluster Distribution
 
 | Mapping | Count | Description |
 |---------|-------|-------------|
-| `#2 \| #3` | 276 | Server or client code flaw (role-dependent), including designed access checks evaluated wrongly (IDOR CWE-639, 566; CWE-551, 647, 178, 187, 289) and flaws in legitimately supplied third-party components (CWE-1395, CWE-1104) |
+| `#2 \| #3` | 277 | Server or client code flaw (role-dependent), including designed access checks evaluated wrongly (IDOR CWE-639, 566; CWE-551, 647, 178, 187, 289) and flaws in legitimately supplied third-party components (CWE-1395, CWE-1104) |
 | `N/A` | 199 | Not directly mappable (Discouraged or Prohibited) |
 | `#2` | 182 | Server-side implementation flaw |
 | `#1` | 131 | Abuse of designed functions (includes prompt injection, CWE-1427) |
