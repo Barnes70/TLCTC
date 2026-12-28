@@ -588,7 +588,7 @@ tlctc/
 │   ├── tlctc-glossary.pdf                    # PDF export of the glossary
 │   ├── tlctc-ti-sharing-profile.md           # TI Sharing — Extension Profile (companion)
 │   ├── tlctc-fair-integration-proposal.md    # FAIR integration proposal (Layer 4 spec)
-│   ├── tlctc-cve-extension-proposal.md       # CVE extension proposal
+│   ├── tlctc-cve-extension-proposal.md       # CVE extension proposal (withdrawn 2026-12-28)
 │   ├── tlctc-replication-notation-proposal.md # Replication notation (×N fan-out / ×* self-propagation) — conceptual proposal (v0.1)
 │   ├── tlctc-plus-ncsc-proposal.md           # TLCTC+ national reporting extension — policy proposal (v0.10)
 │   ├── tlctc-plus-specification.md           # TLCTC+ implementation specification (v0.10) — grammar, conformance, catalogues
