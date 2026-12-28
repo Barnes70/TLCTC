@@ -12,4 +12,4 @@ The specific path or method used by an attacker to gain unauthorized access to a
 
 **Reference:** Handbook §4.2.2 (Global Definitions), Axiom VII (§2); Core paper §9, §5
 
-**Related reading:** [Evolving VERIS — replace Action axis with TLCTC](https://www.tlctc.net/tlctc-veris.html)
+**Related reading:** [VERIS has no cause axis — what 10,047 records show](https://www.tlctc.net/tlctc-veris.html)

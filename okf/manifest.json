@@ -3870,7 +3870,7 @@
       "path": "/glossary/stride.md",
       "type": "term",
       "title": "STRIDE",
-      "description": "A threat modeling methodology developed by Microsoft that categorizes threats into six types: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege.",
+      "description": "A threat modeling method from Microsoft (Kohnfelder and Garg, 1999) that sorts threats into six types: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege.",
       "resource": "tlctc:term:stride",
       "tags": [
         "glossary"

@@ -12,4 +12,4 @@ A minimum or maximum bound for Δt derived from known constraints when precise t
 
 **Reference:** Handbook §12.0.3, §12.2.3; Core paper §7.2
 
-**Related reading:** [tlctc-attack-velocity.html](https://www.tlctc.net/tlctc-attack-velocity.html)
+**Related reading:** [Attack velocity (Δt) — the fourth dimension of cyber risk](https://www.tlctc.net/tlctc-attack-velocity.html)

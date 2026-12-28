@@ -1,20 +1,20 @@
 ---
 type: "term"
 title: "STRIDE"
-description: "A threat modeling methodology developed by Microsoft that categorizes threats into six types: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege."
+description: "A threat modeling method from Microsoft (Kohnfelder and Garg, 1999) that sorts threats into six types: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege."
 resource: "tlctc:term:stride"
 tags:
   - "glossary"
 ---
 # STRIDE
 
-A threat modeling methodology developed by Microsoft that categorizes threats into six types: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege. In TLCTC: STRIDE is considered "per se incomplete" — it conflates causes with outcomes (e.g., "Information Disclosure" is an outcome/DRE, not a cause) and lacks coverage of human and physical threat vectors. TLCTC's cause-oriented 10-cluster model provides a more logically consistent foundation, and TLCTC recommends always starting threat assessment with its clusters rather than STRIDE alone.
+A threat modeling method from Microsoft (Kohnfelder and Garg, 1999) that sorts threats into six types: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege. It is well suited to finding out early in a design what could go wrong. In TLCTC: most of the letters name what breaks, not what made it possible. Tampering, Information Disclosure and Denial of Service are Data Risk Events (`[DRE: I]`, `[DRE: C]`, `[DRE: A]`), Repudiation points to a missing control, and Elevation of Privilege describes what the attacker can do afterwards. Spoofing comes closest to a cause: using someone else's identity is #4 Identity Theft. One letter can therefore have several causes, each with its own fix. TLCTC does not replace STRIDE; it adds the cause, one cluster for every attack step.
 
 **Reference:** V1.9.1 §Standardizing Strategic Cybersecurity, §Operational Layer
 
 
 
 
-**Related reading:** [Beyond STRIDE — TLCTC superior approach](https://www.tlctc.net/tlctc-stride.html), [Beyond STRIDE — upgrading Microsoft TM Tool](https://www.tlctc.net/tlctc-microsoft-threat-modeling-stride.html), [End of semantic diffusion — DREAD vs STRIDE vs TLCTC](https://www.tlctc.net/tlctc-semantic-diffusion-dread-stride.html)
+**Related reading:** [STRIDE names what breaks, it leaves the cause blank](https://www.tlctc.net/tlctc-stride.html), [Beyond STRIDE — upgrading Microsoft TM Tool](https://www.tlctc.net/tlctc-microsoft-threat-modeling-stride.html), [End of semantic diffusion — DREAD vs STRIDE vs TLCTC](https://www.tlctc.net/tlctc-semantic-diffusion-dread-stride.html)
 
 See also: OWASP, TLCTC
