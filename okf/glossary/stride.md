@@ -15,6 +15,6 @@ A threat modeling method from Microsoft (Kohnfelder and Garg, 1999) that sorts t
 
 
 
-**Related reading:** [STRIDE names what breaks, it leaves the cause blank](https://www.tlctc.net/tlctc-stride.html), [Beyond STRIDE — upgrading Microsoft TM Tool](https://www.tlctc.net/tlctc-microsoft-threat-modeling-stride.html), [End of semantic diffusion — DREAD vs STRIDE vs TLCTC](https://www.tlctc.net/tlctc-semantic-diffusion-dread-stride.html)
+**Related reading:** [STRIDE names what breaks, it leaves the cause blank](https://www.tlctc.net/tlctc-stride.html), [Add the cause to Microsoft’s threat modeling tools](https://www.tlctc.net/tlctc-microsoft-threat-modeling-stride.html), [DREAD, STRIDE and TLCTC: three questions about one bug](https://www.tlctc.net/tlctc-semantic-diffusion-dread-stride.html)
 
 See also: OWASP, TLCTC
