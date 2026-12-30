@@ -89,7 +89,7 @@ gh pr create --repo MISP/misp-objects --title "new: [misp-object] Add tlctc-atta
 
 Push this repository first: the PR text links to the example event on `main`. The body names the
 galaxy (#1355), the two objects and their relationships (`includes`, `followed-by`), why correlation
-is off, the converter, the known limit (no attributes for replication groups) and the licence.
+is off, the converter, how a repeated subpath is recorded and the licence.
 `validate_all.sh` takes about ten minutes on Windows.
 
 ## 3. MISP/misp-galaxy

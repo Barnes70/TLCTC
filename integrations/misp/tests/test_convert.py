@@ -12,9 +12,8 @@ ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "json-schemas" / "layer-3" / "examples"
 ATTACK_PATHS = ROOT / "attack-paths"
 EVERY_FILE = sorted(ATTACK_PATHS.glob("*.json")) + sorted(EXAMPLES.glob("*.json"))
-# v2.8 replication groups are not converted (README): those records are tested for rejection.
 REPLICATED = [p for p in EVERY_FILE if '"mode": "replicated"' in p.read_text(encoding="utf-8")]
-ALL_FILES = [p for p in EVERY_FILE if p not in REPLICATED]
+ALL_FILES = EVERY_FILE
 RES = Resources.load()
 
 
@@ -43,13 +42,88 @@ def attrs(obj, relation):
     return [a for a in obj["Attribute"] if a["object_relation"] == relation]
 
 
-class TestReplicationRejected(unittest.TestCase):
-    def test_replicated_records_are_rejected_by_name(self):
-        self.assertTrue(REPLICATED, "the corpus carries a v2.8 replication example")
+def repl(steps, multiplier, **kw):
+    return {"mode": "replicated", "multiplier": multiplier, "steps": steps, "notes": "basis https://example.org/spread", **kw}
+
+
+def path_of(*seq):
+    return {"metadata": {"incident_id": "REPL-1"}, "path_sequence": list(seq)}
+
+
+class TestReplication(unittest.TestCase):
+    A = {"step_id": "a", "cluster": "#1", "delta_t_to_next": "~1m"}
+    B = {"step_id": "b", "cluster": "#7", "fec_executed": True, "outcomes": ["Ac"]}
+    Z = {"step_id": "z", "cluster": "#4"}
+
+    def edges(self, ev):
+        ids = {o["uuid"]: attr(o, "step-id") for o in ev["Event"]["Object"]}
+        return [(attr(o, "step-id"), ids[r["referenced_uuid"]], r["comment"]) for o in ev["Event"]["Object"]
+                for r in o["ObjectReference"] if r["relationship_type"] == "followed-by"]
+
+    def test_corpus_records_carry_the_group(self):
+        self.assertGreaterEqual(len(REPLICATED), 3)
         for p in REPLICATED:
             with self.subTest(file=p.name):
-                with self.assertRaisesRegex(Layer3Error, "replication group"):
-                    conv(p)
+                doc, ev = load_layer3(p), conv(p)
+                self.assertEqual(validate_event(ev, RES), [])
+                steps = objects_by_step(ev)
+                for item in doc["path_sequence"]:
+                    if item.get("mode") != "replicated":
+                        continue
+                    objs = [steps[s["step_id"]] for s in item["steps"]]
+                    self.assertEqual({attr(o, "replication-group") for o in objs}, {item["group_id"]})
+                    self.assertEqual(attr(objs[0], "replication-notes"), item["notes"])
+                    self.assertTrue(all(attr(o, "replication-notes") is None for o in objs[1:]))
+
+    def test_worm(self):
+        ev = conv(EXAMPLES / "wannacry-2017.json")
+        steps = objects_by_step(ev)
+        self.assertEqual(len(steps), 4)
+        self.assertEqual(attr(steps["g1-s1-eternalblue-smb"], "replication-multiplier"), "×*[Δt=~minutes]")
+        self.assertIsNone(attr(steps["s1-eternalblue-smb"], "replication-group"))
+        self.assertIn(")×*[Δt=~minutes]", attr(ev["Event"]["Object"][0], "notation"))
+        self.assertEqual(len(self.edges(ev)), 3)      # no edge back to the start: the multiplier says it
+
+    def test_multipliers_and_order(self):
+        cases = {"×12": {"kind": "exact", "count": 12}, "×~500": {"kind": "approximate", "count": 500}, "×?": {"kind": "unknown"},
+                 "×*[Δt=~12h][gen=~5]": {"kind": "recursive", "generation_delta_t": "~12h", "generations": "~5"}}
+        for text, m in cases.items():
+            with self.subTest(text=text):
+                ev = convert(path_of(repl([self.A, self.B], m, delta_t_to_next="~1d"), self.Z), Options(timestamp=FIXED), RES)
+                self.assertEqual(validate_event(ev, RES), [])
+                self.assertEqual(attr(ev["Event"]["Object"][0], "notation"),
+                                 f"(#1 →[Δt=~1m] #7 + [DRE: Ac]){text} →[Δt=~1d] #4")
+                self.assertEqual(self.edges(ev), [("a", "b", "Δt=~1m"), ("b", "z", "Δt=~1d")])
+                self.assertEqual(attr(objects_by_step(ev)["a"], "replication-group"), "replication-1")
+                self.assertEqual(attr(ev["Event"]["Object"][0], "entry-cluster"), "#1")
+                self.assertEqual(attr(ev["Event"]["Object"][0], "reference"), "https://example.org/spread")
+
+    def test_parallel_steps_inside(self):
+        par = {"mode": "parallel", "steps": [{"step_id": "a", "cluster": "#1"}, {"step_id": "b", "cluster": "#7", "fec_executed": True}]}
+        ev = convert(path_of(repl([par], {"kind": "unknown"}), self.Z), Options(timestamp=FIXED), RES)
+        self.assertEqual(attr(ev["Event"]["Object"][0], "notation"), "(#1 + #7)×? → #4")
+        self.assertEqual(self.edges(ev), [("a", "z", ""), ("b", "z", "")])
+        self.assertEqual([bool(attr(o, "replication-notes")) for o in objects_by_step(ev).values()], [True, False, False])
+
+    def test_invalid_groups_are_rejected(self):
+        unknown = {"kind": "unknown"}
+        gap = {"step_id": "g", "status": "unresolved", "unresolved_type": "gap", "notes": "n"}
+        bad = {
+            "valid multiplier": [repl([self.A], {"kind": "many"})],
+            "count of 2": [repl([self.A], {"kind": "exact", "count": 1})],
+            "must not carry a count": [repl([self.A], {"kind": "unknown", "count": 3})],
+            "only a recursive": [repl([self.A], {"kind": "unknown", "generations": "~5"})],
+            "without notes": [repl([self.A], unknown, notes=" ")],
+            "at least 1 step": [repl([], unknown)],
+            "nested replication": [repl([repl([self.A], unknown)], unknown)],
+            "unresolved step in": [repl([gap], unknown)],
+            "duplicate replication": [repl([self.A], unknown, group_id="g1"), repl([self.B], unknown, group_id="g1")],
+            "duplicate step_id": [repl([self.A], unknown), self.A],
+        }
+        for message, seq in bad.items():
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(Layer3Error, message):
+                    convert(path_of(*seq), Options(timestamp=FIXED), RES)
 
 
 class TestCorpus(unittest.TestCase):
@@ -198,10 +272,7 @@ class TestStructures(unittest.TestCase):
         self.assertEqual(attr(u, "evidence"), "EDR-2026-0410-881")
 
     def test_unresolved_first_item_has_no_entry_tag(self):
-        # The only record that opens with an unresolved step also carries a v2.8 replication
-        # group, which the converter rejects: leave that item out, the test is about the first one.
         doc = json.loads((ATTACK_PATHS / "ad-domain-admin-cascade-2025.json").read_text(encoding="utf-8"))
-        doc["path_sequence"] = [i for i in doc["path_sequence"] if i.get("mode") != "replicated"]
         self.assertEqual(doc["path_sequence"][0]["status"], "unresolved")
         ev = convert(doc, Options(taxonomy_tags=True), RES, source_bytes=b"{}")
         self.assertFalse(any(t["name"].startswith("tlctc:entry-cluster=") for t in ev["Event"]["Tag"]))

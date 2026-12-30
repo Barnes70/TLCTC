@@ -79,7 +79,7 @@
       ]
     },
     "delta-t-to-next": {
-      "description": "Attack velocity: time from this step to the next (Δt), e.g. instant, ~14d, <10m, ~hours, ?. Not set on parallel steps: their common Δt is in the followed-by references and in the path notation.",
+      "description": "Attack velocity: time from this step to the next (Δt), e.g. instant, ~14d, <10m, ~hours, ?. Not set on parallel steps: their common Δt is in the followed-by references and in the path notation. The same applies to the time after a whole replication group.",
       "disable_correlation": true,
       "misp-attribute": "text",
       "ui-priority": 1
@@ -121,6 +121,24 @@
       "disable_correlation": true,
       "misp-attribute": "text",
       "ui-priority": 1
+    },
+    "replication-group": {
+      "description": "Name of the repeated subpath this step belongs to, unique within the attack path. All steps with the same value form one replication group: the same sequence carried out against many targets, recorded once. Only for classified steps; groups do not nest (R-REPL-2).",
+      "disable_correlation": true,
+      "misp-attribute": "text",
+      "ui-priority": 0
+    },
+    "replication-multiplier": {
+      "description": "How often the subpath of this group was carried out, the same on every step of the group: ×12 (exact count), ×~500 (estimate), ×? (repeated, count unknown) or ×* (self-propagation: each instance attacks new targets, as a worm does), optionally with the time per generation and the number of generations, e.g. ×*[Δt=~12h][gen=~5]. Never a count of victims or damage (R-REPL-1).",
+      "disable_correlation": true,
+      "misp-attribute": "text",
+      "ui-priority": 0
+    },
+    "replication-notes": {
+      "description": "How the subpath spread and what the multiplier is based on (R-REPL-8). Set once, on the first step of the group.",
+      "disable_correlation": true,
+      "misp-attribute": "text",
+      "ui-priority": 0
     },
     "status": {
       "description": "classified: a cluster is assigned. unresolved: a step is known to exist but no cluster can be defended, not even weakly (R-UNRES-9); such steps carry no cluster and no DRE.",

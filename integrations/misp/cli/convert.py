@@ -2,9 +2,8 @@
 
 Every uuid is version 5 over the event uuid, which is itself version 5 over
 CONVERTER_NS and the incident_id, so a re-run addresses the same MISP event: the
-incident_id must be unique per attack path. How MISP merges a re-import (removed or
-reordered attributes) has not been tested against a live instance. `timestamp` is
-the conversion time, or Options.timestamp for reproducible output.
+incident_id must be unique per attack path. MISP updates changed values on a re-import
+but keeps attributes that were removed from the record. `timestamp` is the conversion time, or Options.timestamp for reproducible output.
 """
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from cli.layer3 import check_document, classified_clusters, entry_cluster, flat_steps, item_kind, to_strategic
-from cli.notation import render_path
+from cli.notation import leaving_delta, render_multiplier, render_path
 from cli.resources import Resources
 
 CONVERTER_NS = uuid.uuid5(uuid.NAMESPACE_DNS, "tlctc-misp-converter")  # 04747785-d115-57e4-8557-c3d2be7f9c80
@@ -58,8 +57,9 @@ def build_info(incident_id: str, notation: str) -> str:
 def extract_urls(doc: dict) -> list:
     texts = [doc["metadata"].get("notes") or ""]
     for item in doc["path_sequence"]:
-        if item_kind(item) == "group":
-            texts.append(item.get("notes") or "")
+        for g in [item, *(item["steps"] if item_kind(item) == "replicated" else [])]:
+            if item_kind(g) in ("group", "replicated"):
+                texts.append(g.get("notes") or "")
     for step in flat_steps(doc["path_sequence"]):
         texts.extend(step.get("evidence_refs") or [])
         texts.append(step.get("notes") or "")
@@ -170,7 +170,7 @@ class _Builder:
             tags.append(self.res.taxonomy.tag("cluster", strategic))
         return tags
 
-    def step_object(self, step: dict):
+    def step_object(self, step: dict, replication=None):
         T, key = self.res.step_template, step["step_id"]
         attrs = []
 
@@ -195,6 +195,11 @@ class _Builder:
             add("fec-recorded-in-step", step["fec_recorded_in_step_id"])
         if step.get("delta_t_to_next"):
             add("delta-t-to-next", step["delta_t_to_next"])
+        if replication:
+            add("replication-group", replication["group"])
+            add("replication-multiplier", replication["multiplier"])
+            if replication["notes"]:
+                add("replication-notes", replication["notes"])
         b = step.get("topology_boundary")
         if b:
             add("boundary-context", b["context"])
@@ -214,6 +219,21 @@ class _Builder:
         return self._object(T, key, attrs)
 
 
+def _positions(seq):
+    """(item, replication, Δt to the next position) with the subpath of every replication group laid out once, in order."""
+    n = 0
+    for item in seq:
+        if item_kind(item) != "replicated":
+            yield item, None, item.get("delta_t_to_next")
+            continue
+        n += 1
+        group = {"group": item.get("group_id") or f"replication-{n}", "multiplier": render_multiplier(item["multiplier"])}
+        for i, member in enumerate(item["steps"]):
+            last = i == len(item["steps"]) - 1
+            yield (member, {**group, "notes": item["notes"] if i == 0 else None},
+                   leaving_delta(item) if last else member.get("delta_t_to_next"))
+
+
 def convert(doc: dict, options: Options | None = None, resources: Resources | None = None, source_bytes: bytes | None = None) -> dict:
     check_document(doc, "document")
     options = options or Options()
@@ -227,18 +247,18 @@ def convert(doc: dict, options: Options | None = None, resources: Resources | No
     path_obj = b.path_object(notation)
     step_objs, by_key = [], {}
     prev_keys, prev_dt = [], None
-    for item in seq:
+    for item, replication, next_dt in _positions(seq):
         members = item["steps"] if item_kind(item) == "group" else [item]
         keys = [m["step_id"] for m in members]
         for m in members:
-            o = b.step_object(m)
+            o = b.step_object(m, replication and {**replication, "notes": replication["notes"] if m is members[0] else None})
             step_objs.append(o)
             by_key[m["step_id"]] = o
         comment = f"Δt={prev_dt}" if prev_dt else ""
         for p in prev_keys:
             for k in keys:
                 by_key[p]["ObjectReference"].append(b.reference(p, k, "followed-by", comment))
-        prev_keys, prev_dt = keys, item.get("delta_t_to_next")
+        prev_keys, prev_dt = keys, next_dt
     for k in by_key:
         path_obj["ObjectReference"].append(b.reference(PATH_KEY, k, "includes"))
 

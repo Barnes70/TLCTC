@@ -6,7 +6,10 @@ Grammar used (CLAUDE.md / core paper §11):
   boundary  := '||[' context '][' source {'⇒' transit} '→' target ']||'
   intra     := '|[' type '][' from '→' to ']|'
   dre       := '+ [DRE: ' code {', ' code} ']'
-  item      := step | '(' step ' + ' step {' + ' step} ')'
+  item      := step | parallel | '(' subpath ')' mult | parallel mult
+  parallel  := '(' step ' + ' step {' + ' step} ')'
+  subpath   := (step | parallel) {connector (step | parallel)}
+  mult      := '×' N | '×~' N | '×?' | '×*' ['[Δt=' delta ']'] ['[gen=' generations ']']
   path      := item {connector item}
   connector := ' →[Δt=' delta '] ' | ' → '
 The rendering is faithful to the JSON: every step with `outcomes` carries its own DRE tag.
@@ -45,7 +48,27 @@ def render_step(step: dict) -> str:
     return " ".join(parts)
 
 
+def render_multiplier(m: dict) -> str:
+    out = {"exact": f"×{m.get('count')}", "approximate": f"×~{m.get('count')}", "unknown": "×?", "recursive": "×*"}[m["kind"]]
+    if m.get("generation_delta_t"):
+        out += f"[Δt={m['generation_delta_t']}]"
+    if m.get("generations"):
+        out += f"[gen={m['generations']}]"
+    return out
+
+
+def leaving_delta(item: dict):
+    """Δt from an item to the next; a replication group may carry it on its last step."""
+    if item_kind(item) == "replicated" and not item.get("delta_t_to_next"):
+        return item["steps"][-1].get("delta_t_to_next")
+    return item.get("delta_t_to_next")
+
+
 def render_item(item: dict) -> str:
+    if item_kind(item) == "replicated":
+        only_parallel = len(item["steps"]) == 1 and item_kind(item["steps"][0]) == "group"
+        body = render_path(item["steps"])
+        return (body if only_parallel else f"({body})") + render_multiplier(item["multiplier"])
     if item_kind(item) == "group":
         return "(" + " + ".join(render_step(s) for s in item["steps"]) + ")"
     return render_step(item)
@@ -56,7 +79,7 @@ def render_path(sequence: list) -> str:
     for i, item in enumerate(sequence):
         out.append(render_item(item))
         if i < len(sequence) - 1:
-            dt = item.get("delta_t_to_next")
+            dt = leaving_delta(item)
             out.append(f"→[Δt={dt}]" if dt else "→")
     return " ".join(out)
 

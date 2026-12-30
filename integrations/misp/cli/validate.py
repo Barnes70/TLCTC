@@ -72,6 +72,10 @@ def validate_event(event: dict, res: Resources) -> list:
         status = [a.get("value") for a in o.get("Attribute") or [] if a.get("object_relation") == "status"]
         if status == ["unresolved"] and ("cluster" in seen or "data-risk-event" in seen):
             errors.append(f"{label}: unresolved step carries cluster or data-risk-event (R-UNRES-2/5)")
+        if status == ["unresolved"] and "replication-group" in seen:
+            errors.append(f"{label}: unresolved step in a replication group (R-REPL-2)")
+        if ("replication-group" in seen) != ("replication-multiplier" in seen):
+            errors.append(f"{label}: replication-group and replication-multiplier belong together")
         for r in o.get("ObjectReference") or []:
             if r.get("relationship_type") not in RELATIONSHIPS:
                 errors.append(f"{label}: relationship_type {r.get('relationship_type')!r} not in {sorted(RELATIONSHIPS)}")

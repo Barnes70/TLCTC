@@ -20,8 +20,7 @@ verbatim from the v2.8 dictionary (`json-schemas/layer-1/tlctc-framework.v2.8.js
 the ten cluster texts are unchanged from v2.6, so taxonomy versions 3 (v2.7) and 4 (v2.8)
 differ from version 2 only in their description line and every UUID is the same);
 `npm run validate-misp` fails on any drift. The object templates and the converter
-carry Layer 3 records of v2.6 and later; a record with a replication group (v2.8) is
-rejected with an error, because the attack-path object has no multiplier yet.
+carry Layer 3 records of v2.6 and later, including the replication groups of v2.8.
 
 ## Start here: TLCTC in MISP in 5 minutes
 
@@ -173,8 +172,8 @@ The galaxy arrives with MISP's regular `misp-galaxy` updates (see *Start here* a
 The object templates arrive the same way once their upstream pull request is merged
 (see `upstream-pr.md`); the taxonomy stays a private install.
 
-Tested on 2026-12-30 with the official MISP containers (MISP 3.0.2): the SolarWinds example and a
-record with parallel steps import with all objects, attributes, links, galaxy tags and the attachment.
+Tested on 2026-12-30 with the official MISP containers (MISP 3.0.2): the SolarWinds example, a
+record with parallel steps and three with a repeated subpath import with all objects, attributes, links, galaxy tags and the attachment.
 The event graph labels each step with the object name only; open the object for its cluster.
 
 Updating an event: MISP refuses a second import of the same event as a new one. Send the changed file
@@ -236,6 +235,16 @@ tlctc-attack-path ──includes──▶ s1-supply-chain        cluster=#10  bo
                   ──includes──▶ s7-cloud-abuse         cluster=#1   data-risk-event=C
 s1 ──followed-by (Δt=instant)──▶ s2 ──followed-by (Δt=~weeks)──▶ s3 ──followed-by (Δt=?)──▶ s4 … s7
 ```
+
+## Repeated subpaths
+
+A replication group such as `(#2 → #7)×*[Δt=~minutes]` (WannaCry spreading from host to host) is
+recorded once: one object per step, not per victim. Each step of the group carries
+`replication-group` (which steps belong together) and `replication-multiplier` (`×12` exact, `×~500`
+estimate, `×?` count unknown, `×*` self-propagation, with the time per generation where known); the
+first step also carries `replication-notes`. The `followed-by` links show the order inside the group
+and to the step after it. There is no link back to the first step: the multiplier says that the
+subpath repeats.
 
 ## Deliberately not included
 
