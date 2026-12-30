@@ -470,7 +470,7 @@ These are not the core paper, but they have to change in the same release.
 
 ## Part F. What writing the draft showed
 
-Decided while writing the draft of 30 December 2026. The owner confirmed all six points on the same day.
+Decided while writing the draft of 30 December 2026. The owner confirmed all points on the same day.
 
 | No. | Point | In the draft |
 |---|---|---|
@@ -480,3 +480,4 @@ Decided while writing the draft of 30 December 2026. The owner confirmed all six
 | F4 | §7.2 also says that `DCS_d < 1` with `DCS_c > 1` means "typically seen but not stopped", the same error as in B7. | "the detection target is met and the containment target is missed" |
 | F5 | §7.4 repeats the old wording of R-TRANSIT-3. | Changed as in B8. |
 | F6 | A person has no owner, so the definition of System Compromise did not cover the human type. | "the corresponding event at a person" |
+| F7 | R-SCOPE had grown to 267 words, and §3.5 said the same thing in a code block. | The rule now has about 165 words, the paragraph after it 39 instead of 110, and the code block is removed. The content of A6, A7, B6 and B9 stays; the wording in the draft is the valid one. Confirmed by the owner. |
