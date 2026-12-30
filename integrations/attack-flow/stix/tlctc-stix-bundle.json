@@ -871,7 +871,7 @@
         "marking-definition--94868c89-83c2-464b-929b-a1a8aa3c8487"
       ],
       "name": "Bridge into fraud or extortion",
-      "description": "The deceived or threatened person hands over money, goods or a service under their own valid authority. Leads directly to the business event and is not counted as a cyber threat. Examples: Romance scam payment; CEO fraud; gift card codes sent under threat.",
+      "description": "The deceived or threatened person hands over money, goods or a service. Leads directly to the business event and is not counted as a cyber threat. Examples: Romance scam payment; CEO fraud; gift card codes sent under threat.",
       "kill_chain_phases": [
         {
           "kill_chain_name": "tlctc",

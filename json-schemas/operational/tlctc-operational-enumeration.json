@@ -91,7 +91,7 @@
       "strategic_id": "#9.2",
       "parent_cluster": "#9",
       "name": "Bridge into fraud or extortion",
-      "definition": "The deceived or threatened person hands over money, goods or a service under their own valid authority. Leads directly to the business event and is not counted as a cyber threat.",
+      "definition": "The deceived or threatened person hands over money, goods or a service. Leads directly to the business event and is not counted as a cyber threat.",
       "status": "proposed",
       "examples": "Romance scam payment; CEO fraud; gift card codes sent under threat.",
       "notes": "Rule R-BRIDGE-9, TLCTC+ specification v0.11 §4.5. Divides #9 by where the bridge leads, not by how the attacker gets in."
