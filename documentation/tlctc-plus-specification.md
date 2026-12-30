@@ -268,7 +268,7 @@ A manipulated person can open one of two bridges. The weakness is the same on bo
 | | `#9.1` Bridge into cyber | `#9.2` Bridge into fraud or extortion |
 |---|---|---|
 | Operational ID | `TLCTC-09.10` | `TLCTC-09.20` |
-| What the person's action opens | a system or data: access (logical or physical), a secret, execution of code, a changed setting or record, disclosed protected data | money, goods or a service, handed over under the person's own valid authority |
+| What the person's action opens | a system or data: access (logical or physical), a secret, execution of code, a changed setting or record, disclosed protected data | money, goods or a service, handed over by the person |
 | What comes next | usually a further cluster step (`#4`, `#7`, `#1`, `#8` …) or a DRE | a BRE, directly from the step's induced SRE |
 | DRE on the step | yes, where data changed state | none |
 | Counted as | cyber | fraud or extortion, not a cyber threat |
@@ -304,7 +304,7 @@ Consequences of the test:
 
 **The bridge is not the record type.** The record type follows from the whole path. A `compromise_record` often starts with `#9.1`, but it can start with `#10` or `#2`, and it can contain `#9.2`. A `pure_9_record` holds only `#9` steps: usually one `#9.2`, sometimes a `#9.1` that no other cluster step has followed, sometimes both.
 
-**Whose action is checked for entitlement.** R-SCOPE (§20, step 1) asks about the attacker's manipulation, and nobody granted that. The deceived person's own authority to pay does not turn the case into Abuse of Rights or Error in Use; it is what makes the step `#9.2`. An employee who knowingly misuses a mandate was not deceived, and the case is Abuse of Rights.
+**Whose action is checked for entitlement.** R-SCOPE (§20, step 1) asks about the attacker's manipulation, and nobody granted that. The deceived person's own entitlement to pay does not turn the case into Abuse of Rights or Error in Use. What makes the step `#9.2` is that the person hands over the value. An employee who knowingly misuses a mandate was not deceived, and the case is Abuse of Rights.
 
 **Where this goes beyond core v2.8.** The ten clusters, the definition of `#9`, its generic vulnerability and all axioms are unchanged. The short forms `#9.1` and `#9.2` are not part of the core's path grammar; `TLCTC-09.10` and `TLCTC-09.20` are (R-RECOVERABILITY). Four points are TLCTC+ rules. I propose the first three for the next core version; the fourth stays a simplification of TLCTC+ (§4.6):
 
@@ -659,7 +659,7 @@ Uncertainty about whether the first direct compromise occurred is expressed on t
 *(New in v0.11.)* Every `#9` step is classified by what the manipulated person's own action opens to the attacker.
 
 - **`#9.1` Bridge into cyber:** the action opens a system or data — it grants access (logical or physical), hands over a secret, executes code, changes a setting or record, or discloses protected data. Protected is what the person or the organization keeps from strangers: identity documents, card data, confidential records, intimate pictures. The name, address, telephone number or life story a victim tells during a scam is part of the lure and no step of its own.
-- **`#9.2` Bridge into fraud or extortion:** the action hands over money, goods or a service under the person's own valid authority. The data that the payment or delivery itself needs is not a `#9.1`; card data the attacker can use again is.
+- **`#9.2` Bridge into fraud or extortion:** the action hands over money, goods or a service. The data that the payment or delivery itself needs is not a `#9.1`; card data the attacker can use again is.
 
 **Who entered the payment order decides who paid.** If the attacker entered it and the person only gave a code or confirmed a prompt, that is `#9.1`, and the payment is the attacker's.
 
@@ -1745,7 +1745,7 @@ No `sre`, `dre`, `bre_chain` or `impact` block: nothing left its owner's control
 + [Impact: IMPACT-FIN.12 Direct Fraud Loss = CHF 4,500]
 ```
 
-No `+ [SRE]` marker: the #9 step's SRE (the victim lost control over the decision to pay) is implicit, and no IT system was compromised by the attacker. No DRE is written: with `#9.2` it follows from the bridge (§4.6). The victim handed over money under their own authority, so the step is `#9.2`, and the BRE follows directly from it.
+No `+ [SRE]` marker: the #9 step's SRE (the victim lost control over the decision to pay) is implicit, and no IT system was compromised by the attacker. No DRE is written: with `#9.2` it follows from the bridge (§4.6). The victim ordered the payment, so the step is `#9.2`, and the BRE follows directly from it.
 
 ## 19.2 Phishing With Credential Disclosure, No Observed Use Yet
 
@@ -2138,7 +2138,7 @@ TLCTC+ distinction between two kinds of System Risk Event. The core records an S
 
 ## `#9.1` Bridge into cyber / `#9.2` Bridge into fraud or extortion
 
-The two forms of a #9 step (since v0.11, §4.5, R-BRIDGE-9), told apart by what the manipulated person's own action opens to the attacker. *`#9.1`:* a system or data; it usually leads to a further cluster step or a DRE. *`#9.2`:* money, goods or a service, under the person's own valid authority; it leads to a BRE and is not counted as a cyber threat. `#9` alone in a record means the bridge is not determined.
+The two forms of a #9 step (since v0.11, §4.5, R-BRIDGE-9), told apart by what the manipulated person's own action opens to the attacker. *`#9.1`:* a system or data; it usually leads to a further cluster step or a DRE. *`#9.2`:* money, goods or a service; it leads to a BRE and is not counted as a cyber threat. `#9` alone in a record means the bridge is not determined.
 
 ## First direct SRE
 

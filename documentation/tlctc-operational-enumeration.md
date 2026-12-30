@@ -111,7 +111,7 @@ A bridge cluster leads from one domain into another. The two sub-clusters decomp
 | Operational ID | Strategic | Vector | Description |
 |---|---|---|---|
 | `TLCTC-09.10` | `#9.1` | Bridge into cyber | The person opens a system or data: grants access, hands over a secret, executes code, changes a setting or record, or discloses protected data. Usually leads to a further cluster step or a Data Risk Event. |
-| `TLCTC-09.20` | `#9.2` | Bridge into fraud or extortion | The person hands over money, goods or a service under their own valid authority. Leads directly to the business event; not counted as a cyber threat. |
+| `TLCTC-09.20` | `#9.2` | Bridge into fraud or extortion | The person hands over money, goods or a service. Leads directly to the business event; not counted as a cyber threat. |
 
 *Examples:* password typed into a fake login page → `#9.1`, used or not; remote-access tool installed → `#9.1`; romance scam payment or CEO fraud → `#9.2`; sextortion → `#9.1` for the pictures, then `#9.2` for the payment.
 

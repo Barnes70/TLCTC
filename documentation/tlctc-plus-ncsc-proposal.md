@@ -289,7 +289,7 @@ A manipulated person can open one of two bridges. The weakness is the same on bo
 
 |  | `#9.1` Bridge into cyber | `#9.2` Bridge into fraud or extortion |
 |---|---|---|
-| What the person's action opens | a system or data: access, a secret, execution of code, a changed setting or record, disclosed protected data | money, goods or a service, handed over under the person's own valid authority |
+| What the person's action opens | a system or data: access, a secret, execution of code, a changed setting or record, disclosed protected data | money, goods or a service, handed over by the person |
 | What comes next | usually a further cluster step (`#4`, `#7`, `#1` …) or a Data Risk Event | a Business Risk Event, directly |
 | Counted as | cyber | fraud or extortion, not a cyber threat |
 | Examples | password on a fake login page; remote-access tool installed; MFA prompt approved | romance scam payment; CEO fraud; gift card codes sent under threat |
