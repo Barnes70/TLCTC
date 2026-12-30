@@ -28,6 +28,17 @@ test('v2.7 notation errors stay errors', () => {
   bad('#1 → #7 trailing prose');
 });
 
+test('v2.9 draft: sub-cluster short forms #X.Y and BRE tags', () => {
+  ok('#9.1 ||[email][@External→@Org]|| → #4');
+  ok('#9.2 ||[email][@External→@Org]|| + [DRE: If] + [BRE: Payment to the attacker]');
+  ok('#10.3 → #2.1 → #7');
+  bad('#9.0 → #4');
+  bad('#9.12 → #4');
+  bad('#11.1');
+  bad('#9. → #4');
+  bad('? + [BRE: Payment to the attacker]');
+});
+
 test('replication: fan-out, approximate, unknown-many, recursion, ASCII alias', () => {
   ok('#1 → (#1 → #7)×~2000 + [DRE: Ac]');
   ok('#2 →[Δt=0s] #7 → (#2 → #7)×*[Δt=~12h/gen] + [DRE: Ac]');
@@ -82,7 +93,7 @@ test('backward compatibility: every corpus notation the v2.7 grammar accepts is 
 test('documentation notation blocks conform to the grammar (core, handbook, application); "Invalid:" blocks are rejected', () => {
   const { notationBlocks } = require('./lib/notation-blocks');
   const failures = [];
-  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.0-whitepaper.md', 'documentation/tlctc-v2.8-application.md']) {
+  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.9-core.md', 'documentation/tlctc-v2.0-whitepaper.md', 'documentation/tlctc-v2.8-application.md']) {
     const blocks = notationBlocks(fs.readFileSync(path.join(ROOT, doc), 'utf8'));
     assert.ok(blocks.length > 2, `${doc}: too few notation blocks`);
     for (const b of blocks) {

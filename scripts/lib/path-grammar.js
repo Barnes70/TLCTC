@@ -72,6 +72,7 @@ function parsePath(text, opts = {}) {
     need('#');
     if (!(eat('10') || /[1-9]/.test(s[i] || '') && ++i)) fail('expected cluster number');
     if (/[0-9]/.test(s[i] || '')) fail('no such cluster');
+    if (s[i] === '.' && /[1-9]/.test(s[i + 1] || '')) { i += 2; if (/[0-9]/.test(s[i] || '')) fail('no such sub-cluster'); } // v2.9: #X.Y
     return true;
   };
   const classifiedStep = () => {

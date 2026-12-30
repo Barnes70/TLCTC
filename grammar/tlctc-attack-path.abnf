@@ -1,16 +1,16 @@
 ; TLCTC Attack Path Notation — Formal Grammar
-; Version: 2.8 (2.1 + TLCTC+ BRE extension + v2.8 replication groups)
+; Version: 2.9 draft (2.1 + v2.8 replication groups + v2.9 sub-cluster short forms and BRE tag)
 ; Format:  ABNF (RFC 5234), UTF-8 source encoding required.
 ; Canonical prose specification: documentation/tlctc-v2.0-whitepaper.md §11.7
 ;   (core paper §7 defines the primitives; the framework dictionary
-;   json-schemas/layer-1/tlctc-framework.v2.8.json is normative for the rules)
+;   json-schemas/layer-1/tlctc-framework.v2.9.json is normative for the rules)
 ; TLCTC+ BRE annotation:        documentation/tlctc-plus-ncsc-proposal.md §9
 ;
 ; This file is the machine-ingestable mirror of §11.7 and extends it
 ; with the TLCTC+ BRE_TAG; scripts/validate-consistency.js checks that
 ; both copies stay RFC 5234 and carry the v2.8 productions.
-; The BRE_TAG production is an additive extension introduced by the
-; TLCTC+ proposal (consequence-side annotation, parallel to DRE_TAG).
+; The BRE_TAG production came from the TLCTC+ proposal and is part of the
+; core since v2.9 (consequence-side annotation, parallel to DRE_TAG; core §7.6).
 ;
 ; Unicode literals used directly in the grammar:
 ;   →  U+2192 RIGHTWARDS ARROW
@@ -56,7 +56,7 @@ COUNT           = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
 GEN_ANN         = DT_ANN / "[gen=" ["~"] (1*DIGIT / "?") "]"   ; ×* only: tempo per generation, generation count
 
 ; A STEP is either a classified cluster step or an unresolved-step operator.
-; Unresolved steps MUST NOT carry a DRE_TAG (R-UNRES-5).
+; Unresolved steps MUST NOT carry a DRE_TAG or a BRE_TAG (R-UNRES-5).
 STEP            = CLASSIFIED_STEP / UNRESOLVED_STEP
 CLASSIFIED_STEP = CLUSTER_REF [*SP BOUNDARY] *(*SP INTRA_BOUNDARY) STEP_TRAILER
 
@@ -71,7 +71,8 @@ UNRESOLVED_STEP  = UNRESOLVED_TOKEN [*SP BOUNDARY] *(*SP INTRA_BOUNDARY) *(*SP S
 UNRESOLVED_TOKEN = "?" / "…" / "..."                 ; ? = single; … / ... = gap (>=1 step)
 
 CLUSTER_REF     = STRATEGIC / OPERATIONAL
-STRATEGIC       = "#" ( "10" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9" )
+STRATEGIC       = "#" ( "10" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9" ) [SUB_CLUSTER]
+SUB_CLUSTER     = "." %x31-39                         ; v2.9 short form: #X.Y = TLCTC-XX.Y0 (core §4)
 OPERATIONAL     = "TLCTC-" 2DIG "." 2DIG
 
 BOUNDARY        = "||" "[" CONTEXT "]" "[" SPHERE_LIST "]" "||"
@@ -99,7 +100,7 @@ DRE_LET         = "C" / "Ii" / "If" / "I" / "Av" / "Ac" / "A"
                 ; refinement tree (core §7.6): Ii/If refine I, Av/Ac refine A;
                 ; two-letter codes listed before their parent for greedy matching.
 
-; TLCTC+ BRE (Business Risk Event) annotation — see tlctc-plus-ncsc-proposal.md §9.
+; BRE (Business Risk Event) annotation, core since v2.9 (§7.6); TLCTC+ labels: see tlctc-plus-ncsc-proposal.md §9.
 ; One BRE_LABEL per tag; multiple BRE_TAGs MAY co-occur on the same trailer
 ; (e.g., "+ [BRE: Romance Scam] + [BRE: Public Confidence Harm]").
 ; Labels are drawn from a controlled national vocabulary (proposal §13).
