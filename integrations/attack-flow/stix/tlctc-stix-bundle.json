@@ -369,7 +369,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -401,7 +401,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -433,7 +433,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -497,7 +497,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -529,7 +529,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -561,7 +561,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -753,7 +753,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -785,7 +785,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -824,6 +824,70 @@
         {
           "source_name": "tlctc",
           "external_id": "TLCTC-09.00",
+          "url": "https://www.tlctc.net/tlctc-10-definitions.html#cluster9"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--44e3a011-4836-5f14-a79d-d9e936330138",
+      "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
+      "created": "2026-12-08T00:00:00.000Z",
+      "modified": "2026-12-08T00:00:00.000Z",
+      "object_marking_refs": [
+        "marking-definition--94868c89-83c2-464b-929b-a1a8aa3c8487"
+      ],
+      "name": "Bridge into cyber",
+      "description": "The deceived person's own action opens a system or data to the attacker: it grants access, hands over a secret, executes code, changes a setting or record, or discloses protected data. Usually leads to a further cluster step or a Data Risk Event. Examples: Password typed into a fake login page (used or not); remote-access tool installed; MFA prompt approved.",
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "tlctc",
+          "phase_name": "tlctc-09"
+        }
+      ],
+      "x_mitre_domains": [
+        "tlctc"
+      ],
+      "x_mitre_version": "1.1.0",
+      "x_mitre_is_subtechnique": false,
+      "x_mitre_deprecated": false,
+      "external_references": [
+        {
+          "source_name": "tlctc",
+          "external_id": "TLCTC-09.10",
+          "url": "https://www.tlctc.net/tlctc-10-definitions.html#cluster9"
+        }
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--043ce677-0eb4-5b47-9bf5-f71dd9e03ea5",
+      "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
+      "created": "2026-12-08T00:00:00.000Z",
+      "modified": "2026-12-08T00:00:00.000Z",
+      "object_marking_refs": [
+        "marking-definition--94868c89-83c2-464b-929b-a1a8aa3c8487"
+      ],
+      "name": "Bridge into fraud or extortion",
+      "description": "The deceived or threatened person hands over money, goods or a service under their own valid authority. Leads directly to the business event and is not counted as a cyber threat. Examples: Romance scam payment; CEO fraud; gift card codes sent under threat.",
+      "kill_chain_phases": [
+        {
+          "kill_chain_name": "tlctc",
+          "phase_name": "tlctc-09"
+        }
+      ],
+      "x_mitre_domains": [
+        "tlctc"
+      ],
+      "x_mitre_version": "1.1.0",
+      "x_mitre_is_subtechnique": false,
+      "x_mitre_deprecated": false,
+      "external_references": [
+        {
+          "source_name": "tlctc",
+          "external_id": "TLCTC-09.20",
           "url": "https://www.tlctc.net/tlctc-10-definitions.html#cluster9"
         }
       ]
@@ -881,7 +945,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -913,7 +977,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [
@@ -945,7 +1009,7 @@
       "x_mitre_domains": [
         "tlctc"
       ],
-      "x_mitre_version": "1.0.0",
+      "x_mitre_version": "1.1.0",
       "x_mitre_is_subtechnique": false,
       "x_mitre_deprecated": false,
       "external_references": [

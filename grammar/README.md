@@ -7,19 +7,19 @@ Machine-ingestable formal grammar for TLCTC attack path notation.
 | File | Contents |
 | --- | --- |
 | `tlctc-attack-path.abnf` | ABNF (RFC 5234) grammar for the **core** attack-path notation, covering v2.8 (v2.0 core, v2.1 transit/intra-system/unresolved extensions, v2.8 replication groups `×N`/`×~N`/`×?`/`×*`), and the legacy v0.1 TLCTC+ free-text BRE annotation |
-| `tlctc-plus-attack-path.abnf` | ABNF (after RFC 5234; deviations listed in the file header) grammar for **TLCTC+ v0.10 records** (base TLCTC v2.8) — adds the `+ [SRE]` first-direct-SRE step marker, `+ [DRE: ...]` (already in core), `+ [BRE: BRE-XXX.YY ...]` (structured codes only, including `BRE-3P.*`), `+ [Impact: ...]`, `+ [Report: ...]` (including `REPORT-CRA.*`), `[Attempt: ...]` for KCI attempt records, and the cause-side `[Pattern: PATTERN-XXX.YY]` step annotation. Enforces R-BOUNDARY (both strategic `#8/#9/#10` and operational `TLCTC-08/09/10.xx` require boundary) and R-PATTERN-POSITION (Pattern is bracket-only) at the grammar level. |
+| `tlctc-plus-attack-path.abnf` | ABNF (after RFC 5234; deviations listed in the file header) grammar for **TLCTC+ v0.11 records** (base TLCTC v2.8) — adds the short forms `#9.1` (bridge into cyber) and `#9.2` (bridge into fraud or extortion), the `+ [SRE]` first-direct-SRE step marker, `+ [DRE: ...]` (already in core), `+ [BRE: BRE-XXX.YY ...]` (structured codes only, including `BRE-3P.*`), `+ [Impact: ...]`, `+ [Report: ...]` (including `REPORT-CRA.*`), `[Attempt: ...]` for KCI attempt records, and the cause-side `[Pattern: PATTERN-XXX.YY]` step annotation. Enforces R-BOUNDARY (both strategic `#8/#9/#10` and operational `TLCTC-08/09/10.xx` require boundary) and R-PATTERN-POSITION (Pattern is bracket-only) at the grammar level. |
 
 The canonical *prose* specifications live in:
 
 - `documentation/tlctc-v2.0-whitepaper.md` §11.7 — core attack-path grammar
-- `documentation/tlctc-plus-specification.md` §8 and §10 — TLCTC+ v0.10 notation and minimal grammar
+- `documentation/tlctc-plus-specification.md` §8 and §10 — TLCTC+ v0.11 notation and minimal grammar
 
 This directory is the machine-readable mirror.
 
 ### Which grammar to use
 
 - For plain TLCTC v2.8 attack paths or v0.1-style records with free-text BRE labels → `tlctc-attack-path.abnf`.
-- For TLCTC+ v0.10 records (`compromise_record`, `pure_9_record`, or `attempt_record`) with structured PATTERN/BRE/IMPACT/REPORT codes → `tlctc-plus-attack-path.abnf`. The two incident types are split on path composition: a `compromise_record` has at least one cluster step other than #9, a `pure_9_record` is a single #9 step. An `attempt_record` (renamed from `near_miss_record` in v0.10 to align with the TLCTC v2.8 KCI/KRI distinction) holds one attempted step in `[Attempt: ...]` when a preventive control stopped the attack before any step succeeded; it is KCI evidence and admits only Pattern and Report annotations. Under the core (since v2.5.1, unchanged in v2.8) every cluster step records its own SRE; `+ [SRE]` is a step annotation marking the first direct one.
+- For TLCTC+ v0.11 and v0.10 records (`compromise_record`, `pure_9_record`, or `attempt_record`) with structured PATTERN/BRE/IMPACT/REPORT codes → `tlctc-plus-attack-path.abnf`. The two incident types are split on path composition: a `compromise_record` has at least one cluster step other than #9, a `pure_9_record` has only #9 steps, usually one. Each #9 step says which bridge it crossed: `#9.1` into cyber or `#9.2` into fraud or extortion. An `attempt_record` (renamed from `near_miss_record` in v0.10 to align with the TLCTC v2.8 KCI/KRI distinction) holds one attempted step in `[Attempt: ...]` when a preventive control stopped the attack before any step succeeded; it is KCI evidence and admits only Pattern and Report annotations. Under the core (since v2.5.1, unchanged in v2.8) every cluster step records its own SRE; `+ [SRE]` is a step annotation marking the first direct one.
 
 ## What It Covers
 

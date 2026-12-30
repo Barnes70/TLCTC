@@ -1,15 +1,18 @@
 ; TLCTC+ Attack Path / Record Notation — Formal Grammar
-; Version: TLCTC+ v0.10 (base framework: TLCTC v2.8, dictionary
+; Version: TLCTC+ v0.11 (base framework: TLCTC v2.8, dictionary
 ;          tlctc-framework.v2.8.json). ABNF with RFC 5234 prefix
 ;          repetition (*SP / 1*SP), adds v2.8 REPL_GROUP, fixes
 ;          CODE_FAMILY (BRE-3P.*), non-greedy IMPACT_VALUE, and
-;          OPERATIONAL_BRIDGE R-BOUNDARY enforcement.
+;          OPERATIONAL_BRIDGE R-BOUNDARY enforcement. v0.11 adds the
+;          short forms "#9.1" (= TLCTC-09.10, Bridge into cyber) and
+;          "#9.2" (= TLCTC-09.20, Bridge into fraud or extortion), and
+;          pure-#9 records with several #9 steps.
 ; Format:  ABNF after RFC 5234, UTF-8 source encoding required. Two
 ;          deviations, shared with the core grammar: rule names use "_"
 ;          (and 2DIG starts with a digit), and literals such as "→" are
 ;          written as quoted UTF-8. Strict ABNF tools need both rewritten.
 ; Canonical prose specification: documentation/tlctc-plus-specification.md
-;          §8 (notation) and §10 (minimal grammar, constraints V-1…V-8)
+;          §8 (notation) and §10 (minimal grammar, constraints V-1…V-11)
 ; License: CC BY 4.0
 ;
 ; Companion files:
@@ -19,12 +22,12 @@
 ;     groups) with the legacy v0.1 free-text BRE extension. Use that
 ;     grammar for plain core attack paths and v0.1-style records.
 ;   This file (tlctc-plus-attack-path.abnf) is a self-contained mirror
-;     of TLCTC+ v0.10 §10. Use it to validate TLCTC+ records:
+;     of TLCTC+ v0.11 §10. Use it to validate TLCTC+ records:
 ;       - record_type = compromise_record   (path with at least one
 ;                                            cluster step other than #9,
 ;                                            i.e. at least one direct SRE)
-;       - record_type = pure_9_record       (a single #9 step; its SRE is
-;                                            induced, no marker rendered)
+;       - record_type = pure_9_record       (only #9 steps, usually one; the
+;                                            SRE is induced, no marker)
 ;       - record_type = attempt_record      (one attempted cluster step in
 ;                                            [Attempt: ...]; no step
 ;                                            succeeded because a preventive
@@ -44,7 +47,8 @@
 ;
 ; Structure (mirrors §10)
 ;   <compromise-record> ::= <annotated-path> <record-annotation>*
-;   <pure-9-record>     ::= <annotated-9-step> <record-annotation>*
+;   <pure-9-record>     ::= <nine-phase> (<edge> <nine-phase>)* <record-annotation>*
+;   <nine-phase>        ::= <annotated-9-step> | "(" two or more joined by "+" ")"
 ;   <attempt-record>    ::= <attempt-annotation> <pattern-annotation>?
 ;                           <report-annotation>*
 ;   <annotated-path>    ::= <phase> (<edge> <phase>)*
@@ -73,7 +77,8 @@
 ;       free-text BRE labels do not parse.
 ;   - V-3 at grammar level: the pure-#9 skeleton admits no SRE marker
 ;       (boundary required, optional core epistemic annotations, Pattern
-;       optional, DRE optional; supports both "#9" and "TLCTC-09.xx").
+;       optional, DRE optional; supports "#9", "#9.1", "#9.2" and
+;       "TLCTC-09.xx").
 ;   - R-ATTEMPT at grammar level: an attempt record admits no SRE,
 ;       DRE, BRE or Impact annotation, and its attempted step sits inside
 ;       [Attempt: ...], so it can never be read as a path step.
@@ -91,12 +96,21 @@
 ;       (R-SRE). The grammar admits zero or several markers and does not
 ;       fix their position.
 ;   - V-5: a pure-#9 record carries at least one DRE or BRE annotation,
-;       or sets averted_next in the data model (a near miss per v2.8).
+;       or sets averted_next in the data model, or describes its step
+;       (V-10).
 ;   - V-6: reporting_pivot_step names a cluster step present in the path
 ;       (a data-model field; it has no notation).
 ;   - V-7: an attempt record states held_by and stopped_at (data model).
 ;   - V-8: averted_next, if set, names a cluster and appears only on a
 ;       compromise or pure-#9 record (data model).
+;   - V-9: a #9.2 step carries no DRE, and each #9.2 step has its own
+;       BRE, reached causally from it (R-BRIDGE-9).
+;   - V-10: a pure-#9 record with a #9.1 step and neither a DRE nor
+;       averted_next describes what the person opened (R-BRIDGE-9).
+;   - V-11: a v0.11 incident record lists every step, and every DRE
+;       names a classified step (data model).
+;   - Which bridge a #9 step crossed (R-BRIDGE-9): "#9" alone means the
+;       bridge is not determined.
 ;   - D-1: BRE-DATA reachability from a matching DRE decade (data model).
 ;   - R-SCOPE (Attack-row admission), R-EXEC, R-CRED, R-SUPPLY, R-ROLE,
 ;       R-SPECIFIC (incl. v2.8 C1 cert validation → #4), R-REPL-1..8,
@@ -149,17 +163,25 @@ TLCTC_PLUS_RECORD = COMPROMISE_RECORD / PURE_9_RECORD / ATTEMPT_RECORD
 COMPROMISE_RECORD = ANNOTATED_PATH *(*SP RECORD_ANN)
 
 ; -- Pure-#9 record ---------------------------------------------------
-; Exactly one classified #9 step ("#9" or "TLCTC-09.xx"), boundary
+; One or more classified #9 steps ("#9", "#9.1", "#9.2" or
+; "TLCTC-09.xx") and no other cluster; more than one where a case
+; crosses both bridges (§4.5). On each step: boundary
 ; REQUIRED (R-BOUNDARY), optional core epistemic annotations (e.g.,
 ; [conf=low]), optional Pattern, optional DRE (direct-disclosure cases,
 ; §4.2). No unresolved-step operators ("?"/"…", §8.1). No SRE marker
-; (V-3 / R-SRE-9): the #9 step's SRE is induced and implicit. At least
+; (V-3 / R-SRE-9): a #9 step's SRE is induced and implicit. At least
 ; one DRE or BRE annotation, or averted_next, is required by V-5.
-PURE_9_RECORD    = ANNOTATED_9_STEP *(*SP RECORD_ANN)
+PURE_9_RECORD    = ANNOTATED_9_PATH *(*SP RECORD_ANN)
+
+ANNOTATED_9_PATH = NINE_PHASE *(*SP EDGE *SP NINE_PHASE)
+; Parallel: one act crosses both bridges and neither step led to the other.
+NINE_PHASE       = ANNOTATED_9_STEP
+                 / "(" *SP ANNOTATED_9_STEP 1*(*SP "+" *SP ANNOTATED_9_STEP) *SP ")"
+                   *(*SP PATTERN_TAG)   ; a Pattern may name the group; a DRE belongs to one step
 
 ANNOTATED_9_STEP = CLUSTER_9 *SP BOUNDARY *(*SP INTRA_BOUNDARY) *(*SP CORE_ANN)
                    *(*SP PURE_9_ANN)
-CLUSTER_9        = "#9" / ("TLCTC-09." 2DIG)
+CLUSTER_9        = "#9.1" / "#9.2" / "#9" / ("TLCTC-09." 2DIG)
 PURE_9_ANN       = PATTERN_TAG / DRE_TAG
 
 ; -- Attempt record (v0.10; formerly near_miss_record in v0.9) --------
@@ -254,7 +276,7 @@ ANN_VAL         = 1*VCHAR_NO_RBR
 ; -- Clusters (strategic and operational, strictly split by topology) -
 
 BRIDGE_CLUSTER       = STRATEGIC_BRIDGE / OPERATIONAL_BRIDGE
-STRATEGIC_BRIDGE     = "#8" / "#9" / "#10"
+STRATEGIC_BRIDGE     = "#8" / "#9.1" / "#9.2" / "#9" / "#10"   ; #9.1/#9.2: §4.5
 OPERATIONAL_BRIDGE   = "TLCTC-" ("08" / "09" / "10") "." 2DIG
 
 INTERNAL_CLUSTER     = STRATEGIC_INTERNAL / OPERATIONAL_INTERNAL

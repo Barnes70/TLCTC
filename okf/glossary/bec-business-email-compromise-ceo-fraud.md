@@ -8,7 +8,7 @@ tags:
 ---
 # BEC (Business Email Compromise) / CEO Fraud
 
-A social engineering attack where an adversary impersonates a senior executive or trusted business partner (often via compromised or spoofed email) to trick employees into transferring funds, revealing sensitive information, or taking other harmful actions. In TLCTC: the manipulation of the human target maps to `#9 Social Engineering`. If the attacker uses compromised email credentials, the email access maps to `#4 Identity Theft`. Typical sequences: `#9 → #1` (social engineering leading to function abuse, e.g., wire transfer) or `#4 → #9 → #1` (stolen credentials enabling impersonation for social engineering leading to function abuse).
+A social engineering attack where an adversary impersonates a senior executive or trusted business partner (often via compromised or spoofed email) to trick employees into transferring funds, revealing sensitive information, or taking other harmful actions. In TLCTC: the manipulation of the human target maps to `#9 Social Engineering`. If the attacker uses compromised email credentials, the email access maps to `#4 Identity Theft`. Where a deceived employee pays, the path ends with `#9`: the employee is allowed to pay, so the payment is no `#1` step and no Data Risk Event, but a business risk event (`#9.2` in TLCTC+). Typical sequences: `#9` alone, or `#4 → #1 → #9` (stolen credentials open a mailbox, its send function delivers the false invoice, a person pays).
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#9 — "CEO Fraud", "Invoice Manipulation Fraud (BEC Fraud)")
 

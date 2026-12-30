@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.tlctc.net/schemas/layer-3/tlctc-plus-record.schema.json",
-  "title": "TLCTC+ Reporting Record Schema (v0.10 / TLCTC v2.8)",
-  "description": "JSON Schema for TLCTC+ reporting records: v0.10 on TLCTC v2.8, and complete v0.9 records on TLCTC v2.7. Covers the record types, the §17 metadata, R-SRE / R-SRE-9, R-BRE-EDGE (no delta_t on a normative edge), R-ATTEMPT (V-7/V-8), V-5 and catalogue code syntax. It does not check path syntax, V-1/V-2 on the path, V-6 or references between steps: scripts/validate-tlctc-plus.js does (npm run validate-tlctc-plus).",
+  "title": "TLCTC+ Reporting Record Schema (v0.11 / TLCTC v2.8)",
+  "description": "JSON Schema for TLCTC+ reporting records: v0.11 and v0.10 on TLCTC v2.8, and complete v0.9 records on TLCTC v2.7. Covers the record types, the §17 metadata, R-SRE / R-SRE-9, R-BRE-EDGE (no delta_t on a normative edge), R-ATTEMPT (V-7/V-8), V-5 and catalogue code syntax. It does not check path syntax, V-1/V-2 on the path, V-6, V-9 to V-11, the DRE behind a BRE-DATA code or references between steps: scripts/validate-tlctc-plus.js does (npm run validate-tlctc-plus).",
   "type": "object",
   "required": [
     "case_id",
@@ -33,7 +33,7 @@
     },
     "tlctc_plus_version": {
       "type": "string",
-      "pattern": "^0\\.(9|10)$"
+      "pattern": "^0\\.(9|10|11)$"
     },
     "intake_source": {
       "type": "string",
@@ -76,12 +76,12 @@
     "tlctc_path": {
       "type": "string",
       "minLength": 2,
-      "description": "Pure TLCTC cause path (unannotated core v2.8 path string) for compromise_record."
+      "description": "Pure TLCTC cause path (unannotated; core v2.8 plus #9.1 and #9.2, which the core writes as TLCTC-09.10 and TLCTC-09.20) for compromise_record."
     },
     "tlctc_anchor": {
       "type": "string",
-      "pattern": "^(#9|TLCTC-09\\.[0-9]{2})\\s*\\|\\|.+\\|\\|",
-      "description": "Pure #9 bridge anchor for pure_9_record."
+      "pattern": "^(\\(\\s*)?(#9(\\.[12])?|TLCTC-09\\.[0-9]{2})\\s*\\|\\|.+\\|\\|",
+      "description": "Pure #9 bridge anchor for pure_9_record: one #9 step, or since v0.11 several joined by →, or by + in parentheses where one act crosses both bridges. #9.1 (= TLCTC-09.10) is the bridge into cyber, #9.2 (= TLCTC-09.20) the bridge into fraud or extortion; #9 alone means the bridge is not determined."
     },
     "tlctc_steps": {
       "type": "array",
@@ -91,7 +91,7 @@
         "required": ["step_id", "cluster"],
         "properties": {
           "step_id": { "type": "string", "minLength": 1 },
-          "cluster": { "type": "string", "pattern": "^(#(10|[1-9])|TLCTC-(0[1-9]|10)\\.[0-9]{2}|\\?|…|\\.\\.\\.)$" },
+          "cluster": { "type": "string", "pattern": "^(#(10|[1-9])|#9\\.[12]|TLCTC-(0[1-9]|10)\\.[0-9]{2}|\\?|…|\\.\\.\\.)$" },
           "boundary": { "type": "string" },
           "intra_boundary": { "type": "string" },
           "epistemic": { "type": "string", "enum": ["classified", "low_confidence", "inferred", "unresolved"] },
@@ -107,7 +107,7 @@
     },
     "averted_next": {
       "type": "string",
-      "pattern": "^(#(10|[1-9])|TLCTC-(0[1-9]|10)\\.[0-9]{2})$",
+      "pattern": "^(#(10|[1-9])|#9\\.[12]|TLCTC-(0[1-9]|10)\\.[0-9]{2})$",
       "description": "Cluster of the next step known to have been averted by a control (incident records only, V-8). When no BRE other than a reporting duty follows, the incident record is a TLCTC v2.8 near miss (KRI), and KCI evidence for the averted step."
     },
     "patterns": {
@@ -271,6 +271,14 @@
   },
   "allOf": [
     {
+      "$comment": "v0.11: every incident record lists its steps, and every DRE names its step (V-11).",
+      "if": { "properties": { "tlctc_plus_version": { "const": "0.11" }, "record_type": { "enum": ["compromise_record", "pure_9_record"] } } },
+      "then": {
+        "required": ["tlctc_steps"],
+        "properties": { "dre": { "items": { "required": ["linked_to_step"] } } }
+      }
+    },
+    {
       "if": { "properties": { "record_type": { "const": "compromise_record" } } },
       "then": {
         "required": ["tlctc_path", "sre"],
@@ -296,12 +304,13 @@
         "required": ["tlctc_anchor", "sre"],
         "properties": {
           "sre": { "properties": { "kind": { "const": "induced" } } },
-          "tlctc_steps": { "maxItems": 1, "items": { "properties": { "cluster": { "pattern": "^(#9|TLCTC-09\\.[0-9]{2})$" } } } }
+          "tlctc_steps": { "items": { "properties": { "cluster": { "pattern": "^(#9(\\.[12])?|TLCTC-09\\.[0-9]{2})$" } } } }
         },
         "anyOf": [
           { "properties": { "dre": { "type": "array", "minItems": 1 } }, "required": ["dre"] },
           { "required": ["bre_chain"] },
-          { "required": ["averted_next"] }
+          { "required": ["averted_next"] },
+          { "properties": { "tlctc_plus_version": { "const": "0.11" } } }
         ],
         "not": {
           "anyOf": [

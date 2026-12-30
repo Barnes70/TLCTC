@@ -305,7 +305,7 @@ The lowest level of indicators that still make operational sense, representing m
 
 ### BEC (Business Email Compromise) / CEO Fraud *(Industry Term)*
 
-A social engineering attack where an adversary impersonates a senior executive or trusted business partner (often via compromised or spoofed email) to trick employees into transferring funds, revealing sensitive information, or taking other harmful actions. In TLCTC: the manipulation of the human target maps to `#9 Social Engineering`. If the attacker uses compromised email credentials, the email access maps to `#4 Identity Theft`. Typical sequences: `#9 → #1` (social engineering leading to function abuse, e.g., wire transfer) or `#4 → #9 → #1` (stolen credentials enabling impersonation for social engineering leading to function abuse).
+A social engineering attack where an adversary impersonates a senior executive or trusted business partner (often via compromised or spoofed email) to trick employees into transferring funds, revealing sensitive information, or taking other harmful actions. In TLCTC: the manipulation of the human target maps to `#9 Social Engineering`. If the attacker uses compromised email credentials, the email access maps to `#4 Identity Theft`. Where a deceived employee pays, the path ends with `#9`: the employee is allowed to pay, so the payment is no `#1` step and no Data Risk Event, but a business risk event (`#9.2` in TLCTC+). Typical sequences: `#9` alone, or `#4 → #1 → #9` (stolen credentials open a mailbox, its send function delivers the false invoice, a person pays).
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#9 — "CEO Fraud", "Invoice Manipulation Fraud (BEC Fraud)")
 
@@ -1837,7 +1837,12 @@ See also: System Risk Event (SRE), Control Objective, Umbrella Controls, Local C
 
 A threat cluster where an attacker psychologically manipulates individuals into performing actions counter to their or their organization's best interests, such as divulging confidential information, granting access, executing code, or bypassing security procedures. The generic vulnerability is human psychological factors: gullibility, trust, ignorance, fear, urgency, authority bias, curiosity, or general compromisability. Often serves as the initial vector enabling other threat clusters (e.g., #9→#4 for credential harvesting, #9→#7 for malware installation, #9→#1 for feature misconfiguration).
 
-**Related reading:** [CVE-2026-21510: Windows Shell SmartScreen bypass](https://www.tlctc.net/cve-2026-21510.html), [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html), [Cyber crime taxonomy — TLCTC+ and the #9 distinction](https://www.tlctc.net/tlctc-social-engineering-bifurcation.html), [TLCTC+ for NCSCs & CERTs — national reporting](https://www.tlctc.net/tlctc-plus-ncsc-proposal.html)
+As a bridge cluster, #9 can lead to two places. The proposed sub-clusters (TLCTC+ v0.11, Operational Enumeration) are told apart by what the deceived person's own action opens to the attacker:
+
+- **Bridge into cyber (#9.1):** the person opens a system or data (access, a secret, code execution, a changed record, disclosed protected data). A further cluster step or a Data Risk Event usually follows.
+- **Bridge into fraud or extortion (#9.2):** the person hands over money, goods or a service under their own valid authority. A business event follows directly; it is not counted as a cyber threat.
+
+**Related reading:** [CVE-2026-21510: Windows Shell SmartScreen bypass](https://www.tlctc.net/cve-2026-21510.html), [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html), [TLCTC+ for NCSCs & CERTs — national reporting and the two bridges of #9](https://www.tlctc.net/tlctc-plus-ncsc-proposal.html)
 
 ### Spear Phishing *(Industry Term)*
 
