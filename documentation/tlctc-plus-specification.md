@@ -332,15 +332,20 @@ This section explains the status of `#9.2`. It changes no rule.
 
 A strict separation would cut this case in two, and neither half would explain it.
 
-**With a layered event model, the core could explain such cases without a second bridge.** The model asks at each layer what happened there: to control (SRE), to data (DRE) and to the business or the person (BRE). What looks like pure fraud then often has a data event as well: a record that claims an origin or an authority it does not have, `[DRE: If]`.
+**With a layered event model, the core could explain such cases without a second bridge.** The model asks at each layer what happened there: to control (SRE), to data (DRE) and to the business or the person (BRE). What looks like pure fraud then has a data event as well: a record that claims an origin or an authority it does not have, `[DRE: If]`. The record is the payment order, or the person's consent where nothing is written down. It says that the person decided freely. In fact the attacker made the decision, by deception or by coercion.
 
 | Case | Data Risk Event | Business Risk Event | Impact |
 |---|---|---|---|
-| Fraud in an online shop | `If`: the shop and its offer claim a seller who does not exist | a fraudulent payment is executed | personal financial loss |
+| Fraud in an online shop | `If`: the order claims a free decision; it was obtained by deception, because the shop and its seller do not exist | a fraudulent payment is executed | personal financial loss |
+| Paying in advance after a mere threat, for example to flood a service | `If`: the order claims a free decision; it was coerced | the payment is made under threat | financial loss |
+| Extortion with stolen private data | first `C`: the private data was disclosed; then `If`, as above | the payment is made under threat | personal financial loss |
 | Money laundering | `If`: the records claim a legal origin the money does not have | the transfer is accepted and executed | depends on the case |
-| Extortion with stolen private data | `C`: the private data was disclosed | the payment is made under threat | personal financial loss |
 
 The cause is classified separately, as always. Not every such data event has a cluster step before it.
+
+**Is that a state or only a story?** A Data Risk Event is read off the record, never off the story behind it (§8.3). Missing authority is a state, and it is checked in practice: when the case becomes known, police and banks mark the payment as fraudulent or extorted, and the target account is flagged for suspected money laundering. The marking confirms the state, it does not create it. The word "Authorized" in codes such as `BRE-FIN.11` has its meaning from payment law: the person entered the order themselves. It does not say that the decision was free.
+
+**Nothing is lost by leaving the `If` out.** Every `#9.2` step has it. It follows from the bridge, so TLCTC+ does not write it.
 
 **Why TLCTC+ does not work this way yet.** It needs a common understanding of layered event models, and that does not exist today. Two centres would record the same shop fraud differently, one with `If` and one without, and their figures could not be compared. The rules of v0.11 therefore stay simple: a `#9.2` step carries no DRE, and the BRE follows directly (§4.5, `R-BRE-EDGE`). My paper *Layered Event Modelling* (DOI 10.5281/zenodo.23438101) describes the model behind this remark. Once that understanding exists, `#9.2` can be reviewed and may no longer be needed.
 
@@ -735,7 +740,7 @@ Inside `[BRE: ...]`, `→` expresses a consequence-side transition between BREs 
 
 Each BRE is reached by a causal edge (from a DRE, a preceding BRE, or — in this profile — the induced SRE of a `#9.2` step) or by a normative edge (from **any** event meeting the norm's condition — an SRE, a DRE, or a preceding BRE, per core v2.8 C2 §3.4). Where a structured record states the edge kind (`edge`, §17.6), a causal edge MAY carry a Δt and a normative edge MUST NOT. A duty arising or a norm being violated — a NIS2 notification obligation arising at the SRE, a GDPR duty arising at a DRE, a deadline missed — is reached by a normative edge; an event brought about by the preceding one — an outage, a payment, a filing, a fine imposed after a supervisory process — by a causal edge. A statutory deadline is never recorded as a Δt; it belongs on the Report track as `timestamp_due`, counted from `timestamp_aware` (under DORA from `timestamp_classified`, capped from `timestamp_aware`).
 
-**Profile rule beyond core v2.8.** Core §3.4 lets a causal edge to a BRE start at a DRE or a preceding BRE. A `#9.2` step has neither: the payment order is genuine, the person was entitled to give it, and booking a genuine payment is not a Data Risk Event. A DRE on the order itself would be wrong. TLCTC+ therefore lets the BRE follow causally from the induced SRE of a `#9.2` step, and from no other SRE. This is a simplification and applies to TLCTC+ records only. A full layered reading would often find a DRE outside the payment order itself, in what the attacker's shop, invoice or identity claims; §4.6 explains why v0.11 does not record it.
+**Profile rule beyond core v2.8.** Core §3.4 lets a causal edge to a BRE start at a DRE or a preceding BRE. A `#9.2` step has none in this profile. In a strict layered reading it has one, `[DRE: If]`: the order claims a free decision that was not there. Because this holds for every `#9.2` step, it follows from the bridge, and TLCTC+ does not write it (§4.6). It therefore lets the BRE follow causally from the induced SRE of a `#9.2` step, and from no other SRE. This is a simplification and applies to TLCTC+ records only.
 
 ### R-SUCCESS
 
@@ -1315,6 +1320,14 @@ REPORT-CRA.15 User Notification of Actively Exploited Vulnerability or Severe In
 
 TLCTC+ should be read as a semantic bridge, not as a replacement for external reporting regimes.
 
+**Why this specification is more complex than the core.** The core needs ten clusters and a small set of rules. Most of the additional complexity of TLCTC+ comes from outside: from legal requirements and reporting obligations that were written separately and overlap. One incident can fall under several of them at once, for example under NIS2, the GDPR and the CRA. Each asks its own questions, uses its own terms and starts its own clock:
+
+- "Near miss" means an incident without business impact in TLCTC, but also a prevented event in NIS2 and the CRA (§4.4).
+- The deadlines of NIS2 and the GDPR count from awareness, the 4 hours of DORA from the classification of the incident.
+- A payment can be "authorised" in payment law although the person was deceived or coerced into it (§4.6).
+
+Some laws settle this among themselves, as DORA takes precedence over NIS2 for financial entities, but many overlaps remain. TLCTC+ cannot remove them. It keeps them out of the cause: one incident has one path, and each obligation gets its own Report entry. If the obligations were harmonised, this layer could become much shorter, and the core would not change. A smaller part of the complexity comes from `#9.2` (§4.6).
+
 ```text
 Likely cyber/root cause        → TLCTC path
 Loss of control / compromise   → SRE (one per step; the first direct one is marked; the reporting pivot is a field)
@@ -1732,7 +1745,7 @@ No `sre`, `dre`, `bre_chain` or `impact` block: nothing left its owner's control
 + [Impact: IMPACT-FIN.12 Direct Fraud Loss = CHF 4,500]
 ```
 
-No `+ [SRE]` marker: the #9 step's SRE (the victim lost control over the decision to pay) is implicit, and no IT system was compromised by the attacker. No DRE: the payment order is genuine, and booking it is not a Data Risk Event. The victim handed over money under their own authority, so the step is `#9.2`, and the BRE follows directly from it.
+No `+ [SRE]` marker: the #9 step's SRE (the victim lost control over the decision to pay) is implicit, and no IT system was compromised by the attacker. No DRE is written: with `#9.2` it follows from the bridge (§4.6). The victim handed over money under their own authority, so the step is `#9.2`, and the BRE follows directly from it.
 
 ## 19.2 Phishing With Credential Disclosure, No Observed Use Yet
 
@@ -2012,7 +2025,7 @@ In that future architecture:
 9. §4.5 lists the four points in which the two bridges go beyond core v2.8.
 10. Two limits make the test decidable (`R-BRIDGE-9`): only protected data counts as disclosed, and whoever entered the payment order made the payment.
 11. The validator checks V-5, the refinement of the DRE behind a `BRE-DATA` code (D-1) and `linked_to_dre`.
-12. §4.6 (added on 30 December 2026) explains why `#9.2` is a compromise and how a layered event model could explain fraud, money laundering and extortion with the core. No rule changes.
+12. §4.6 (added on 30 December 2026) explains why `#9.2` is a compromise and how a layered event model could explain fraud, money laundering and extortion with the core. §16 explains why this specification is more complex than the core. No rule changes.
 
 ## 23.0a v0.10 changes from v0.9 (TLCTC v2.8 & ENISA-Readiness Revision)
 
