@@ -137,7 +137,7 @@ The definition of the Business Risk Event stays word for word: it is reached fro
 
 **An objection, and the answer.** Somebody may say: the person did sign, so the origin is right, and coercion is only the story behind it. The stopping rule of §7.6 excludes stories. The answer: `If` covers authority as well as origin, and missing authority is a state that can be checked today. This happens in practice. When the case becomes known, police and banks mark the payment as fraudulent or as extorted, and the target account is flagged for suspected money laundering. The marking does not create the state, it confirms it. An unreported case has the same `If`. That payment law may still call the payment "authorised" is a question of liability: it asks who entered the order, not whether the decision was free.
 
-**Limit:** `If` is recorded on the order or consent that the payment relies on. A deceptive message alone gets no `If`. Otherwise every `#9` step would have one, and a password phishing case would be counted as an integrity event.
+**Limit:** `If` is recorded on an order or consent, also where no payment follows (F11). A deceptive message alone gets no `If`. Otherwise every `#9` step would have one, and a password phishing case would be counted as an integrity event.
 
 TLCTC+ leaves the `If` out for `#9.2`. Nothing is lost: every `#9.2` step has it, so it follows from the bridge (`tlctc-plus-specification.md` §4.6).
 
@@ -181,9 +181,9 @@ The same words "cyber, SRE recorded" stand in the text of R-SCOPE (§6.1) and ch
 
 **Add three boundary tests:**
 
-> - If the deceived person's own action opens a system or data → `#9.1`. If it hands over money, goods or a service → `#9.2`.
-> - If the attacker enters the payment order and the person only reads out a code or confirms a prompt → `#9.1` for the person's step. The payment is the attacker's own step (#4, #1).
-> - If the evidence does not show which bridge was crossed, or the action opened neither → `#9`, counted separately from both. Where a plain `#9` enables a step of another cluster, the bridge is shown and it counts as `#9.1`.
+> - If the action of the deceived or coerced person opens a system or data, or changes existing data → `#9.1`. If the person, reached through an electronic channel (§3.3), orders or hands over money, goods or a service → `#9.2`.
+> - If the attacker enters the payment order and the person only reads out a code or confirms a prompt → `#9.1` for the person's step. The attacker's own steps are classified separately (#4, #1); the payment is the BRE.
+> - If the evidence does not show which bridge was crossed, or the action opened neither → `#9`, counted separately, neither as cyber nor as fraud or extortion. Where a plain `#9` enables a step of another cluster, the bridge is shown and it counts as `#9.1`.
 
 The definition, the attacker's view, the developer's view and the generic vulnerability stay word for word.
 
@@ -311,10 +311,10 @@ Each of them replaces wording or adds a few words. Most of them remove a contrad
 
 **New:**
 
-> OAuth consent phishing — email and identity providers are topological intermediaries; the person grants the attacker's app access, and the app then uses the cloud functions under its own identity. Nobody is impersonated, so there is no #4:
+> OAuth consent phishing — email and identity providers are topological intermediaries; the person grants the attacker's app access, and the app then uses the cloud functions under its own identity. Nobody is impersonated, so there is no #4. The consent was obtained by deception, so it is no entitlement and carries `If`:
 
 ```
-#9.1 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| →[Δt=hours]
+#9.1 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| + [DRE: If] →[Δt=hours]
 #1 ||[auth][@Attacker⇒@AzureAD(OAuth)→@Target(CloudResources)]|| + [DRE: C]
 ```
 
@@ -483,5 +483,8 @@ Decided while writing the draft of 30 December 2026. The owner confirmed all poi
 | F7 | R-SCOPE had grown to 267 words, and §3.5 said the same thing in a code block. | The rule now has about 165 words, the paragraph after it 39 instead of 110, and the code block is removed. The content of A6, A7, B6 and B9 stays; the wording in the draft is the valid one. Confirmed by the owner. |
 | F8 | The first pages have to be about TLCTC, not about its boundary (owner). | §3.5 becomes the new last chapter, Section 9 "The Boundary to Operational Risk", in a shorter form, together with System Failure and the entry points of §3.4. R-SCOPE keeps only the test of what an attack is (78 words). Glossary and references become Sections 10 and 11. Confirmed by the owner. |
 | F9 | §3.4 was long and defined the Business Risk Event twice. It also said that the clock of a statutory deadline starts at awareness; under DORA the 4 hours start at classification. | About 935 words instead of 1,475, one definition, and "the law sets when it starts, often at awareness". The dictionary (`consequence_chain.edges`) changes in the same way. The old sentence also stands in the glossary, the application paper and `tlctc-traceability.md`; they change at the release, and the handbook has to be checked. Confirmed by the owner. |
+| F10 | A review by GPT 6.3 Astra (30 December 2026) compared the draft with v2.8. The new parts had gaps: R-SCOPE no longer said that it comes first; no rule said why the app in consent phishing has no entitlement; the general definition of System Compromise did not cover a person; the tests of the two bridges left out coercion, changed data and the electronic channel; the glossary counted a plain `#9` as cyber; the payment was called an attack step in §4 and a BRE in §3.4; Appendix A did not name authorised security tests as a change of classification. | All corrected in the paper and the dictionary. The boundary tests of `#1` and `#4` now carry the condition of R-CRED ("to act as another identity"); this gap was already in v2.8. Small corrections in §3.4, Section 9 and the glossary; reference [16] is cited again. Confirmed by the owner. |
+| F11 | §3.4 gives `If` to "an order or consent", but consent phishing had none. | Every consent obtained by deception or coercion carries `If`, an approved sign-in prompt included. Confirmed by the owner. TLCTC+ and the records have to follow at the release. |
+| F12 | "Intends the outcome" left open what applies when a deliberate attack also has consequences nobody intended. | One sentence in Section 9: an attack stays an attack then. A general definition of "outcome" was dropped, because a planned change that takes a system down would no longer be Error in Use. |
 
-**At the release** the references to core §3.5 in the glossary, TLCTC+, the application paper, the handbook and the dictionary-based files change to Section 9, and references to the core's §9 and §10 to §10 and §11.
+**At the release** the boundary tests of `#1`, `#4` and `#9` are copied into handbook §4.1, where a build check refuses any difference. The references to core §3.5 in the glossary, TLCTC+, the application paper, the handbook and the dictionary-based files change to Section 9, and references to the core's §9 and §10 to §10 and §11.

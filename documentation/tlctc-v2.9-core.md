@@ -132,7 +132,7 @@ In a bow-tie, the ten clusters sit on the cause side and the outcomes on the con
 
 > **System Risk Event (SRE):** any risk event at the system altitude — the point at which a system's behavior, privileges, data, or trust relationships depart from what its owner controls, or a person's decision passes under an attacker's control.
 >
-> **System Compromise — Loss of Control** is the SRE of the ten clusters: the behavior, privileges, data, or trust relationships of a system — or of a communication relationship it takes part in — are brought outside what their owner controls, in service of an attacker's objective. It has two types:
+> **System Compromise — Loss of Control** is the SRE of the ten clusters: the behavior, privileges, data, or trust relationships of a system — or of a communication relationship it takes part in — are brought outside what their owner controls, or a person's decision passes under an attacker's control, in service of the attacker's objective. It has two types:
 >
 > - **IT System Compromise** is this event at an IT or OT system or communication relationship; clusters #1 to #8 and #10 record it.
 > - **Human System Compromise** is the corresponding event at a person: their decision is brought under the attacker's control by deception or coercion; #9 records it at the moment the person acts.
@@ -141,7 +141,7 @@ The ten clusters converge on System Compromise and on nothing else, and only clu
 
 **Every cluster step records an SRE.** Assigning a cluster asserts that the step succeeded and control was lost. A path of *n* cluster steps therefore records *n* SREs, and each can lead to a Data Risk Event, to a further cluster step, or to both. An attempted or blocked step records no SRE and is not a step of the path. It is evidence about the control that stopped it (Axiom V).
 
-**Only the loss of control counts,** not what the attacker obtained. A server flaw that lets an attacker read any file is a compromise because the system serves what its owner never authorized; the file that was read is the Data Risk Event. The attacker does not have to hold anything inside the system either: a flood (#6) takes a service's capacity out of its owner's control, and passive interception (#5) does the same to a communication relationship.
+**Only the loss of control counts,** not what the attacker obtained. A server flaw that lets an attacker read any file is a compromise because the system serves what its owner never authorized; the disclosure of the file is the Data Risk Event. The attacker does not have to hold anything inside the system either: a flood (#6) takes a service's capacity out of its owner's control, and passive interception (#5) does the same to a communication relationship.
 
 **The SRE comes before the outcome.** Weeks can lie between the two, and in that interval compromise detection can act. They can also fall together, as when a SQL injection reads data at once.
 
@@ -149,19 +149,19 @@ The ten clusters converge on System Compromise and on nothing else, and only clu
 
 *Figure 2 — The Cyber Bow-Tie. The ten clusters act on the cause (left) side; the System Risk Event ("Loss of Control") is the pivot; Data Risk Events and Business Risk Events sit on the consequence (right) side.*
 
-The consequences form a chain of variable length:
+The consequences form a chain of variable length, with causal and normative edges [16]:
 
 > **SRE → DRE → BRE\*** (System Risk Event → Data Risk Event → Business Risk Event(s))
 
 | Event | What it is | Examples |
 | --- | --- | --- |
-| **SRE** | System Compromise, as defined above | RCE achieved; persistent access established; arbitrary file read via a server-role flaw |
+| **SRE** | An event at the system altitude; for an attack, System Compromise | RCE achieved; persistent access established; arbitrary file read via a server-role flaw |
 | **DRE** | Loss of Confidentiality, Integrity, or Availability/Accessibility; the type codes are in §7.6 | data exfiltrated `[DRE: C]`; records altered `[DRE: I]`; log entry forged under another identity `[DRE: If]`; files encrypted by ransomware `[DRE: Ac]` |
 | **BRE** | A business-level event, as defined below | notification filed; outage declared; fine imposed; notification duty arising (normative) |
 
 **Business Risk Event.** A discrete business-level event on the consequence side, reached by a causal edge from a Data Risk Event or a preceding Business Risk Event (it is brought about, after a Δt), or by a normative edge from any event that meets a norm's condition — a System Risk Event, a Data Risk Event or a preceding Business Risk Event — (a duty arises or a norm is violated, with no Δt of its own), or entered directly at an entry point of the chain. BREs may chain; an organization's risk appetite designates the terminal BRE as its Business Impact, a role a BRE can hold rather than a separate event type.
 
-Fraud and extortion follow the same line. An order or consent obtained by deception or coercion claims an authority that is not behind it, the free decision of the person who gives it; that is a Data Risk Event (`If`), and the payment is the Business Risk Event. `If` describes the state of the order, not how it came about.
+Fraud and extortion follow the same line. An order or consent obtained by deception or coercion claims an authority that is not behind it, the free decision of the person who gives it; that is a Data Risk Event (`If`), and the payment is the Business Risk Event. `If` describes the state of the order, not how it came about. Any other consent obtained this way carries `If` too, such as access granted to an attacker's app or an approved sign-in prompt.
 
 **Time on the chain.** The Δt of a causal edge bounds the window for detection and response (Section 7.2). A statutory deadline is not a Δt: it bounds the response, and the law sets when it starts, often at awareness. The chain can break at any causal edge: not every SRE leads to a DRE, and not every DRE leads to a BRE.
 
@@ -198,7 +198,7 @@ This cluster covers the manipulation of legitimate software capabilities — fea
 
 - If an implementation flaw is required → #2 or #3.
 - If this step enables execution of Foreign Executable Content (FEC, see #7) → record #1 for enablement and `→ #7` for execution (`#1 → #7`).
-- If the step is primarily credential use/presentation → #4.
+- If the step is primarily the use/presentation of a credential to act as another identity → #4.
 - If the step abuses a designed enrolment/registration function to obtain an identity or permissions outside its intended population or scope → #1; subsequent authentication as self is not a #4 step (R-CRED).
 - Natural-language instructions to a model or agent — prompt injection (direct or indirect), jailbreaks, RAG or context poisoning, agent tool abuse — are #1: the model's designed function acting on input it was designed to accept, no implementation flaw, no FEC.
 - If the agent then executes code or commands whose content the attacker controls, including code it generated at the attacker's instruction → `#1 → #7` (R-EXEC); a flaw in the model-serving or agent software → #2/#3 (R-ROLE); a subverted third-party model, dataset or tool → #10 at the TAE.
@@ -255,11 +255,11 @@ The vulnerable component consumes external responses, content, or state. Exploit
 - **Generic vulnerability:** Insufficient binding, at the point of authentication, between a presented credential and the authentic holder of the identity it claims.
 - **Topology:** Internal.
 
-This cluster covers the presentation or use of credentials, tokens, keys, session artifacts, or other identity representations to authenticate and act as an identity different from the presenter's own. Credential acquisition maps to the enabling cluster; credential use always maps here (see R-CRED). Credential storage and transmission are prevention controls that reduce acquisition; failures there classify to the enabling cluster (#2/#5/#7/#8), not to #4.
+This cluster covers the presentation or use of credentials, tokens, keys, session artifacts, or other identity representations to authenticate and act as an identity different from the presenter's own. Credential acquisition maps to the enabling cluster; using them as another identity always maps here (see R-CRED). Credential storage and transmission are prevention controls that reduce acquisition; failures there classify to the enabling cluster (#2/#5/#7/#8), not to #4.
 
 **Boundary tests (normative):**
 
-- Credential acquisition/exposure/derivation/forgery maps to the enabling cluster; credential use/presentation always maps to #4 (R-CRED).
+- Credential acquisition/exposure/derivation/forgery maps to the enabling cluster; credential use/presentation to act as another identity always maps to #4 (R-CRED).
 - If the step creates fraudulent credentials, certificates, or tokens, map that creation/derivation to the enabling mechanism (#1/#2/#3/#7/#10 as appropriate), then map subsequent use to #4.
 - If a certificate or other peer credential is accepted without verifying that the presenter is its authentic holder (certificate validation, chain of trust, hostname matching, expiry or revocation checking), the presentation → #4 where the check is missing or weak by design; where a designed check is broken in code, the flaw is #2/#3 per R-ROLE and the presentation a separate #4 (R-SPECIFIC, channel; R-CRED).
 - If the presented credential was issued to the presenter by the target system through a designed enrolment function, the presenter is the authentic holder → not #4; examine the enrolment step under #1 (R-CRED). If enrolment was completed AS an existing identity, the path is #1 → #4.
@@ -367,9 +367,9 @@ The cluster covers psychological manipulation that causes a human to disclose in
 - Technical vulnerabilities (CVEs) are never #9.
 - #9 is only the human manipulation step; subsequent technical steps map to their own clusters.
 - Typical sequences: `#9.1 → #4`, `#9.1 → #7`, `#9.1 → #1`; `#9.2 + [DRE: If]`, then a BRE.
-- If the deceived person's own action opens a system or data → `#9.1`. If it hands over money, goods or a service → `#9.2`.
-- If the attacker enters the payment order and the person only reads out a code or confirms a prompt → `#9.1` for the person's step. The payment is the attacker's own step (#4, #1).
-- If the evidence does not show which bridge was crossed, or the action opened neither → `#9`, counted separately from both. Where a plain `#9` enables a step of another cluster, the bridge is shown and it counts as `#9.1`.
+- If the action of the deceived or coerced person opens a system or data, or changes existing data → `#9.1`. If the person, reached through an electronic channel (§3.3), orders or hands over money, goods or a service → `#9.2`.
+- If the attacker enters the payment order and the person only reads out a code or confirms a prompt → `#9.1` for the person's step. The attacker's own steps are classified separately (#4, #1); the payment is the BRE.
+- If the evidence does not show which bridge was crossed, or the action opened neither → `#9`, counted separately, neither as cyber nor as fraud or extortion. Where a plain `#9` enables a step of another cluster, the bridge is shown and it counts as `#9.1`.
 
 ### #10 Supply Chain Attack
 
@@ -492,7 +492,7 @@ The substrate clause and the legacy R-PHYSICAL sequencing rule (a retired v2.0 a
 
 The higher-abstraction test is whether the system is *deceived about who is authenticating*: deceived — the presented credential's identity claim is false — is #4; not deceived, because the system itself enrolled this principal, places the exploited generic vulnerability elsewhere, usually #1 at enrolment. Self-issuance is the evidence that the claim is true, not a separate criterion; attacker effort or activity level is never the test (a replayed session cookie is #4; elaborate fraudulent self-registration is #1).
 
-**R-SCOPE** (must). A step is classified under a cluster only if it is an attack: an actor intends the outcome, and no entitlement conferred by an accountable grantor covers the action. An entitlement covers objects, actions and limits. It belongs to the person or technical identity it was granted to, not to the token, and it covers exploiting an implementation flaw only in an authorised security test. For #9, this is asked about the attacker, not about the deceived person.
+**R-SCOPE** (must). Apply this rule first, to each step. A step is classified under a cluster only if it is an attack: an actor intends the outcome, and no entitlement conferred by an accountable grantor covers the action. An entitlement covers objects, actions and limits. It belongs to the person or technical identity it was granted to, not to the token, and a grant obtained by deception or coercion is not an entitlement. Exploiting an implementation flaw is covered only in an authorised security test. For #9, this is asked about the attacker, not about the deceived person.
 
 What is not an attack is described in Section 9.
 
@@ -689,10 +689,10 @@ Pegasus network injection — a carrier relays the redirection (transit), Safari
 #7 + [DRE: C]
 ```
 
-OAuth consent phishing — email and identity providers are topological intermediaries; the person grants the attacker's app access, and the app then uses the cloud functions under its own identity. Nobody is impersonated, so there is no #4:
+OAuth consent phishing — email and identity providers are topological intermediaries; the person grants the attacker's app access, and the app then uses the cloud functions under its own identity. Nobody is impersonated, so there is no #4. The consent was obtained by deception, so it is no entitlement and carries `If`:
 
 ```
-#9.1 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| →[Δt=hours]
+#9.1 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| + [DRE: If] →[Δt=hours]
 #1 ||[auth][@Attacker⇒@AzureAD(OAuth)→@Target(CloudResources)]|| + [DRE: C]
 ```
 
@@ -730,7 +730,7 @@ Stating these limits is itself part of the method. A framework that specifies wh
 
 ## 9. The Boundary to Operational Risk
 
-The ten clusters classify attacks, not everything that can go wrong with a system. This section shows where they end. Three questions, asked in this order, divide the cause side of any risk event into four rows:
+Cyber risk is part of operational risk. The ten clusters classify attacks, not everything that can go wrong with a system. This section shows where they end. Three questions, asked in this order, divide the cause side of any risk event into four rows:
 
 > Is there an actor? Did they intend the outcome? Were they entitled?
 
@@ -739,15 +739,15 @@ The ten clusters classify attacks, not everything that can go wrong with a syste
 | No | — | — | Failure (software, hardware) or external event | Operational risk | none |
 | Yes | No | — | Error in Use | Operational risk | none |
 | Yes | Yes | Yes, used against its purpose | Abuse of Rights | Operational risk | none — no SRE; the chain starts at the DRE |
-| Yes | Yes | No | Attack | Cyber; `#9.2`: fraud or extortion | the ten TLCTC clusters; SRE recorded |
+| Yes | Yes | No | Attack | Cyber; `#9.2`: fraud or extortion; plain `#9`: neither | the ten TLCTC clusters; SRE recorded |
 
-The questions and the table are normative (dictionary `cause_side_partition`). R-SCOPE (Section 6.1) is the test for the last row. Entitlement is asked only after intent: a visitor who trips a breaker by accident is Error in Use, not #8. An entitlement used for its purpose is legitimate use, which is no risk event and has no row.
+The questions and the table are normative (dictionary `cause_side_partition`). R-SCOPE (Section 6.1) is the test for the last row. Entitlement is asked only after intent: a visitor who trips a breaker by accident is Error in Use, not #8. An attack stays an attack when it also has consequences the actor did not intend, such as an outage after someone deliberately exceeded their rights. An entitlement used for its purpose is legitimate use, which is no risk event and has no row.
 
 **Entitlement.** An entitlement is what an accountable grantor conferred: an access right, a role, a mandate. It covers objects, actions and limits (quantity, value, time, frequency). Purpose is not part of it; purpose separates legitimate use from Abuse of Rights. Entitled does not mean permitted: permission is what the access-control system returns. The two should coincide and often do not.
 
 **Not an actor test.** The question is about the action, not about the person (Axiom IV). An outsider without a grant and an insider who goes beyond theirs are both in the Attack row. "Insider threat" is therefore not a TLCTC category: some of its cases are attacks, others are Abuse of Rights.
 
-**Why Abuse of Rights is not an eleventh cluster.** A cluster needs a generic vulnerability (Axiom VI), and Abuse of Rights has none. The scope of a function can be reduced by design. A granted entitlement cannot: a trader must be able to book trades. That makes two levers, two owners, two registers:
+**Why Abuse of Rights is not an eleventh cluster.** A cluster needs a generic vulnerability (Axiom VI), and Abuse of Rights has none. The scope of a function can be reduced by design. An entitlement can be limited, but not removed: a trader must be able to book trades. That makes two levers, two owners, two registers:
 
 | | #1 Abuse of Functions | Abuse of Rights |
 | --- | --- | --- |
@@ -789,12 +789,12 @@ The paired cases look almost the same in a log. What separates them is the entit
 
 The following one-line definitions cover the terms used in this paper so that it is self-contained. They are condensed from the canonical glossary; see `tlctc-glossary.md` for the exhaustive, authoritative version.
 
-- **Abuse of Rights** — an intended action inside an entitlement an accountable grantor genuinely conferred, used against its purpose; operational risk, no generic vulnerability, no cluster, no SRE — the consequence chain starts at the DRE (Section 9). Not an eleventh cluster: a granted entitlement is irreducible by design.
+- **Abuse of Rights** — an intended action inside an entitlement an accountable grantor genuinely conferred, used against its purpose; operational risk, no generic vulnerability, no cluster, no SRE — the consequence chain starts at the DRE (Section 9). Not an eleventh cluster: an entitlement the business needs can be limited, but not removed.
 - **Attack path** — an ordered sequence of attack steps describing a complete attack scenario, written in the attack-path notation (Section 7), where each step maps to exactly one cluster.
 - **Attack vector** — a distinct initiating method, defined by the generic vulnerability it *initially* targets (Axiom VII); the label is based on cause, not outcome.
 - **BRE (Business Risk Event)** — a business-level consequence event (e.g. notification filed, outage declared, fine imposed, or a notification duty arising) reached by a causal edge (with a Δt) from a DRE or a preceding BRE, or by a normative edge (without) from any event that meets a norm's condition, the SRE included, or entered directly at an entry point of the chain; BREs may chain.
 - **Business Impact (BI)** — the role assigned to the terminal BRE in a consequence chain, set by an organization's risk appetite; not a separate event type and context-dependent (one organization's terminal BI may be another's mid-chain BRE).
-- **Cause-side partition** — the four rows of the cause side of any risk event, produced by three questions asked in order (actor? intent? entitlement?): failure or external event, Error in Use, Abuse of Rights, Attack. Only the Attack row is in TLCTC scope; the ten clusters classify its steps, which count as cyber except `#9.2` (Section 9).
+- **Cause-side partition** — the four rows of the cause side of any risk event, produced by three questions asked in order (actor? intent? entitlement?): failure or external event, Error in Use, Abuse of Rights, Attack. Only the Attack row is in TLCTC scope; the ten clusters classify its steps, which count as cyber except `#9.2` and a plain `#9` (Section 9).
 - **DCS (Detection Coverage Score)** — a time ratio comparing the defender's time at an edge to the attacker's velocity across it, in two forms read at the 90th percentile: detection `DCS_d = TTD_P90 / Δt` and containment `DCS_c = TTC_P90 / Δt`; below 1.0 the defender's slow tail beats the attacker's fast one — a distributional target, not a per-incident guarantee — and only `DCS_c < 1` targets stopping the transition; defined for Δt > 0 (an instantaneous transition is prevention-only). The v2.5 `MTTD / Δt` is the mean-based special case. Used operationally as a control-effectiveness KCI (developed in the application doc).
 - **Δt / attack velocity** — the causal interval of a transition: the time between two adjacent events joined by a causal edge — two attack steps, or an event and the consequence it brings about — attached to the edge, not to a step. It bounds the window for detection and response. A normative edge carries no Δt, and a statutory deadline bounds a separate response process rather than being a Δt. The set of Δt values along the attack row expresses a path's velocity; transitions are grouped into classes VC-1 through VC-4.
 - **Domain** — a set of assets governed by a coherent control regime (policies, monitoring, enforcement, accountability); may be technical, organizational, or socio-technical (e.g. cyber/IT, physical security, human decision, vendor development).
@@ -808,7 +808,7 @@ The following one-line definitions cover the terms used in this paper so that it
 - **Intra-system boundary** — a boundary crossing within a single host (sandbox, privilege, process, hypervisor), annotated with `|...|`; an observability annotation that never changes classification (R-INTRA-7).
 - **Replication group** — one subpath instantiated many times, written `(subpath)×N`, `×~N`, `×?` or `×*` (self-propagation); it counts once in cluster statistics (Section 7.8).
 - **Responsibility sphere** — the organizational owner of a domain, denoted `@Entity` (e.g. `@Org`, `@Vendor`, `@Facilities`); spheres have distinct policies, teams, and legal boundaries.
-- **SRE (System Risk Event)** — any risk event at the system altitude and the central event of the Cyber Bow-Tie. The SRE the framework defines is System Compromise (loss of control — the behaviour, privileges, data or trust relationships of a system, or of a communication relationship, brought outside their owner's control in service of an attacker; reached only through cluster steps; the pivot between the cause side and the consequence side). It has two types: IT System Compromise (#1 to #8, #10) and Human System Compromise (#9), a person's decision brought under the attacker's control. One SRE is recorded per cluster step, so a multi-step path chains them, each opening its own detection window (Section 3.4). Other events at the same altitude that serve no attacker's objective — System Failure foremost — are operational risk with no cluster. Abuse of Rights produces no SRE; its chain begins at the DRE. Only steps that succeeded are classified.
+- **SRE (System Risk Event)** — any risk event at the system altitude. The SRE the framework defines is System Compromise (loss of control — the behaviour, privileges, data or trust relationships of a system, or of a communication relationship, brought outside their owner's control, or a person's decision brought under an attacker's control; reached only through cluster steps; the pivot between the cause side and the consequence side). It has two types: IT System Compromise (#1 to #8, #10) and Human System Compromise (#9). One SRE is recorded per cluster step, so a multi-step path chains them, each opening its own detection window (Section 3.4). Other events at the same altitude that serve no attacker's objective — System Failure foremost — are operational risk with no cluster. Abuse of Rights produces no SRE; its chain begins at the DRE. Only steps that succeeded are classified.
 - **Sub-cluster / operational sub-threat** — an operational refinement of a top-level cluster, written `#X.Y` / `TLCTC-XX.Y0`, distinguishing the vector through which the attacker reaches the *same* generic vulnerability (e.g. `#2.1` protocol vs `#2.2` core-function). For #9 it distinguishes where the bridge leads: `#9.1` into cyber, `#9.2` into fraud or extortion. A different generic vulnerability is a different cluster, not a sub-cluster.
 - **System Failure** — the standing example of a system-altitude event outside the clusters: loss of function that serves no attacker's objective (software or hardware failure, misconfiguration, capacity exhaustion without an attacker, external event, or an unintended act that breaks the system). Same altitude and same data-layer gate as Compromise; operational risk, no cluster (Section 9).
 - **TAE (Trust Acceptance Event)** — the moment a domain honors a third-party trust link and treats a trust artifact as authoritative (validate, accept, install, apply, execute, attach privileges). #10 Supply Chain Attack is placed at the TAE (R-SUPPLY). It requires the accepted artifact, or the third party issuing it, to have been subverted before acceptance (Section 4).
@@ -862,13 +862,13 @@ The following works are cited in this paper: adjacent frameworks and earlier tax
 
 ## Appendix A. Changes from v2.8
 
-v2.9 is not classification-preserving: a `#9.2` step no longer counts as a cyber threat (C1), the order behind a deceived or coerced person's payment has the data event `If` (C3), and consent phishing loses its #4 step (C4). The ten clusters, their definitions and generic vulnerabilities, the ten axiom statements, and the number and names of the 25 rules are unchanged. Each item is recorded under the same ID in the dictionary's `changes_from_v2_8` section. The changes of v2.8 from v2.7 are recorded in the v2.8 core paper and dictionary.
+v2.9 is not classification-preserving: a `#9.2` step and a plain `#9` that enables no other step no longer count as cyber threats (C1); an order or consent obtained by deception or coercion has the data event `If` (C3); consent phishing loses its #4 step (C4); and exploiting a flaw within an authorised security test is no longer an attack (C5). The ten clusters, their definitions and generic vulnerabilities, the ten axiom statements, and the number and names of the 25 rules are unchanged. Each item is recorded under the same ID in the dictionary's `changes_from_v2_8` section. The changes of v2.8 from v2.7 are recorded in the v2.8 core paper and dictionary.
 
 | ID | Source | Change | Affects |
 | --- | --- | --- | --- |
-| C1 | Owner decision (2026-12-30) | Social Engineering gets two sub-clusters by where the bridge leads: `#9.1` into cyber, `#9.2` into fraud or extortion. A `#9.2` step stays in the Attack row but is not counted as cyber; a plain `#9` counts separately unless it enables a step of another cluster. The definition and the generic vulnerability of #9 are unchanged. | §3.3, §4, §8, §9, §10 |
-| C2 | Owner decision (2026-12-30) | System Compromise has two types: IT System Compromise (#1 to #8, #10) and Human System Compromise (#9). The type follows from the cluster. | §3.4, §10 |
-| C3 | Owner decision (2026-12-30) | Fraud and extortion follow the line SRE → DRE → BRE: the order or consent carries `[DRE: If]`. The BRE definition is unchanged. The BRE tag and the short form `#X.Y` join the core notation; R-UNRES-5 covers BRE tags as well. | §3.4, §6.2, §7, §7.6, §7.7, §7.9 |
-| C4 | Review (2026-12-30) | An entitlement attaches to the person or technical identity it was granted to. Consent given to an attacker's app is `#9.1 → #1`, no longer `#9 → #4 → #1`, because nobody is impersonated. | §6.1 R-SCOPE, §7.9, §9, §10 |
-| C5 | Review and owner decision (2026-12-30) | The boundary to operational risk moves from §3.5 to the new Section 9 and is shorter; glossary and references become Sections 10 and 11. R-SCOPE keeps only the test of what an attack is, authorised security tests included, and says about whom it is asked with #9. Legitimate use is named. | §3.4, §3.5, §6.1 R-SCOPE, §9 |
-| C6 | Editorial review | Corrections: the prose of Axiom X carries the condition of R-CRED; R-TRANSIT-3 points to the cluster rules; race conditions in a client are #3; when one action is two steps; what a Detection Coverage Score above 1.0 says; the vectors of #8 are mechanical and signal; the law sets when a statutory deadline starts, not always awareness; §3.4 is shorter and defines the BRE once; glossary entry for replication groups. | §3.2, §3.4, §4, §5, §6.2, §7.2, §7.4, §10 |
+| C1 | Owner decision (2026-12-30) | Social Engineering gets two sub-clusters by where the bridge leads: `#9.1` into cyber, `#9.2` into fraud or extortion. A `#9.2` step stays in the Attack row but is not counted as cyber; a plain `#9` counts separately, in neither register, unless it enables a step of another cluster. The definition and the generic vulnerability of #9 are unchanged. | §3.3, §4, §8, §9, §10 |
+| C2 | Owner decision (2026-12-30) | System Compromise has two types: IT System Compromise (#1 to #8, #10) and Human System Compromise (#9). The type follows from the cluster. The SRE of #9 lies at the person, no longer at the system they operate. | §3.4, §10 |
+| C3 | Owner decision (2026-12-30) | Fraud and extortion follow the line SRE → DRE → BRE: the order or consent carries `[DRE: If]`. So does any other consent obtained by deception or coercion. The BRE definition is unchanged. The BRE tag and the short form `#X.Y` join the core notation; R-UNRES-5 covers BRE tags as well. | §3.4, §6.2, §7, §7.6, §7.7, §7.9 |
+| C4 | Review (2026-12-30) | An entitlement attaches to the person or technical identity it was granted to. Consent given to an attacker's app is `#9.1 → #1`, no longer `#9 → #4 → #1`, because nobody is impersonated. A grant obtained by deception or coercion is not an entitlement. | §6.1 R-SCOPE, §7.9, §9, §10 |
+| C5 | Review and owner decision (2026-12-30) | The boundary to operational risk moves from §3.5 to the new Section 9 and is shorter; glossary and references become Sections 10 and 11. R-SCOPE keeps only the test of what an attack is, comes first, and says about whom it is asked with #9. An authorised security test can now cover exploiting a flaw; v2.8 excluded this. Legitimate use is named. | §3.4, §3.5, §6.1 R-SCOPE, §9 |
+| C6 | Editorial review | Corrections: the prose of Axiom X and the boundary tests of #1 and #4 carry the condition of R-CRED; R-TRANSIT-3 points to the cluster rules; race conditions in a client are #3; when one action is two steps; what a Detection Coverage Score above 1.0 says; the vectors of #8 are mechanical and signal; the law sets when a statutory deadline starts, not always awareness; §3.4 is shorter and defines the BRE once; glossary entry for replication groups. | §3.2, §3.4, §4, §5, §6.2, §7.2, §7.4, §10 |
