@@ -470,12 +470,12 @@ These are not the core paper, but they have to change in the same release.
 
 ## Part F. What writing the draft showed
 
-Decided while writing the draft of 30 December 2026. The owner has not confirmed these points yet.
+Decided while writing the draft of 30 December 2026. The owner confirmed all six points on the same day.
 
 | No. | Point | In the draft |
 |---|---|---|
 | F1 | A plain `#9` counts separately from both bridges. Then every existing record with `#9 → #4` would drop out of the cyber count. | One added sentence: where a plain `#9` enables a step of another cluster, it counts as `#9.1`. Old records and examples stay valid. |
-| F2 | The first boundary test said "under the person's own valid authority". C15 says that this authority is missing, and a payment above a clerk's own limit is `#9.2` as well (Part E). | The words are removed. In R-SCOPE, "own authority to pay" becomes "own entitlement to pay". TLCTC+ §4.5 has the same words and should follow. |
+| F2 | The first boundary test said "under the person's own valid authority". C15 says that this authority is missing, and a payment above a clerk's own limit is `#9.2` as well (Part E). | The words are removed. In R-SCOPE, "own authority to pay" becomes "own entitlement to pay". The TLCTC+ specification was corrected on the same day; the proposal, the glossary and the operational enumeration still have the old words. |
 | F3 | The statement of Axiom X in the dictionary is short and has no contradiction. | Only the sentence in the paper changes (B2). |
 | F4 | §7.2 also says that `DCS_d < 1` with `DCS_c > 1` means "typically seen but not stopped", the same error as in B7. | "the detection target is met and the containment target is missed" |
 | F5 | §7.4 repeats the old wording of R-TRANSIT-3. | Changed as in B8. |
