@@ -481,3 +481,6 @@ Decided while writing the draft of 30 December 2026. The owner confirmed all poi
 | F5 | §7.4 repeats the old wording of R-TRANSIT-3. | Changed as in B8. |
 | F6 | A person has no owner, so the definition of System Compromise did not cover the human type. | "the corresponding event at a person" |
 | F7 | R-SCOPE had grown to 267 words, and §3.5 said the same thing in a code block. | The rule now has about 165 words, the paragraph after it 39 instead of 110, and the code block is removed. The content of A6, A7, B6 and B9 stays; the wording in the draft is the valid one. Confirmed by the owner. |
+| F8 | The first pages have to be about TLCTC, not about its boundary (owner). | §3.5 becomes the new last chapter, Section 9 "The Boundary to Operational Risk", in a shorter form, together with System Failure and the entry points of §3.4. R-SCOPE keeps only the test of what an attack is (78 words). Glossary and references become Sections 10 and 11. Confirmed by the owner. |
+
+**At the release** the references to core §3.5 in the glossary, TLCTC+, the application paper, the handbook and the dictionary-based files change to Section 9, and references to the core's §9 and §10 to §10 and §11.
