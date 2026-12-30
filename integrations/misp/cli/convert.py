@@ -1,7 +1,10 @@
 """Build a MISP event (core format, {"Event": {...}}) from a TLCTC Layer 3 document.
 
-Deterministic: every uuid is version 5 over the event uuid, which is itself
-version 5 over CONVERTER_NS and the incident_id. Re-running yields identical JSON.
+Every uuid is version 5 over the event uuid, which is itself version 5 over
+CONVERTER_NS and the incident_id, so a re-run addresses the same MISP event: the
+incident_id must be unique per attack path. How MISP merges a re-import (removed or
+reordered attributes) has not been tested against a live instance. `timestamp` is
+the conversion time, or Options.timestamp for reproducible output.
 """
 from __future__ import annotations
 
@@ -12,7 +15,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from cli.layer3 import classified_clusters, entry_cluster, flat_steps, item_kind, to_strategic
+from cli.layer3 import check_document, classified_clusters, entry_cluster, flat_steps, item_kind, to_strategic
 from cli.notation import render_path
 from cli.resources import Resources
 
@@ -30,16 +33,21 @@ class Options:
     analysis: int = 2
     orgc: str | None = None
     attachment: bool = True
+    timestamp: int | None = None      # epoch seconds; None = now
+    taxonomy_tags: bool = False       # also emit the tlctc: taxonomy tags (private installs)
 
 
-def _timestamps(created_at):
-    """(YYYY-MM-DD, epoch-seconds-as-string) from metadata.created_at; epoch 0 when absent."""
-    if not created_at:
-        return "1970-01-01", "0"
-    dt = datetime.fromisoformat(str(created_at).replace("Z", "+00:00"))
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.date().isoformat(), str(int(dt.timestamp()))
+def parse_time(value) -> datetime:
+    """ISO 8601 text → aware datetime; UTC when no zone is given."""
+    dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def _date_and_timestamp(created_at, timestamp):
+    """Event date = metadata.created_at (conversion date when absent); timestamp = last modification."""
+    now = datetime.now(timezone.utc) if timestamp is None else datetime.fromtimestamp(timestamp, timezone.utc)
+    dated = parse_time(created_at) if created_at else now
+    return dated.date().isoformat(), str(int(now.timestamp()))
 
 
 def build_info(incident_id: str, notation: str) -> str:
@@ -69,7 +77,7 @@ class _Builder:
         self.doc, self.opt, self.res = doc, options, res
         meta = doc["metadata"]
         self.event_uuid = uuid.uuid5(CONVERTER_NS, meta["incident_id"])
-        self.date, self.ts = _timestamps(meta.get("created_at"))
+        self.date, self.ts = _date_and_timestamp(meta.get("created_at"), options.timestamp)
         self.source_bytes = source_bytes
 
     def _u(self, name: str) -> str:
@@ -156,6 +164,12 @@ class _Builder:
             add("layer3-json", f"{meta['incident_id']}.json", data=base64.b64encode(self.source_bytes).decode("ascii"))
         return self._object(T, PATH_KEY, attrs)
 
+    def cluster_tags(self, strategic: str) -> list:
+        tags = [self.res.galaxy.tag(strategic)]
+        if self.opt.taxonomy_tags:
+            tags.append(self.res.taxonomy.tag("cluster", strategic))
+        return tags
+
     def step_object(self, step: dict):
         T, key = self.res.step_template, step["step_id"]
         attrs = []
@@ -168,13 +182,17 @@ class _Builder:
         add("status", "unresolved" if kind == "unresolved" else "classified")
         if kind == "step":
             strategic = to_strategic(step["cluster"])
-            add("cluster", strategic, tags=[self.res.taxonomy.tag("cluster", strategic)])
+            add("cluster", strategic, tags=self.cluster_tags(strategic))
         else:
-            add("unresolved-type", step.get("unresolved_type", "single"))
-            for i, c in enumerate(step.get("candidates") or []):
+            add("unresolved-type", step["unresolved_type"])
+            if step.get("estimated_count"):
+                add("estimated-count", step["estimated_count"])
+            for i, c in enumerate(dict.fromkeys(to_strategic(c) for c in step.get("candidates") or [])):
                 add("candidates", c, index=i)
         if "fec_executed" in step:
             add("fec-executed", bool(step["fec_executed"]))
+        if step.get("fec_recorded_in_step_id"):
+            add("fec-recorded-in-step", step["fec_recorded_in_step_id"])
         if step.get("delta_t_to_next"):
             add("delta-t-to-next", step["delta_t_to_next"])
         b = step.get("topology_boundary")
@@ -197,6 +215,7 @@ class _Builder:
 
 
 def convert(doc: dict, options: Options | None = None, resources: Resources | None = None, source_bytes: bytes | None = None) -> dict:
+    check_document(doc, "document")
     options = options or Options()
     res = resources or Resources.load()
     if source_bytes is None:
@@ -223,9 +242,9 @@ def convert(doc: dict, options: Options | None = None, resources: Resources | No
     for k in by_key:
         path_obj["ObjectReference"].append(b.reference(PATH_KEY, k, "includes"))
 
-    tags = [res.taxonomy.tag("cluster", c) for c in classified_clusters(seq)]
+    tags = [t for c in classified_clusters(seq) for t in b.cluster_tags(c)]
     ec = entry_cluster(seq)
-    if ec:
+    if ec and options.taxonomy_tags:
         tags.append(res.taxonomy.tag("entry-cluster", ec))
 
     event = {

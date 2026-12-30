@@ -18,7 +18,11 @@ ALL_FILES = [p for p in EVERY_FILE if p not in REPLICATED]
 RES = Resources.load()
 
 
+FIXED = 1798588800   # 2026-12-30T00:00:00Z, also the timestamp of the checked-in example
+
+
 def conv(path, **kw):
+    kw.setdefault("timestamp", FIXED)
     return convert(load_layer3(path), Options(**kw), RES, source_bytes=path.read_bytes())
 
 
@@ -64,12 +68,16 @@ class TestCorpus(unittest.TestCase):
                 doc = load_layer3(p)
                 ev = conv(p)
                 names = {t["name"] for t in ev["Event"]["Tag"]}
-                expected = {RES.taxonomy.tag("cluster", c)["name"] for c in classified_clusters(doc["path_sequence"])}
+                clusters = classified_clusters(doc["path_sequence"])
+                galaxy = {RES.galaxy.tag(c)["name"] for c in clusters}
+                self.assertEqual(names, galaxy)
+                expected = galaxy | {RES.taxonomy.tag("cluster", c)["name"] for c in clusters}
                 ec = entry_cluster(doc["path_sequence"])
                 if ec:
                     expected.add(RES.taxonomy.tag("entry-cluster", ec)["name"])
-                self.assertEqual(names, expected)
-                self.assertLessEqual(sum(1 for n in names if n.startswith("tlctc:entry-cluster=")), 1)
+                both = conv(p, taxonomy_tags=True)
+                self.assertEqual({t["name"] for t in both["Event"]["Tag"]}, expected)
+                self.assertEqual(validate_event(both, RES), [])
 
     def test_info_length_and_determinism(self):
         for p in ALL_FILES:
@@ -88,7 +96,7 @@ class TestSolarWinds(unittest.TestCase):
     def test_event_header(self):
         self.assertEqual(self.ev["uuid"], str(uuid.uuid5(CONVERTER_NS, "SOLARWINDS-SUNBURST-2020")))
         self.assertEqual(self.ev["date"], "2026-02-23")
-        self.assertEqual(self.ev["timestamp"], "1771804800")
+        self.assertEqual(self.ev["timestamp"], str(FIXED))
         self.assertFalse(self.ev["published"])
         self.assertEqual((self.ev["analysis"], self.ev["threat_level_id"], self.ev["distribution"]), ("2", "4", "0"))
         self.assertNotIn("Orgc", self.ev)
@@ -96,11 +104,11 @@ class TestSolarWinds(unittest.TestCase):
 
     def test_path_object(self):
         self.assertEqual(self.pobj["template_uuid"], RES.path_template.uuid)
-        self.assertEqual(self.pobj["template_version"], "2")
+        self.assertEqual(self.pobj["template_version"], "1")
         self.assertEqual(attr(self.pobj, "incident-id"), "SOLARWINDS-SUNBURST-2020")
         self.assertEqual(attr(self.pobj, "entry-cluster"), "#10")
         self.assertEqual(attr(self.pobj, "analyst-confidence"), "high")
-        self.assertEqual(attr(self.pobj, "tlctc-version"), "2.3")
+        self.assertEqual(attr(self.pobj, "tlctc-version"), "2.8")
         self.assertEqual([a["value"] for a in attrs(self.pobj, "data-risk-event")], ["C"])
         att = attrs(self.pobj, "layer3-json")[0]
         self.assertEqual(att["type"], "attachment")
@@ -112,7 +120,7 @@ class TestSolarWinds(unittest.TestCase):
 
     def test_includes_and_followed_by(self):
         steps = objects_by_step({"Event": self.ev})
-        self.assertEqual(len(steps), 4)
+        self.assertEqual(len(steps), 7)
         inc = [r for r in self.pobj["ObjectReference"] if r["relationship_type"] == "includes"]
         self.assertEqual({r["referenced_uuid"] for r in inc}, {o["uuid"] for o in steps.values()})
         s1 = steps["s1-supply-chain"]
@@ -122,20 +130,22 @@ class TestSolarWinds(unittest.TestCase):
         self.assertEqual(ref["referenced_uuid"], steps["s2-sunburst-execution"]["uuid"])
         self.assertEqual(ref["object_uuid"], s1["uuid"])
         self.assertEqual(ref["comment"], "Δt=instant")
-        self.assertEqual(steps["s2-sunburst-execution"]["ObjectReference"][0]["comment"], "Δt=~14d")
-        self.assertEqual(steps["s4-cloud-abuse"]["ObjectReference"], [])
+        self.assertEqual(steps["s2-sunburst-execution"]["ObjectReference"][0]["comment"], "Δt=~weeks")
+        self.assertEqual(steps["s7-cloud-abuse"]["ObjectReference"], [])
 
     def test_step_attributes_and_tag(self):
         steps = objects_by_step({"Event": self.ev})
         s1 = steps["s1-supply-chain"]
         self.assertEqual(attr(s1, "status"), "classified")
         self.assertEqual(attr(s1, "cluster"), "#10")
-        self.assertEqual(attrs(s1, "cluster")[0]["Tag"], [RES.taxonomy.tag("cluster", "#10")])
+        self.assertEqual(attrs(s1, "cluster")[0]["Tag"], [RES.galaxy.tag("#10")])
+        self.assertEqual(RES.galaxy.tag("#10")["name"], 'misp-galaxy:tlctc="Supply Chain Attack - #10"')
         self.assertEqual((attr(s1, "boundary-context"), attr(s1, "boundary-source"), attr(s1, "boundary-target")), ("update", "@Vendor", "@Org"))
         self.assertEqual(attr(steps["s2-sunburst-execution"], "fec-executed"), "1")
         self.assertIsNone(attr(s1, "fec-executed"))
         self.assertEqual([a["value"] for a in attrs(steps["s2-sunburst-execution"], "data-risk-event")], ["C"])
-        self.assertEqual(attrs(steps["s3-credential-forgery"], "data-risk-event"), [])
+        self.assertEqual(attrs(steps["s6-credential-forgery"], "data-risk-event"), [])
+        self.assertEqual(attr(steps["s4-privilege-gap"], "status"), "unresolved")
 
     def test_orgc_and_no_attachment(self):
         ev = conv(self.path, orgc="TLCTC Project", attachment=False, distribution=3)["Event"]
@@ -154,7 +164,9 @@ class TestStructures(unittest.TestCase):
         for member in ("s1a-usb-drop", "s1b-social-lure"):
             refs = steps[member]["ObjectReference"]
             self.assertEqual([(r["referenced_uuid"], r["comment"]) for r in refs], [(s2, "Δt=~10s")])
-        self.assertNotIn("tlctc:entry-cluster", " ".join(t["name"] for t in ev["Event"]["Tag"]))
+            self.assertIsNone(attr(steps[member], "delta-t-to-next"))   # the group's Δt, not the member's
+        tagged = conv(ATTACK_PATHS / "agent-btz-usb-2008.json", taxonomy_tags=True)
+        self.assertNotIn("tlctc:entry-cluster", " ".join(t["name"] for t in tagged["Event"]["Tag"]))
         pobj = [o for o in ev["Event"]["Object"] if o["name"] == "tlctc-attack-path"][0]
         self.assertIsNone(attr(pobj, "entry-cluster"))
         self.assertTrue(attr(pobj, "notation").startswith("(#8 ||[physical]"))
@@ -186,8 +198,54 @@ class TestStructures(unittest.TestCase):
         self.assertEqual(attr(u, "evidence"), "EDR-2026-0410-881")
 
     def test_unresolved_first_item_has_no_entry_tag(self):
-        ev = conv(ATTACK_PATHS / "ad-domain-admin-cascade-2025.json")
+        # The only record that opens with an unresolved step also carries a v2.8 replication
+        # group, which the converter rejects: leave that item out, the test is about the first one.
+        doc = json.loads((ATTACK_PATHS / "ad-domain-admin-cascade-2025.json").read_text(encoding="utf-8"))
+        doc["path_sequence"] = [i for i in doc["path_sequence"] if i.get("mode") != "replicated"]
+        self.assertEqual(doc["path_sequence"][0]["status"], "unresolved")
+        ev = convert(doc, Options(taxonomy_tags=True), RES, source_bytes=b"{}")
         self.assertFalse(any(t["name"].startswith("tlctc:entry-cluster=") for t in ev["Event"]["Tag"]))
+
+    def test_execution_link_survives(self):
+        # R-EXEC: code executed at a non-#7 step names the #7 step that records it.
+        steps = objects_by_step(conv(ATTACK_PATHS / "openai-hf-huggingface-2026.json"))
+        linked = [o for o in steps.values() if attr(o, "fec-recorded-in-step")]
+        self.assertTrue(linked)
+        for o in linked:
+            self.assertEqual(attr(o, "fec-executed"), "1")
+            self.assertNotEqual(attr(o, "cluster"), "#7")
+            self.assertEqual(attr(steps[attr(o, "fec-recorded-in-step")], "cluster"), "#7")
+
+    def test_gap_count_and_candidates(self):
+        seq = [{"step_id": "a", "cluster": "#9"},
+               {"step_id": "g", "status": "unresolved", "unresolved_type": "gap", "estimated_count": "2-4",
+                "candidates": ["TLCTC-07.02", "#7", "#2"], "notes": "n"}]
+        doc = {"metadata": {"incident_id": "GAP-1"}, "path_sequence": seq}
+        ev = convert(doc, Options(timestamp=FIXED), RES)
+        g = objects_by_step(ev)["g"]
+        self.assertEqual(attr(g, "estimated-count"), "2-4")
+        self.assertEqual([a["value"] for a in attrs(g, "candidates")], ["#7", "#2"])
+        self.assertEqual(validate_event(ev, RES), [])
+
+    def test_contradictory_steps_are_rejected(self):
+        bad = {
+            "unresolved_type": {"step_id": "a", "status": "unresolved", "notes": "n"},
+            "without notes": {"step_id": "a", "status": "unresolved", "unresolved_type": "gap", "notes": " "},
+            "cluster or outcomes": {"step_id": "a", "status": "unresolved", "unresolved_type": "single", "notes": "n", "cluster": "#7"},
+            "Data Risk Event": {"step_id": "a", "cluster": "#2", "outcomes": ["Im"]},
+            "'memory'": {"step_id": "a", "cluster": "#3", "intra_system_boundaries": [{"type": "memory", "from": "x", "to": "y"}]},
+            "needs either": {"step_id": "a", "cluster": "#2", "fec_executed": True},
+            "not a #7 step": {"step_id": "a", "cluster": "#2", "fec_executed": True, "fec_recorded_in_step_id": "zz"},
+        }
+        for message, step in bad.items():
+            with self.subTest(message), self.assertRaisesRegex(Layer3Error, message):
+                convert({"metadata": {"incident_id": "BAD-1"}, "path_sequence": [step]}, Options(), RES)
+
+    def test_no_created_at_uses_the_conversion_date(self):
+        doc = {"metadata": {"incident_id": "NODATE-1"}, "path_sequence": [{"step_id": "a", "cluster": "#9"}]}
+        ev = convert(doc, Options(timestamp=FIXED), RES)["Event"]
+        self.assertEqual((ev["date"], ev["timestamp"]), ("2026-12-30", str(FIXED)))
+        self.assertGreater(int(convert(doc, Options(), RES)["Event"]["timestamp"]), 1700000000)
 
     def test_transit_boundary(self):
         steps = objects_by_step(conv(ATTACK_PATHS / "chalk-debug-phishing-2025.json"))
@@ -230,7 +288,7 @@ class TestCheckedInExample(unittest.TestCase):
     def test_example_matches_fresh_conversion(self):
         fresh = dumps(conv(EXAMPLES / "solarwinds-2020.json"))
         self.assertEqual(self.EXAMPLE.read_text(encoding="utf-8"), fresh,
-                         "examples/solarwinds-2020.misp.json is stale — regenerate with: python -m cli convert ../../json-schemas/layer-3/examples/solarwinds-2020.json -o examples/solarwinds-2020.misp.json")
+                         "examples/solarwinds-2020.misp.json is stale — regenerate with: python -m cli convert ../../json-schemas/layer-3/examples/solarwinds-2020.json --timestamp 2026-12-30 -o examples/solarwinds-2020.misp.json")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ from cli.resources import Resources
 
 RELATIONSHIPS = {"includes", "followed-by"}
 INFO_MAX = 256
+EVENT_TAGS = ("misp-galaxy:tlctc=", "tlctc:")
+CLUSTER_TAGS = ("misp-galaxy:tlctc=", "tlctc:cluster=")
 
 
 def validate_event(event: dict, res: Resources) -> list:
@@ -20,7 +22,7 @@ def validate_event(event: dict, res: Resources) -> list:
     if len(ev.get("info") or "") > INFO_MAX:
         errors.append(f"info exceeds {INFO_MAX} characters")
     for tag in ev.get("Tag") or []:
-        if not str(tag.get("name", "")).startswith("tlctc:"):
+        if not str(tag.get("name", "")).startswith(EVENT_TAGS):
             errors.append(f"event tag {tag.get('name')!r} is not a tlctc tag")
 
     templates = {res.path_template.name: res.path_template, res.step_template.name: res.step_template}
@@ -60,11 +62,13 @@ def validate_event(event: dict, res: Resources) -> list:
             if a.get("type") == "attachment" and not a.get("data"):
                 errors.append(f"{label}: attachment {rel} has no data")
             for tag in a.get("Tag") or []:
-                if not str(tag.get("name", "")).startswith("tlctc:cluster="):
-                    errors.append(f"{label}: attribute tag {tag.get('name')!r} is not a tlctc:cluster tag")
+                if not str(tag.get("name", "")).startswith(CLUSTER_TAGS):
+                    errors.append(f"{label}: attribute tag {tag.get('name')!r} is not a tlctc cluster tag")
         for req in T.required:
             if req not in seen:
                 errors.append(f"{label}: required attribute {req} missing")
+        if T.required_one_of and not any(r in seen for r in T.required_one_of):
+            errors.append(f"{label}: one of {T.required_one_of} is required")
         status = [a.get("value") for a in o.get("Attribute") or [] if a.get("object_relation") == "status"]
         if status == ["unresolved"] and ("cluster" in seen or "data-risk-event" in seen):
             errors.append(f"{label}: unresolved step carries cluster or data-risk-event (R-UNRES-2/5)")

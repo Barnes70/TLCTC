@@ -24,6 +24,12 @@ first submission; bump on every later change).
   [MISP/misp-galaxy#1355](https://github.com/MISP/misp-galaxy/pull/1355) (branch `tlctc`, 0010832);
   #348 closed with a link to it. The taxonomy files here stay as the source of record; the
   misp-taxonomies fork branch is retired.
+- **2026-12-11:** galaxy PR #1355 merged. The object-templates PR no longer waits on #348.
+- **2026-12-30:** object templates moved to TLCTC v2.8 and revised after a Gemini 4 Neon check (blind
+  design + review): template version 1 for the first submission, new `fec-recorded-in-step` and
+  `estimated-count`, cluster names in the descriptions; the converter emits the merged galaxy's
+  tags. UUIDs unchanged. Fork branch `Barnes70/misp-objects:tlctc-objects` rebased locally on
+  upstream `a2fa057`. Not pushed, PR not opened.
 
 Later updates go on the same branch: regenerate here (`npm run build-misp`), copy
 `integrations/misp/taxonomies/tlctc/machinetag.json` with `git show main:…` (LF), update the
@@ -76,21 +82,15 @@ cp -r <tlctc-repo>/integrations/misp/objects/tlctc-attack-step objects/
 find objects/tlctc-* -name "*.json" -exec chmod -x {} \;
 ./validate_all.sh                                    # schema, opposites, unique uuids — the CI gate
 git add objects/tlctc-attack-path objects/tlctc-attack-step
-git commit -m "add: tlctc-attack-path and tlctc-attack-step objects (TLCTC v2.5)"
+git commit -m "new: [misp-object] Add tlctc-attack-path and tlctc-attack-step objects"
 git push -u origin tlctc-objects
-gh pr create --title "Add tlctc-attack-path and tlctc-attack-step object templates" --body-file <(cat <<'BODY'
-Two object templates for TLCTC (Top Level Cyber Threat Clusters) v2.5 attack paths, the companion to the `tlctc` taxonomy proposed in MISP/misp-taxonomies.
-
-- `tlctc-attack-path` (meta-category misc): one per incident — full notation string, incident id, entry cluster, analyst confidence, Data Risk Events, source links, and the Layer 3 source JSON as an attachment. References each step with `includes`.
-- `tlctc-attack-step` (meta-category misc): one per step — exactly one cause cluster (or `status=unresolved` for forensically open steps), foreign-code execution flag, attack velocity to the next step, responsibility-sphere boundary crossing (source, target, transit carriers), intra-system boundaries, Data Risk Events, evidence. Steps reference their successor with `followed-by`; the reference comment carries the Δt so the event graph shows attack velocity.
-
-Both use existing relationships (`includes`, `followed-by`) and existing attribute types only. A converter that emits events with these templates from TLCTC Layer 3 JSON lives at https://github.com/Barnes70/TLCTC/tree/main/integrations/misp (example event included).
-
-Licence: the contributed JSON is released under CC0 1.0.
-References: https://www.tlctc.net · https://github.com/Barnes70/TLCTC · https://doi.org/10.5281/zenodo.20633176
-BODY
-)
+gh pr create --repo MISP/misp-objects --title "new: [misp-object] Add tlctc-attack-path and tlctc-attack-step objects" --body-file <body.md>
 ```
+
+Push this repository first: the PR text links to the example event on `main`. The body names the
+galaxy (#1355), the two objects and their relationships (`includes`, `followed-by`), why correlation
+is off, the converter, the known limit (no attributes for replication groups) and the licence.
+`validate_all.sh` takes about ten minutes on Windows.
 
 ## 3. MISP/misp-galaxy
 

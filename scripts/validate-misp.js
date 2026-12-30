@@ -8,9 +8,10 @@
  *  3. Entry descriptions / expanded / numerical_value equal the dictionary byte for byte.
  *  4. Every predicate and entry carries a uuid.
  *  5. Both object templates validate against the pinned misp-objects schema, are in
- *     `jq -S -j .` format, and their values_lists match the dictionary and Layer 3 enums.
+ *     `jq -S -j .` format, their values_lists match the dictionary and Layer 3 enums, and
+ *     their texts name the dictionary's version and its ten cluster names.
  *  6. examples/solarwinds-2020.misp.json parses, its template_uuid/version match the
- *     templates, its relations exist, and its tags exist in the taxonomy.
+ *     templates, its relations exist, and its tags exist in the galaxy.
  *
  * Exit: 0 = valid, 1 = at least one failure (all failures printed).
  * Deps: ajv (already in package.json), Node builtins.
@@ -26,6 +27,7 @@ const MISP = path.join(ROOT, 'integrations/misp');
 const TAX_SCHEMA = path.join(MISP, 'taxonomies/schema.misp-taxonomy.json');
 const OBJ_SCHEMA = path.join(MISP, 'objects/schema_objects.misp.json');
 const TEMPLATES = ['tlctc-attack-path', 'tlctc-attack-step'].map((n) => path.join(MISP, 'objects', n, 'definition.json'));
+const DICT_VERSION = path.basename(tax.DICT).match(/v([0-9.]+)\.json$/)[1];
 const LAYER3_SCHEMA = path.join(ROOT, 'json-schemas/layer-3/tlctc-attack-path.schema.json');
 
 const failures = [];
@@ -100,6 +102,12 @@ function checkTemplates(dict) {
       const a = o.attributes[relName];
       if (a && JSON.stringify(a.values_list) !== JSON.stringify(clusterIds)) fail(`${rel(p)}: ${relName}.values_list != dictionary cluster IDs`);
     }
+    const names = clusterIds.map((id) => `${id} ${dict.clusters[id].name}`).join(', ');
+    for (const relName of ['cluster', 'entry-cluster']) {
+      const a = o.attributes[relName];
+      if (a && !a.description.includes(names)) fail(`${rel(p)}: ${relName}.description does not list the dictionary cluster names`);
+    }
+    if (!o.description.includes(`TLCTC v${DICT_VERSION},`)) fail(`${rel(p)}: description does not name TLCTC v${DICT_VERSION}`);
     const dre = o.attributes['data-risk-event'];
     if (!dre) fail(`${rel(p)}: data-risk-event attribute missing`);
     else if (JSON.stringify(dre.values_list) !== JSON.stringify(dreEnum)) fail(`${rel(p)}: data-risk-event.values_list != Layer 3 outcomes enum ${JSON.stringify(dreEnum)}`);
@@ -122,9 +130,11 @@ function checkExample() {
     if (String(o.template_version) !== String(t.version)) fail(`${rel(p)}: object ${o.name} template_version ${o.template_version} != ${t.version}`);
     for (const a of o.Attribute || []) if (!t.attributes[a.object_relation]) fail(`${rel(p)}: ${o.name} has unknown relation ${a.object_relation}`);
   }
-  const taxonomy = readJSON(tax.OUT);
-  const known = new Set(taxonomy.values.flatMap((v) => v.entry.map((e) => `tlctc:${v.predicate}="${e.value}"`)));
-  for (const t of ev.Tag || []) if (!known.has(t.name)) fail(`${rel(p)}: event tag ${t.name} is not in the taxonomy`);
+  const galaxy = readJSON(path.join(MISP, 'galaxy/clusters/tlctc.json'));
+  const known = new Set(galaxy.values.map((v) => `misp-galaxy:${galaxy.type}="${v.value}"`));
+  const tags = [...(ev.Tag || []), ...ev.Object.flatMap((o) => (o.Attribute || []).flatMap((a) => a.Tag || []))];
+  if (!tags.length) fail(`${rel(p)}: no galaxy tags`);
+  for (const t of tags) if (!known.has(t.name)) fail(`${rel(p)}: tag ${t.name} is not in the galaxy`);
   if (ev.Object.filter((o) => o.name === 'tlctc-attack-path').length !== 1) fail(`${rel(p)}: expected exactly one tlctc-attack-path object`);
 }
 

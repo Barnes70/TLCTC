@@ -33,15 +33,15 @@ class ExportTests(unittest.TestCase):
         b = export_layer3(SOLARWINDS)
         types = [o["type"] for o in b["objects"]]
         self.assertEqual(types.count("attack-flow"), 1)
-        self.assertEqual(types.count("attack-action"), 4)
+        self.assertEqual(types.count("attack-action"), 7)
         self.assertEqual(types.count("extension-definition"), 2)
         ids = {o["id"] for o in b["objects"]}
         self.assertIn(TLCTC_EXT_ID, ids)
         self.assertIn(AF_EXT_ID, ids)
         self.assertIn(TLCTC_IDENTITY_ID, ids)
         actions = [o for o in b["objects"] if o["type"] == "attack-action"]
-        clusters = [o["extensions"][TLCTC_EXT_ID]["tlctc_cluster"] for o in actions]
-        self.assertEqual(clusters, ["#10", "#7", "#4", "#1"])
+        clusters = [o["extensions"][TLCTC_EXT_ID].get("tlctc_cluster") for o in actions]
+        self.assertEqual(clusters, ["#10", "#7", "#7", None, "#1", "#4", "#1"])
         first = actions[0]["extensions"][TLCTC_EXT_ID]
         self.assertEqual(first["tlctc_boundary"]["context"], "update")
         self.assertEqual(first["tlctc_delta_t_to_next"], "instant")
@@ -63,8 +63,8 @@ class ExportTests(unittest.TestCase):
             p = Path(td) / "x.json"
             p.write_text(json.dumps(b), encoding="utf-8")
             f = read_stix(p)
-            self.assertEqual(len(f.actions), 4)
-            self.assertEqual(len(f.edges), 3)
+            self.assertEqual(len(f.actions), 7)
+            self.assertEqual(len(f.edges), 6)
 
     def test_parallel_group_becomes_operator(self):
         b = export_layer3(AGENT_BTZ)

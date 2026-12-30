@@ -25,7 +25,7 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 0)
         ev = json.loads(out)["Event"]
         self.assertEqual(ev["Object"][0]["name"], "tlctc-attack-path")
-        self.assertEqual(len(ev["Object"]), 5)
+        self.assertEqual(len(ev["Object"]), 8)
 
     def test_convert_to_file_and_validate(self):
         with tempfile.TemporaryDirectory() as d:
@@ -45,6 +45,14 @@ class TestCli(unittest.TestCase):
             self.assertEqual(code, 0)
             names = sorted(p.name for p in Path(d).iterdir())
             self.assertEqual(names, ["solarwinds-2020.misp.json", "unresolved-step-example-2026.misp.json"])
+
+    def test_shared_incident_id_warns(self):
+        with tempfile.TemporaryDirectory() as d:
+            copy = Path(d) / "copy.json"
+            copy.write_bytes(SOLARWINDS.read_bytes())
+            code, _, err = run(["convert", str(SOLARWINDS), str(copy), "--out-dir", d])
+            self.assertEqual(code, 0)
+            self.assertIn("same incident_id", err)
 
     def test_output_with_many_inputs_rejected(self):
         with self.assertRaises(SystemExit):

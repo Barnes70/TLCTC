@@ -1,7 +1,7 @@
 """Load and inspect TLCTC Layer 3 attack path documents.
 
-Structural checks only — full JSON Schema validation is done by the repo's
-ajv-based `npm run validate-attack-paths`. Every error names the file and the
+Checks the structure and the rules an exported step depends on; full JSON Schema
+validation is done by the repo's ajv-based `npm run validate-attack-paths`. Every error names the file and the
 offending item so a batch run can report precisely.
 """
 from __future__ import annotations
@@ -12,6 +12,10 @@ from pathlib import Path
 
 STRATEGIC_RE = re.compile(r"^#([1-9]|10)$")
 OPERATIONAL_RE = re.compile(r"^TLCTC-(0[1-9]|10)\.[0-9]{2}$")
+
+
+DRE_CODES = ("C", "I", "Ii", "If", "A", "Av", "Ac")
+INTRA_TYPES = ("sandbox", "privilege", "process", "hypervisor")   # memory is deferred (R-INTRA-9)
 
 
 class Layer3Error(Exception):
@@ -38,6 +42,8 @@ def item_kind(item) -> str:
     if item.get("status") == "unresolved":
         if "step_id" not in item:
             raise Layer3Error("unresolved step without step_id")
+        for c in item.get("candidates") or []:
+            to_strategic(c)
         return "unresolved"
     if "step_id" in item and "cluster" in item:
         to_strategic(item["cluster"])
@@ -45,6 +51,28 @@ def item_kind(item) -> str:
     if item.get("mode") == "replicated":
         raise Layer3Error("replication group (TLCTC v2.8) is not supported by the MISP converter; see README")
     raise Layer3Error(f"unknown sequence item shape (keys: {sorted(item.keys())})")
+
+
+def _check_step(step, clusters: dict) -> None:
+    """Rules whose violation would export a wrong or contradictory step. `clusters`: step_id → cluster or None."""
+    if item_kind(step) == "unresolved":
+        if step.get("unresolved_type") not in ("single", "gap"):
+            raise Layer3Error("unresolved_type must be single or gap")
+        if not str(step.get("notes") or "").strip():
+            raise Layer3Error("unresolved step without notes (R-UNRES-8)")
+        if "cluster" in step or "outcomes" in step:
+            raise Layer3Error("unresolved step carries a cluster or outcomes (R-UNRES-2/5)")
+    for code in step.get("outcomes") or []:
+        if code not in DRE_CODES:
+            raise Layer3Error(f"unknown Data Risk Event {code!r}")
+    for b in step.get("intra_system_boundaries") or []:
+        if b.get("type") not in INTRA_TYPES:
+            raise Layer3Error(f"intra-system boundary type {b.get('type')!r} is not allowed")
+    target = step.get("fec_recorded_in_step_id")
+    if target and clusters.get(target) != "#7":
+        raise Layer3Error(f"fec_recorded_in_step_id {target!r} is not a #7 step of this path (R-EXEC)")
+    if step.get("fec_executed") and (clusters[step["step_id"]] == "#7") == bool(target):
+        raise Layer3Error("fec_executed needs either a #7 step or fec_recorded_in_step_id (R-EXEC)")
 
 
 def check_document(doc, name: str) -> None:
@@ -71,6 +99,17 @@ def check_document(doc, name: str) -> None:
                         raise Layer3Error("nested parallel group")
                 except Layer3Error as e:
                     raise Layer3Error(f"{name}: path_sequence[{i}].steps[{j}]: {e}") from None
+    seen = set()
+    for step in flat_steps(seq):
+        if step["step_id"] in seen:
+            raise Layer3Error(f"{name}: duplicate step_id {step['step_id']!r}")
+        seen.add(step["step_id"])
+    clusters = {s["step_id"]: to_strategic(s["cluster"]) if item_kind(s) == "step" else None for s in flat_steps(seq)}
+    for step in flat_steps(seq):
+        try:
+            _check_step(step, clusters)
+        except Layer3Error as e:
+            raise Layer3Error(f"{name}: step {step['step_id']!r}: {e}") from None
 
 
 def load_layer3(path: Path) -> dict:

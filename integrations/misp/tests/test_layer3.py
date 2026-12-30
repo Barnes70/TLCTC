@@ -42,7 +42,7 @@ class TestLoad(unittest.TestCase):
     def test_loads_solarwinds(self):
         doc = load_layer3(SOLARWINDS)
         self.assertEqual(doc["metadata"]["incident_id"], "SOLARWINDS-SUNBURST-2020")
-        self.assertEqual(len(doc["path_sequence"]), 4)
+        self.assertEqual(len(doc["path_sequence"]), 7)
 
     def test_missing_sequence_names_file(self):
         with self.assertRaises(Layer3Error) as cm:
@@ -63,6 +63,11 @@ class TestLoad(unittest.TestCase):
             check_document(doc, "f.json")
         self.assertIn("path_sequence[0].steps[1]", str(cm.exception))
 
+    def test_duplicate_step_id_rejected(self):
+        doc = {"metadata": {"incident_id": "D"}, "path_sequence": [{"step_id": "a", "cluster": "#9"}, {"step_id": "a", "cluster": "#7"}]}
+        with self.assertRaisesRegex(Layer3Error, "duplicate step_id 'a'"):
+            check_document(doc, "d.json")
+
     def test_missing_incident_id(self):
         with self.assertRaises(Layer3Error):
             check_document({"metadata": {}, "path_sequence": [{"step_id": "s1", "cluster": "#7"}]}, "f.json")
@@ -76,7 +81,7 @@ class TestSequenceHelpers(unittest.TestCase):
 
     def test_classified_clusters_distinct_in_order(self):
         seq = json.loads(SOLARWINDS.read_text(encoding="utf-8"))["path_sequence"]
-        self.assertEqual(classified_clusters(seq), ["#10", "#7", "#4", "#1"])
+        self.assertEqual(classified_clusters(seq), ["#10", "#7", "#1", "#4"])
 
     def test_classified_clusters_skips_unresolved(self):
         seq = json.loads(UNRESOLVED.read_text(encoding="utf-8"))["path_sequence"]

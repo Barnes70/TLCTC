@@ -1,4 +1,4 @@
-"""Object templates and the tlctc taxonomy, read at runtime — nothing hardcoded."""
+"""Object templates, the tlctc galaxy and the tlctc taxonomy, read at runtime — nothing hardcoded."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 PKG_DIR = Path(__file__).resolve().parent.parent          # integrations/misp
 OBJECTS_DIR = PKG_DIR / "objects"
 TAXONOMY_PATH = PKG_DIR / "taxonomies" / "tlctc" / "machinetag.json"
+GALAXY_PATH = PKG_DIR / "galaxy" / "clusters" / "tlctc.json"
 
 
 @dataclass(frozen=True)
@@ -19,17 +20,32 @@ class Template:
     description: str
     attributes: dict
     required: list
+    required_one_of: list
 
 
 def load_template(name: str, base: Path | None = None) -> Template:
     p = (base or OBJECTS_DIR) / name / "definition.json"
     d = json.loads(p.read_text(encoding="utf-8"))
     return Template(name=d["name"], uuid=d["uuid"], version=int(d["version"]), meta_category=d["meta-category"],
-                    description=d["description"], attributes=d["attributes"], required=list(d.get("required", [])))
+                    description=d["description"], attributes=d["attributes"], required=list(d.get("required", [])),
+                    required_one_of=list(d.get("requiredOneOf", [])))
 
 
 def load_taxonomy(path: Path | None = None) -> dict:
     return json.loads((path or TAXONOMY_PATH).read_text(encoding="utf-8"))
+
+
+class Galaxy:
+    """Lookup over the merged misp-galaxy cluster file, keyed by strategic cluster id."""
+
+    COLOUR = "#0088cc"   # MISP's own colour for galaxy tags
+
+    def __init__(self, data: dict):
+        self.type = data["type"]
+        self._values = {v["meta"]["external_id"]: v["value"] for v in data["values"]}
+
+    def tag(self, strategic: str) -> dict:
+        return {"name": f'misp-galaxy:{self.type}="{self._values[strategic]}"', "colour": self.COLOUR}
 
 
 class Taxonomy:
@@ -60,10 +76,12 @@ class Resources:
     path_template: Template
     step_template: Template
     taxonomy: Taxonomy
+    galaxy: Galaxy
 
     @classmethod
     def load(cls, base: Path | None = None) -> "Resources":
         base = base or PKG_DIR
         return cls(path_template=load_template("tlctc-attack-path", base / "objects"),
                    step_template=load_template("tlctc-attack-step", base / "objects"),
-                   taxonomy=Taxonomy(load_taxonomy(base / "taxonomies" / "tlctc" / "machinetag.json")))
+                   taxonomy=Taxonomy(load_taxonomy(base / "taxonomies" / "tlctc" / "machinetag.json")),
+                   galaxy=Galaxy(json.loads((base / "galaxy" / "clusters" / "tlctc.json").read_text(encoding="utf-8"))))

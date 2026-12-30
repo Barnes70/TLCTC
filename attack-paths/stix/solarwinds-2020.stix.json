@@ -1,28 +1,34 @@
 {
   "type": "bundle",
-  "id": "bundle--55dc19da-0cfc-482e-9b03-6fa8965eabac",
+  "id": "bundle--1ca8fc0d-ab09-4c2e-abb8-a11e1e3cf932",
   "objects": [
     {
       "type": "report",
       "spec_version": "2.1",
-      "id": "report--43647056-bc37-4563-8845-cbfbc3f58096",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
+      "id": "report--644efd4f-4de2-452d-a1e8-b480dab1adac",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
       "name": "SOLARWINDS-SUNBURST-2020",
       "published": "2026-02-23T00:00:00Z",
       "report_types": [
         "attack-pattern"
       ],
       "object_refs": [
-        "attack-pattern--d54bf9dc-4500-4ee6-b4db-bc0aa10cb523",
-        "attack-pattern--c51283f2-7a14-403c-920e-f5d44c3b087c",
-        "attack-pattern--ffd2dd61-4600-4a68-8e9f-e8c5fdd60c5d",
-        "attack-pattern--0377fa79-e156-46af-a928-1ad24307bfca",
-        "relationship--43762c8b-a15a-4cb5-a90f-2f823e18301a",
-        "relationship--5f95ead9-820f-404a-8a6a-36eaa3f2b316",
-        "relationship--8ee7ae39-4449-491f-b0b4-7e278cd61d62"
+        "attack-pattern--6275431c-628a-423f-9dbb-77f5ba996a72",
+        "attack-pattern--517bb1bd-8d6e-43eb-98b5-0bc1b83a25aa",
+        "attack-pattern--faab24f0-2e11-4b54-866d-417bff4bf21f",
+        "attack-pattern--15faf493-7ef1-4f46-86a2-a02f871f992a",
+        "attack-pattern--3d07b974-62f7-420e-91f3-5272273f3135",
+        "attack-pattern--fbb59476-56fa-4e26-8b8e-52a6072a60e6",
+        "attack-pattern--1bc472bc-5d10-4b5d-895a-dc932e414bb5",
+        "relationship--5032400e-bc34-461c-8041-43e098171531",
+        "relationship--dff5b1a3-68dd-4e6c-929b-4c210035b84c",
+        "relationship--e2a80cf1-89dc-40af-b876-afb53fb645fa",
+        "relationship--187a5c19-b560-4a84-ae08-218745ae586d",
+        "relationship--631ae79b-fcde-45d1-9f82-38c492438219",
+        "relationship--c581a579-1b60-438b-ac81-828b1e5861cd"
       ],
-      "description": "SolarWinds SUNBURST supply chain compromise (December 2020). Attack path: #10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~14d] #4 →[Δt=~2h] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A, Microsoft MSRC, FireEye/Mandiant UNC2452 report. v2.6 requalification (2026-09-23): this record had not been lifted to v2.5; checked against the v2.5 and v2.6 changes. Classification unchanged; s1 now states the v2.6 subversion test and falsifier. s3 stays #4 without a #10: the forged SAML tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider.",
+      "description": "SolarWinds SUNBURST supply chain compromise (December 2020), reconstructed from public vendor and agency reports. Attack path: #10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~weeks] #7 →[Δt=?] … →[Δt=?] #1 + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a); FireEye/Mandiant (https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor); Microsoft MSRC (https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks); Microsoft second-stage analysis (https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/). Correction (2026-12-30): earlier versions of this record went from SUNBURST straight to the forged tokens, with the backdoor's dormancy (up to two weeks) as the interval and the theft of the signing certificate inside the SUNBURST step. The sources do not support that: a second-stage implant ran in between, the signing certificate was reached later with administrative rights, and no source states the later intervals, so they are '?'. How the administrative rights were obtained is open: s4 is an unresolved gap, see its notes. The token forgery stays #4 without a #10: the tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider.",
       "external_references": [
         {
           "source_name": "tlctc",
@@ -39,11 +45,11 @@
     {
       "type": "attack-pattern",
       "spec_version": "2.1",
-      "id": "attack-pattern--d54bf9dc-4500-4ee6-b4db-bc0aa10cb523",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
+      "id": "attack-pattern--6275431c-628a-423f-9dbb-77f5ba996a72",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
       "name": "TLCTC #10 Supply Chain Attack (s1-supply-chain)",
-      "description": "Trust Acceptance Event: SolarWinds Orion update v2019.4-2020.2.1 containing SUNBURST backdoor accepted and installed by target organization via legitimate update channel. The compromised DLL (SolarWinds.Orion.Core.BusinessLayer.dll) was digitally signed by SolarWinds, passing all trust verification. Subversion and falsifiability (v2.6): the vendor build was subverted before the target accepted the update; remove that subversion - SolarWinds shipping its genuine Orion update - and the step fails, so #10 holds.",
+      "description": "Trust Acceptance Event: a SolarWinds Orion update (affected versions: CISA AA20-352A, from 2019.4 HF5) containing the SUNBURST backdoor accepted and installed by target organization via legitimate update channel. The compromised DLL (SolarWinds.Orion.Core.BusinessLayer.dll) was digitally signed by SolarWinds, passing all trust verification. Subversion and falsifiability (v2.6): the vendor build was subverted before the target accepted the update; remove that subversion - SolarWinds shipping its genuine Orion update - and the step fails, so #10 holds.",
       "external_references": [
         {
           "source_name": "tlctc",
@@ -58,16 +64,20 @@
         "context": "update",
         "source_sphere": "@Vendor",
         "target_sphere": "@Org"
-      }
+      },
+      "x_tlctc_evidence_refs": [
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+        "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+      ]
     },
     {
       "type": "attack-pattern",
       "spec_version": "2.1",
-      "id": "attack-pattern--c51283f2-7a14-403c-920e-f5d44c3b087c",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
+      "id": "attack-pattern--517bb1bd-8d6e-43eb-98b5-0bc1b83a25aa",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
       "name": "TLCTC #7 Malware (s2-sunburst-execution)",
-      "description": "FEC execution via designed capability: SUNBURST backdoor DLL loaded and executed by the legitimate SolarWinds Orion service (solarwinds.businesslayerhost.exe). The execution used the environment's intended DLL loading mechanism — an intended data→code transition, not an exploit. SUNBURST remained dormant for approximately 12-14 days before activating C2 communication via DNS (avsvmcloud.com). R-EXEC satisfied: FEC execution recorded as #7. [DRE: C] is recorded here: host and domain profiling was sent to the C2 channel, and the SAML token-signing certificate was obtained during this step. Per Axiom X the acquisition of credential material maps to the enabling cluster, which is this #7 step, so the confidentiality event belongs here and not on the #4 step that later presents the forged token.",
+      "description": "FEC execution via designed capability: the SUNBURST backdoor DLL is loaded and executed by the legitimate SolarWinds Orion service (SolarWinds.BusinessLayerHost.exe). The execution used the environment's intended DLL loading mechanism — an intended data→code transition, not an exploit. R-EXEC satisfied: FEC execution recorded as #7. After a dormant period of up to two weeks SUNBURST contacted its C2 and executed commands, among them profiling the system; that profile leaving the host is the [DRE: C] of this step. Δt: the backdoor was distributed from late March 2020 and hands-on activity most likely started as early as May (Microsoft), so weeks, not a number.",
       "external_references": [
         {
           "source_name": "tlctc",
@@ -81,35 +91,72 @@
       "x_tlctc_dre": [
         "C"
       ],
-      "x_tlctc_fec": true
+      "x_tlctc_fec": true,
+      "x_tlctc_evidence_refs": [
+        "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor",
+        "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/"
+      ]
     },
     {
       "type": "attack-pattern",
       "spec_version": "2.1",
-      "id": "attack-pattern--ffd2dd61-4600-4a68-8e9f-e8c5fdd60c5d",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
-      "name": "TLCTC #4 Identity Theft (s3-credential-forgery)",
-      "description": "Credential application: attacker forged SAML tokens using stolen signing certificates to impersonate legitimate users and access cloud resources (Azure AD, Office 365). Per Axiom X and R-CRED, the acquisition of the signing key occurred during the #7 step and its confidentiality event is recorded there; the USE of forged credentials to authenticate is always #4 regardless of acquisition method. This step carries no DRE of its own: authenticating discloses nothing, alters nothing and denies nothing. The disclosure it enables is recorded where it occurs, on the #1 step that reads mail through the designed cloud APIs — attaching [DRE: C] here as well would count the same exfiltration twice and would judge the step by what the attacker later obtained rather than by what this step did.",
+      "id": "attack-pattern--faab24f0-2e11-4b54-866d-417bff4bf21f",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "name": "TLCTC #7 Malware (s3-second-stage)",
+      "description": "Second FEC execution: on selected victims the backdoor led to a custom Cobalt Strike loader, a separate DLL started through rundll32.exe (Microsoft; TEARDROP in at least one instance according to FireEye). A new foreign program executes, so it is a #7 step of its own and not part of s2.",
       "external_references": [
         {
           "source_name": "tlctc",
-          "external_id": "#4",
+          "external_id": "#7",
           "url": "https://www.tlctc.net"
         }
       ],
-      "x_tlctc_step_id": "s3-credential-forgery",
-      "x_tlctc_cluster": "#4",
-      "x_tlctc_strategic_cluster": "#4"
+      "x_tlctc_step_id": "s3-second-stage",
+      "x_tlctc_cluster": "#7",
+      "x_tlctc_strategic_cluster": "#7",
+      "x_tlctc_fec": true,
+      "x_tlctc_evidence_refs": [
+        "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/",
+        "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+      ]
     },
     {
       "type": "attack-pattern",
       "spec_version": "2.1",
-      "id": "attack-pattern--0377fa79-e156-46af-a928-1ad24307bfca",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
-      "name": "TLCTC #1 Abuse of Functions (s4-cloud-abuse)",
-      "description": "Abuse of legitimate cloud functions: attacker used valid (forged) credentials to abuse Azure AD APIs, Office 365 mail reading APIs, and federated trust configurations for data exfiltration. No code flaw exploited — the attacker operated within the designed functionality of the cloud platform using stolen identity. Data stayed data; no foreign code was introduced at this stage.",
+      "id": "attack-pattern--15faf493-7ef1-4f46-86a2-a02f871f992a",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "name": "TLCTC … unresolved (s4-privilege-gap)",
+      "description": "Evidence that steps occurred: the signing certificate was compromised with escalated Active Directory privileges (CISA) and with administrative permissions acquired through the on-premises compromise (Microsoft). Missing: how these rights were obtained, in how many steps and in which order. FireEye reports lateral movement with multiple different credentials, which would be #4, but not where it stands relative to the other steps; hence candidates, not a classification. Open task: resolve per victim from forensic reports.",
+      "external_references": [
+        {
+          "source_name": "tlctc",
+          "external_id": "…",
+          "url": "https://www.tlctc.net"
+        }
+      ],
+      "x_tlctc_step_id": "s4-privilege-gap",
+      "x_tlctc_status": "unresolved",
+      "x_tlctc_unresolved_type": "gap",
+      "x_tlctc_candidates": [
+        "#4",
+        "#1"
+      ],
+      "x_tlctc_evidence_refs": [
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+        "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks",
+        "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--3d07b974-62f7-420e-91f3-5272273f3135",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "name": "TLCTC #1 Abuse of Functions (s5-signing-key-access)",
+      "description": "Credential acquisition: with administrative access and common tools the attacker read the database that supports the SAML federation server and obtained the token-signing certificate with its key (Microsoft, for the cases where the mechanism was determined). Designed administrative access was used, no code flaw is reported: #1. Per Axiom X and R-CRED the acquisition maps to this enabling cluster and its confidentiality event is recorded here, not on the #4 step that later presents the forged token.",
       "external_references": [
         {
           "source_name": "tlctc",
@@ -117,22 +164,75 @@
           "url": "https://www.tlctc.net"
         }
       ],
-      "x_tlctc_step_id": "s4-cloud-abuse",
+      "x_tlctc_step_id": "s5-signing-key-access",
       "x_tlctc_cluster": "#1",
       "x_tlctc_strategic_cluster": "#1",
       "x_tlctc_dre": [
         "C"
+      ],
+      "x_tlctc_evidence_refs": [
+        "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks",
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a"
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--fbb59476-56fa-4e26-8b8e-52a6072a60e6",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "name": "TLCTC #4 Identity Theft (s6-credential-forgery)",
+      "description": "Credential application: the attacker signed SAML tokens with the stolen key and presented them as existing users to services that trust the organisation's tokens. The identity claimed was not the attacker's own, so this is #4 (R-CRED). No separate Data Risk Event is evidenced at the authentication itself; the disclosure it enables is recorded where it occurs, on s7.",
+      "external_references": [
+        {
+          "source_name": "tlctc",
+          "external_id": "#4",
+          "url": "https://www.tlctc.net"
+        }
+      ],
+      "x_tlctc_step_id": "s6-credential-forgery",
+      "x_tlctc_cluster": "#4",
+      "x_tlctc_strategic_cluster": "#4",
+      "x_tlctc_evidence_refs": [
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+        "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks"
+      ]
+    },
+    {
+      "type": "attack-pattern",
+      "spec_version": "2.1",
+      "id": "attack-pattern--1bc472bc-5d10-4b5d-895a-dc932e414bb5",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "name": "TLCTC #1 Abuse of Functions (s7-cloud-abuse)",
+      "description": "Abuse of legitimate cloud functions: with the forged identity the attacker used authorized APIs of hosted services, such as email, to take data (CISA). No code flaw exploited — the attacker operated within the designed functionality of the cloud platform. Data stayed data; no foreign code was introduced at this stage.",
+      "external_references": [
+        {
+          "source_name": "tlctc",
+          "external_id": "#1",
+          "url": "https://www.tlctc.net"
+        }
+      ],
+      "x_tlctc_step_id": "s7-cloud-abuse",
+      "x_tlctc_cluster": "#1",
+      "x_tlctc_strategic_cluster": "#1",
+      "x_tlctc_dre": [
+        "C"
+      ],
+      "x_tlctc_evidence_refs": [
+        "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+        "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks"
       ]
     },
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--43762c8b-a15a-4cb5-a90f-2f823e18301a",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
+      "id": "relationship--5032400e-bc34-461c-8041-43e098171531",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
       "relationship_type": "related-to",
-      "source_ref": "attack-pattern--d54bf9dc-4500-4ee6-b4db-bc0aa10cb523",
-      "target_ref": "attack-pattern--c51283f2-7a14-403c-920e-f5d44c3b087c",
+      "source_ref": "attack-pattern--6275431c-628a-423f-9dbb-77f5ba996a72",
+      "target_ref": "attack-pattern--517bb1bd-8d6e-43eb-98b5-0bc1b83a25aa",
       "description": "TLCTC sequence edge (predecessor → successor).",
       "x_tlctc_relation": "precedes",
       "x_tlctc_delta_t": "instant"
@@ -140,28 +240,67 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--5f95ead9-820f-404a-8a6a-36eaa3f2b316",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
+      "id": "relationship--dff5b1a3-68dd-4e6c-929b-4c210035b84c",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
       "relationship_type": "related-to",
-      "source_ref": "attack-pattern--c51283f2-7a14-403c-920e-f5d44c3b087c",
-      "target_ref": "attack-pattern--ffd2dd61-4600-4a68-8e9f-e8c5fdd60c5d",
+      "source_ref": "attack-pattern--517bb1bd-8d6e-43eb-98b5-0bc1b83a25aa",
+      "target_ref": "attack-pattern--faab24f0-2e11-4b54-866d-417bff4bf21f",
       "description": "TLCTC sequence edge (predecessor → successor).",
       "x_tlctc_relation": "precedes",
-      "x_tlctc_delta_t": "~14d"
+      "x_tlctc_delta_t": "~weeks"
     },
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--8ee7ae39-4449-491f-b0b4-7e278cd61d62",
-      "created": "2026-12-08T20:29:22Z",
-      "modified": "2026-12-08T20:29:22Z",
+      "id": "relationship--e2a80cf1-89dc-40af-b876-afb53fb645fa",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
       "relationship_type": "related-to",
-      "source_ref": "attack-pattern--ffd2dd61-4600-4a68-8e9f-e8c5fdd60c5d",
-      "target_ref": "attack-pattern--0377fa79-e156-46af-a928-1ad24307bfca",
+      "source_ref": "attack-pattern--faab24f0-2e11-4b54-866d-417bff4bf21f",
+      "target_ref": "attack-pattern--15faf493-7ef1-4f46-86a2-a02f871f992a",
       "description": "TLCTC sequence edge (predecessor → successor).",
       "x_tlctc_relation": "precedes",
-      "x_tlctc_delta_t": "~2h"
+      "x_tlctc_delta_t": "?"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--187a5c19-b560-4a84-ae08-218745ae586d",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "relationship_type": "related-to",
+      "source_ref": "attack-pattern--15faf493-7ef1-4f46-86a2-a02f871f992a",
+      "target_ref": "attack-pattern--3d07b974-62f7-420e-91f3-5272273f3135",
+      "description": "TLCTC sequence edge (predecessor → successor).",
+      "x_tlctc_relation": "precedes",
+      "x_tlctc_delta_t": "?"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--631ae79b-fcde-45d1-9f82-38c492438219",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "relationship_type": "related-to",
+      "source_ref": "attack-pattern--3d07b974-62f7-420e-91f3-5272273f3135",
+      "target_ref": "attack-pattern--fbb59476-56fa-4e26-8b8e-52a6072a60e6",
+      "description": "TLCTC sequence edge (predecessor → successor).",
+      "x_tlctc_relation": "precedes",
+      "x_tlctc_delta_t": "?"
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--c581a579-1b60-438b-ac81-828b1e5861cd",
+      "created": "2026-12-30T12:25:37Z",
+      "modified": "2026-12-30T12:25:37Z",
+      "relationship_type": "related-to",
+      "source_ref": "attack-pattern--fbb59476-56fa-4e26-8b8e-52a6072a60e6",
+      "target_ref": "attack-pattern--1bc472bc-5d10-4b5d-895a-dc932e414bb5",
+      "description": "TLCTC sequence edge (predecessor → successor).",
+      "x_tlctc_relation": "precedes",
+      "x_tlctc_delta_t": "?"
     }
   ]
 }

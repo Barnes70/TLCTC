@@ -100,12 +100,13 @@ function run() {
     assert.strictEqual(s2.x_tlctc_fec, true);
   });
 
-  test('s2 acquisition retains DRE:C; s3 credential use carries none (R-CRED)', () => {
-    const s2 = findStepSDO(solarBundle, 's2-sunburst-execution');
-    assert.deepStrictEqual(s2.x_tlctc_dre, ['C']);
-    const s3 = findStepSDO(solarBundle, 's3-credential-forgery');
-    assert.strictEqual(s3.x_tlctc_cluster, '#4');
-    assert.ok(!s3.x_tlctc_dre, 'a #4 step carries no DRE (R-CRED)');
+  test('s5 key acquisition retains DRE:C; s6 credential use carries none (R-CRED)', () => {
+    const s5 = findStepSDO(solarBundle, 's5-signing-key-access');
+    assert.strictEqual(s5.x_tlctc_cluster, '#1');
+    assert.deepStrictEqual(s5.x_tlctc_dre, ['C']);
+    const s6 = findStepSDO(solarBundle, 's6-credential-forgery');
+    assert.strictEqual(s6.x_tlctc_cluster, '#4');
+    assert.ok(!s6.x_tlctc_dre, 'a #4 step carries no DRE (R-CRED)');
   });
 
   test('precedes edges match step count - 1', () => {

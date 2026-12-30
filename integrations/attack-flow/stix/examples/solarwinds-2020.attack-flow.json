@@ -120,7 +120,7 @@
       "modified": "2026-02-23T00:00:00.000Z",
       "name": "SOLARWINDS-SUNBURST-2020",
       "scope": "incident",
-      "description": "SolarWinds SUNBURST supply chain compromise (December 2020). Attack path: #10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~14d] #4 →[Δt=~2h] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A, Microsoft MSRC, FireEye/Mandiant UNC2452 report. v2.6 requalification (2026-09-23): this record had not been lifted to v2.5; checked against the v2.5 and v2.6 changes. Classification unchanged; s1 now states the v2.6 subversion test and falsifier. s3 stays #4 without a #10: the forged SAML tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider.",
+      "description": "SolarWinds SUNBURST supply chain compromise (December 2020), reconstructed from public vendor and agency reports. Attack path: #10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~weeks] #7 →[Δt=?] … →[Δt=?] #1 + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a); FireEye/Mandiant (https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor); Microsoft MSRC (https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks); Microsoft second-stage analysis (https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/). Correction (2026-12-30): earlier versions of this record went from SUNBURST straight to the forged tokens, with the backdoor's dormancy (up to two weeks) as the interval and the theft of the signing certificate inside the SUNBURST step. The sources do not support that: a second-stage implant ran in between, the signing certificate was reached later with administrative rights, and no source states the later intervals, so they are '?'. How the administrative rights were obtained is open: s4 is an unresolved gap, see its notes. The token forgery stays #4 without a #10: the tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider.",
       "start_refs": [
         "attack-action--4549f12c-dbcd-5383-9988-c0afcb1fceaf"
       ],
@@ -135,7 +135,7 @@
           "tlctc_source": "layer3-export",
           "tlctc_framework_ref": "tlctc-framework.v2.8.json",
           "tlctc_analyst_confidence": "high",
-          "tlctc_notation": "#10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~14d] #4 →[Δt=~2h] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A, Microsoft MSRC, FireEye/Mandiant UNC2452 report. v2.6 requalification (2026-09-23): this record had not been lifted to v2.5; checked against the v2.5 and v2.6 changes. Classification unchanged; s1 now states the v2.6 subversion test and falsifier. s3 stays #4 without a #10: the forged SAML tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider"
+          "tlctc_notation": "#10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~weeks] #7 →[Δt=?] … →[Δt=?] #1 + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a); FireEye/Mandiant (https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor); Microsoft MSRC (https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks); Microsoft second-stage analysis (https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/). Correction (2026-12-30): earlier versions of this record went from SUNBURST straight to the forged tokens, with the backdoor's dormancy (up to two weeks) as the interval and the theft of the signing certificate inside the SUNBURST step. The sources do not support that: a second-stage implant ran in between, the signing certificate was reached later with administrative rights, and no source states the later intervals, so they are '?'. How the administrative rights were obtained is open: s4 is an unresolved gap, see its notes. The token forgery stays #4 without a #10: the tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider"
         }
       }
     },
@@ -147,7 +147,7 @@
       "created": "2026-02-23T00:00:00.000Z",
       "modified": "2026-02-23T00:00:00.000Z",
       "name": "#10 Supply Chain Attack",
-      "description": "Trust Acceptance Event: SolarWinds Orion update v2019.4-2020.2.1 containing SUNBURST backdoor accepted and installed by target organization via legitimate update channel. The compromised DLL (SolarWinds.Orion.Core.BusinessLayer.dll) was digitally signed by SolarWinds, passing all trust verification. Subversion and falsifiability (v2.6): the vendor build was subverted before the target accepted the update; remove that subversion - SolarWinds shipping its genuine Orion update - and the step fails, so #10 holds.",
+      "description": "Trust Acceptance Event: a SolarWinds Orion update (affected versions: CISA AA20-352A, from 2019.4 HF5) containing the SUNBURST backdoor accepted and installed by target organization via legitimate update channel. The compromised DLL (SolarWinds.Orion.Core.BusinessLayer.dll) was digitally signed by SolarWinds, passing all trust verification. Subversion and falsifiability (v2.6): the vendor build was subverted before the target accepted the update; remove that subversion - SolarWinds shipping its genuine Orion update - and the step fails, so #10 holds.",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
           "extension_type": "new-sdo"
@@ -157,13 +157,17 @@
           "tlctc_step_id": "s1-supply-chain",
           "tlctc_status": "classified",
           "tlctc_cluster": "#10",
-          "tlctc_notes": "Trust Acceptance Event: SolarWinds Orion update v2019.4-2020.2.1 containing SUNBURST backdoor accepted and installed by target organization via legitimate update channel. The compromised DLL (SolarWinds.Orion.Core.BusinessLayer.dll) was digitally signed by SolarWinds, passing all trust verification. Subversion and falsifiability (v2.6): the vendor build was subverted before the target accepted the update; remove that subversion - SolarWinds shipping its genuine Orion update - and the step fails, so #10 holds.",
+          "tlctc_notes": "Trust Acceptance Event: a SolarWinds Orion update (affected versions: CISA AA20-352A, from 2019.4 HF5) containing the SUNBURST backdoor accepted and installed by target organization via legitimate update channel. The compromised DLL (SolarWinds.Orion.Core.BusinessLayer.dll) was digitally signed by SolarWinds, passing all trust verification. Subversion and falsifiability (v2.6): the vendor build was subverted before the target accepted the update; remove that subversion - SolarWinds shipping its genuine Orion update - and the step fails, so #10 holds.",
           "tlctc_delta_t_to_next": "instant",
           "tlctc_boundary": {
             "context": "update",
             "source_sphere": "@Vendor",
             "target_sphere": "@Org"
-          }
+          },
+          "tlctc_evidence_refs": [
+            "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+            "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+          ]
         }
       },
       "effect_refs": [
@@ -178,7 +182,7 @@
       "created": "2026-02-23T00:00:00.000Z",
       "modified": "2026-02-23T00:00:00.000Z",
       "name": "#7 Malware",
-      "description": "FEC execution via designed capability: SUNBURST backdoor DLL loaded and executed by the legitimate SolarWinds Orion service (solarwinds.businesslayerhost.exe). The execution used the environment's intended DLL loading mechanism — an intended data→code transition, not an exploit. SUNBURST remained dormant for approximately 12-14 days before activating C2 communication via DNS (avsvmcloud.com). R-EXEC satisfied: FEC execution recorded as #7. [DRE: C] is recorded here: host and domain profiling was sent to the C2 channel, and the SAML token-signing certificate was obtained during this step. Per Axiom X the acquisition of credential material maps to the enabling cluster, which is this #7 step, so the confidentiality event belongs here and not on the #4 step that later presents the forged token.",
+      "description": "FEC execution via designed capability: the SUNBURST backdoor DLL is loaded and executed by the legitimate SolarWinds Orion service (SolarWinds.BusinessLayerHost.exe). The execution used the environment's intended DLL loading mechanism — an intended data→code transition, not an exploit. R-EXEC satisfied: FEC execution recorded as #7. After a dormant period of up to two weeks SUNBURST contacted its C2 and executed commands, among them profiling the system; that profile leaving the host is the [DRE: C] of this step. Δt: the backdoor was distributed from late March 2020 and hands-on activity most likely started as early as May (Microsoft), so weeks, not a number.",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
           "extension_type": "new-sdo"
@@ -192,62 +196,173 @@
           "tlctc_dre": [
             "C"
           ],
-          "tlctc_notes": "FEC execution via designed capability: SUNBURST backdoor DLL loaded and executed by the legitimate SolarWinds Orion service (solarwinds.businesslayerhost.exe). The execution used the environment's intended DLL loading mechanism — an intended data→code transition, not an exploit. SUNBURST remained dormant for approximately 12-14 days before activating C2 communication via DNS (avsvmcloud.com). R-EXEC satisfied: FEC execution recorded as #7. [DRE: C] is recorded here: host and domain profiling was sent to the C2 channel, and the SAML token-signing certificate was obtained during this step. Per Axiom X the acquisition of credential material maps to the enabling cluster, which is this #7 step, so the confidentiality event belongs here and not on the #4 step that later presents the forged token.",
-          "tlctc_delta_t_to_next": "~14d"
+          "tlctc_notes": "FEC execution via designed capability: the SUNBURST backdoor DLL is loaded and executed by the legitimate SolarWinds Orion service (SolarWinds.BusinessLayerHost.exe). The execution used the environment's intended DLL loading mechanism — an intended data→code transition, not an exploit. R-EXEC satisfied: FEC execution recorded as #7. After a dormant period of up to two weeks SUNBURST contacted its C2 and executed commands, among them profiling the system; that profile leaving the host is the [DRE: C] of this step. Δt: the backdoor was distributed from late March 2020 and hands-on activity most likely started as early as May (Microsoft), so weeks, not a number.",
+          "tlctc_delta_t_to_next": "~weeks",
+          "tlctc_evidence_refs": [
+            "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor",
+            "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/"
+          ]
         }
       },
       "effect_refs": [
-        "attack-action--c89eb6b0-0aeb-5856-81e2-b6954ee28670"
+        "attack-action--92036d43-6acd-59fd-93ae-11c1143faf98"
       ]
     },
     {
       "type": "attack-action",
       "spec_version": "2.1",
-      "id": "attack-action--c89eb6b0-0aeb-5856-81e2-b6954ee28670",
+      "id": "attack-action--92036d43-6acd-59fd-93ae-11c1143faf98",
       "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
       "created": "2026-02-23T00:00:00.000Z",
       "modified": "2026-02-23T00:00:00.000Z",
-      "name": "#4 Identity Theft",
-      "description": "Credential application: attacker forged SAML tokens using stolen signing certificates to impersonate legitimate users and access cloud resources (Azure AD, Office 365). Per Axiom X and R-CRED, the acquisition of the signing key occurred during the #7 step and its confidentiality event is recorded there; the USE of forged credentials to authenticate is always #4 regardless of acquisition method. This step carries no DRE of its own: authenticating discloses nothing, alters nothing and denies nothing. The disclosure it enables is recorded where it occurs, on the #1 step that reads mail through the designed cloud APIs — attaching [DRE: C] here as well would count the same exfiltration twice and would judge the step by what the attacker later obtained rather than by what this step did.",
+      "name": "#7 Malware",
+      "description": "Second FEC execution: on selected victims the backdoor led to a custom Cobalt Strike loader, a separate DLL started through rundll32.exe (Microsoft; TEARDROP in at least one instance according to FireEye). A new foreign program executes, so it is a #7 step of its own and not part of s2.",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
           "extension_type": "new-sdo"
         },
         "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
           "extension_type": "property-extension",
-          "tlctc_step_id": "s3-credential-forgery",
+          "tlctc_step_id": "s3-second-stage",
           "tlctc_status": "classified",
-          "tlctc_cluster": "#4",
-          "tlctc_notes": "Credential application: attacker forged SAML tokens using stolen signing certificates to impersonate legitimate users and access cloud resources (Azure AD, Office 365). Per Axiom X and R-CRED, the acquisition of the signing key occurred during the #7 step and its confidentiality event is recorded there; the USE of forged credentials to authenticate is always #4 regardless of acquisition method. This step carries no DRE of its own: authenticating discloses nothing, alters nothing and denies nothing. The disclosure it enables is recorded where it occurs, on the #1 step that reads mail through the designed cloud APIs — attaching [DRE: C] here as well would count the same exfiltration twice and would judge the step by what the attacker later obtained rather than by what this step did.",
-          "tlctc_delta_t_to_next": "~2h"
+          "tlctc_cluster": "#7",
+          "tlctc_fec_executed": true,
+          "tlctc_notes": "Second FEC execution: on selected victims the backdoor led to a custom Cobalt Strike loader, a separate DLL started through rundll32.exe (Microsoft; TEARDROP in at least one instance according to FireEye). A new foreign program executes, so it is a #7 step of its own and not part of s2.",
+          "tlctc_delta_t_to_next": "?",
+          "tlctc_evidence_refs": [
+            "https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/",
+            "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+          ]
         }
       },
       "effect_refs": [
-        "attack-action--b9ce41ee-cc5a-5629-a51e-9ac2c008ff33"
+        "attack-action--67f9667e-de7c-5979-a84b-7ba087eabda2"
       ]
     },
     {
       "type": "attack-action",
       "spec_version": "2.1",
-      "id": "attack-action--b9ce41ee-cc5a-5629-a51e-9ac2c008ff33",
+      "id": "attack-action--67f9667e-de7c-5979-a84b-7ba087eabda2",
+      "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
+      "created": "2026-02-23T00:00:00.000Z",
+      "modified": "2026-02-23T00:00:00.000Z",
+      "name": "… unresolved gap",
+      "description": "Evidence that steps occurred: the signing certificate was compromised with escalated Active Directory privileges (CISA) and with administrative permissions acquired through the on-premises compromise (Microsoft). Missing: how these rights were obtained, in how many steps and in which order. FireEye reports lateral movement with multiple different credentials, which would be #4, but not where it stands relative to the other steps; hence candidates, not a classification. Open task: resolve per victim from forensic reports.",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        },
+        "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
+          "extension_type": "property-extension",
+          "tlctc_step_id": "s4-privilege-gap",
+          "tlctc_status": "unresolved",
+          "tlctc_unresolved_type": "gap",
+          "tlctc_candidates": [
+            "#4",
+            "#1"
+          ],
+          "tlctc_notes": "Evidence that steps occurred: the signing certificate was compromised with escalated Active Directory privileges (CISA) and with administrative permissions acquired through the on-premises compromise (Microsoft). Missing: how these rights were obtained, in how many steps and in which order. FireEye reports lateral movement with multiple different credentials, which would be #4, but not where it stands relative to the other steps; hence candidates, not a classification. Open task: resolve per victim from forensic reports.",
+          "tlctc_delta_t_to_next": "?",
+          "tlctc_evidence_refs": [
+            "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+            "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks",
+            "https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor"
+          ]
+        }
+      },
+      "effect_refs": [
+        "attack-action--fb3cb9a8-6e74-5c39-9ecf-46afde5f9030"
+      ]
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--fb3cb9a8-6e74-5c39-9ecf-46afde5f9030",
       "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
       "created": "2026-02-23T00:00:00.000Z",
       "modified": "2026-02-23T00:00:00.000Z",
       "name": "#1 Abuse of Functions",
-      "description": "Abuse of legitimate cloud functions: attacker used valid (forged) credentials to abuse Azure AD APIs, Office 365 mail reading APIs, and federated trust configurations for data exfiltration. No code flaw exploited — the attacker operated within the designed functionality of the cloud platform using stolen identity. Data stayed data; no foreign code was introduced at this stage.",
+      "description": "Credential acquisition: with administrative access and common tools the attacker read the database that supports the SAML federation server and obtained the token-signing certificate with its key (Microsoft, for the cases where the mechanism was determined). Designed administrative access was used, no code flaw is reported: #1. Per Axiom X and R-CRED the acquisition maps to this enabling cluster and its confidentiality event is recorded here, not on the #4 step that later presents the forged token.",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
           "extension_type": "new-sdo"
         },
         "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
           "extension_type": "property-extension",
-          "tlctc_step_id": "s4-cloud-abuse",
+          "tlctc_step_id": "s5-signing-key-access",
           "tlctc_status": "classified",
           "tlctc_cluster": "#1",
           "tlctc_dre": [
             "C"
           ],
-          "tlctc_notes": "Abuse of legitimate cloud functions: attacker used valid (forged) credentials to abuse Azure AD APIs, Office 365 mail reading APIs, and federated trust configurations for data exfiltration. No code flaw exploited — the attacker operated within the designed functionality of the cloud platform using stolen identity. Data stayed data; no foreign code was introduced at this stage."
+          "tlctc_notes": "Credential acquisition: with administrative access and common tools the attacker read the database that supports the SAML federation server and obtained the token-signing certificate with its key (Microsoft, for the cases where the mechanism was determined). Designed administrative access was used, no code flaw is reported: #1. Per Axiom X and R-CRED the acquisition maps to this enabling cluster and its confidentiality event is recorded here, not on the #4 step that later presents the forged token.",
+          "tlctc_delta_t_to_next": "?",
+          "tlctc_evidence_refs": [
+            "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks",
+            "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a"
+          ]
+        }
+      },
+      "effect_refs": [
+        "attack-action--4f2b8626-2333-574a-97f4-320ca51238f0"
+      ]
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--4f2b8626-2333-574a-97f4-320ca51238f0",
+      "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
+      "created": "2026-02-23T00:00:00.000Z",
+      "modified": "2026-02-23T00:00:00.000Z",
+      "name": "#4 Identity Theft",
+      "description": "Credential application: the attacker signed SAML tokens with the stolen key and presented them as existing users to services that trust the organisation's tokens. The identity claimed was not the attacker's own, so this is #4 (R-CRED). No separate Data Risk Event is evidenced at the authentication itself; the disclosure it enables is recorded where it occurs, on s7.",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        },
+        "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
+          "extension_type": "property-extension",
+          "tlctc_step_id": "s6-credential-forgery",
+          "tlctc_status": "classified",
+          "tlctc_cluster": "#4",
+          "tlctc_notes": "Credential application: the attacker signed SAML tokens with the stolen key and presented them as existing users to services that trust the organisation's tokens. The identity claimed was not the attacker's own, so this is #4 (R-CRED). No separate Data Risk Event is evidenced at the authentication itself; the disclosure it enables is recorded where it occurs, on s7.",
+          "tlctc_delta_t_to_next": "?",
+          "tlctc_evidence_refs": [
+            "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+            "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks"
+          ]
+        }
+      },
+      "effect_refs": [
+        "attack-action--5f3ee1ce-e7aa-511b-a1a7-8bf502a3cf99"
+      ]
+    },
+    {
+      "type": "attack-action",
+      "spec_version": "2.1",
+      "id": "attack-action--5f3ee1ce-e7aa-511b-a1a7-8bf502a3cf99",
+      "created_by_ref": "identity--025fe838-800e-4b4f-a9c3-2fab5d1366f5",
+      "created": "2026-02-23T00:00:00.000Z",
+      "modified": "2026-02-23T00:00:00.000Z",
+      "name": "#1 Abuse of Functions",
+      "description": "Abuse of legitimate cloud functions: with the forged identity the attacker used authorized APIs of hosted services, such as email, to take data (CISA). No code flaw exploited — the attacker operated within the designed functionality of the cloud platform. Data stayed data; no foreign code was introduced at this stage.",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        },
+        "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
+          "extension_type": "property-extension",
+          "tlctc_step_id": "s7-cloud-abuse",
+          "tlctc_status": "classified",
+          "tlctc_cluster": "#1",
+          "tlctc_dre": [
+            "C"
+          ],
+          "tlctc_notes": "Abuse of legitimate cloud functions: with the forged identity the attacker used authorized APIs of hosted services, such as email, to take data (CISA). No code flaw exploited — the attacker operated within the designed functionality of the cloud platform. Data stayed data; no foreign code was introduced at this stage.",
+          "tlctc_evidence_refs": [
+            "https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a",
+            "https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks"
+          ]
         }
       }
     }

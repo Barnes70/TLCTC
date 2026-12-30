@@ -9,11 +9,11 @@ Brings TLCTC v2.8 into MISP as pieces that work together:
 | Object templates `tlctc-attack-path`, `tlctc-attack-step` | `objects/*/definition.json` | planned for [MISP/misp-objects](https://github.com/MISP/misp-objects) |
 | Converter Layer 3 → MISP event | `cli/` (Python 3.10+, stdlib only) | this repository |
 
-The taxonomy is the index (two tags per event answer "which causes, and which
-first?"); the objects carry the content — the ordered path with attack velocity,
-boundary crossings, Data Risk Events and unresolved steps — so a MISP event
-graph shows the attack path itself. The converter turns any file in
-`attack-paths/` into an importable event that uses both.
+The galaxy is the index (its tags answer "which causes?"); the objects carry the
+content — the ordered path with attack velocity, boundary crossings, Data Risk Events
+and unresolved steps — so a MISP event graph shows the order of the attack path. The
+converter turns a Layer 3 file from `attack-paths/` into an importable event that uses
+both. The taxonomy is optional, for private installs and tools that read only taxonomies.
 
 Cluster definitions and generic vulnerabilities in the taxonomy are copied
 verbatim from the v2.8 dictionary (`json-schemas/layer-1/tlctc-framework.v2.8.json`;
@@ -73,11 +73,14 @@ The ten definitions, with examples: <https://www.tlctc.net/tlctc-10-definitions.
 
 **4. When you want more.** The galaxy answers *which causes*. To record the *order* of
 the steps, the time between them, boundary crossings and what happened to the data, use
-the object templates and the converter described below. Note that they use the `tlctc:`
-taxonomy tags from this directory (install as shown under *Install in a private MISP
-instance*), not the galaxy.
+the object templates and the converter described below. They use the same galaxy tags.
 
 ## Tags
+
+The converter tags the event and each step's `cluster` attribute with the galaxy, e.g.
+`misp-galaxy:tlctc="Malware - #7"`. The first step's cluster is the `entry-cluster`
+attribute of the path object. The private taxonomy adds these tags (converter option
+`--taxonomy-tags`):
 
 ```
 tlctc:cluster="07-malware"                  one per distinct cluster observed (not exclusive)
@@ -100,7 +103,7 @@ Tagging rules that follow from the framework:
 - **Boundary operators are not taxonomy content.** `||[human][@External→@Org]||`
   lives on the step object (`boundary-context/-source/-target/-transit`), not in a tag.
 - **No cluster for Abuse of Rights.** An intended in-grant action is operational
-  risk (R-SCOPE): it produces no `tlctc:` tag; record the DRE only.
+  risk (R-SCOPE): it produces no cluster tag; record the DRE only.
 
 ## Galaxy
 
@@ -127,21 +130,27 @@ mapping:
 
 ## Objects
 
-`tlctc-attack-path` (one per event, `required: notation`): `notation`,
+`tlctc-attack-path` (one per attack path and event, `required: notation`): `notation`,
 `incident-id`, `tlctc-version`, `framework-ref`, `entry-cluster`,
 `analyst-confidence`, `data-risk-event` (multiple), `reference` (link, multiple),
 `notes`, `layer3-json` (attachment: the source Layer 3 file).
 
-`tlctc-attack-step` (one per step, `required: step-id`): `step-id`, `status`,
-`cluster`, `unresolved-type`, `candidates`, `fec-executed`, `delta-t-to-next`,
+`tlctc-attack-step` (one per step, `required: step-id` and one of `cluster`, `unresolved-type`): `step-id`, `status`,
+`cluster`, `unresolved-type`, `estimated-count`, `candidates`, `fec-executed`,
+`fec-recorded-in-step`, `delta-t-to-next`,
 `boundary-context`, `boundary-source`, `boundary-target`, `boundary-transit`,
 `intra-system-boundary`, `data-risk-event`, `evidence`, `notes`.
 
 References: the path object `includes` every step; each step is `followed-by`
-its successor, and the reference comment carries `Δt=<delta_t_to_next>` so the
-event graph labels the edge with the attack velocity. A parallel group fans out:
-the predecessor references every member, every member references the successor.
-Each step's `cluster` attribute additionally carries its `tlctc:cluster` tag.
+its successor, and the reference comment carries `Δt=<delta_t_to_next>`. A parallel
+group fans out: the predecessor references every member, every member references the
+successor. The members share the group's Δt, so it is only in those references and in
+`notation`, not in `delta-t-to-next`. The group's own id and notes are only in the
+`layer3-json` attachment.
+Each step's `cluster` attribute additionally carries its galaxy tag.
+
+Values are strategic clusters (`#1` … `#10`): an operational id such as `TLCTC-07.02`
+is reduced to `#7`, the original stays in the attachment.
 
 ## Install in a private MISP instance
 
@@ -164,6 +173,14 @@ The galaxy arrives with MISP's regular `misp-galaxy` updates (see *Start here* a
 The object templates arrive the same way once their upstream pull request is merged
 (see `upstream-pr.md`); the taxonomy stays a private install.
 
+Tested on 2026-12-30 with the official MISP containers (MISP 3.0.2): the SolarWinds example and a
+record with parallel steps import with all objects, attributes, links, galaxy tags and the attachment.
+The event graph labels each step with the object name only; open the object for its cluster.
+
+Updating an event: MISP refuses a second import of the same event as a new one. Send the changed file
+as an edit (`/events/edit/<uuid>`) with a newer `--timestamp`. Changed values are updated, but
+attributes you removed from the record stay in MISP until you delete them there.
+
 ## Converter
 
 ```bash
@@ -175,14 +192,18 @@ python -m cli validate colonial.misp.json
 
 Options: `--distribution 0-3` (default 0, your organisation only), `--threat-level 1-4`
 (default 4), `--analysis 0-2` (default 2), `--orgc NAME` (omitted by default;
-the importing instance assigns its own), `--no-attachment`.
+the importing instance assigns its own), `--no-attachment`, `--timestamp` (ISO 8601 or
+epoch seconds, default now), `--taxonomy-tags` (also emit the `tlctc:` tags).
 
 Import the result with **Event Actions → Import from… → MISP JSON**, or via
 PyMISP: `misp.add_event(json.load(open("colonial.misp.json")))`.
 
-Every uuid is version 5 over the incident id, so re-importing a regenerated file
-updates the same event instead of creating a duplicate. A Layer 3 file that is
-structurally unusable exits with code 2 and a message naming the file and item;
+Every uuid is version 5 over the incident id, so a regenerated file addresses the same
+event instead of creating a duplicate: use one `incident_id` per attack path (the
+converter warns when two inputs share one). MISP ignores an update whose timestamp is
+not newer, so the timestamp is the conversion time; the event date is the
+record's `created_at` (the conversion date when it has none). A Layer 3 file that is
+structurally unusable, or breaks a rule its export depends on, exits with code 2 and a message naming the file and item;
 full schema validation stays with `npm run validate-attack-paths`.
 
 ## Worked example: SolarWinds SUNBURST
@@ -193,25 +214,27 @@ full schema validation stays with `npm run validate-attack-paths`.
 Event tags:
 
 ```
-tlctc:cluster="10-supply-chain-attack"   tlctc:cluster="07-malware"
-tlctc:cluster="04-identity-theft"        tlctc:cluster="01-abuse-of-functions"
-tlctc:entry-cluster="10-supply-chain-attack"
+misp-galaxy:tlctc="Supply Chain Attack - #10"   misp-galaxy:tlctc="Malware - #7"
+misp-galaxy:tlctc="Identity Theft - #4"         misp-galaxy:tlctc="Abuse of Functions - #1"
 ```
 
 Path object `notation`:
 
 ```
-#10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~14d] #4 →[Δt=~2h] #1 + [DRE: C]
+#10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~weeks] #7 →[Δt=?] … →[Δt=?] #1 + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: C]
 ```
 
 Objects and references:
 
 ```
 tlctc-attack-path ──includes──▶ s1-supply-chain        cluster=#10  boundary update @Vendor→@Org
-                  ──includes──▶ s2-sunburst-execution  cluster=#7   fec-executed=1
-                  ──includes──▶ s3-credential-forgery  cluster=#4   data-risk-event=C
-                  ──includes──▶ s4-cloud-abuse         cluster=#1   data-risk-event=C
-s1 ──followed-by (Δt=instant)──▶ s2 ──followed-by (Δt=~14d)──▶ s3 ──followed-by (Δt=~2h)──▶ s4
+                  ──includes──▶ s2-sunburst-execution  cluster=#7   fec-executed=1  data-risk-event=C
+                  ──includes──▶ s3-second-stage        cluster=#7   fec-executed=1
+                  ──includes──▶ s4-privilege-gap       status=unresolved  unresolved-type=gap
+                  ──includes──▶ s5-signing-key-access  cluster=#1   data-risk-event=C
+                  ──includes──▶ s6-credential-forgery  cluster=#4
+                  ──includes──▶ s7-cloud-abuse         cluster=#1   data-risk-event=C
+s1 ──followed-by (Δt=instant)──▶ s2 ──followed-by (Δt=~weeks)──▶ s3 ──followed-by (Δt=?)──▶ s4 … s7
 ```
 
 ## Deliberately not included
