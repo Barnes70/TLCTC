@@ -307,7 +307,17 @@ The bridge is not the record type. A `compromise_record` often starts with `#9.1
 
 **Counting.** Cases are counted, not steps or payments. Every case is in exactly one of four groups: cyber only, fraud or extortion only, both, or bridge not determined. A case in the group *both* appears in the cyber count and in the fraud count, and once in the total.
 
-The ten clusters, the definition of `#9` and the axioms do not change. `#9.1` and `#9.2` are sub-clusters (`TLCTC-09.10` and `TLCTC-09.20`), a form TLCTC v2.8 leaves open for proposals. In four points they go beyond v2.8, and I propose these for the next core version: the two sub-clusters are told apart by where the bridge leads, not by how the attacker gets in; a `#9.2` step leads out of the cyber domain and is not counted there; its System Risk Event is the lost control over a decision, not over an IT system; and its business event follows directly from it, because booking a genuine payment is not a data risk event. The specification (§4.5) lists them and settles cases such as gift cards, money mules, SIM swaps and fake shops.
+The ten clusters, the definition of `#9` and the axioms do not change. `#9.1` and `#9.2` are sub-clusters (`TLCTC-09.10` and `TLCTC-09.20`), a form TLCTC v2.8 leaves open for proposals. In four points they go beyond v2.8; I propose the first three for the next core version: the two sub-clusters are told apart by where the bridge leads, not by how the attacker gets in; a `#9.2` step leads out of the cyber domain and is not counted there; its System Risk Event is the lost control over a decision, not over an IT system; and its business event follows directly from it. The fourth point is a simplification of TLCTC+ (§6.6): the payment itself is genuine, and what the attacker falsely claimed is not recorded as a data event. The specification (§4.5) lists them and settles cases such as gift cards, money mules, SIM swaps and fake shops.
+
+### 6.6 Remark: Why `#9.2` Is a Compromise
+
+In public debate, in statistics and in many laws, "cyber" and "digital crime" are mixed. National centres receive both. `#9.2` is my concession to this situation: it gives fraud and extortion a place in the same record without counting them as cyber threats.
+
+The two could be separated strictly, but in practice they converge. A contact starts romantically and gains the victim's trust. The victim gives away a password. The attacker signs in, uses the functions of the account to collect more private data, and then extorts the victim with it. A strict separation would cut this case in two, and neither half would explain it.
+
+With a layered event model, the TLCTC core could explain such cases without a second bridge. Fraud in an online shop would then be a data event first: the shop claims a seller who does not exist (`[DRE: If]`, a misattributed state). The business event follows, a fraudulent payment is executed, and the impact is a personal financial loss. Money laundering also starts from a data event of this kind: the records claim a legal origin the money does not have.
+
+This needs a common understanding of layered event models, and that does not exist today. Until then, TLCTC+ keeps the simple rule: a `#9.2` step carries no data event, and the business event follows directly. The specification (§4.6) explains this in more detail; the model itself is described in my paper *Layered Event Modelling* (DOI 10.5281/zenodo.23438101).
 
 ---
 

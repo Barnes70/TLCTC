@@ -9,7 +9,7 @@
 **License:** CC BY 4.0  
 **Core thesis:** Keep TLCTC pure. Extend the reporting layer.
 
-> **v0.11 intent (the two bridges of #9):** A deceived person can open a system to the attacker, or can hand over money. Both use the same weakness, so both are `#9`, but only the first is a cyber threat. Since v0.11 a `#9` step says which bridge was crossed: **`#9.1` Bridge into cyber** (`TLCTC-09.10`) or **`#9.2` Bridge into fraud or extortion** (`TLCTC-09.20`). The test is one question: *what does the deceived person's own action open to the attacker?* (§4.5, rule `R-BRIDGE-9`). `#9.1` leads to a further cluster step or a Data Risk Event; `#9.2` leads to a Business Risk Event. Cyber statistics count `#9.1`, fraud statistics count `#9.2`. The ten clusters, the definition of `#9` and the three record types do not change, and v0.10 records stay valid. A `pure_9_record` may now hold several `#9` steps, because one case can cross both bridges (sextortion: the pictures, then the payment). In four points this goes beyond core v2.8; §4.5 lists them, and I propose them for the next core version.
+> **v0.11 intent (the two bridges of #9):** A deceived person can open a system to the attacker, or can hand over money. Both use the same weakness, so both are `#9`, but only the first is a cyber threat. Since v0.11 a `#9` step says which bridge was crossed: **`#9.1` Bridge into cyber** (`TLCTC-09.10`) or **`#9.2` Bridge into fraud or extortion** (`TLCTC-09.20`). The test is one question: *what does the deceived person's own action open to the attacker?* (§4.5, rule `R-BRIDGE-9`). `#9.1` leads to a further cluster step or a Data Risk Event; `#9.2` leads to a Business Risk Event. Cyber statistics count `#9.1`, fraud statistics count `#9.2`. The ten clusters, the definition of `#9` and the three record types do not change, and v0.10 records stay valid. A `pure_9_record` may now hold several `#9` steps, because one case can cross both bridges (sextortion: the pictures, then the payment). In four points this goes beyond core v2.8; §4.5 lists them. I propose the first three for the next core version; the fourth is a simplification of TLCTC+ (§4.6).
 >
 > **v0.10 intent (retained; TLCTC v2.8 & ENISA alignment):** Re-based TLCTC+ from TLCTC v2.7 to canonical **TLCTC v2.8** (`tlctc-framework.v2.8.json`), resolved formal ABNF and data-model defects, and aligned EU regulatory coverage for ENISA / EU CSIRT review: (1) **v2.8 KCI vs. KRI / Near Miss alignment (owner ruling 2026-12-08):** under core v2.8, an attempt stopped by a preventive control records no SRE, is no risk event, and is **KCI evidence** — never a near miss (a true **near miss** in v2.8 is an incident without real business impact: an SRE occurred, typically with a DRE or `averted_next`, and no BRE other than a reporting duty followed, counted in KRI; the wider NIS2/CRA legal term is bridged in §4.4). The third record type `[Attempt: …]` is therefore renamed from `near_miss_record` to **`attempt_record`** (rule `R-ATTEMPT`), keeping blocked attempts and unacted-upon lures strictly in KCI / warning / voluntary-threat statistics. (2) **v2.8 C2 & C3 & C1:** a normative edge may now start at **any event** meeting a norm's condition — **SRE, DRE, or preceding BRE** (e.g., NIS2 Art. 23 reporting duty arising at the SRE once significant; GDPR Art. 33 at the DRE); v2.8 replication groups (`×N`, `×~N`, `×?`, `×*`) are admitted in `compromise_record` paths; and §3 notes that v2.8 C1 moves certificate-validation weaknesses from `#5` to `#4` (`#2/#3 → #4` when broken in code). (3) **Formal ABNF & schema hardening:** converted `grammar/tlctc-plus-attack-path.abnf` to RFC 5234 prefix repetition (`*SP`, `1*SP`), added `REPL_GROUP`, fixed `CODE_FAMILY` so `BRE-3P.*` parses, fixed `IMPACT_VALUE` so multi-impact expressions with `= <value>` (§19.10) do not greedily swallow subsequent nodes, split `OPERATIONAL_BRIDGE` (`TLCTC-08/09/10.xx`) under `BRIDGE_CLUSTER` for `R-BOUNDARY`, aligned §10 with `PAR_GROUP` / `REPL_GROUP`, and published `json-schemas/layer-3/tlctc-plus-record.schema.json`. (4) **Consistency & EU/ENISA regulatory alignment:** removed retired pre-v2.7 phrases (`§8.3` stopping-rule wording; `BRE-REG.11` *"Triggered"* → *"Arisen"*), fixed `R-UNRES-2` → `R-UNRES-3`, fixed JSON Example 18.2 and Examples 19.5–19.6, added `timestamp_aware` / `timestamp_classified` (§17.2), `parents[]` (§17.6), and technical `held_by` values (§17.10); upgraded REPORT to **v0.3** with NIS2 Art. 23(4)(e) Progress Report, NIS2 Art. 30 Voluntary Notification, NIS2 Art. 23(1)/(2) Recipient Notification, and **§15.5 CRA** (`REPORT-CRA.*`) for ENISA's Single Reporting Platform; refined DORA clock semantics (§8.7); and positioned TLCTC+ alongside ENISA TF-CSIRT RSIT (§16).
 >
@@ -306,7 +306,7 @@ Consequences of the test:
 
 **Whose action is checked for entitlement.** R-SCOPE (§20, step 1) asks about the attacker's manipulation, and nobody granted that. The deceived person's own authority to pay does not turn the case into Abuse of Rights or Error in Use; it is what makes the step `#9.2`. An employee who knowingly misuses a mandate was not deceived, and the case is Abuse of Rights.
 
-**Where this goes beyond core v2.8.** The ten clusters, the definition of `#9`, its generic vulnerability and all axioms are unchanged. The short forms `#9.1` and `#9.2` are not part of the core's path grammar; `TLCTC-09.10` and `TLCTC-09.20` are (R-RECOVERABILITY). Four points are TLCTC+ rules until a core version adopts them:
+**Where this goes beyond core v2.8.** The ten clusters, the definition of `#9`, its generic vulnerability and all axioms are unchanged. The short forms `#9.1` and `#9.2` are not part of the core's path grammar; `TLCTC-09.10` and `TLCTC-09.20` are (R-RECOVERABILITY). Four points are TLCTC+ rules. I propose the first three for the next core version; the fourth stays a simplification of TLCTC+ (§4.6):
 
 1. *Sub-clusters by destination.* `#9.1` and `#9.2` use the sub-cluster form of core v2.8 §4 (`TLCTC-XX.Y0`, short form `#X.Y`). The core asks by which vector the attacker reaches the weakness; these two divide the cluster by where the bridge leads. That is why they are listed as *proposed*.
 2. *A bridge that does not lead into cyber.* The core describes a bridge as leading into the software domain, gives `#9` the topology Human → Cyber, and counts the whole Attack row as cyber. A `#9.2` step stays in the Attack row, but it leads out of the cyber domain and is not counted there.
@@ -314,6 +314,35 @@ Consequences of the test:
 4. *The causal edge* from the induced SRE of a `#9.2` step to a BRE (`R-BRE-EDGE`).
 
 A tool that only knows core v2.8 can read both steps as `#9`. It must then not add a `#9.2` to its cyber count. Whether a `#9.2` case has to be reported is decided by the regime: a law may ask for "cyber fraud" under its own terms, and the record answers with the same step.
+
+### 4.6 Remark: `#9.2` Is a Compromise
+
+This section explains the status of `#9.2`. It changes no rule.
+
+**Why it exists.** In public debate, in statistics and in many laws, "cyber" and "digital crime" are mixed. National centres receive both and need one place for both. `#9.2` is my concession to this situation. TLCTC remains a taxonomy of cyber threats, and TLCTC+ does not turn it into a taxonomy of crime.
+
+**The two could be separated strictly.** Fraud would then go to the fraud desk and the police, and only cyber cases to the CSIRT. In practice they converge. A realistic case: a contact starts romantically and gains the victim's trust. The victim gives away a password. The attacker signs in, uses the functions of the account to collect more private data, and then threatens to publish it. The victim pays.
+
+```text
+#9.1 ||[messaging][@External→@Citizen]|| [Pattern: PATTERN-FIN.11 Romance / Relationship Scam]
++ [DRE: C] → #4 + [SRE] → #1 + [DRE: C]
+→ #9.2 ||[messaging][@External→@Citizen]|| [Pattern: PATTERN-EXT.12 Data Leak Threat]
++ [BRE: BRE-FIN.12 Authorized Crypto Transfer Made]
+```
+
+A strict separation would cut this case in two, and neither half would explain it.
+
+**With a layered event model, the core could explain such cases without a second bridge.** The model asks at each layer what happened there: to control (SRE), to data (DRE) and to the business or the person (BRE). What looks like pure fraud then often has a data event as well: a record that claims an origin or an authority it does not have, `[DRE: If]`.
+
+| Case | Data Risk Event | Business Risk Event | Impact |
+|---|---|---|---|
+| Fraud in an online shop | `If`: the shop and its offer claim a seller who does not exist | a fraudulent payment is executed | personal financial loss |
+| Money laundering | `If`: the records claim a legal origin the money does not have | the transfer is accepted and executed | depends on the case |
+| Extortion with stolen private data | `C`: the private data was disclosed | the payment is made under threat | personal financial loss |
+
+The cause is classified separately, as always. Not every such data event has a cluster step before it.
+
+**Why TLCTC+ does not work this way yet.** It needs a common understanding of layered event models, and that does not exist today. Two centres would record the same shop fraud differently, one with `If` and one without, and their figures could not be compared. The rules of v0.11 therefore stay simple: a `#9.2` step carries no DRE, and the BRE follows directly (§4.5, `R-BRE-EDGE`). My paper *Layered Event Modelling* (DOI 10.5281/zenodo.23438101) describes the model behind this remark. Once that understanding exists, `#9.2` can be reviewed and may no longer be needed.
 
 ---
 
@@ -706,7 +735,7 @@ Inside `[BRE: ...]`, `→` expresses a consequence-side transition between BREs 
 
 Each BRE is reached by a causal edge (from a DRE, a preceding BRE, or — in this profile — the induced SRE of a `#9.2` step) or by a normative edge (from **any** event meeting the norm's condition — an SRE, a DRE, or a preceding BRE, per core v2.8 C2 §3.4). Where a structured record states the edge kind (`edge`, §17.6), a causal edge MAY carry a Δt and a normative edge MUST NOT. A duty arising or a norm being violated — a NIS2 notification obligation arising at the SRE, a GDPR duty arising at a DRE, a deadline missed — is reached by a normative edge; an event brought about by the preceding one — an outage, a payment, a filing, a fine imposed after a supervisory process — by a causal edge. A statutory deadline is never recorded as a Δt; it belongs on the Report track as `timestamp_due`, counted from `timestamp_aware` (under DORA from `timestamp_classified`, capped from `timestamp_aware`).
 
-**Profile rule beyond core v2.8.** Core §3.4 lets a causal edge to a BRE start at a DRE or a preceding BRE. A `#9.2` step has neither: the payment order is genuine, the person was entitled to give it, and booking a genuine payment is not a Data Risk Event. Inventing a DRE to satisfy the edge would put a false data event into the statistics. TLCTC+ therefore lets the BRE follow causally from the induced SRE of a `#9.2` step, and from no other SRE. I propose this sentence for the next core version; until then it applies to TLCTC+ records only.
+**Profile rule beyond core v2.8.** Core §3.4 lets a causal edge to a BRE start at a DRE or a preceding BRE. A `#9.2` step has neither: the payment order is genuine, the person was entitled to give it, and booking a genuine payment is not a Data Risk Event. A DRE on the order itself would be wrong. TLCTC+ therefore lets the BRE follow causally from the induced SRE of a `#9.2` step, and from no other SRE. This is a simplification and applies to TLCTC+ records only. A full layered reading would often find a DRE outside the payment order itself, in what the attacker's shop, invoice or identity claims; §4.6 explains why v0.11 does not record it.
 
 ### R-SUCCESS
 
@@ -1983,6 +2012,7 @@ In that future architecture:
 9. §4.5 lists the four points in which the two bridges go beyond core v2.8.
 10. Two limits make the test decidable (`R-BRIDGE-9`): only protected data counts as disclosed, and whoever entered the payment order made the payment.
 11. The validator checks V-5, the refinement of the DRE behind a `BRE-DATA` code (D-1) and `linked_to_dre`.
+12. §4.6 (added on 30 December 2026) explains why `#9.2` is a compromise and how a layered event model could explain fraud, money laundering and extortion with the core. No rule changes.
 
 ## 23.0a v0.10 changes from v0.9 (TLCTC v2.8 & ENISA-Readiness Revision)
 
