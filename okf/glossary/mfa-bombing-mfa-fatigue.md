@@ -8,12 +8,13 @@ tags:
 ---
 # MFA Bombing / MFA Fatigue
 
-An authentication bypass technique where an attacker, having obtained valid credentials, repeatedly triggers MFA push notifications to overwhelm the user into accidentally approving one. In TLCTC, this is a four-step sequence: `#4 → #1 → #9 → #4`:
+An authentication bypass technique where an attacker, having obtained valid credentials, repeatedly triggers MFA push notifications to overwhelm the user into accidentally approving one. In TLCTC, this is the sequence `#1 → #9 → #4`:
 
-1. **#4 Identity Theft:** Attacker uses stolen userID/password
-2. **#1 Abuse of Functions:** Repeatedly triggering legitimate MFA challenge requests (abusing intended functionality, not a code flaw)
-3. **#9 Social Engineering:** Psychologically manipulating the user through fatigue/annoyance into approving a request
-4. **#4 Identity Theft:** Successfully obtaining and using the MFA token to complete authentication
+1. **#1 Abuse of Functions:** Repeatedly triggering legitimate MFA challenge requests (abusing intended functionality, not a code flaw)
+2. **#9 Social Engineering:** Psychologically manipulating the user through fatigue/annoyance into approving a request
+3. **#4 Identity Theft:** The completed authentication as the victim
+
+Where only the approval and the login are evidenced, the path is `#9 → #4`. The password presentation that triggers each prompt is not a `#4` step of its own: authentication is incomplete until the approval, so it records no System Risk Event (successes only, since v2.6). Editions before v2.6 showed the pattern as `#4 → #1 → #9 → #4`. Prompts that nobody approves are attempts and no path steps.
 
 This example demonstrates how TLCTC decomposes a single "buzzword attack" into its constituent generic vulnerabilities.
 

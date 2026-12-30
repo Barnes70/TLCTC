@@ -8,7 +8,7 @@ tags:
 ---
 # XXE (XML External Entity) Injection
 
-An implementation flaw where an application processes XML input containing references to external entities, potentially leading to data disclosure, SSRF, or denial of service. In TLCTC: maps to `#2 Exploiting Server` (or `#3 Exploiting Client` per R-ROLE) — a coding flaw in XML parsing that creates an unintended data→code transition.
+An implementation flaw where an application processes XML input containing references to external entities, potentially leading to data disclosure, SSRF, or denial of service. In TLCTC: maps to `#2 Exploiting Server` (or `#3 Exploiting Client` per R-ROLE) — a coding flaw in XML parsing. The entity is data, so no `#7` follows unless foreign code executes.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#2)
 

@@ -8,7 +8,7 @@ tags:
 ---
 # Typosquatting
 
-Registering domain names or package names that are slight misspellings of legitimate ones to deceive users or automated systems. In TLCTC: when used for malicious package publication (e.g., npm typosquatting), maps to `#1 Abuse of Functions` (abusing the publish functionality) → `#10 Supply Chain Attack` (trust boundary crossing) → `#7 Malware` (code execution at consumer). When used for phishing domains, see Domain Squatting.
+Registering domain names or package names that are slight misspellings of legitimate ones to deceive users or automated systems. In TLCTC: when used for malicious package publication (e.g., npm typosquatting), maps to `#10 Supply Chain Attack` (the planted package is accepted at the consumer) → `#7 Malware` (code execution at consumer). Registering the name and publishing the package is the attacker's preparation and no step of the consumer's path. When used for phishing domains, see Domain Squatting.
 
 **Reference:** V1.9.1 §Attack Path Notation (Example 3)
 

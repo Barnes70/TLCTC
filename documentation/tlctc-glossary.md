@@ -1,7 +1,7 @@
 # TLCTC Framework Glossary — Version 2.8
 
 *Comprehensive definitions and concepts for the Top Level Cyber Threat Clusters framework.*
-*Author: Bernhard Kreinz | Last Updated: 28 Dec 2026*
+*Author: Bernhard Kreinz | Last Updated: 30 Dec 2026*
 
 ---
 
@@ -240,7 +240,7 @@ A TLCTC cluster whose generic vulnerability **inherently** enables crossing into
 
 ### Bridge Step
 
-A step-level instance of a bridge cluster that crosses a specific domain boundary. When a bridge step crosses responsibility spheres, the boundary SHOULD be recorded in path notation via the domain boundary operator `||[context][@Source→@Target]||`.
+A step-level instance of a bridge cluster that crosses a specific domain boundary. The full notation requires the boundary to be recorded (core §7.3; compact shorthands may omit it) via the domain boundary operator `||[context][@Source→@Target]||`.
 
 **Reference:** Handbook §4.2.2 (Global Definitions), §5.1.6; Core paper §9, §3.3
 
@@ -260,7 +260,7 @@ See also: Flooding Attack (#6), Malware (#7), DDoS
 
 ### Brute-Force Attack *(Industry Term)*
 
-A method of systematically trying all possible credential combinations (passwords, PINs, encryption keys) to gain unauthorized access. In TLCTC: maps to `#4 Identity Theft` — the attacker is attempting to derive and use credentials to impersonate a legitimate identity. The generic vulnerability is the insufficient binding, at the point of authentication, between a presented credential and the authentic holder: the endpoint cannot distinguish a guessing attacker from the legitimate holder when controls such as account lockout, rate-limiting, or strong-password requirements are absent. (Weak credential *storage/protection* is a separate, acquisition-side concern that classifies to the enabling cluster, not #4.)
+A method of systematically trying all possible credential combinations (passwords, PINs, encryption keys) to gain unauthorized access. In TLCTC: the successful login with a guessed credential maps to `#4 Identity Theft` — the attacker impersonates a legitimate identity. Failed attempts record no System Risk Event, are not path steps, and are KCI evidence (core §3.4). The generic vulnerability is the insufficient binding, at the point of authentication, between a presented credential and the authentic holder: the endpoint cannot distinguish a guessing attacker from the legitimate holder when controls such as account lockout, rate-limiting, or strong-password requirements are absent. (Weak credential *storage/protection* is a separate, acquisition-side concern that classifies to the enabling cluster, not #4.)
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#4)
 
@@ -268,7 +268,7 @@ See also: Identity Theft (#4), Password Spraying, Credential / Identity Artifact
 
 ### Buffer Overflow *(Industry Term)*
 
-A class of implementation flaw where a program writes data beyond the boundaries of allocated memory, potentially allowing an attacker to execute arbitrary code or crash the application. In TLCTC: maps to `#2 Exploiting Server` or `#3 Exploiting Client` depending on whether the vulnerable component is in a server role (accepting inbound requests) or client role (consuming external responses) per R-ROLE. Buffer overflows create an unintended data→code transition.
+A class of implementation flaw where a program writes data beyond the boundaries of allocated memory, potentially allowing an attacker to execute arbitrary code or crash the application. In TLCTC: maps to `#2 Exploiting Server` or `#3 Exploiting Client` depending on whether the vulnerable component is in a server role (accepting inbound requests) or client role (consuming external responses) per R-ROLE. A crash or a data leak is `#2` or `#3` alone; where injected code executes, the sequence is `#2 → #7` or `#3 → #7`.
 
 **Reference:** V1.9.1 §Definitions (#2, #3), Buzz-Word Refinement
 
@@ -408,7 +408,7 @@ An evaluation of whether a control, as conceived and structured, is theoreticall
 
 ### Control Failure
 
-A deviation from a control objective or lack of effectiveness. Control failure is control-risk and MUST NOT be treated as a threat category (Axiom V). Risk structure remains: Threat → System Risk Event → Consequences; controls influence likelihood and impact but do not define the threat cluster. Distinguished from the actual risk event itself (Axiom IV).
+A deviation from a control objective or lack of effectiveness. Control failure is control-risk and MUST NOT be treated as a threat category (Axiom V). Risk structure remains: Threat → System Risk Event → Consequences; controls influence likelihood and impact but do not define the threat cluster. Distinguished from the actual risk event itself.
 
 **Reference:** Axiom V (§2), §6.2 (Rule 3)
 
@@ -524,7 +524,7 @@ See also: Attacker Profile, Tech Enablers Overlay, Responsibility Sphere, Layer 
 
 ### Command Injection *(Industry Term)*
 
-An attack where an attacker injects operating system commands into an application that passes user input to a system shell. In TLCTC: maps to `#2 Exploiting Server` or `#3 Exploiting Client` per R-ROLE — this is an implementation flaw (failure to sanitize input) that creates an unintended data→code transition. The execution of the injected commands constitutes Foreign Executable Content, so the full sequence is typically `#2 → #7` or `#3 → #7`.
+An attack where an attacker injects operating system commands into an application that passes user input to a system shell. In TLCTC: maps to `#2 Exploiting Server` or `#3 Exploiting Client` per R-ROLE — this is an implementation flaw (failure to sanitize input). The execution of the injected commands constitutes Foreign Executable Content, so the full sequence is typically `#2 → #7` or `#3 → #7`.
 
 See also: Exploiting Server (#2), SQL Injection, Foreign Executable Content (FEC)
 
@@ -535,7 +535,7 @@ A class of implementation flaw where an application includes untrusted data in w
 - **Stored/Reflected XSS** (server fails to encode output): `#2 Exploiting Server` — the flaw is in server-side code.
 - **DOM-Based XSS** (client script processes data unsafely): `#3 Exploiting Client` — the flaw is in client-side code.
 
-In both cases, the XSS creates an unintended data→code transition via an implementation flaw.
+In both cases the injected script then executes in the browser's JavaScript engine, a general-purpose execution engine, so a `#7` step follows (R-EXEC): `#2 → #7` or `#3 → #7`.
 
 **Reference:** V1.9.1 §Definitions (#2, #3), Buzz-Word Refinement
 
@@ -551,7 +551,7 @@ The four distinct paths that data can follow during an attack, each mapping to s
 
 1. Data → Data (#1 only) — Pure data manipulation without code execution
 2. Data → Function Invocation → Foreign Code Execution (#1 → #7) — Function abuse enabling code execution
-3. Data → Exploit Code via Implementation Flaw (#2 or #3) — Unintended data→code transition
+3. Data → Implementation Flaw (#2 or #3) — Unintended behavior; `→ #7` follows only where foreign code then executes
 4. Data → Foreign Code via Designed Execution Capability (#7 only) — Intended execution capability
 
 ### Data Risk Event (DRE)
@@ -627,7 +627,7 @@ A point where responsibility spheres or control regimes change. Crossing a domai
 
 ### Domain Boundary Operator (||) *(V2.0)*
 
-Notation: `||[context][@Source→@Target]||`. Used to explicitly mark where an attack path crosses responsibility spheres. The operator SHOULD accompany bridge cluster steps (`#8`, `#9`, `#10`) and MAY be used with any step that crosses a domain boundary. The context describes the transition type (e.g., [dev], [idp], [update]) and the arrow shows the direction of trust crossing. The boundary test: "If removing the third-party trust link would stop the step from succeeding, #10 belongs there". Enables precise mapping of responsibility shifts and supply chain attack analysis.
+Notation: `||[context][@Source→@Target]||`. Used to explicitly mark where an attack path crosses responsibility spheres. The operator is required on bridge cluster steps (`#8`, `#9`, `#10`) in the full notation and MAY be used with any step that crosses a domain boundary. The context describes the transition type (e.g., [dev], [idp], [update]) and the arrow shows the direction of trust crossing. Test for `#10`: remove the attacker's subversion of the third party or of the trust artifact, not the third party itself; if the step then fails, it is `#10` (core §4). A provider that only carries the attack is marked as transit. Enables precise mapping of responsibility shifts and supply chain attack analysis.
 
 **Reference:** Handbook §4.2.2 (Global Definitions), §11.3 (Domain Boundary Operator), §5.3; Core paper §9, §7.3
 
@@ -745,7 +745,7 @@ A numbered event sequence notation used to map attack chains to regulatory compl
 
 - **E1:** System Compromise / Loss of Control (the central Bow-Tie event)
 - **E2:** Data Risk Event (e.g., PII exposure — GDPR trigger)
-- **E3a, E3b, ...:** Compliance violation events (e.g., GDPR breach notification, NIS2 incident report)
+- **E3a, E3b, ...:** Compliance events: a reporting duty arises (e.g., GDPR breach notification, NIS2 incident report) or a norm is violated
 
 The subscript (a, b, etc.) distinguishes parallel regulatory branches triggered by the same upstream event. Different regulations trigger at different points: GDPR Art. 33 triggers at E2 (Data Risk Event involving PII), while NIS2 Art. 23 triggers at E1 (Significant Incident). See also: Event Chain Length, RS Container.
 
@@ -755,7 +755,7 @@ The number of events between the initial incident (E1) and the event at which a 
 
 ### Exploit Code
 
-Foreign code that targets specific vulnerabilities to modify software behavior, creating an UNINTENDED data→code transition. Used in #2 Exploiting Server and #3 Exploiting Client. Distinguished from Malware Code which operates within expected execution paths.
+Crafted input that triggers a specific implementation flaw and so forces unintended software behavior. Used in #2 Exploiting Server and #3 Exploiting Client. It need not lead to code execution: SQL injection that reads a table stays `#2`. Where Foreign Executable Content executes as a result, a separate `#7` step follows (R-EXEC). Distinguished from Malware Code, which runs through the environment's designed execution capability.
 
 ### Exploiting Client (#3)
 
@@ -765,7 +765,7 @@ A threat cluster where an attacker targets and leverages implementation flaws wi
 
 ### Exploiting Server (#2)
 
-A threat cluster where an attacker targets and leverages implementation flaws within a component acting in a server role. These vulnerabilities allow manipulation of server behavior or unauthorized access using Exploit Code, forcing a data→code transition where exploit code executes as new, foreign code in the server context. The generic vulnerability is that server-side implementation flaws enable unintended behavior. "Implementation" is substrate-neutral — the flawed logic may live in application source code, firmware, microcode, or hardware logic; per the substrate clause of R-SPECIFIC, the location of a flaw never determines the cluster, the role of the flawed component does.
+A threat cluster where an attacker targets and leverages implementation flaws within a component acting in a server role. These vulnerabilities allow manipulation of server behavior or unauthorized access using Exploit Code. The result may be changed data, privileges or availability without any foreign code running; where Foreign Executable Content does execute, that is a separate `#7` step (R-EXEC). The generic vulnerability is that server-side implementation flaws enable unintended behavior. "Implementation" is substrate-neutral — the flawed logic may live in application source code, firmware, microcode, or hardware logic; per the substrate clause of R-SPECIFIC, the location of a flaw never determines the cluster, the role of the flawed component does.
 
 **Related reading:** [Calif M5: #2 → #2 (Kernel's Role pt 1)](https://www.tlctc.net/calif-tlctc-chain.html), [Apache 2.4.67 — 11 CVEs decomposed](https://www.tlctc.net/apache-2.4.67-tlctc-analysis.html), [CVE-2026-31431 (Copy Fail): Linux kernel AF_ALG](https://www.tlctc.net/cve-2026-31431.html), [CVE-2026-35414: 15-year-old OpenSSH cert flaw](https://www.tlctc.net/cve-2026-35414.html), [CVE-2026-46300 (Fragnesia): Linux kernel XFRM](https://www.tlctc.net/cve-2026-46300.html), [Verizon DBIR 2025 — TLCTC](https://www.tlctc.net/tlctc-dbir-2025.html), [The Commit Is the CVE — silent fixes & the patch-gap collapse](https://www.tlctc.net/silent-fix-window.html)
 
@@ -790,7 +790,7 @@ See also: System Risk Event (SRE), Data Risk Event (DRE), Business Risk Event (B
 
 ### Evil Maid Attack *(Industry Term)*
 
-A physical attack where an adversary with brief unsupervised access to a device (e.g., left in a hotel room) tampers with it — installing hardware keyloggers, modifying boot loaders, or extracting encryption keys. In TLCTC: the physical access step maps to `#8 Physical Attack`. Subsequent technical steps map to their respective clusters: installing a keylogger = `#8 → #7`, extracting credentials from the device = `#8 → #4`.
+A physical attack where an adversary with brief unsupervised access to a device (e.g., left in a hotel room) tampers with it — installing hardware keyloggers, modifying boot loaders, or extracting encryption keys. In TLCTC: the physical access step maps to `#8 Physical Attack`. Subsequent technical steps map to their respective clusters: installing a software keylogger that runs = `#8 → #7`; a hardware keylogger stays `#8`; extracting credentials from the device = `#8 + [DRE: C]`, and only their later use adds `→ #4` (R-CRED).
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#8)
 
@@ -927,7 +927,7 @@ A TLCTC cluster that operates primarily **within the software domain's** attack 
 
 ### Insecure Deserialization *(Industry Term)*
 
-A class of implementation flaw where an application deserializes untrusted data without proper validation, potentially allowing arbitrary code execution or object manipulation. In TLCTC: maps to `#2 Exploiting Server` or `#3 Exploiting Client` depending on the role of the vulnerable component per R-ROLE. The deserialization flaw creates an unintended data→code transition via an implementation defect.
+A class of implementation flaw where an application deserializes untrusted data without proper validation, potentially allowing arbitrary code execution or object manipulation. In TLCTC: maps to `#2 Exploiting Server` or `#3 Exploiting Client` depending on the role of the vulnerable component per R-ROLE. Where foreign code executes as a result, the sequence is `#2 → #7` or `#3 → #7` (R-EXEC); object manipulation without code execution stays `#2` or `#3`.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#2, #3)
 
@@ -1072,11 +1072,11 @@ See also: System Risk Event (SRE), Data Risk Event (DRE), Business Risk Event (B
 
 ### Loss of Integrity (LoI)
 
-A Data Risk Event outcome where the standing of a record as a faithful and attributable representation has changed other than through its intended, authorised process — typically an attacker's unauthorized modification, but also an error in use or an entitled actor's in-grant abuse (Abuse of Rights), which uses an authorised process against its purpose. From the attacker's perspective: "Data modified". This refined definition focuses on the outcome rather than the mechanism (e.g., "tampering" is a mechanism that produces the LoI outcome). DRE notation: `I` (general), refined into `Ii` (Incorrect State) or `If` (Misattributed State) when the failing property is evidenced on the record. Integrity is not Accuracy: a record that is wrong but was never altered outside its authorised process is a data-quality matter, not a DRE — unless it was produced by an entitled actor's deliberate in-grant abuse (Abuse of Rights), which enters the consequence chain at the DRE.
+A Data Risk Event outcome where the standing of a record as a faithful and attributable representation has changed other than through its intended, authorised process — typically an attacker's unauthorized modification, but also an error in use or an entitled actor's in-grant abuse (Abuse of Rights), which uses an authorised process against its purpose. From the attacker's perspective: "Data modified". This refined definition focuses on the outcome rather than the mechanism (e.g., "tampering" is a mechanism that produces the LoI outcome). DRE notation: `I` (general), refined into `Ii` (Incorrect State) or `If` (Misattributed State) when the failing property is evidenced on the record. A value entered wrongly is `Ii` whether it happened by mistake (Error in Use) or on purpose (Abuse of Rights): the refinement is read off the record, never off the intent (core §7.6). Integrity is not Accuracy: a record that was correct and has merely become outdated, such as an old address, is a data-quality matter, not a DRE, because no event changed its standing.
 
 ### Loss of Integrity — Incorrect State (LoIi)
 
-A refinement of Loss of Integrity where **correspondence or completeness** fails: the record no longer corresponds to what it represents, or is no longer complete. Read off the record: the content is wrong. Examples: a wiped or garbled field, a corrupted database, a value keyed wrongly on purpose by an insider, a transcript showing a command that never ran. DRE notation: `Ii` (refined) or `I` (general). Answered by validation, reconciliation and four-eyes controls. Not to be confused with a Misattributed State (`If`), where the content may be perfectly accurate but its provenance is false. The two are told apart by inspecting the record, never by who caused it.
+A refinement of Loss of Integrity where **correspondence or completeness** fails: the record no longer corresponds to what it represents, or is no longer complete. Read off the record: the content is wrong. Examples: a wiped or garbled field, a corrupted database, a value keyed wrongly, by mistake or on purpose, a transcript showing a command that never ran. DRE notation: `Ii` (refined) or `I` (general). Answered by validation, reconciliation and four-eyes controls. Not to be confused with a Misattributed State (`If`), where the content may be perfectly accurate but its provenance is false. The two are told apart by inspecting the record, never by who caused it.
 
 ### Loss of Integrity — Misattributed State (LoIf)
 
@@ -1136,12 +1136,13 @@ A globally-accessible knowledge base of adversary tactics and techniques based o
 
 ### MFA Bombing / MFA Fatigue *(Industry Term)*
 
-An authentication bypass technique where an attacker, having obtained valid credentials, repeatedly triggers MFA push notifications to overwhelm the user into accidentally approving one. In TLCTC, this is a four-step sequence: `#4 → #1 → #9 → #4`:
+An authentication bypass technique where an attacker, having obtained valid credentials, repeatedly triggers MFA push notifications to overwhelm the user into accidentally approving one. In TLCTC, this is the sequence `#1 → #9 → #4`:
 
-1. **#4 Identity Theft:** Attacker uses stolen userID/password
-2. **#1 Abuse of Functions:** Repeatedly triggering legitimate MFA challenge requests (abusing intended functionality, not a code flaw)
-3. **#9 Social Engineering:** Psychologically manipulating the user through fatigue/annoyance into approving a request
-4. **#4 Identity Theft:** Successfully obtaining and using the MFA token to complete authentication
+1. **#1 Abuse of Functions:** Repeatedly triggering legitimate MFA challenge requests (abusing intended functionality, not a code flaw)
+2. **#9 Social Engineering:** Psychologically manipulating the user through fatigue/annoyance into approving a request
+3. **#4 Identity Theft:** The completed authentication as the victim
+
+Where only the approval and the login are evidenced, the path is `#9 → #4`. The password presentation that triggers each prompt is not a `#4` step of its own: authentication is incomplete until the approval, so it records no System Risk Event (successes only, since v2.6). Editions before v2.6 showed the pattern as `#4 → #1 → #9 → #4`. Prompts that nobody approves are attempts and no path steps.
 
 This example demonstrates how TLCTC decomposes a single "buzzword attack" into its constituent generic vulnerabilities.
 
@@ -1247,7 +1248,7 @@ The layer of TLCTC that addresses specific vulnerabilities, techniques, and proc
 A commonly used but imprecise term that conflates multiple distinct attack mechanisms targeting OAuth implementations. In TLCTC, the framework's precision requirement reveals that "OAuth attack" must be decomposed into its specific mechanism:
 
 - **Misconfigured redirect_uri:** `#1 Abuse of Functions` (abusing legitimate OAuth functionality via configuration)
-- **XSS stealing OAuth tokens:** `#3 Exploiting Client` → `#4 Identity Theft`
+- **XSS stealing OAuth tokens:** `#2 Exploiting Server` or `#3 Exploiting Client` → `#7 Malware` (the script executes) → `#4 Identity Theft` (the token is used)
 - **Phishing OAuth consent:** `#9 Social Engineering` → `#4 Identity Theft`
 - **Authorization code injection:** `#1` (if design abuse) or `#2` (if server-side validation flaw)
 
@@ -1291,7 +1292,7 @@ See also: Identity Theft (#4), Credential Acquisition, Credential Application
 
 ### Password Spraying *(Industry Term)*
 
-An attack that tries a small number of commonly used passwords against many accounts simultaneously, avoiding account lockout thresholds. In TLCTC: maps to `#4 Identity Theft` — the attacker is attempting to derive valid credentials to impersonate a legitimate identity. The generic vulnerability is the insufficient binding, at the point of authentication, between a presented credential and the authentic holder: a guessed valid password is accepted as if from the legitimate holder when controls such as MFA or lockout are absent (predictable passwords widen the guess space).
+An attack that tries a small number of commonly used passwords against many accounts simultaneously, avoiding account lockout thresholds. In TLCTC: the successful login with a guessed password maps to `#4 Identity Theft` — the attacker impersonates a legitimate identity. Failed attempts record no System Risk Event, are not path steps, and are KCI evidence (core §3.4). The generic vulnerability is the insufficient binding, at the point of authentication, between a presented credential and the authentic holder: a guessed valid password is accepted as if from the legitimate holder when controls such as MFA or lockout are absent (predictable passwords make a hit more likely).
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#4)
 
@@ -1389,8 +1390,8 @@ See also: Abuse of Functions (#1), Exploiting Server (#2), Identity Theft (#4), 
 
 A technique where an attacker inserts code into the address space of another running process. In TLCTC: process injection maps to different clusters depending on the mechanism:
 
-- **Via designed features** (debugging APIs, DLL injection via legitimate Windows functionality): `#1 Abuse of Functions` — the injection capability was intentionally designed.
-- **Via implementation flaws** (buffer overflows enabling code injection): `#2 Exploiting Server` or `#3 Exploiting Client` — the injection was never intended.
+- **Via designed features** (debugging APIs, DLL injection via legitimate Windows functionality): `#1 → #7` — the injection capability was intentionally designed (`#1 Abuse of Functions`), and the injected code then executes in the target process (`#7 Malware`, R-EXEC).
+- **Via implementation flaws** (buffer overflows enabling code injection): `#2 → #7` or `#3 → #7` — the injection was never intended (`#2 Exploiting Server` or `#3 Exploiting Client`), and the injected code then executes.
 
 The key distinction is whether the injection vector was a designed feature being misused versus an underlying software vulnerability being exploited.
 
@@ -1579,7 +1580,7 @@ Global mapping rule: If the vulnerable component accepts and handles inbound req
 
 ### R-SUPPLY (Trust Acceptance Event Placement)
 
-Global mapping rule: `#10 Supply Chain Attack` MUST be placed at the Trust Acceptance Event (TAE)—the moment where the third-party trust link is honored and the trust artifact becomes authoritative inside the organization's domain.
+Global mapping rule: `#10 Supply Chain Attack` MUST be placed at the Trust Acceptance Event (TAE)—the moment where the third-party trust link is honored and the trust artifact becomes authoritative inside the organization's domain. A `#10` step requires that the trust artifact, or the third party issuing it, was subverted before acceptance *(v2.6)*; a defect in a legitimately supplied component is classified where it is exploited.
 
 **Reference:** Handbook §4.2.5 (R-SUPPLY); Core paper §6.1
 
@@ -1715,13 +1716,13 @@ See also: DAST, Control, Exploiting Server (#2), Exploiting Client (#3)
 
 ### SBOM (Software Bill of Materials) *(Industry Term)*
 
-A formal, machine-readable inventory of all software components, libraries, and dependencies used in a software product. In TLCTC: SBOM is a critical control for `#10 Supply Chain Attack` — it enables organizations to identify and track third-party components, verify their integrity, and rapidly assess exposure when vulnerabilities are discovered in dependencies.
+A formal, machine-readable inventory of all software components, libraries, and dependencies used in a software product. In TLCTC: SBOM supports the controls for `#10 Supply Chain Attack` — it shows which third-party components are in use, so that a subverted one can be found quickly; integrity itself is verified by signatures and hashes. It also shows the exposure to ordinary vulnerabilities in dependencies, which are classified where they are exploited (`#2`/`#3`), not as `#10`.
 
 See also: Supply Chain Attack (#10), SCA, Third-Party Trust Link
 
 ### SCA (Software Composition Analysis) *(Industry Term)*
 
-Automated tools that identify open-source and third-party components in a codebase, flagging known vulnerabilities and license compliance issues. In TLCTC: SCA is a preventive control for `#10 Supply Chain Attack`, enabling detection of vulnerable or malicious dependencies before they are integrated into production systems.
+Automated tools that identify open-source and third-party components in a codebase, flagging known vulnerabilities and license compliance issues. In TLCTC: finding a malicious (subverted) dependency before it is integrated is a preventive control for `#10 Supply Chain Attack`; finding an ordinary vulnerable dependency is a preventive control for `#2`/`#3`, where that flaw would be exploited.
 
 See also: Supply Chain Attack (#10), SBOM
 
@@ -1755,7 +1756,7 @@ A structured approach to embedding security throughout the software development 
 
 ### Sequence
 
-The ordered progression of threat clusters in an attack. The TLCTC framework recognizes that identified Top-Level Threats must also be seen as sequence components in the attack scenario, with attackers using these components in varying orders depending on their script (Axiom VIII). Example: A phishing attack might follow #9→#3→#7, or a more complex attack might be #9→#7→#4→(#1+#7).
+The ordered progression of threat clusters in an attack. The TLCTC framework recognizes that identified Top-Level Threats must also be seen as sequence components in the attack scenario, with attackers using these components in varying orders depending on their script (Axiom IX). Example: A phishing attack might follow #9→#3→#7, or a more complex attack might be #9→#7→#4→(#1+#7).
 
 ### Sequence Operator (→)
 
@@ -1771,7 +1772,7 @@ A component that **accepts and handles inbound requests or stimuli** relative to
 
 ### Session Hijacking *(Industry Term)*
 
-An attack where an adversary takes over an active session by stealing or predicting session tokens/cookies. In TLCTC: the **acquisition** of the session token maps to the enabling cluster (e.g., `#5` if intercepted via MitM, `#3` if stolen via XSS, `#7` if captured by malware). The **use** of the stolen session to impersonate the legitimate user always maps to `#4 Identity Theft` per R-CRED.
+An attack where an adversary takes over an active session by stealing or predicting session tokens/cookies. In TLCTC: the **acquisition** of the session token maps to the enabling cluster (e.g., `#5` if intercepted via MitM, `#2 → #7` or `#3 → #7` if stolen via XSS, `#7` if captured by malware). The **use** of the stolen session to impersonate the legitimate user always maps to `#4 Identity Theft` per R-CRED.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#4)
 
@@ -1862,7 +1863,7 @@ See also: Malware (#7), Keylogger, Trojan
 
 ### SQL Injection *(Industry Term)*
 
-An implementation flaw where an attacker inserts malicious SQL statements into application queries through unvalidated input, enabling unauthorized database access. In TLCTC: maps to `#2 Exploiting Server` — a coding flaw in server-side query building that creates an unintended data→code transition. SQL injection can lead to immediate Data Risk Events: `[DRE: C]` (data exfiltration), `[DRE: I]` (data modification), or `[DRE: Av]` (data deletion).
+An implementation flaw where an attacker inserts malicious SQL statements into application queries through unvalidated input, enabling unauthorized database access. In TLCTC: maps to `#2 Exploiting Server` — a coding flaw in server-side query building. SQL is data under the FEC boundary, so an injection that only reads or writes data is `#2` alone; one that starts a general-purpose engine (e.g. `xp_cmdshell`) is `#2 → #7`. SQL injection can lead to immediate Data Risk Events: `[DRE: C]` (data exfiltration), `[DRE: I]` (data modification), or `[DRE: Av]` (data deletion).
 
 **Reference:** V1.9.1 §Definitions (#2), Buzz-Word Refinement
 
@@ -1875,7 +1876,7 @@ An industry label for an effect, not for a generic vulnerability: a server is in
 - **Yes → `#1 Abuse of Functions`.** The endpoint is meant to fetch a URL — image optimizer, link preview, webhook tester, document/PDF renderer, import-from-URL, a rewrites/proxy feature. The attacker supplies a valid input of an expected type, the fetch function runs correctly, and only the target is forbidden; inputs stay data and no foreign code is introduced (per the #1 boundary tests). A missing or bypassed allowlist is the *bypass primitive*, not the abused capability, and does not move the cluster. Examples: CVE-2026-44578 (Next.js WebSocket-upgrade SSRF), the Next.js image-optimizer SSRFs, Capital One 2019.
 - **No → `#2 Exploiting Server`.** The outbound request exists only because server-side implementation is broken: URL-parser confusion, mishandled redirects, DNS rebinding in the fetch logic, or an XXE that makes the XML parser resolve an external entity. No designed fetch capability was used as intended — a flaw manufactured the request.
 
-SSRF is never a complete threat statement (Axiom IV) — it is a position-acquisition step and must be written as a sequence. Cloud-credential theft via the instance metadata service is `#1 → #4` (fetch function abused to read `169.254.169.254`, returned IAM credentials then applied per R-CRED); reaching and then exploiting an unexposed internal service is `#1 → #2`; the XXE-driven variant starts at `#2`.
+SSRF is never a complete threat statement (Axiom III) — it is a position-acquisition step and must be written as a sequence. Cloud-credential theft via the instance metadata service is `#1 → #4` (fetch function abused to read `169.254.169.254`, returned IAM credentials then applied per R-CRED); reaching and then exploiting an unexposed internal service is `#1 → #2`; the XXE-driven variant starts at `#2`.
 
 The split drives control placement: for `#1` the fetch feature itself is the surface to defend (allowlist / `remotePatterns`, protocol and response-size limits, outbound egress policy, IMDSv2) — input validation and WAF signatures are weak there because the input *is* valid; for `#2` the defence is fixing the flaw and hardening the trust check that failed to run.
 
@@ -2025,7 +2026,7 @@ An initiating force that exploits a generic vulnerability and can trigger the ce
 
 ### Threat Cluster
 
-An organizational construct that groups a set of threats exploiting a common generic vulnerability related to IT systems and humans. The TLCTC framework defines 10 mutually exclusive threat clusters, each associated with a unique generic vulnerability (Axiom I) and distinct attack vector (Axiom II).
+An organizational construct that groups a set of threats exploiting a common generic vulnerability related to IT systems and humans. The TLCTC framework defines 10 mutually exclusive threat clusters, each associated with a unique generic vulnerability (Axiom VI) and distinct attack vector (Axiom VII).
 
 ### Threat Topology
 
@@ -2049,7 +2050,7 @@ See also: Physical Attack (#8), Van Eck Phreaking, RFID Skimming
 
 ### Token Hijacking *(Industry Term)*
 
-The theft or manipulation of authentication tokens (OAuth tokens, session tokens, API keys, bearer tokens) to gain unauthorized access. In TLCTC: the **acquisition** of the token maps to the enabling cluster per R-CRED (e.g., `#3` via XSS, `#5` via MitM interception, `#7` via malware). The **use** of the stolen token to authenticate always maps to `#4 Identity Theft`.
+The theft or manipulation of authentication tokens (OAuth tokens, session tokens, API keys, bearer tokens) to gain unauthorized access. In TLCTC: the **acquisition** of the token maps to the enabling cluster per R-CRED (e.g., `#2 → #7` or `#3 → #7` via XSS, `#5` via MitM interception, `#7` via malware). The **use** of the stolen token to authenticate always maps to `#4 Identity Theft`.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#4)
 
@@ -2057,7 +2058,7 @@ See also: Identity Theft (#4), Session Hijacking, Credential Application
 
 ### Trojan *(Industry Term)*
 
-Malware disguised as legitimate software to trick users into installing it. In TLCTC: the execution of the trojan maps to `#7 Malware` (foreign code running via designed execution capability). The deception that leads to installation typically involves `#9 Social Engineering` (tricking the user). Full sequence: `#9 → #7`. The trojan may then perform various malicious actions that map to additional clusters (e.g., credential stealing → `#4`, data exfiltration → `[DRE: C]`).
+Malware disguised as legitimate software to trick users into installing it. In TLCTC: the execution of the trojan maps to `#7 Malware` (foreign code running via designed execution capability). The deception that leads to installation typically involves `#9 Social Engineering` (tricking the user). Full sequence: `#9 → #7`. The trojan may then perform various malicious actions that map to additional clusters (e.g., using stolen credentials → `#4`); stolen data, credentials included, is `[DRE: C]`.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#7)
 
@@ -2065,7 +2066,7 @@ See also: Malware (#7), Social Engineering (#9)
 
 ### Typosquatting *(Industry Term)*
 
-Registering domain names or package names that are slight misspellings of legitimate ones to deceive users or automated systems. In TLCTC: when used for malicious package publication (e.g., npm typosquatting), maps to `#1 Abuse of Functions` (abusing the publish functionality) → `#10 Supply Chain Attack` (trust boundary crossing) → `#7 Malware` (code execution at consumer). When used for phishing domains, see Domain Squatting.
+Registering domain names or package names that are slight misspellings of legitimate ones to deceive users or automated systems. In TLCTC: when used for malicious package publication (e.g., npm typosquatting), maps to `#10 Supply Chain Attack` (the planted package is accepted at the consumer) → `#7 Malware` (code execution at consumer). Registering the name and publishing the package is the attacker's preparation and no step of the consumer's path. When used for phishing domains, see Domain Squatting.
 
 **Reference:** V1.9.1 §Attack Path Notation (Example 3)
 
@@ -2159,7 +2160,7 @@ Notation operators for partially-resolved attack paths where forensic evidence c
 
 ### USB Baiting *(Industry Term)*
 
-A physical attack where an attacker leaves malicious USB devices in locations where targets are likely to find and connect them (parking lots, lobbies, conference rooms). In TLCTC: the physical placement of the USB device maps to `#8 Physical Attack`. If the victim is induced by curiosity to plug it in, social engineering is also involved (`#9`). The execution of malicious code from the device maps to `#7 Malware`. Typical sequence: `#8 → #7` or `#9 → #8 → #7`.
+A physical attack where an attacker leaves malicious USB devices in locations where targets are likely to find and connect them (parking lots, lobbies, conference rooms). In TLCTC: the unauthorized physical introduction of the device into the target's hardware maps to `#8 Physical Attack`. A device that is only left lying around and never connected has compromised nothing and is no step (successes only). If the victim is induced by curiosity to plug it in, social engineering is also involved (`#9`). The execution of malicious code from the device maps to `#7 Malware`. Typical sequence: `#8 → #7` or `#9 → #8 → #7`.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#8)
 
@@ -2210,7 +2211,7 @@ See also: Social Engineering (#9), Phishing, Smishing
 
 An exploitable condition in a system that constitutes the **attack surface towards a threat**. A vulnerability is what the threat "sees" and targets — it is the exposed surface that enables the attack vector and, through it, the attack path. Without the vulnerability, the threat has no point of entry; with it, the threat has a viable route from cause to compromise.
 
-In the TLCTC Bow-Tie model this relationship is structural: each of the 10 threat clusters is defined by exactly one **generic vulnerability** (Axiom I). The generic vulnerability is the attack surface that the threat cluster exploits. It is what makes the attack vector possible and what the attack path traverses. Controls exist to reduce or eliminate this exposed surface — preventive controls on the left side of the Bow-Tie shrink the attack surface; the vulnerability that remains is the residual exposure the threat can still reach.
+In the TLCTC Bow-Tie model this relationship is structural: each of the 10 threat clusters is defined by exactly one **generic vulnerability** (Axiom VI). The generic vulnerability is the attack surface that the threat cluster exploits. It is what makes the attack vector possible and what the attack path traverses. Controls exist to reduce or eliminate this exposed surface — preventive controls on the left side of the Bow-Tie shrink the attack surface; the vulnerability that remains is the residual exposure the threat can still reach.
 
 **Conceptual hierarchy:** Weakness (CWE) → Specific Vulnerability (CVE) → Generic Vulnerability (TLCTC) → Threat Cluster (#1–#10).
 
@@ -2219,7 +2220,7 @@ In the TLCTC Bow-Tie model this relationship is structural: each of the 10 threa
 - A **generic vulnerability** (TLCTC) is the universal, technology-independent category of attack surface that all specific vulnerabilities of the same nature map to.
 - A **threat cluster** is the set of threats that target that generic attack surface.
 
-**Example:** A coding error that fails to validate input (weakness / CWE-89) creates a SQL injection vulnerability (specific vulnerability / CVE-xxxx-yyyy) in a web application. That vulnerability is the attack surface towards `#2 Exploiting Server` — the exposed surface through which the attacker's exploit code enters. The attack vector is defined by this initial generic vulnerability (Axiom VII), and the attack path proceeds from there (e.g., `#2 → #7 → #4`).
+**Example:** A coding error that fails to validate input (weakness / CWE-89) creates a SQL injection vulnerability (specific vulnerability / CVE-xxxx-yyyy) in a web application. That vulnerability is the attack surface towards `#2 Exploiting Server` — the exposed surface through which the attacker's exploit code enters. The attack vector is defined by this initial generic vulnerability (Axiom VII), and the attack path proceeds from there (e.g., `#2 + [DRE: C] → #4`, where the injection reads credentials that are then used).
 
 **Critical distinction:** A vulnerability is an exploitable condition that exists in a system, while a weakness is the underlying flaw, bug, or error that enables that vulnerability to exist. TLCTC focuses on categorizing the generic vulnerabilities — the fundamental attack surfaces — that all specific vulnerabilities map to.
 
@@ -2242,7 +2243,7 @@ An attack where an adversary compromises a website frequently visited by the tar
 - Compromising the website: maps to its own cluster (e.g., `#2 Exploiting Server`, `#4 Identity Theft`)
 - Luring users to visit: `#9 Social Engineering` (if actively lured) or implicit via the site's normal traffic
 - Exploiting visitor's browser: `#3 Exploiting Client`
-- Delivering malware: `#7 Malware`
+- Executing the delivered malware: `#7 Malware`
 
 Typical sequence: `#3 → #7` (for the victim's perspective) or the full chain from attacker's perspective.
 
@@ -2284,7 +2285,7 @@ See also: Malware (#7), Exploiting Server (#2), Realtime Velocity Class
 
 ### XXE (XML External Entity) Injection *(Industry Term)*
 
-An implementation flaw where an application processes XML input containing references to external entities, potentially leading to data disclosure, SSRF, or denial of service. In TLCTC: maps to `#2 Exploiting Server` (or `#3 Exploiting Client` per R-ROLE) — a coding flaw in XML parsing that creates an unintended data→code transition.
+An implementation flaw where an application processes XML input containing references to external entities, potentially leading to data disclosure, SSRF, or denial of service. In TLCTC: maps to `#2 Exploiting Server` (or `#3 Exploiting Client` per R-ROLE) — a coding flaw in XML parsing. The entity is data, so no `#7` follows unless foreign code executes.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#2)
 
@@ -2344,7 +2345,7 @@ The v2.8 normative registry contains exactly **25 rules**: seven core rules and 
 | **R-EXEC** | FEC Execution | If FEC executes → `#7` MUST be recorded (plus enabling cluster) |
 | **R-ROLE** | `#2` vs `#3` | Server-role (accepts inbound) → `#2`; Client-role (consumes external) → `#3`; roles set by call direction at any interface, network not required |
 | **R-SPECIFIC** *(v2.6)* | Specific vs Residual | Capacity: volume exhaustion → `#6`, defect → `#2/#3`; Channel: defective channel control → `#5`, incidental defect → `#2/#3`, peer authenticity → `#4` (v2.8); Substrate: physical property exploited → `#8`, readout only → `#2/#3` |
-| **R-SUPPLY** | TAE Placement | `#10` at Trust Acceptance Event where third-party trust is honored |
+| **R-SUPPLY** | TAE Placement | `#10` at Trust Acceptance Event where third-party trust is honored; requires a subverted artifact or third party |
 | **R-MITM** | Position vs Action | Gaining position → enabling cluster; Interception/modification/relay → `#5` |
 | **R-CRED** | Acquisition vs Use | Acquisition → enabling cluster; Use → always `#4` (unless the identity is the presenter's own — self-issued enrolment is `#1`); separate steps |
 | **R-SCOPE** *(v2.5)* | Attack vs Abuse of Rights | Actor? Intent? Entitlement covering this action? → in-grant intended action = Abuse of Rights (OpRisk, no cluster, no SRE); unentitled → Attack row, clusters apply |

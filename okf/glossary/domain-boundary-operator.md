@@ -8,7 +8,7 @@ tags:
 ---
 # Domain Boundary Operator (||)
 
-Notation: `||[context][@Source→@Target]||`. Used to explicitly mark where an attack path crosses responsibility spheres. The operator SHOULD accompany bridge cluster steps (`#8`, `#9`, `#10`) and MAY be used with any step that crosses a domain boundary. The context describes the transition type (e.g., [dev], [idp], [update]) and the arrow shows the direction of trust crossing. The boundary test: "If removing the third-party trust link would stop the step from succeeding, #10 belongs there". Enables precise mapping of responsibility shifts and supply chain attack analysis.
+Notation: `||[context][@Source→@Target]||`. Used to explicitly mark where an attack path crosses responsibility spheres. The operator is required on bridge cluster steps (`#8`, `#9`, `#10`) in the full notation and MAY be used with any step that crosses a domain boundary. The context describes the transition type (e.g., [dev], [idp], [update]) and the arrow shows the direction of trust crossing. Test for `#10`: remove the attacker's subversion of the third party or of the trust artifact, not the third party itself; if the step then fails, it is `#10` (core §4). A provider that only carries the attack is marked as transit. Enables precise mapping of responsibility shifts and supply chain attack analysis.
 
 **Reference:** Handbook §4.2.2 (Global Definitions), §11.3 (Domain Boundary Operator), §5.3; Core paper §9, §7.3
 

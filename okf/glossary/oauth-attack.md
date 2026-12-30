@@ -11,7 +11,7 @@ tags:
 A commonly used but imprecise term that conflates multiple distinct attack mechanisms targeting OAuth implementations. In TLCTC, the framework's precision requirement reveals that "OAuth attack" must be decomposed into its specific mechanism:
 
 - **Misconfigured redirect_uri:** `#1 Abuse of Functions` (abusing legitimate OAuth functionality via configuration)
-- **XSS stealing OAuth tokens:** `#3 Exploiting Client` → `#4 Identity Theft`
+- **XSS stealing OAuth tokens:** `#2 Exploiting Server` or `#3 Exploiting Client` → `#7 Malware` (the script executes) → `#4 Identity Theft` (the token is used)
 - **Phishing OAuth consent:** `#9 Social Engineering` → `#4 Identity Theft`
 - **Authorization code injection:** `#1` (if design abuse) or `#2` (if server-side validation flaw)
 

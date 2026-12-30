@@ -13,7 +13,7 @@ An attack where an adversary compromises a website frequently visited by the tar
 - Compromising the website: maps to its own cluster (e.g., `#2 Exploiting Server`, `#4 Identity Theft`)
 - Luring users to visit: `#9 Social Engineering` (if actively lured) or implicit via the site's normal traffic
 - Exploiting visitor's browser: `#3 Exploiting Client`
-- Delivering malware: `#7 Malware`
+- Executing the delivered malware: `#7 Malware`
 
 Typical sequence: `#3 → #7` (for the victim's perspective) or the full chain from attacker's perspective.
 
