@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 206" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>The same detection time against two attacks</title>
+  <desc>Detection after four hours comes 13 days early in one case and almost four hours late in the other</desc>
+  <defs></defs>
+  <rect width="760" height="206" fill="#f8f9fa" rx="6"/>
+  <line x1="196.0" y1="30" x2="196.0" y2="166" stroke="#dfe3e8"/>
+  <text x="196" y="182" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">1 min</text>
+  <line x1="312.5" y1="30" x2="312.5" y2="166" stroke="#dfe3e8"/>
+  <text x="312.493" y="182" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">10 min</text>
+  <line x1="403.1" y1="30" x2="403.1" y2="166" stroke="#dfe3e8"/>
+  <text x="403.142" y="182" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">1 h</text>
+  <line x1="473.3" y1="30" x2="473.3" y2="166" stroke="#dfe3e8"/>
+  <text x="473.277" y="182" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">4 h</text>
+  <line x1="563.9" y1="30" x2="563.9" y2="166" stroke="#dfe3e8"/>
+  <text x="563.926" y="182" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">1 day</text>
+  <line x1="697.4" y1="30" x2="697.4" y2="166" stroke="#dfe3e8"/>
+  <text x="697.442" y="182" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">14 days</text>
+  <line x1="473.3" y1="26" x2="473.3" y2="166" stroke="#1e3a5f" stroke-width="2.2"/>
+  <text x="473.277" y="19" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="middle">detected after 4 hours</text>
+  <text x="14" y="64" font-size="13" font-weight="700" fill="#1e293b" text-anchor="start">Slow campaign</text>
+  <text x="14" y="81" font-size="11.8" font-weight="400" fill="#4b5563" text-anchor="start">#4 → #1</text>
+  <rect x="196" y="52" width="501.442" height="16" rx="2" fill="#9aa5b1" stroke="none"/>
+  <circle cx="697.4" cy="60" r="7" fill="#2f6b3a" stroke="#f8f9fa" stroke-width="2"/>
+  <text x="200" y="87" font-size="11.8" font-weight="700" fill="#2f6b3a" text-anchor="start">next step: 14 days. Detection is in time.</text>
+  <text x="14" y="130" font-size="13" font-weight="700" fill="#1e293b" text-anchor="start">Automated attack</text>
+  <text x="14" y="147" font-size="11.8" font-weight="400" fill="#4b5563" text-anchor="start">#4 → #1</text>
+  <rect x="196" y="118" width="116.493" height="16" rx="2" fill="#9aa5b1" stroke="none"/>
+  <circle cx="312.5" cy="126" r="7" fill="#c00000" stroke="#f8f9fa" stroke-width="2"/>
+  <text x="200" y="153" font-size="11.8" font-weight="700" fill="#c00000" text-anchor="start">next step: 10 minutes. Detection is too late.</text>
+  <text x="196" y="199" font-size="11" font-weight="400" fill="#4b5563" text-anchor="start">Time after the first step (logarithmic scale)</text>
+</svg>

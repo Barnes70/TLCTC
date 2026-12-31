@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 262" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>Local and umbrella controls along one path</title>
+  <desc>The first two steps hit an exposed server outside the umbrella; the later steps are inside</desc>
+  <defs><marker id="a2f6b3a" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#2f6b3a"/></marker><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="262" fill="#f8f9fa" rx="6"/>
+  <rect x="378" y="12" width="368" height="236" rx="5" fill="#eaf3ec" stroke="#2f6b3a" stroke-width="1.6"/>
+  <text x="390" y="30" font-size="12.5" font-weight="700" fill="#2f6b3a" text-anchor="start">Umbrella: central identity, EDR fleet, SOC</text>
+  <text x="14" y="32" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">Exposed server, outside the umbrella</text>
+  <rect x="14" y="50" width="152" height="74" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="14" y="50" width="152" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="22" y="66.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#2  Exploiting Server</text>
+  <text x="22" y="89" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Web server attacked</text>
+  <text x="22" y="103.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">through a flaw</text>
+  <polyline points="166,87 201,87" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="164" width="152" height="56" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.4"/>
+  <text x="90" y="182" font-size="11" font-weight="700" fill="#2f6b3a" text-anchor="middle">Local control</text>
+  <text x="90" y="199" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">Patching, input validation</text>
+  <polyline points="90,164 90,126" fill="none" stroke="#2f6b3a" stroke-width="1.6" marker-end="url(#a2f6b3a)"/>
+  <rect x="202" y="50" width="152" height="74" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="202" y="50" width="152" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="210" y="66.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#7  Malware</text>
+  <text x="210" y="89" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Attacker’s program runs</text>
+  <polyline points="354,87 389,87" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="202" y="164" width="152" height="56" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.4"/>
+  <text x="278" y="182" font-size="11" font-weight="700" fill="#2f6b3a" text-anchor="middle">Local control</text>
+  <text x="278" y="199" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">Allowlist on this server</text>
+  <polyline points="278,164 278,126" fill="none" stroke="#2f6b3a" stroke-width="1.6" marker-end="url(#a2f6b3a)"/>
+  <rect x="390" y="50" width="152" height="74" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="390" y="50" width="152" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="398" y="66.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#4  Identity Theft</text>
+  <text x="398" y="89" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Stolen admin login is used</text>
+  <polyline points="542,87 577,87" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="390" y="164" width="152" height="56" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.4"/>
+  <text x="466" y="182" font-size="11" font-weight="700" fill="#2f6b3a" text-anchor="middle">Local control</text>
+  <text x="466" y="199" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">Second factor on the admin</text>
+  <text x="466" y="213.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">console</text>
+  <polyline points="466,164 466,126" fill="none" stroke="#2f6b3a" stroke-width="1.6" marker-end="url(#a2f6b3a)"/>
+  <rect x="578" y="50" width="152" height="74" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="578" y="50" width="152" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="586" y="66.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#1  Abuse of Functions</text>
+  <text x="586" y="89" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Admin functions are</text>
+  <text x="586" y="103.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">abused</text>
+  <rect x="578" y="164" width="152" height="56" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.4"/>
+  <text x="654" y="182" font-size="11" font-weight="700" fill="#2f6b3a" text-anchor="middle">Local control</text>
+  <text x="654" y="199" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">Least privilege on this</text>
+  <text x="654" y="213.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">system</text>
+  <polyline points="654,164 654,126" fill="none" stroke="#2f6b3a" stroke-width="1.6" marker-end="url(#a2f6b3a)"/>
+  <polyline points="466,36 466,49" fill="none" stroke="#2f6b3a" stroke-width="1.6" marker-end="url(#a2f6b3a)"/>
+  <polyline points="654,36 654,49" fill="none" stroke="#2f6b3a" stroke-width="1.6" marker-end="url(#a2f6b3a)"/>
+  <text x="14" y="240" font-size="11.8" font-weight="400" fill="#4b5563" text-anchor="start">Here only the local controls can act.</text>
+  <text x="390" y="240" font-size="11.8" font-weight="400" fill="#4b5563" text-anchor="start">Here both can act.</text>
+</svg>

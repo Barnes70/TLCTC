@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 254" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>Chaos / MuddyWater as a path</title>
+  <desc>Chaos / MuddyWater as a path</desc>
+  <defs><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="254" fill="#f8f9fa" rx="6"/>
+  <rect x="14" y="14" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="14" y="14" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="22" y="30.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#9.1  Social Engineering</text>
+  <text x="22" y="53" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">False IT support in a Teams</text>
+  <text x="22" y="67.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">chat; the password is typed</text>
+  <rect x="59" y="97" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="89" y="109.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: C</text>
+  <polyline points="164,60 207,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="186" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">?</text>
+  <rect x="208" y="14" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="208" y="14" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="216" y="30.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#4  Identity Theft</text>
+  <text x="216" y="53" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Login with the stolen</text>
+  <text x="216" y="67.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">password</text>
+  <polyline points="358,60 401,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="380" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">?</text>
+  <rect x="402" y="14" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="402" y="14" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="410" y="30.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#1  Abuse of Functions</text>
+  <text x="410" y="53" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">The attacker registers a</text>
+  <text x="410" y="67.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">second factor of their own</text>
+  <polyline points="552,60 595,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="574" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">?</text>
+  <rect x="596" y="14" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="596" y="14" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="604" y="30.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#4  Identity Theft</text>
+  <text x="604" y="53" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Login again, now with both</text>
+  <text x="604" y="67.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">factors</text>
+  <polyline points="671,106 671,127 89,127 89,139" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="380" y="122" font-size="10.8" font-weight="400" fill="#4b5563" text-anchor="middle">?</text>
+  <rect x="14" y="140" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="14" y="140" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="22" y="156.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#1  Abuse of Functions</text>
+  <text x="22" y="179" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Built-in tools fetch and</text>
+  <text x="22" y="193.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">install programs</text>
+  <polyline points="164,186 207,186" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="186" y="180" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">5 s</text>
+  <rect x="208" y="140" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="208" y="140" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="216" y="156.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#7  Malware</text>
+  <text x="216" y="179" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Remote-control tools run</text>
+  <polyline points="358,186 401,186" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="380" y="180" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">?</text>
+  <rect x="402" y="140" width="150" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="402" y="140" width="150" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="410" y="156.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#7  Malware</text>
+  <text x="410" y="179" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">The remote access trojan</text>
+  <text x="410" y="193.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">runs and takes data</text>
+  <rect x="447" y="223" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="477" y="235.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: C</text>
+</svg>

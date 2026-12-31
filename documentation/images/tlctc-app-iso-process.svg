@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 246" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>TLCTC in the ISO/IEC 27005 process</title>
+  <desc>Five steps of the risk process and what TLCTC adds to each</desc>
+  <defs><marker id="a1e3a5f" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#1e3a5f"/></marker><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="246" fill="#f8f9fa" rx="6"/>
+  <text x="14" y="22" font-size="12" font-weight="700" fill="#4b5563" text-anchor="start">The process of the standard</text>
+  <text x="14" y="126" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">What TLCTC adds</text>
+  <rect x="14" y="32" width="138" height="52" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="83" y="55" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">Context</text>
+  <text x="83" y="73" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">clause 6</text>
+  <polyline points="152,58 161.5,58" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <polyline points="132,134 132,86" fill="none" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#a1e3a5f)"/>
+  <rect x="14" y="134" width="138" height="98" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="83" y="154" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Three questions draw</text>
+  <text x="83" y="168.82" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">the border: attack, or</text>
+  <text x="83" y="183.64" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">another operational</text>
+  <text x="83" y="198.46" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">risk?</text>
+  <rect x="162.5" y="32" width="138" height="52" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="231.5" y="55" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">Identify</text>
+  <text x="231.5" y="73" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">clause 7.2</text>
+  <polyline points="300.5,58 310,58" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <polyline points="280.5,134 280.5,86" fill="none" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#a1e3a5f)"/>
+  <rect x="162.5" y="134" width="138" height="98" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="231.5" y="154" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Ten clusters as threat</text>
+  <text x="231.5" y="168.82" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">column. Scenarios as</text>
+  <text x="231.5" y="183.64" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">attack paths.</text>
+  <rect x="311" y="32" width="138" height="52" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="380" y="55" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">Analyze</text>
+  <text x="380" y="73" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">clause 7.3</text>
+  <polyline points="449,58 458.5,58" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <polyline points="429,134 429,86" fill="none" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#a1e3a5f)"/>
+  <rect x="311" y="134" width="138" height="98" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="380" y="154" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Compromise, data</text>
+  <text x="380" y="168.82" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">event and business loss</text>
+  <text x="380" y="183.64" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">rated apart. Speed</text>
+  <text x="380" y="198.46" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">noted.</text>
+  <rect x="459.5" y="32" width="138" height="52" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="528.5" y="55" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">Evaluate</text>
+  <text x="528.5" y="73" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">clause 7.4</text>
+  <polyline points="597.5,58 607,58" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <polyline points="577.5,134 577.5,86" fill="none" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#a1e3a5f)"/>
+  <rect x="459.5" y="134" width="138" height="98" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="528.5" y="154" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Appetite per cluster.</text>
+  <text x="528.5" y="168.82" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Very fast steps need</text>
+  <text x="528.5" y="183.64" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">automatic controls.</text>
+  <rect x="608" y="32" width="138" height="52" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.6"/>
+  <text x="677" y="55" font-size="13.5" font-weight="700" fill="#1e293b" text-anchor="middle">Treat</text>
+  <text x="677" y="73" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">clause 8</text>
+  <polyline points="726,134 726,86" fill="none" stroke="#1e3a5f" stroke-width="1.6" marker-end="url(#a1e3a5f)"/>
+  <rect x="608" y="134" width="138" height="98" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="677" y="154" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Each control in the</text>
+  <text x="677" y="168.82" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Statement of</text>
+  <text x="677" y="183.64" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">Applicability names its</text>
+  <text x="677" y="198.46" font-size="11.4" font-weight="400" fill="#1e293b" text-anchor="middle">cluster.</text>
+</svg>

@@ -37,3 +37,22 @@ test('default footer is unchanged', { skip: !HAVE_PDFTOTEXT }, () => {
 test('PDF title metadata is the first heading', { skip: !HAVE_PYPDF }, () => {
   assert.strictEqual(title(build('# A Title With Δt\n\nBody.\n', ['--footer', 'x'])), 'A Title With Δt');
 });
+
+const TOC_MD = '# Probe\n\nIntro.\n\n<!-- toc -->\n<!-- /toc -->\n\n# Part A\n\n## 1. First × one\n\nText.\n\n' + 'Filler paragraph.\n\n'.repeat(80) + '### 1.1 Second\n\n```\n# not a heading\n```\n';
+const pyPages = 'import sys,pypdf\nr=pypdf.PdfReader(sys.argv[1])\nd=r.outline\nf=lambda o:[x for y in o for x in (f(y) if isinstance(y,list) else [(y.title,r.get_destination_page_number(y)+1)])]\nprint(";".join(f"{t}={n}" for t,n in f(d)))';
+
+test('contents: list is written, page numbers match the bookmarks', { skip: !(HAVE_PDFTOTEXT && HAVE_PYPDF) }, () => {
+  const pdf = build(TOC_MD, ['--write-toc']);
+  const md = fs.readFileSync(path.join(path.dirname(pdf), 'in.md'), 'utf8');
+  assert.match(md, /- \[Part A\]\(#part-a\)\n  - \[1\. First × one\]\(#1-first--one\)\n    - \[1\.1 Second\]\(#11-second\)/);
+  assert.doesNotMatch(md, /\[not a heading\]/);
+  const marks = execFileSync('python', ['-c', pyPages, pdf], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  const page = marks.match(/1\.1 Second=(\d+)/)[1];
+  assert.ok(Number(page) > 3);
+  const toc = execFileSync('pdftotext', ['-layout', '-f', '2', '-l', '2', '-enc', 'UTF-8', pdf, '-'], { encoding: 'utf8' });
+  assert.match(toc, new RegExp(`1\\.1 Second\\s+${page}\\b`));
+});
+
+test('contents: a stale list stops the build', () => {
+  assert.throws(() => build(TOC_MD, []), /does not match the headings/);
+});

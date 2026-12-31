@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>One incident, several laws</title>
+  <desc>Each law starts at a different event of the same path</desc>
+  <defs><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker><marker id="ac00000" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#c00000"/></marker></defs>
+  <rect width="760" height="300" fill="#f8f9fa" rx="6"/>
+  <text x="14" y="22" font-size="12" font-weight="700" fill="#4b5563" text-anchor="start">The path</text>
+  <rect x="14" y="32" width="158" height="78" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="14" y="32" width="158" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="22" y="48.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#9.1  Social Engineering</text>
+  <text x="22" y="71" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">A false message; the</text>
+  <text x="22" y="85.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">password is typed</text>
+  <rect x="63" y="101" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="93" y="113.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: C</text>
+  <rect x="200" y="32" width="158" height="78" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="200" y="32" width="158" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="208" y="48.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#4  Identity Theft</text>
+  <text x="208" y="71" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">The attacker logs in</text>
+  <rect x="386" y="32" width="158" height="78" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="386" y="32" width="158" height="23" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="394" y="48.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">#1  Abuse of Functions</text>
+  <text x="394" y="71" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">Customer data is exported</text>
+  <rect x="435" y="101" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="465" y="113.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: C</text>
+  <polyline points="172,71 199,71" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <polyline points="358,71 385,71" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <polyline points="544,71 571,71" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="572" y="32" width="174" height="78" rx="5" fill="#ffffff" stroke="#92730c" stroke-width="1.6"/>
+  <rect x="572" y="32" width="174" height="23" rx="5" fill="#92730c" stroke="none"/>
+  <text x="580" y="48.2" font-size="11.6" font-weight="700" fill="#ffffff" text-anchor="start">Business Risk Event</text>
+  <text x="580" y="71" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="start">A critical service is taken offline</text>
+  <text x="14" y="152" font-size="12" font-weight="700" fill="#c00000" text-anchor="start">The duty starts here, if the</text>
+  <text x="14" y="168" font-size="12" font-weight="700" fill="#c00000" text-anchor="start">condition of the law is met</text>
+  <polyline points="279,186 279,112" fill="none" stroke="#c00000" stroke-width="1.8" marker-end="url(#ac00000)" stroke-dasharray="5 3"/>
+  <rect x="200" y="186" width="158" height="72" rx="5" fill="#fff5f5" stroke="#c00000" stroke-width="1.6"/>
+  <text x="279" y="206" font-size="13.5" font-weight="700" fill="#c00000" text-anchor="middle">NIS2</text>
+  <text x="279" y="223" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">a significant incident in a</text>
+  <text x="279" y="237.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">network or information</text>
+  <text x="279" y="252.12" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">system</text>
+  <polyline points="465,186 465,121" fill="none" stroke="#c00000" stroke-width="1.8" marker-end="url(#ac00000)" stroke-dasharray="5 3"/>
+  <rect x="386" y="186" width="158" height="72" rx="5" fill="#fff5f5" stroke="#c00000" stroke-width="1.6"/>
+  <text x="465" y="206" font-size="13.5" font-weight="700" fill="#c00000" text-anchor="middle">GDPR</text>
+  <text x="465" y="223" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">personal data is exposed,</text>
+  <text x="465" y="237.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">changed or lost</text>
+  <polyline points="659,186 659,112" fill="none" stroke="#c00000" stroke-width="1.8" marker-end="url(#ac00000)" stroke-dasharray="5 3"/>
+  <rect x="572" y="186" width="174" height="72" rx="5" fill="#fff5f5" stroke="#c00000" stroke-width="1.6"/>
+  <text x="659" y="206" font-size="13.5" font-weight="700" fill="#c00000" text-anchor="middle">DORA</text>
+  <text x="659" y="223" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">a major incident at a financial</text>
+  <text x="659" y="237.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">entity</text>
+  <text x="14" y="206" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">At the first step a person was</text>
+  <text x="14" y="220.56" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">deceived. No system is</text>
+  <text x="14" y="235.12" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">compromised and no customer</text>
+  <text x="14" y="249.68" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">data is exposed yet.</text>
+  <text x="746" y="288" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="end">dashed: a duty arises. It has no Δt; the deadline is set by the law.</text>
+</svg>

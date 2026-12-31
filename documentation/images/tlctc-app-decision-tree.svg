@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 650" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>The decision tree</title>
+  <desc>Three checks, one guard and ten ordered questions; the first yes gives the cluster</desc>
+  <defs><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="650" fill="#f8f9fa" rx="6"/>
+  <text x="14" y="24" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">Before the tree</text>
+  <rect x="14" y="34" width="238" height="84" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <text x="24" y="53" font-size="12.5" font-weight="700" fill="#1e3a5f" text-anchor="start">1  Is it an attack?</text>
+  <text x="24" y="70" font-size="11.5" font-weight="400" fill="#1e293b" text-anchor="start">An actor, who intends it, outside every</text>
+  <text x="24" y="84.95" font-size="11.5" font-weight="400" fill="#1e293b" text-anchor="start">entitlement.</text>
+  <text x="24" y="109" font-size="10.8" font-weight="400" fill="#c00000" text-anchor="start">No: operational risk, no cluster</text>
+  <polyline points="252,76 260,76" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="261" y="34" width="238" height="84" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <text x="271" y="53" font-size="12.5" font-weight="700" fill="#1e3a5f" text-anchor="start">2  Does it happen here?</text>
+  <text x="271" y="70" font-size="11.5" font-weight="400" fill="#1e293b" text-anchor="start">The step runs in the domain of the</text>
+  <text x="271" y="84.95" font-size="11.5" font-weight="400" fill="#1e293b" text-anchor="start">organization.</text>
+  <text x="271" y="109" font-size="10.8" font-weight="400" fill="#c00000" text-anchor="start">No: preparation or somebody else, N/A</text>
+  <polyline points="499,76 507,76" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="508" y="34" width="238" height="84" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <text x="518" y="53" font-size="12.5" font-weight="700" fill="#1e3a5f" text-anchor="start">3  Which asset?</text>
+  <text x="518" y="70" font-size="11.5" font-weight="400" fill="#1e293b" text-anchor="start">A concrete asset in scope is affected.</text>
+  <text x="518" y="109" font-size="10.8" font-weight="400" fill="#c00000" text-anchor="start">No asset named: cannot be classified</text>
+  <polyline points="627,118 627,136" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="137" width="732" height="60" rx="5" fill="#fffbeb" stroke="#92730c" stroke-width="1.4"/>
+  <text x="24" y="156" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">Guard: #1, #2 and #3 are residual clusters. Is there a more specific one?</text>
+  <text x="24" y="173" font-size="11" font-weight="400" fill="#1e293b" text-anchor="start">Credential or identity check: #4. Control of the communication path: #5. Capacity: #6. Physical property: #8. Subverted trust artifact: #10. A</text>
+  <text x="24" y="187.3" font-size="11" font-weight="400" fill="#1e293b" text-anchor="start">designed check broken in code stays #2 or #3.</text>
+  <text x="14" y="220" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">Ten questions, in this order. Stop at the first yes.</text>
+  <text x="746" y="220" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="end">yes</text>
+  <rect x="14" y="230" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="249.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q1</text>
+  <text x="58" y="249.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is a designed function, interface or setting abused, without a code flaw or foreign code?</text>
+  <polyline points="534,245 566,245" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="230" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="249.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#1</text>
+  <text x="612" y="249.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Abuse of Functions</text>
+  <polyline points="34,260 34,268" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="269" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="288.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q2</text>
+  <text x="58" y="288.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is a flaw in the code of a component in the server role exploited?</text>
+  <polyline points="534,284 566,284" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="269" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="288.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#2</text>
+  <text x="612" y="288.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Exploiting Server</text>
+  <polyline points="34,299 34,307" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="308" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="327.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q3</text>
+  <text x="58" y="327.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is a flaw in the code of a component in the client role exploited?</text>
+  <polyline points="534,323 566,323" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="308" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="327.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#3</text>
+  <text x="612" y="327.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Exploiting Client</text>
+  <polyline points="34,338 34,346" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="347" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="366.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q4</text>
+  <text x="58" y="366.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is a credential, token or key presented that is not the presenter’s own?</text>
+  <polyline points="534,362 566,362" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="347" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="366.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#4</text>
+  <text x="612" y="366.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Identity Theft</text>
+  <polyline points="34,377 34,385" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="386" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="405.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q5</text>
+  <text x="58" y="405.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is communication intercepted, changed or relayed from a position on the path?</text>
+  <polyline points="534,401 566,401" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="386" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="405.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#5</text>
+  <text x="612" y="405.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Man in the Middle</text>
+  <polyline points="34,416 34,424" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="425" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="444.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q6</text>
+  <text x="58" y="444.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is a finite capacity overwhelmed by volume or intensity?</text>
+  <polyline points="534,440 566,440" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="425" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="444.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#6</text>
+  <text x="612" y="444.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Flooding Attack</text>
+  <polyline points="34,455 34,463" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="464" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="483.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q7</text>
+  <text x="58" y="483.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Does foreign executable content run?</text>
+  <polyline points="534,479 566,479" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="464" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="483.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#7</text>
+  <text x="612" y="483.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Malware</text>
+  <polyline points="34,494 34,502" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="503" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="522.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q8</text>
+  <text x="58" y="522.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is hardware, a signal or a physical property of the substrate used?</text>
+  <polyline points="534,518 566,518" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="503" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="522.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#8</text>
+  <text x="612" y="522.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Physical Attack</text>
+  <polyline points="34,533 34,541" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="542" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="561.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q9</text>
+  <text x="58" y="561.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is a person manipulated? Cyber: #9.1. Fraud or extortion: #9.2.</text>
+  <polyline points="534,557 566,557" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="542" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="561.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#9</text>
+  <text x="612" y="561.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Social Engineering</text>
+  <polyline points="34,572 34,580" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="14" y="581" width="520" height="30" rx="5" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.1"/>
+  <text x="24" y="600.5" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">Q10</text>
+  <text x="58" y="600.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">Is subverted trust in a third party accepted?</text>
+  <polyline points="534,596 566,596" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="568" y="581" width="178" height="30" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="580" y="600.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">#10</text>
+  <text x="612" y="600.5" font-size="12" font-weight="400" fill="#ffffff" text-anchor="start">Supply Chain Attack</text>
+  <polyline points="34,611 34,619" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="48" y="634" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">No match: look again. A well-evidenced step that fits no question is a possible counterexample. Record it.</text>
+</svg>

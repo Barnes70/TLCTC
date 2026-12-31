@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 388" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>The Lynx intrusion as a path</title>
+  <desc>The Lynx intrusion as a path</desc>
+  <defs><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="388" fill="#f8f9fa" rx="6"/>
+  <text x="14" y="56" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">Day 1</text>
+  <rect x="62" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="100" y="36" font-size="17" font-weight="700" fill="#4b5563" text-anchor="middle">…</text>
+  <text x="100" y="54" font-size="10.6" font-weight="400" fill="#4b5563" text-anchor="middle">How the</text>
+  <text x="100" y="67.78" font-size="10.6" font-weight="400" fill="#4b5563" text-anchor="middle">logins were</text>
+  <text x="100" y="81.56" font-size="10.6" font-weight="400" fill="#4b5563" text-anchor="middle">stolen is</text>
+  <text x="100" y="95.34" font-size="10.6" font-weight="400" fill="#4b5563" text-anchor="middle">unknown</text>
+  <polyline points="138,60 162,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="150.5" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">?</text>
+  <rect x="163" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="163" y="14" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="201" y="29.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#4</text>
+  <text x="201" y="51" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Login on an</text>
+  <text x="201" y="64.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">exposed host</text>
+  <polyline points="239,60 263,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="251.5" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="264" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="264" y="14" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="302" y="29.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#7</text>
+  <text x="302" y="51" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Network</text>
+  <text x="302" y="64.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">scanner runs</text>
+  <polyline points="340,60 364,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="352.5" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="365" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="365" y="14" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="403" y="29.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#4</text>
+  <text x="403" y="51" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Login on the</text>
+  <text x="403" y="64.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">domain</text>
+  <text x="403" y="78.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">controller</text>
+  <polyline points="441,60 465,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="453.5" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="466" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="466" y="14" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="504" y="29.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="504" y="51" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Look-alike</text>
+  <text x="504" y="64.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">accounts</text>
+  <text x="504" y="78.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">created</text>
+  <polyline points="542,60 566,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="554.5" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="567" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="567" y="14" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="605" y="29.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="605" y="51" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Accounts</text>
+  <text x="605" y="64.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">made domain</text>
+  <text x="605" y="78.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">admins</text>
+  <polyline points="643,60 667,60" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="655.5" y="54" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="668" y="14" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="668" y="14" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="706" y="29.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#7</text>
+  <text x="706" y="51" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">AnyDesk</text>
+  <text x="706" y="64.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">installed as a</text>
+  <text x="706" y="78.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">service</text>
+  <polyline points="706,106 706,129 100,129 100,143" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="403" y="124" font-size="10.8" font-weight="400" fill="#4b5563" text-anchor="middle">5 days</text>
+  <text x="14" y="186" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">Day 6</text>
+  <rect x="62" y="144" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="62" y="144" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="100" y="159.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#4</text>
+  <text x="100" y="181" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Login from</text>
+  <text x="100" y="194.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">the same</text>
+  <text x="100" y="208.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">address</text>
+  <polyline points="138,190 162,190" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="150.5" y="184" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="163" y="144" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="163" y="144" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="201" y="159.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="201" y="181" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">NetExec</text>
+  <text x="201" y="194.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">downloaded</text>
+  <text x="201" y="208.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">in the browser</text>
+  <polyline points="239,190 263,190" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="251.5" y="184" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="264" y="144" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="264" y="144" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="302" y="159.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#7</text>
+  <text x="302" y="181" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">NetExec scans</text>
+  <text x="302" y="194.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">the network</text>
+  <polyline points="340,190 364,190" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="352.5" y="184" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="365" y="144" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="365" y="144" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="403" y="159.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="403" y="181" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">File shares</text>
+  <text x="403" y="194.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">packed into</text>
+  <text x="403" y="208.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">archives</text>
+  <polyline points="441,190 465,190" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="453.5" y="184" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="466" y="144" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="466" y="144" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="504" y="159.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="504" y="181" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Archives</text>
+  <text x="504" y="194.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">uploaded to a</text>
+  <text x="504" y="208.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">sharing site</text>
+  <rect x="474" y="227" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="504" y="239.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: C</text>
+  <polyline points="504,245 504,259 100,259 100,273" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="302" y="254" font-size="10.8" font-weight="400" fill="#4b5563" text-anchor="middle">3 days</text>
+  <text x="14" y="316" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">Day 9</text>
+  <rect x="62" y="274" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="62" y="274" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="100" y="289.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#4</text>
+  <text x="100" y="311" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Login, then on</text>
+  <text x="100" y="324.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">to the backup</text>
+  <text x="100" y="338.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">server</text>
+  <polyline points="138,320 162,320" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="150.5" y="314" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="163" y="274" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="163" y="274" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="201" y="289.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="201" y="311" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Backups</text>
+  <text x="201" y="324.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">deleted in the</text>
+  <text x="201" y="338.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">console</text>
+  <rect x="171" y="357" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="201" y="369.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: Av</text>
+  <polyline points="239,320 263,320" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="251.5" y="314" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="264" y="274" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="264" y="274" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="302" y="289.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#1</text>
+  <text x="302" y="311" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">The operator</text>
+  <text x="302" y="324.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">places the</text>
+  <text x="302" y="338.56" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">encryptor</text>
+  <polyline points="340,320 364,320" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="352.5" y="314" font-size="10.2" font-weight="400" fill="#4b5563" text-anchor="middle">min</text>
+  <rect x="365" y="274" width="76" height="92" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.4"/>
+  <rect x="365" y="274" width="76" height="21" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="403" y="289.3" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">#7</text>
+  <text x="403" y="311" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">Encryption on</text>
+  <text x="403" y="324.78" font-size="10.6" font-weight="400" fill="#1e293b" text-anchor="middle">several servers</text>
+  <rect x="373" y="357" width="60" height="18" rx="4" fill="#c04000" stroke="none"/>
+  <text x="403" y="369.888" font-size="10.8" font-weight="700" fill="#ffffff" text-anchor="middle">DRE: Ac</text>
+</svg>

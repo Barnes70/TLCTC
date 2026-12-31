@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 238" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>The two bridges of #9 and what counts where</title>
+  <desc>#9.1 counts to the cyber indicator, #9.2 to fraud and extortion, #9 without a bridge gets its own figure</desc>
+  <defs><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="238" fill="#f8f9fa" rx="6"/>
+  <rect x="14" y="84" width="128" height="64" rx="5" fill="#1e3a5f" stroke="none"/>
+  <text x="78" y="112" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">#9</text>
+  <text x="78" y="132" font-size="11.8" font-weight="400" fill="#ffffff" text-anchor="middle">Social Engineering</text>
+  <polyline points="142,116 162,116 162,43 179,43" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="180" y="16" width="354" height="54" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.7"/>
+  <text x="192" y="49" font-size="15" font-weight="700" fill="#1e3a5f" text-anchor="start">#9.1</text>
+  <text x="238" y="39" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">opens a system or data</text>
+  <text x="238" y="57" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">for example: A password is typed into a false page</text>
+  <polyline points="534,43 563,43" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="564" y="16" width="182" height="54" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.7"/>
+  <text x="655" y="39" font-size="12.8" font-weight="700" fill="#1e3a5f" text-anchor="middle">Cyber</text>
+  <text x="655" y="57" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">KRI of the CISO</text>
+  <polyline points="142,116 162,116 162,119 179,119" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="180" y="92" width="354" height="54" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.7"/>
+  <text x="192" y="125" font-size="15" font-weight="700" fill="#6b7280" text-anchor="start">#9</text>
+  <text x="238" y="115" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">bridge not recorded</text>
+  <text x="238" y="133" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">for example: The report only says “phishing”</text>
+  <polyline points="534,119 563,119" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="564" y="92" width="182" height="54" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.7" stroke-dasharray="5 3"/>
+  <text x="655" y="115" font-size="12.8" font-weight="700" fill="#4b5563" text-anchor="middle">Own figure</text>
+  <text x="655" y="133" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">to be clarified</text>
+  <polyline points="142,116 162,116 162,195 179,195" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="180" y="168" width="354" height="54" rx="5" fill="#ffffff" stroke="#c00000" stroke-width="1.7"/>
+  <text x="192" y="201" font-size="15" font-weight="700" fill="#c00000" text-anchor="start">#9.2</text>
+  <text x="238" y="191" font-size="12.5" font-weight="700" fill="#1e293b" text-anchor="start">money, goods or a service</text>
+  <text x="238" y="209" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="start">for example: A payment is ordered for a false boss</text>
+  <polyline points="534,195 563,195" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="564" y="168" width="182" height="54" rx="5" fill="#ffffff" stroke="#c00000" stroke-width="1.7"/>
+  <text x="655" y="191" font-size="12.8" font-weight="700" fill="#c00000" text-anchor="middle">Fraud and extortion</text>
+  <text x="655" y="209" font-size="11.2" font-weight="400" fill="#4b5563" text-anchor="middle">KRI of the fraud owner</text>
+</svg>

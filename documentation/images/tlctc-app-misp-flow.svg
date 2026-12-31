@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 226" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>From a classified incident to a MISP event</title>
+  <desc>A record becomes an event with tags, objects and indicators that other teams can use</desc>
+  <defs><marker id="a6b7280" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 3.5, 0 7" fill="#6b7280"/></marker></defs>
+  <rect width="760" height="226" fill="#f8f9fa" rx="6"/>
+  <rect x="14" y="76" width="150" height="74" rx="5" fill="#ffffff" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="89" y="97" font-size="12.8" font-weight="700" fill="#1e3a5f" text-anchor="middle">Attack-path record</text>
+  <text x="89" y="114" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">steps, causes, speed, data</text>
+  <text x="89" y="128.56" font-size="11.2" font-weight="400" fill="#1e293b" text-anchor="middle">events</text>
+  <polyline points="164,113 219,113" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <text x="191" y="105" font-size="10.8" font-weight="400" fill="#4b5563" text-anchor="middle">converter</text>
+  <rect x="220" y="14" width="250" height="198" rx="5" fill="#eef2f7" stroke="#1e3a5f" stroke-width="1.6"/>
+  <text x="345" y="34" font-size="13" font-weight="700" fill="#1e3a5f" text-anchor="middle">MISP event</text>
+  <rect x="232" y="44" width="226" height="46" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+  <text x="242" y="63" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">Tags</text>
+  <text x="242" y="80" font-size="11.4" font-weight="400" fill="#4b5563" text-anchor="start">#9, #4, #1</text>
+  <polyline points="458,67 521,67" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="522" y="44" width="224" height="46" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <text x="634" y="71.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="middle">search and count by cause</text>
+  <rect x="232" y="100" width="226" height="46" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+  <text x="242" y="119" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">Path objects</text>
+  <text x="242" y="136" font-size="11.4" font-weight="400" fill="#4b5563" text-anchor="start">#9.1 → #4 → #1</text>
+  <polyline points="458,123 521,123" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="522" y="100" width="224" height="46" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <text x="634" y="127.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="middle">read order, speed and data events</text>
+  <rect x="232" y="156" width="226" height="46" rx="5" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+  <text x="242" y="175" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">Indicators</text>
+  <text x="242" y="192" font-size="11.4" font-weight="400" fill="#4b5563" text-anchor="start">address of the false page</text>
+  <polyline points="458,179 521,179" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#a6b7280)"/>
+  <rect x="522" y="156" width="224" height="46" rx="5" fill="#ffffff" stroke="#2f6b3a" stroke-width="1.5"/>
+  <text x="634" y="183.5" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="middle">block and search</text>
+  <text x="634" y="34" font-size="12" font-weight="700" fill="#2f6b3a" text-anchor="middle">What the receiver can do</text>
+</svg>

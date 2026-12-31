@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 760 342" xmlns="http://www.w3.org/2000/svg" role="img" style="font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <title>CIS Safeguards per cluster</title>
+  <desc>Placements of CIS Controls v8.1.2 Safeguards per cluster, split into prevention and detection or response</desc>
+  <defs></defs>
+  <rect width="760" height="342" fill="#f8f9fa" rx="6"/>
+  <rect x="196" y="12" width="11" height="11" rx="2" fill="#257de0" stroke="none"/>
+  <text x="213" y="22" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">prevents the step</text>
+  <rect x="346" y="12" width="11" height="11" rx="2" fill="#f47230" stroke="none"/>
+  <text x="363" y="22" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="start">detects or responds</text>
+  <line x1="196.0" y1="34" x2="196.0" y2="318" stroke="#9aa5b1" stroke-width="1"/>
+  <text x="196" y="333" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">0</text>
+  <line x1="321.0" y1="34" x2="321.0" y2="318" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="321" y="333" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">10</text>
+  <line x1="446.0" y1="34" x2="446.0" y2="318" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="446" y="333" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">20</text>
+  <line x1="571.0" y1="34" x2="571.0" y2="318" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="571" y="333" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">30</text>
+  <line x1="696.0" y1="34" x2="696.0" y2="318" stroke="#dfe3e8" stroke-width="1"/>
+  <text x="696" y="333" font-size="11" font-weight="400" fill="#4b5563" text-anchor="middle">40</text>
+  <text x="186" y="53" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Abuse of Functions</text>
+  <text x="14" y="53" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#1</text>
+  <rect x="196" y="40" width="450" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="648" y="40" width="23" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="678" y="53.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">38</text>
+  <text x="186" y="81" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Exploiting Server</text>
+  <text x="14" y="81" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#2</text>
+  <rect x="196" y="68" width="350" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="548" y="68" width="35.5" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="590.5" y="81.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">31</text>
+  <text x="186" y="109" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Exploiting Client</text>
+  <text x="14" y="109" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#3</text>
+  <rect x="196" y="96" width="300" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="498" y="96" width="35.5" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="540.5" y="109.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">27</text>
+  <text x="186" y="137" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Identity Theft</text>
+  <text x="14" y="137" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#4</text>
+  <rect x="196" y="124" width="425" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="623" y="124" width="23" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="653" y="137.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">36</text>
+  <text x="186" y="165" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Man in the Middle</text>
+  <text x="14" y="165" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#5</text>
+  <rect x="196" y="152" width="100" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <text x="303" y="165.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">8</text>
+  <text x="186" y="193" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Flooding Attack</text>
+  <text x="14" y="193" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#6</text>
+  <rect x="196" y="180" width="50" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="248" y="180" width="23" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="278" y="193.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">6</text>
+  <text x="186" y="221" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Malware</text>
+  <text x="14" y="221" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#7</text>
+  <rect x="196" y="208" width="212.5" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="410.5" y="208" width="98" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="515.5" y="221.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">25</text>
+  <text x="186" y="249" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Physical Attack</text>
+  <text x="14" y="249" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#8</text>
+  <rect x="196" y="236" width="50" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="248" y="236" width="60.5" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="315.5" y="249.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">9</text>
+  <text x="186" y="277" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Social Engineering</text>
+  <text x="14" y="277" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#9</text>
+  <rect x="196" y="264" width="100" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <rect x="298" y="264" width="10.5" height="18" rx="2" fill="#f47230" stroke="none"/>
+  <text x="315.5" y="277.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">9</text>
+  <text x="186" y="305" font-size="11.8" font-weight="400" fill="#1e293b" text-anchor="end">Supply Chain Attack</text>
+  <text x="14" y="305" font-size="12" font-weight="700" fill="#1e3a5f" text-anchor="start">#10</text>
+  <rect x="196" y="292" width="150" height="18" rx="2" fill="#257de0" stroke="none"/>
+  <text x="353" y="305.5" font-size="12" font-weight="700" fill="#1e293b" text-anchor="start">12</text>
+</svg>
