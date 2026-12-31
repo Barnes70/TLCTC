@@ -62,6 +62,10 @@ test('path clusters: annotations and multipliers are not steps', () => {
   assert.deepStrictEqual(pathClusters('#9 ||[human][@External→@Org]|| →[Δt=?] … → (#1 → #7)×? → #10 ||[update][@V→@Org]||'), ['#9', '…', '#1', '#7', '#10']);
 });
 
+// A v0.12 example written back as v0.11: older framework version and SRE terms.
+const v011 = (r) => { r.framework_version = '2.8'; r.tlctc_plus_version = '0.11'; if (r.sre) r.sre.kind = r.sre.kind === 'it_system' ? 'direct' : 'induced'; return r; };
+const older = (r, v) => Object.assign(v011(r), { tlctc_plus_version: v });
+
 test('the specification examples are valid', () => {
   assert.strictEqual(specExamples().length, 3);
   specExamples().forEach(accept);
@@ -69,7 +73,7 @@ test('the specification examples are valid', () => {
 
 test('compromise record: path syntax, V-1, V-2, V-6', () => {
   let r = example('compromise_record'); r.tlctc_path = 'banana'; reject(r, /not a TLCTC path/);
-  r = example('compromise_record'); delete r.tlctc_steps; r.tlctc_plus_version = '0.10'; r.tlctc_path = '#9 ||[email][@External→@Org]||'; reject(r, /V-1/);
+  r = example('compromise_record'); delete r.tlctc_steps; older(r, '0.10'); r.tlctc_path = '#9 ||[email][@External→@Org]||'; reject(r, /V-1/);
   r = example('compromise_record'); r.tlctc_path += ' + [SRE]'; reject(r, /pure cause path/);
   r = example('compromise_record'); r.tlctc_path += ' → #1'; reject(r, /differ from the path/);
   r = example('compromise_record'); r.sre.linked_to_step = 'step-1'; reject(r, /V-2/);
@@ -112,7 +116,7 @@ test('V-10: a #9.1 step says what it opened', () => {
   r = nine1(); r.dre = [{ type: 'Ii', linked_to_step: 'step-1' }]; accept(r); // supplier bank details changed, payment follows
   r = nine1(); delete r.bre_chain; reject(r, /V-10/);
   r.tlctc_steps[0].description = 'Remote access granted; no use observed'; accept(r);
-  r.tlctc_plus_version = '0.10'; r.tlctc_anchor = r.tlctc_anchor.replace('#9.1', '#9'); r.tlctc_steps[0].cluster = '#9'; reject(r); // V-5 of v0.10
+  older(r, '0.10'); r.tlctc_anchor = r.tlctc_anchor.replace('#9.1', '#9'); r.tlctc_steps[0].cluster = '#9'; reject(r); // V-5 of v0.10
 });
 
 test('V-11: steps are listed, every DRE names a classified step', () => {
@@ -124,7 +128,7 @@ test('V-11: steps are listed, every DRE names a classified step', () => {
   r = gap(); r.dre.pop(); r.bre_chain.nodes.forEach((n) => delete n.linked_to_dre); accept(r);
   delete r.tlctc_steps[2].description; reject(r, /R-UNRES-8/);
   r = example('compromise_record'); delete r.tlctc_steps; r.dre.forEach((d) => delete d.linked_to_step);
-  r = JSON.parse(JSON.stringify(r).replace(/#9\.[12]/g, '#9')); r.tlctc_plus_version = '0.10'; accept(r);
+  r = older(JSON.parse(JSON.stringify(r).replace(/#9\.[12]/g, '#9')), '0.10'); accept(r);
 });
 
 test('D-1, Δt and the .00 spelling', () => {
@@ -181,28 +185,77 @@ test('both bridges in one pure #9 record; both spellings agree', () => {
   r.dre = [{ type: 'C', linked_to_step: 'step-1' }];
   r.bre_chain.nodes[0].linked_to_step = 'step-2';
   accept(r);
-  const old = copy(r); old.tlctc_plus_version = '0.10'; reject(old, /0\.11/);
+  const old = older(copy(r), '0.10'); reject(old, /0\.11/);
   r.tlctc_steps.reverse(); reject(r, /differ from the path/);
 });
 
 test('an undivided #9 stays valid; undefined bridges do not', () => {
   let r = example('pure_9_record'); r.tlctc_anchor = r.tlctc_anchor.replace('#9.2', '#9'); r.tlctc_steps[0].cluster = '#9'; accept(r);
-  r.tlctc_plus_version = '0.10'; accept(r);
+  older(r, '0.10'); accept(r);
   r = example('pure_9_record'); r.tlctc_anchor = r.tlctc_anchor.replace('#9.2', 'TLCTC-09.30'); r.tlctc_steps[0].cluster = 'TLCTC-09.30'; reject(r, /not a defined bridge/);
 });
 
 test('complete v0.9 records stay valid; the two versions do not mix', () => {
-  const v09 = (r) => Object.assign(r, { framework_version: '2.7', tlctc_plus_version: '0.9' });
+  const v09 = (r) => Object.assign(v011(r), { framework_version: '2.7', tlctc_plus_version: '0.9' });
   const plain9 = (r) => JSON.parse(JSON.stringify(r).replace(/#9\.[12]/g, '#9'));
   const nearMiss = v09(plain9(example('attempt_record'))); nearMiss.record_type = 'near_miss_record'; accept(nearMiss);
   const withParent = v09(plain9(example('compromise_record')));
   withParent.bre_chain.nodes[1].parent = 'BRE-ENT.13';
   withParent.tlctc_path = '#9 ||[email][@External→@Org]|| + [DRE: C] → #4 + [SRE] → #1 → #9 ||[email][@External→@Org]||';
   accept(withParent);
-  const v010 = plain9(example('compromise_record')); v010.tlctc_plus_version = '0.10'; accept(v010);
+  const v010 = older(plain9(example('compromise_record')), '0.10'); accept(v010);
 
   let r = copy(withParent); Object.assign(r, { framework_version: '2.8', tlctc_plus_version: '0.10' }); reject(r);
   r = example('attempt_record'); r.record_type = 'near_miss_record'; reject(r);
   r = v09(example('attempt_record')); reject(r);
   r = example('compromise_record'); r.framework_version = '2.7'; reject(r);
+});
+
+test('v0.12: a stopped payment is a #9.2 step with averted_next (§4.3)', () => {
+  const stopped = () => { const r = example('pure_9_record'); delete r.bre_chain; delete r.impact; r.averted_next = 'BRE-FIN.11'; return r; };
+  let r = stopped(); accept(r);
+  r.bre_chain = { expression: 'BRE-REG.11', nodes: [{ code: 'BRE-REG.11', label: 'Mandatory Notification Obligation Arisen', edge: 'normative' }] }; accept(r); // still a near miss
+  r = stopped(); r.averted_next = '#4'; reject(r, /V-9/); // an averted sign-in says nothing about the payment
+  r = stopped(); r.averted_next = 'BRE-FIN.21'; reject(r); // a payment the attacker makes is no #9.2
+  r = stopped(); r.averted_next = 'BRE-SVC.11'; reject(r);
+  r = example('pure_9_record'); r.averted_next = 'BRE-FIN.11'; reject(r, /both stopped and recorded/);
+  r = example('pure_9_record'); r.tlctc_anchor = r.tlctc_anchor.replace('#9.2', '#9.1'); r.tlctc_steps[0].cluster = '#9.1'; delete r.bre_chain; r.averted_next = 'BRE-FIN.11'; reject(r, /V-8/);
+  r = example('attempt_record'); r.averted_next = 'BRE-FIN.11'; reject(r);
+});
+
+test('v0.12: a payment stopped in the middle of a path stands on its step', () => {
+  const r = example('pure_9_record');
+  r.tlctc_anchor = '#9.2 ||[messaging][@External→@Citizen]|| → #9.1 ||[messaging][@External→@Citizen]||';
+  r.tlctc_steps = [{ step_id: 'step-1', cluster: '#9.2' }, { step_id: 'step-2', cluster: '#9.1' }];
+  r.dre = [{ type: 'C', linked_to_step: 'step-2' }]; delete r.bre_chain; delete r.impact;
+  r.averted_next = '#4'; reject(r, /V-9/);
+  r.tlctc_steps[0].averted_next = 'BRE-FIN.11'; accept(r);
+  r.tlctc_steps[1].averted_next = 'BRE-FIN.11'; reject(r, /V-8/);
+});
+
+test('v0.12: a payment with an unknown outcome has a BRE with status open', () => {
+  const r = example('pure_9_record'); delete r.impact; r.bre_chain.nodes[0].status = 'open'; accept(r);
+});
+
+test('v0.12: an approved prompt carries If, a #9.2 step never does', () => {
+  const r = example('pure_9_record');
+  r.tlctc_anchor = r.tlctc_anchor.replace('#9.2', '#9.1'); r.tlctc_steps[0].cluster = '#9.1'; delete r.bre_chain; delete r.impact;
+  r.dre = [{ type: 'If', linked_to_step: 'step-1' }]; accept(r);
+  const p = example('pure_9_record'); p.dre = [{ type: 'If', linked_to_step: 'step-1' }]; reject(p, /V-9/);
+});
+
+test('v0.11 records stay valid under their own rules; the versions do not mix', () => {
+  specExamples().map(copy).map(v011).forEach(accept);
+  let r = v011(example('pure_9_record')); delete r.bre_chain; r.averted_next = 'BRE-FIN.11'; reject(r, /V-8/);
+  r = example('pure_9_record'); r.sre.kind = 'induced'; reject(r);
+  r = v011(example('pure_9_record')); r.sre.kind = 'human_system'; reject(r);
+  r = example('compromise_record'); r.sre.kind = 'human_system'; reject(r);
+  r = example('pure_9_record'); r.framework_version = '2.8'; reject(r);
+  r = v011(example('pure_9_record')); r.framework_version = '2.9'; reject(r);
+  r = v011(example('pure_9_record')); r.framework_version = '2.7'; reject(r);
+});
+
+test('grammar: a stopped payment needs no BRE in the notation', () => {
+  ok('#9.2 ||[email][@External→@Org]|| [Pattern: PATTERN-FIN.25 CEO / Executive Impersonation]');
+  ok('#9.1 ||[email][@External→@Org]|| + [DRE: If] → #1 + [SRE] + [DRE: C]');
 });

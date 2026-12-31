@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.tlctc.net/schemas/layer-3/tlctc-plus-record.schema.json",
-  "title": "TLCTC+ Reporting Record Schema (v0.11 / TLCTC v2.8)",
-  "description": "JSON Schema for TLCTC+ reporting records: v0.11 and v0.10 on TLCTC v2.8, and complete v0.9 records on TLCTC v2.7. Covers the record types, the §17 metadata, R-SRE / R-SRE-9, R-BRE-EDGE (no delta_t on a normative edge), R-ATTEMPT (V-7/V-8), V-5 and catalogue code syntax. It does not check path syntax, V-1/V-2 on the path, V-6, V-9 to V-11, the DRE behind a BRE-DATA code or references between steps: scripts/validate-tlctc-plus.js does (npm run validate-tlctc-plus).",
+  "title": "TLCTC+ Reporting Record Schema (v0.12 / TLCTC v2.9)",
+  "description": "JSON Schema for TLCTC+ reporting records: v0.12 on TLCTC v2.9, v0.11 and v0.10 on TLCTC v2.8, and complete v0.9 records on TLCTC v2.7. Covers the record types, the §17 metadata, R-SRE / R-SRE-9, R-BRE-EDGE (no delta_t on a normative edge), R-ATTEMPT (V-7/V-8), V-5 and catalogue code syntax. It does not check path syntax, V-1/V-2 on the path, V-6, V-9 to V-11, the DRE behind a BRE-DATA code or references between steps: scripts/validate-tlctc-plus.js does (npm run validate-tlctc-plus).",
   "type": "object",
   "required": [
     "case_id",
@@ -29,11 +29,11 @@
     },
     "framework_version": {
       "type": "string",
-      "enum": ["2.8", "2.7"]
+      "enum": ["2.9", "2.8", "2.7"]
     },
     "tlctc_plus_version": {
       "type": "string",
-      "pattern": "^0\\.(9|10|11)$"
+      "pattern": "^0\\.(9|10|11|12)$"
     },
     "intake_source": {
       "type": "string",
@@ -76,12 +76,12 @@
     "tlctc_path": {
       "type": "string",
       "minLength": 2,
-      "description": "Pure TLCTC cause path (unannotated; core v2.8 plus #9.1 and #9.2, which the core writes as TLCTC-09.10 and TLCTC-09.20) for compromise_record."
+      "description": "Pure TLCTC cause path (unannotated; core v2.9. #9.1 and #9.2 are TLCTC-09.10 and TLCTC-09.20 in core v2.8) for compromise_record."
     },
     "tlctc_anchor": {
       "type": "string",
       "pattern": "^(\\(\\s*)?(#9(\\.[12])?|TLCTC-09\\.[0-9]{2})\\s*\\|\\|.+\\|\\|",
-      "description": "Pure #9 bridge anchor for pure_9_record: one #9 step, or since v0.11 several joined by →, or by + in parentheses where one act crosses both bridges. #9.1 (= TLCTC-09.10) is the bridge into cyber, #9.2 (= TLCTC-09.20) the bridge into fraud or extortion; #9 alone means the bridge is not determined."
+      "description": "Pure #9 bridge anchor for pure_9_record: one #9 step, or since v0.11 several joined by →, or by + in parentheses where one act crosses both bridges. #9.1 (= TLCTC-09.10) is the bridge into cyber, #9.2 (= TLCTC-09.20) the bridge into fraud or extortion; #9 alone means that the bridge is not determined or that the action opened neither."
     },
     "tlctc_steps": {
       "type": "array",
@@ -95,6 +95,7 @@
           "boundary": { "type": "string" },
           "intra_boundary": { "type": "string" },
           "epistemic": { "type": "string", "enum": ["classified", "low_confidence", "inferred", "unresolved"] },
+          "averted_next": { "type": "string", "pattern": "^BRE-FIN\\.1[1-9]$", "description": "Since v0.12, on a #9.2 step that is not the end of the path: the payment or delivery that was stopped." },
           "description": { "type": "string" }
         },
         "additionalProperties": true
@@ -107,8 +108,8 @@
     },
     "averted_next": {
       "type": "string",
-      "pattern": "^(#(10|[1-9])|#9\\.[12]|TLCTC-(0[1-9]|10)\\.[0-9]{2})$",
-      "description": "Cluster of the next step known to have been averted by a control (incident records only, V-8). When no BRE other than a reporting duty follows, the incident record is a TLCTC v2.8 near miss (KRI), and KCI evidence for the averted step."
+      "pattern": "^(#(10|[1-9])|#9\\.[12]|TLCTC-(0[1-9]|10)\\.[0-9]{2}|BRE-FIN\\.1[1-9])$",
+      "description": "What a control is known to have averted next (incident records only, V-8): a cluster step, or since v0.12, where the path ends with a #9.2 step, the payment or delivery that was stopped (BRE-FIN.11 to .19). When no BRE other than a reporting duty follows, the incident record is a near miss."
     },
     "patterns": {
       "type": "array",
@@ -139,7 +140,7 @@
       "type": "object",
       "required": ["kind", "status", "linked_to_step"],
       "properties": {
-        "kind": { "type": "string", "enum": ["direct", "induced"] },
+        "kind": { "type": "string", "enum": ["it_system", "human_system", "direct", "induced"], "description": "it_system / human_system since v0.12; direct / induced up to v0.11." },
         "status": { "type": "string", "enum": ["observed", "confirmed", "disputed", "retracted"] },
         "epistemic": { "type": "string", "enum": ["classified", "low_confidence", "inferred"] },
         "timestamp": { "type": "string", "format": "date-time" },
@@ -257,7 +258,7 @@
     "held_by": {
       "type": "string",
       "enum": ["user", "filter", "network_control", "endpoint_control", "iam_control", "application_control", "provider", "authority", "other"],
-      "description": "Preventive control that stopped the attempted step on an attempt_record (V-7; KCI evidence per v2.8)."
+      "description": "Preventive control that stopped the attempted step on an attempt_record (V-7; KCI evidence)."
     },
     "stopped_at": {
       "type": "string",
@@ -271,8 +272,18 @@
   },
   "allOf": [
     {
-      "$comment": "v0.11: every incident record lists its steps, and every DRE names its step (V-11).",
-      "if": { "properties": { "tlctc_plus_version": { "const": "0.11" }, "record_type": { "enum": ["compromise_record", "pure_9_record"] } } },
+      "$comment": "v0.12 rests on TLCTC v2.9 and names the two types of System Compromise; v0.10 and v0.11 rest on v2.8.",
+      "if": { "properties": { "tlctc_plus_version": { "const": "0.12" } } },
+      "then": { "properties": { "framework_version": { "const": "2.9" }, "sre": { "properties": { "kind": { "enum": ["it_system", "human_system"] } } } } },
+      "else": { "properties": { "framework_version": { "enum": ["2.8", "2.7"] }, "sre": { "properties": { "kind": { "enum": ["direct", "induced"] } } } } }
+    },
+    {
+      "if": { "properties": { "tlctc_plus_version": { "enum": ["0.10", "0.11"] } } },
+      "then": { "properties": { "framework_version": { "const": "2.8" } } }
+    },
+    {
+      "$comment": "Since v0.11 every incident record lists its steps, and every DRE names its step (V-11).",
+      "if": { "properties": { "tlctc_plus_version": { "enum": ["0.11", "0.12"] }, "record_type": { "enum": ["compromise_record", "pure_9_record"] } } },
       "then": {
         "required": ["tlctc_steps"],
         "properties": { "dre": { "items": { "required": ["linked_to_step"] } } }
@@ -283,7 +294,7 @@
       "then": {
         "required": ["tlctc_path", "sre"],
         "properties": {
-          "sre": { "properties": { "kind": { "const": "direct" } } },
+          "sre": { "properties": { "kind": { "enum": ["it_system", "direct"] } } },
           "tlctc_steps": {
             "contains": { "type": "object", "required": ["cluster"], "properties": { "cluster": { "type": "string", "pattern": "^(#(10|[1-8])|TLCTC-(0[1-8]|10)\\.[0-9]{2})$" } } }
           }
@@ -303,14 +314,14 @@
       "then": {
         "required": ["tlctc_anchor", "sre"],
         "properties": {
-          "sre": { "properties": { "kind": { "const": "induced" } } },
+          "sre": { "properties": { "kind": { "enum": ["human_system", "induced"] } } },
           "tlctc_steps": { "items": { "properties": { "cluster": { "pattern": "^(#9(\\.[12])?|TLCTC-09\\.[0-9]{2})$" } } } }
         },
         "anyOf": [
           { "properties": { "dre": { "type": "array", "minItems": 1 } }, "required": ["dre"] },
           { "required": ["bre_chain"] },
           { "required": ["averted_next"] },
-          { "properties": { "tlctc_plus_version": { "const": "0.11" } } }
+          { "properties": { "tlctc_plus_version": { "enum": ["0.11", "0.12"] } } }
         ],
         "not": {
           "anyOf": [
@@ -351,7 +362,6 @@
       },
       "else": {
         "properties": {
-          "framework_version": { "const": "2.8" },
           "record_type": { "enum": ["compromise_record", "pure_9_record", "attempt_record"] }
         },
         "not": { "required": ["bre_chain"], "properties": { "bre_chain": { "required": ["nodes"], "properties": { "nodes": { "contains": { "required": ["parent"] } } } } } }

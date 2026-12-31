@@ -1,21 +1,23 @@
-# TLCTC+ for NCSCs and CERTs: A National Reporting Extension Proposal v0.11
+# TLCTC+ for NCSCs and CERTs: A National Reporting Extension Proposal v0.12
 
-## Policy proposal aligned with TLCTC+ Specification v0.11
+## Policy proposal aligned with TLCTC+ Specification v0.12
 
 **Author:** Bernhard Kreinz  
-**Framework version:** TLCTC v2.8 (DOI 10.5281/zenodo.24987472; concept DOI 10.5281/zenodo.20633176)  
-**Document version:** v0.11 proposal, aligned with TLCTC+ Specification v0.11  
+**Framework version:** TLCTC v2.9 (version DOI follows with the release; concept DOI 10.5281/zenodo.20633176)  
+**Document version:** v0.12 proposal, aligned with TLCTC+ Specification v0.12  
 **Status:** Draft for peer review (ENISA / EU CSIRT alignment)  
 **License:** CC BY 4.0  
 **Core thesis:** Keep TLCTC pure. Extend the reporting layer.
 
 > **Companion document:** This proposal explains why NCSCs, CERTs, CSIRTs, regulators, financial institutions, fraud teams, and adjacent peer groups should adopt TLCTC+. The implementation details — grammar, conformance, catalogues, JSON records, and decision procedure — are defined in `tlctc-plus-specification.md`.
 >
-> **v0.11 (the two bridges of #9):** The proposal now separates two bridges a deceived person can open. **`#9.1`** is the bridge into cyber: the person opens a system or data. **`#9.2`** is the bridge into fraud or extortion: the person hands over money, goods or a service. Only `#9.1` counts as a cyber threat. The test is what the person's own action opens to the attacker (§6.5). The ten clusters and the three record types stay as they are.
+> **v0.12 (aligned with TLCTC v2.9):** The two bridges of `#9` are now part of the TLCTC core. A payment that a deceived person ordered and the bank then stopped is recorded as a near miss, no longer as an attempt: the deception worked, the damage did not follow (§6.3). A consent or an approved sign-in prompt obtained by deception has a data event of its own (§6.5). Record types and catalogue codes do not change, and v0.11 records stay valid.
+>
+> **v0.11 (retained; the two bridges of #9):** The proposal separates two bridges a deceived person can open. **`#9.1`** is the bridge into cyber: the person opens a system or data. **`#9.2`** is the bridge into fraud or extortion: the person hands over money, goods or a service. Only `#9.1` counts as a cyber threat. The test is what the person's own action opens to the attacker (§6.5). The ten clusters and the three record types stay as they are.
 >
 > **v0.10 (retained; TLCTC v2.8 & ENISA alignment):** Re-based on canonical **TLCTC v2.8**. Under v2.8, an attempt stopped by a preventive control (a reported lure nobody acted on, a filtered campaign, a blocked exploit) records no SRE and is **KCI (control-side) evidence**, not a KRI near miss (a near miss in v2.8 is an incident record whose SRE occurred without real business impact; NIS2 Art. 6(5) uses the word for prevented events as well, see §6.4). The `[Attempt: …]` record is therefore named `attempt_record` (formerly `near_miss_record` in v0.9). Also carried from v2.8: a normative edge may start at **any event** meeting a norm's condition — including the System Risk Event directly (e.g., NIS2 Art. 23 reporting duty arising at the SRE once significant), while GDPR Art. 33 arises at the DRE; and §11 adds alignment with ENISA's CRA Single Reporting Platform (`REPORT-CRA.*`) and TF-CSIRT RSIT.
 >
-> **Notation policy:** This proposal follows TLCTC+ v0.11 (base framework TLCTC v2.8). Scam, fraud, extortion, and manipulation labels are recorded as `[Pattern: PATTERN-XXX.YY ...]` on the cause-side step. Consequence-side events are recorded as structured BRE codes: `+ [BRE: BRE-XXX.YY ...]`. The first direct System Risk Event is marked `+ [SRE]` (every cluster step records its own SRE; a pure #9 record renders no marker). Data/resource impact is recorded as `+ [DRE: C|I|Ii|If|A|Av|Ac]`. Measurements are recorded as `+ [Impact: ...]`. Procedural filings and workflow states are recorded as `+ [Report: ...]`. Free-text BRE labels are not conformant.
+> **Notation policy:** This proposal follows TLCTC+ v0.12 (base framework TLCTC v2.9). Scam, fraud, extortion, and manipulation labels are recorded as `[Pattern: PATTERN-XXX.YY ...]` on the cause-side step. Consequence-side events are recorded as structured BRE codes: `+ [BRE: BRE-XXX.YY ...]`. The first IT System Compromise is marked `+ [SRE]` (every cluster step records its own SRE; a pure #9 record renders no marker). Data/resource impact is recorded as `+ [DRE: C|I|Ii|If|A|Av|Ac]`. Measurements are recorded as `+ [Impact: ...]`. Procedural filings and workflow states are recorded as `+ [Report: ...]`. Free-text BRE labels are not conformant.
 
 ---
 
@@ -29,9 +31,9 @@
 
 National Cyber Security Centres (NCSCs), CERTs, and CSIRTs increasingly handle two structurally distinct incident realities, split on the composition of the TLCTC path, and a large volume of attacks that did not succeed:
 
-1. **Compromise records** — a TLCTC attack path contains at least one cluster step other than #9, i.e. at least one direct System Risk Event. Within this single class, two reporting flavors are common: cyber-side dominance (the historic "core cyber incident" — technical compromise, service outage, regulatory notification) and consequence-side dominance (the historic "hybrid cyber-enabled harm" — fraud, citizen harm, identity harm, financial loss). The structural reality is the same; the distinction is which BRE family dominates downstream.
-2. **Pure #9 records** — the case is digitally mediated and manipulation-driven, and no IT system is compromised by the attacker directly. The path contains only #9 steps, usually one; the SRE is induced (exercised through the manipulated person's own action) and no `+ [SRE]` marker is rendered. The step says which bridge was crossed (§6.5): `#9.2` where the person handed over money, goods or a service, `#9.1` where the person opened a system or data and nothing has followed yet.
-3. **Attempt records** (`attempt_record`, formerly `near_miss_record` in v0.9) — the attacker acted, but a preventive control held before any step succeeded: a fake bank message reported by a citizen who did not click, a campaign blocked by a mobile operator, an exploit stopped at the perimeter. Under TLCTC v2.8 these are **KCI control-effectiveness evidence**, not incidents and not KRI near misses; they drive public warnings and voluntary threat notifications (e.g., NIS2 Art. 30).
+1. **Compromise records** — a TLCTC attack path contains at least one cluster step other than #9, i.e. at least one IT System Compromise. Within this single class, two reporting flavors are common: cyber-side dominance (the historic "core cyber incident" — technical compromise, service outage, regulatory notification) and consequence-side dominance (the historic "hybrid cyber-enabled harm" — fraud, citizen harm, identity harm, financial loss). The structural reality is the same; the distinction is which BRE family dominates downstream.
+2. **Pure #9 records** — the case is digitally mediated and manipulation-driven, and no IT system is compromised by the attacker directly. The path contains only #9 steps, usually one; it records a Human System Compromise (the person's decision is under the attacker's control), and no `+ [SRE]` marker is rendered. The step says which bridge was crossed (§6.5): `#9.2` where the person handed over money, goods or a service, `#9.1` where the person opened a system or data and nothing has followed yet.
+3. **Attempt records** (`attempt_record`, formerly `near_miss_record` in v0.9) — the attacker acted, but a preventive control held before any step succeeded: a fake bank message reported by a citizen who did not click, a campaign blocked by a mobile operator, an exploit stopped at the perimeter. These are **KCI control-effectiveness evidence**, not incidents and not KRI near misses; they drive public warnings and voluntary threat notifications (e.g., NIS2 Art. 30).
 
 Core TLCTC already solves the cause-side problem. It classifies cyber threats by the generic vulnerability initially exploited and keeps threats, actors, control failures, data risk events, and business consequences separate.
 
@@ -174,7 +176,7 @@ TLCTC+ is a reporting profile, not a new threat taxonomy.
 
 ## 5. Normative Design Principle
 
-**TLCTC+ shall preserve TLCTC core semantics.** The few points in which the two bridges of `#9` go beyond the core are named in §6.5.
+**TLCTC+ shall preserve TLCTC core semantics.** It makes one simplification in notation, named in §6.6.
 
 That means:
 
@@ -204,7 +206,7 @@ TLCTC+ uses six tracks.
 
 ```text
 Cause Track       TLCTC path or #9 anchor; Pattern attaches here
-SRE Track         System Risk Events — one per cluster step (direct or induced); the first direct SRE is marked
+SRE Track         System Risk Events — one per cluster step (IT or Human System Compromise); the first IT System Compromise is marked
 DRE Track         Confidentiality, Integrity (incorrect / misattributed), Availability (unavailable / inaccessible)
 BRE Track         Business, citizen, legal, regulatory, service, organizational events
 Impact Track      Quantified or qualified measurements
@@ -215,7 +217,7 @@ The tracks are independent dimensions of one case record. They must not be colla
 
 ### 6.1 Compromise Record
 
-The TLCTC path contains at least one cluster step other than #9, hence at least one direct SRE; the first is marked `+ [SRE]`. This single record class covers two reporting flavors that are structurally identical.
+The TLCTC path contains at least one cluster step other than #9, hence at least one IT System Compromise; the first is marked `+ [SRE]`. This single record class covers two reporting flavors that are structurally identical.
 
 **Cyber-side dominance** (formerly "core cyber incident") — reporting interest is technical compromise, service impact, or regulatory notification; dominant BRE families are BRE-SVC.*, BRE-DATA.*, BRE-REG.*, BRE-ORG.*.
 
@@ -240,7 +242,7 @@ Both flavors are `record_type = compromise_record`. The dominant BRE family is t
 
 ### 6.2 Pure #9 Record
 
-No IT system is compromised by the attacker directly. The case is digitally mediated and manipulation-driven. The #9 step's SRE is induced: control is lost through the person's own action, with `#9.1` over a system or data, with `#9.2` over the decision about their money. The payment system itself is not compromised, and no `+ [SRE]` marker is rendered. The main case is **fraud or extortion (`#9.2`)**: the person paid, or handed over goods or a service.
+No IT system is compromised by the attacker directly. The case is digitally mediated and manipulation-driven. The #9 step records a Human System Compromise: at the moment the person acts, their decision is under the attacker's control. A payment system works as designed and is not compromised, so no `+ [SRE]` marker is rendered. The main case is **fraud or extortion (`#9.2`)**: the person ordered a payment, or handed over goods or a service.
 
 ```text
 #9.2 ||[messaging][@External→@Citizen]|| [Pattern: PATTERN-FIN.11 Romance / Relationship Scam]
@@ -266,11 +268,13 @@ Credential acquisition is classified by the enabling cluster. Credential use is 
 
 ### 6.3 Successful Steps Only
 
-TLCTC records steps that succeeded. A `#9` step succeeds when the person performs the unsafe action the lure aimed at: pays, discloses, installs or approves. A payment counts once the money has left the person's control; one the bank stops is an attempt. A lure that a citizen received and reported without acting on it, or a phishing campaign a filter blocked, is therefore not a `#9` step and not an incident. Counting it as one would turn a measure of control success into a count of compromises.
+TLCTC records steps that succeeded. A `#9` step succeeds when the person performs the unsafe action the lure aimed at: pays, discloses, installs or approves. A lure that a citizen received and reported without acting on it, or a phishing campaign a filter blocked, is therefore not a `#9` step and not an incident. Counting it as one would turn a measure of control success into a count of compromises.
 
-### 6.4 Attempt Record (and Near Misses under v2.8)
+**A `#9` step is complete when the person acts.** A payment counts as a `#9.2` step once the person has ordered it. If the bank then stops it, the deception worked but the damage did not follow: a near miss. If the outcome is not known yet, the step is recorded at once and the payment is marked as open. Reporting deadlines do not wait for the bank's answer.
 
-The attacker still acted, and the control that held is valuable evidence. Under TLCTC v2.8, a stopped attempt records no SRE and is **KCI (control-side) evidence** — never an incident and never a KRI near miss. TLCTC+ records such stopped attempts as an `attempt_record`, written so that the attempted step can never be read as a path step:
+### 6.4 Attempt Record (and Near Misses)
+
+The attacker still acted, and the control that held is valuable evidence. A stopped attempt records no SRE and is **KCI (control-side) evidence** — never an incident and never a KRI near miss. TLCTC+ records such stopped attempts as an `attempt_record`, written so that the attempted step can never be read as a path step:
 
 ```text
 [Attempt: #9.1 ||[messaging][@External→@Citizen]||] [Pattern: PATTERN-ID.13 Fake Login Portal]
@@ -279,7 +283,7 @@ The attacker still acted, and the control that held is valuable evidence. Under 
 
 An `attempt_record` names the cluster the attack aimed at, the pattern for public warnings, and any reports (such as citizen reports or voluntary NIS2 Art. 30 / CRA Art. 15 threat notifications). It has no System, Data or Business Risk Event and no Impact, because nothing left its owner's control. In the case database it states which preventive control held (`held_by`) and whether the attack stopped at delivery or at the target (`stopped_at`). One record may stand for a whole campaign, with a report count, so that a thousand forwarded copies of the same message are one record.
 
-Where a path succeeded up to a point (an SRE occurred) and the next step was averted with no resulting business impact (no BRE other than a reporting duty), the incident record is a **near miss in the TLCTC v2.8 sense** (counted in KRI) and names the averted step in `averted_next` (KCI evidence for the control that held). A phishing victim who discloses a password and resets it before use is a `#9.1` near miss (`pure_9_record` with `[DRE: C]` and `averted_next: "#4"`).
+Where a path succeeded up to a point (an SRE occurred) and the next step was averted with no resulting business impact (no BRE other than a reporting duty), the incident record is a **near miss in the TLCTC sense** and names what was averted in `averted_next` (KCI evidence for the control that held). A phishing victim who discloses a password and resets it before use is a `#9.1` near miss (`pure_9_record` with `[DRE: C]` and `averted_next: "#4"`). A clerk who is deceived into ordering a transfer that the bank holds back is a `#9.2` near miss (`averted_next: "BRE-FIN.11"`). It is counted with fraud or extortion, not with cyber.
 
 **The legal term is wider.** In NIS2 Art. 6(5), and in the Cyber Resilience Act through its Art. 3(45), a "near miss" includes events that were successfully prevented. A TLCTC+ `attempt_record` will usually be a near miss in that legal sense and can be notified voluntarily as one (NIS2 Art. 30, CRA Art. 15), while in TLCTC statistics it stays KCI evidence. The specification (§4.4) sets the two terms side by side.
 
@@ -289,25 +293,29 @@ A manipulated person can open one of two bridges. The weakness is the same on bo
 
 |  | `#9.1` Bridge into cyber | `#9.2` Bridge into fraud or extortion |
 |---|---|---|
-| What the person's action opens | a system or data: access, a secret, execution of code, a changed setting or record, disclosed protected data | money, goods or a service, handed over by the person |
+| What the person's action opens | a system or data: access, a secret, execution of code, a changed setting or record, disclosed protected data | money, goods or a service, ordered or handed over by the person |
+| Channel | any | electronic, the telephone included |
 | What comes next | usually a further cluster step (`#4`, `#7`, `#1` …) or a Data Risk Event | a Business Risk Event, directly |
 | Counted as | cyber | fraud or extortion, not a cyber threat |
 | Examples | password on a fake login page; remote-access tool installed; MFA prompt approved | romance scam payment; CEO fraud; gift card codes sent under threat |
 
-**The test is one question: what does the deceived person's own action open to the attacker?** Deceived includes threatened. The action decides. The story of the lure, the size of the loss and what the attacker finally wanted do not.
+**The test is one question: what does the deceived person's own action open to the attacker?** Deceived includes threatened, and force that makes a person decide. The action decides. The story of the lure, the size of the loss and what the attacker finally wanted do not.
 
 - A stolen password is `#9.1`, even if it is never used and even if the attacker only wants money.
 - A case that crosses both bridges has two steps, written in parallel where neither led to the other. In sextortion the pictures sent are `#9.1 + [DRE: C]` and the payment under threat is `#9.2`.
-- A payment the attacker makes with stolen access is not `#9.2`. Whoever entered the payment order made the payment: if the attacker entered it and the victim only read out a code or confirmed a prompt, the victim's step is `#9.1`. A payment a person is deceived into making needs a `#9.2` step, even late in a longer path. The exception is a ransom paid to get encrypted data back or to stop a running attack: it follows from damage that is already there and is no new step.
+- A payment the attacker makes with stolen access is not `#9.2`. Whoever entered the payment order made the payment: if the attacker entered it and the victim only read out a code or confirmed a prompt, the victim's step is `#9.1`.
+- A consent obtained by deception claims a free decision that was not there. An approved sign-in prompt and access granted to an attacker's app are therefore `#9.1 + [DRE: If]`.
+- A payment a person is deceived into making needs a `#9.2` step, even late in a longer path. The exception is a ransom paid to get encrypted data back or to stop a running attack: it follows from damage that is already there and is no new step.
 - A clerk deceived into changing a supplier's bank details has altered a record first: `#9.1 + [DRE: Ii]`, and the wrong payment follows from it. A clerk deceived into paying one false invoice has paid: `#9.2`.
 - Protected data is what a person or an organization keeps from strangers: identity documents, card data, confidential records, intimate pictures. A name, an address or a telephone number told during a scam is no step of its own.
-- If the evidence does not show the bridge, the step stays `#9`. It is not a third bridge.
+- An invoice from a supplier's hacked mailbox is `#9.2`, not `#10`: the clerk is deceived, and nothing subverted enters the organization's own systems.
+- If the evidence does not show the bridge, or the action opened neither, the step stays `#9`. It is not a third bridge.
 
 The bridge is not the record type. A `compromise_record` often starts with `#9.1`, but it can start with `#10` or `#2`, and it can contain `#9.2`. A `pure_9_record` holds only `#9` steps: usually one `#9.2`, sometimes a `#9.1` that no other cluster step has followed, sometimes both.
 
-**Counting.** Cases are counted, not steps or payments. Every case is in exactly one of four groups: cyber only, fraud or extortion only, both, or bridge not determined. A case in the group *both* appears in the cyber count and in the fraud count, and once in the total.
+**Counting.** Cases are counted, not steps or payments. Every case is in exactly one of four groups: cyber only, fraud or extortion only, both, or bridge not determined. A case in the group *both* appears in the cyber count and in the fraud count, and once in the total. Fraud cases whose payment was stopped are shown separately as near misses.
 
-The ten clusters, the definition of `#9` and the axioms do not change. `#9.1` and `#9.2` are sub-clusters (`TLCTC-09.10` and `TLCTC-09.20`), a form TLCTC v2.8 leaves open for proposals. In four points they go beyond v2.8; I propose the first three for the next core version: the two sub-clusters are told apart by where the bridge leads, not by how the attacker gets in; a `#9.2` step leads out of the cyber domain and is not counted there; its System Risk Event is the lost control over a decision, not over an IT system; and its business event follows directly from it. The fourth point is a simplification of TLCTC+: in a strict reading the payment order has a data event, but every `#9.2` step has it, so TLCTC+ does not write it (§6.6). The specification (§4.5) lists them and settles cases such as gift cards, money mules, SIM swaps and fake shops.
+The ten clusters, the definition of `#9` and the axioms do not change. Since TLCTC v2.9, `#9.1` and `#9.2` are sub-clusters of the core (`TLCTC-09.10` and `TLCTC-09.20`), with the same test and the same separate counting. The specification (§4.5) settles further cases such as gift cards, money mules, SIM swaps, fake shops and AI agents.
 
 ### 6.6 Remark: Why `#9.2` Is a Compromise
 
@@ -315,9 +323,9 @@ In public debate, in statistics and in many laws, "cyber" and "digital crime" ar
 
 The two could be separated strictly, but in practice they converge. A contact starts romantically and gains the victim's trust. The victim gives away a password. The attacker signs in, uses the functions of the account to collect more private data, and then extorts the victim with it. A strict separation would cut this case in two, and neither half would explain it.
 
-With a layered event model, the TLCTC core could explain such cases without a second bridge. Fraud in an online shop would then have a data event first: the payment order claims that the person decided freely, but the decision was obtained by deception (`[DRE: If]`, a misattributed state). The business event follows, a fraudulent payment is executed, and the impact is a personal financial loss. The same holds for paying in advance after a mere threat: that decision was coerced. This can be checked in practice. When a case becomes known, police and banks mark the payment as fraudulent or extorted, and the target account is flagged for suspected money laundering. Money laundering itself also starts from such a data event: the records claim a legal origin the money does not have.
+In a layered event model, such cases have a data event as well, and since v2.9 the TLCTC core says so. Fraud in an online shop shows it: the payment order claims that the person decided freely, but the decision was obtained by deception (`[DRE: If]`, a misattributed state). The business event follows, a fraudulent payment is executed, and the impact is a personal financial loss. The same holds for paying in advance after a mere threat: that decision was coerced. This can be checked in practice. When a case becomes known, police and banks mark the payment as fraudulent or extorted, and the target account is flagged for suspected money laundering. Money laundering itself also starts from such a data event: the records claim a legal origin the money does not have.
 
-This needs a common understanding of layered event models, and that does not exist today. Until then, TLCTC+ keeps the simple rule: a `#9.2` step carries no data event, and the business event follows directly. Nothing is lost, because every `#9.2` step has the same data event. The specification (§4.6) explains this in more detail; the model itself is described in my paper *Layered Event Modelling* (DOI 10.5281/zenodo.23438101).
+Recording it needs a common understanding of layered event models, and that does not exist today. Until then, TLCTC+ keeps the simple rule: on a `#9.2` step the data event is not written, and the business event follows directly. Nothing is lost, because every `#9.2` step has the same data event. The specification (§4.6) explains this in more detail; the model itself is described in my paper *Layered Event Modelling* (DOI 10.5281/zenodo.23438101).
 
 ---
 
@@ -336,7 +344,7 @@ Many nationally relevant digital-harm reports begin with manipulation:
 
 Sometimes that manipulation opens a system (`#9.1`). Sometimes it opens a wallet (`#9.2`). The cause-side cluster is still `#9`.
 
-The structural gap is therefore not the classification of the cause. The gap is the reporting of the consequence when there is no direct SRE, or when the reporting interest sits downstream of the marked SRE.
+The structural gap is therefore not the classification of the cause. The gap is the reporting of the consequence when there is no IT System Compromise, or when the reporting interest sits downstream of the marked SRE.
 
 TLCTC+ fills that gap by attaching Pattern metadata to the cause-side step and adding BRE / Impact / Report structures on the consequence side.
 
@@ -412,19 +420,19 @@ A national portal or analyst workflow can use the following decision flow.
    Failures, honest mistakes and the misuse of a right somebody was given are operational risk and outside TLCTC+ (R-SCOPE). In social engineering the attacker is the person who manipulates, not the person who was deceived.
 
 2. **Which steps succeeded?**  
-   Classify each successful step using TLCTC `#1`–`#10`. A supplier incident is `#10` only where the supplier or its artifact was subverted before acceptance. For each `#9` step, ask what the person's own action opened (§6.5): a system or data → `#9.1`; money, goods or a service that has left the person's control → `#9.2`; both → two steps; not known → `#9`. A ransom for damage that is already there is no `#9.2`. If nothing succeeded, record an `attempt_record` (§6.4) and stop.
+   Classify each successful step using TLCTC `#1`–`#10`. A supplier incident is `#10` only where the supplier or its artifact was subverted before acceptance. For each `#9` step, ask what the person's own action opened (§6.5): a system or data → `#9.1`; money, goods or a service, ordered or handed over through an electronic channel → `#9.2`; both → two steps; neither, or not known → `#9`. A ransom for damage that is already there is no `#9.2`. If nothing succeeded, record an `attempt_record` (§6.4) and stop.
 
 3. **Determine the record type from path composition.**  
-   At least one step other than #9 → `compromise_record`; mark the first non-#9 cluster step with `+ [SRE]`. Only #9 steps → `pure_9_record`; render no `+ [SRE]`. If the record should put a later compromise first, set `reporting_pivot_step`. If a control stopped the next step, name it in `averted_next`.
+   At least one step other than #9 → `compromise_record`; mark the first non-#9 cluster step with `+ [SRE]`. Only #9 steps → `pure_9_record`; render no `+ [SRE]`. If the record should put a later compromise first, set `reporting_pivot_step`. If a control stopped the next step, or the payment after a `#9.2` step, name it in `averted_next`.
 
 4. **Did a DRE occur?**  
-   Attach `+ [DRE: C|I|Ii|If|A|Av|Ac]` to the step it belongs to, never to a `#9.2` step.
+   Attach `+ [DRE: C|I|Ii|If|A|Av|Ac]` to the step it belongs to; a consent obtained by deception has `If`. Do not write it on a `#9.2` step.
 
 5. **Is there a scam, fraud, extortion, or manipulation label?**  
    Attach `[Pattern: PATTERN-XXX.YY ...]` to the cause-side step.
 
 6. **Did a business, citizen, service, legal, regulatory, reputation, third-party, or organizational event occur?**  
-   Attach `+ [BRE: BRE-XXX.YY ...]`. In the case database, record whether each BRE was brought about (causal) or arose as a duty or a norm violation (normative).
+   Attach `+ [BRE: BRE-XXX.YY ...]`. In the case database, record whether each BRE was brought about (causal) or arose as a duty or a norm violation (normative). A payment whose outcome is not known yet is marked as open.
 
 7. **Can the harm be measured?**  
    Attach `+ [Impact: IMPACT-XXX.YY = <value>]`.
@@ -464,7 +472,7 @@ Notification deadlines            → Report due timestamp, counted from awarene
 Cross-border relevance            → BRE-REG / Report metadata
 ```
 
-Under TLCTC v2.8 (widened in C2) a notification duty is a business risk event reached by a normative edge from **any event** meeting the norm's condition: a NIS2 Art. 23 duty arises directly at the **System Risk Event** once the incident is significant (whether or not data moved), while a GDPR Art. 33 duty arises at the **Data Risk Event**. Nothing propagates, so no time interval is defined on that edge. The 24-hour early warning (Art. 23(4)(a)) and 72-hour incident notification (Art. 23(4)(b); 24 h for Trust Service Providers) bound the response process from `timestamp_aware`; if the incident is still ongoing at one month, a progress report (`REPORT-NIS2.16`, Art. 23(4)(e)) is filed before the final report; voluntary cyber-threat notifications under Art. 30 pair directly with `attempt_record` + `REPORT-NIS2.17`.
+In TLCTC (since v2.8) a notification duty is a business risk event reached by a normative edge from **any event** meeting the norm's condition: a NIS2 Art. 23 duty arises directly at the **System Risk Event** once the incident is significant (whether or not data moved), while a GDPR Art. 33 duty arises at the **Data Risk Event**. Nothing propagates, so no time interval is defined on that edge. The 24-hour early warning (Art. 23(4)(a)) and 72-hour incident notification (Art. 23(4)(b); 24 h for Trust Service Providers) bound the response process from `timestamp_aware`; if the incident is still ongoing at one month, a progress report (`REPORT-NIS2.16`, Art. 23(4)(e)) is filed before the final report; voluntary cyber-threat notifications under Art. 30 pair directly with `attempt_record` + `REPORT-NIS2.17`.
 
 ### 11.1a CRA Single Reporting Platform & ENISA RSIT Alignment
 
@@ -528,7 +536,7 @@ Therefore, TLCTC+ must not reduce external fraud to `#9`. The TLCTC path records
 
 ## 12. Minimal Data Model
 
-A conformant TLCTC+ v0.11 record uses one of three record types:
+A conformant TLCTC+ v0.12 record uses one of three record types:
 
 ```text
 compromise_record
@@ -536,7 +544,7 @@ pure_9_record
 attempt_record
 ```
 
-`compromise_record` covers cases whose TLCTC path contains at least one cluster step other than #9 (a direct System Risk Event) — regardless of whether the dominant downstream BRE family is cyber-side (BRE-SVC.*, BRE-DATA.*, BRE-REG.*) or consequence-side (BRE-FIN.*, BRE-ENT.*, BRE-CUS.*). The historical "core cyber incident" and "hybrid cyber-enabled harm" labels remain useful descriptive prose but have not been separate record types since v0.6. `attempt_record` (v0.10; formerly `near_miss_record` in v0.9) covers attacks in which no step succeeded (KCI evidence per v2.8); it has cause, pattern and report fields only, plus `held_by`, `stopped_at` and, optionally, `campaign_id` and `report_count`.
+`compromise_record` covers cases whose TLCTC path contains at least one cluster step other than #9 (an IT System Compromise) — regardless of whether the dominant downstream BRE family is cyber-side (BRE-SVC.*, BRE-DATA.*, BRE-REG.*) or consequence-side (BRE-FIN.*, BRE-ENT.*, BRE-CUS.*). The historical "core cyber incident" and "hybrid cyber-enabled harm" labels remain useful descriptive prose but have not been separate record types since v0.6. `attempt_record` (v0.10; formerly `near_miss_record` in v0.9) covers attacks in which no step succeeded (KCI evidence); it has cause, pattern and report fields only, plus `held_by`, `stopped_at` and, optionally, `campaign_id` and `report_count`.
 
 Minimum metadata:
 
@@ -580,8 +588,8 @@ Both records are shortened: metadata and the list of steps (`tlctc_steps[]`) are
 {
   "case_id": "case-002",
   "record_type": "pure_9_record",
-  "framework_version": "2.8",
-  "tlctc_plus_version": "0.11",
+  "framework_version": "2.9",
+  "tlctc_plus_version": "0.12",
   "tlctc_anchor": "#9.2 ||[messaging][@External→@Citizen]||",
   "patterns": [
     {
@@ -591,10 +599,10 @@ Both records are shortened: metadata and the list of steps (`tlctc_steps[]`) are
     }
   ],
   "sre": {
-    "kind": "induced",
+    "kind": "human_system",
     "status": "confirmed",
     "linked_to_step": "step-1",
-    "description": "Victim induced to initiate a payment through their own e-banking; no IT system compromised by the attacker"
+    "description": "Victim deceived into ordering a payment through their own e-banking; no IT system compromised by the attacker"
   },
   "dre": [],
   "bre_chain": {
@@ -631,8 +639,8 @@ Both records are shortened: metadata and the list of steps (`tlctc_steps[]`) are
 {
   "case_id": "case-003",
   "record_type": "compromise_record",
-  "framework_version": "2.8",
-  "tlctc_plus_version": "0.11",
+  "framework_version": "2.9",
+  "tlctc_plus_version": "0.12",
   "tlctc_path": "#9.1 ||[email][@External→@Org]|| → #4 → #1 → #9.2 ||[email][@External→@Org]||",
   "patterns": [
     {
@@ -647,7 +655,7 @@ Both records are shortened: metadata and the list of steps (`tlctc_steps[]`) are
     }
   ],
   "sre": {
-    "kind": "direct",
+    "kind": "it_system",
     "status": "confirmed",
     "epistemic": "classified",
     "linked_to_step": "step-2",
@@ -713,11 +721,11 @@ The TLCTC+ profile is versioned separately from core TLCTC. It defines the repor
 
 PATTERN, BRE, IMPACT, and REPORT catalogues are versioned independently from the document.
 
-Current v0.11 status:
+Current v0.12 status:
 
 ```text
-Specification document version:   TLCTC+ v0.11
-Base framework:                   TLCTC v2.8 (dictionary tlctc_version 2.8)
+Specification document version:   TLCTC+ v0.12
+Base framework:                   TLCTC v2.9 (dictionary tlctc_version 2.9)
 PATTERN catalogue version:        v0.2.1
 BRE catalogue version:            v0.5   (adds BRE-FIN.17-.19; BRE-DATA family since v0.4)
 IMPACT catalogue version:         v0.2
@@ -810,7 +818,7 @@ TLSFC  ─┘
 
 Use TLCTC as the stable cause-oriented taxonomy for cyber threats against IT systems.
 
-### Phase 2 — Adopt TLCTC+ v0.11 as a Reporting Profile
+### Phase 2 — Adopt TLCTC+ v0.12 as a Reporting Profile
 
 Publish TLCTC+ as a national reporting extension for TLCTC-anchored digital harms.
 
@@ -842,7 +850,7 @@ Review catalogues and national aliases annually. Do not reopen the ten clusters 
 
 ## 18. Formal Recommendation
 
-NCSCs, CERTs, CSIRTs, regulators, and financial-sector reporting bodies should adopt TLCTC as the stable cause-oriented taxonomy for cyber threats and TLCTC+ v0.11 as the controlled reporting extension for TLCTC-anchored digital harms.
+NCSCs, CERTs, CSIRTs, regulators, and financial-sector reporting bodies should adopt TLCTC as the stable cause-oriented taxonomy for cyber threats and TLCTC+ v0.12 as the controlled reporting extension for TLCTC-anchored digital harms.
 
 TLCTC+ should begin with the Pattern + BRE model anchored at `#9 Social Engineering` for manipulation-driven digital harm (`pure_9_record`), while supporting the full six-track form for compromise records — both cyber-side-dominant and consequence-side-dominant flavors:
 
@@ -874,7 +882,7 @@ Cause side:
 Consequence side:
 
 ```text
-+ [SRE]                        first direct System Risk Event (marker)
++ [SRE]                        first IT System Compromise (marker)
 + [DRE: C|I|Ii|If|A|Av|Ac]     Data/resource risk event
 + [BRE: BRE-XXX.YY]            Business/citizen/service/regulatory event
 + [Impact: IMPACT-XXX.YY]      measurement
@@ -893,7 +901,7 @@ Conformance reminders:
 - SRE/DRE/BRE/Impact/Report use additive notation.
 - Every #8/#9/#10 step in a TLCTC+ record carries a boundary operator.
 - BREs are structured codes, not free text.
-- Stripping TLCTC+ annotations, with `#9.1` / `#9.2` written as `TLCTC-09.10` / `TLCTC-09.20`, recovers a valid TLCTC path or #9 anchor (an attempt record recovers none).
+- Stripping TLCTC+ annotations recovers a valid TLCTC path or #9 anchor (an attempt record recovers none).
 - Only successful steps are path steps; a reported lure nobody acted on is an `attempt_record` (KCI evidence), never an incident or KRI near miss.
 - A Δt belongs only to causal transitions; statutory deadlines go on the Report track, counted from awareness (under DORA from classification).
 
@@ -945,7 +953,7 @@ Ransomware is not the threat cluster. The cause path is `#9.1 → #7`. The DRE i
    + REPORT-NIS2.12 72h Incident Notification Filed]
 ```
 
-`#10` applies because the vendor's update channel was subverted before the update was accepted; the first direct SRE is marked there. Both obligations are reached by normative edges. The 24-hour and 72-hour deadlines count from awareness and sit on the Report entries, not in the chain.
+`#10` applies because the vendor's update channel was subverted before the update was accepted; the first IT System Compromise is marked there. Both obligations are reached by normative edges. The 24-hour and 72-hour deadlines count from awareness and sit on the Report entries, not in the chain.
 
 ### B.6 Fake Tech Support Without Code Execution
 
@@ -971,7 +979,7 @@ Ransomware is not the threat cluster. The cause path is `#9.1 → #7`. The DRE i
 + [Report: REPORT-NCSC.11 Voluntary NCSC/CERT Report Filed + REPORT-NCSC.13 Public Warning Candidate Flagged]
 ```
 
-A `#9.1` `attempt_record` (KCI evidence per v2.8): the recipient recognised the lure (`held_by: user`, `stopped_at: target`). It feeds the public warning and KCI statistics, not the incident or KRI count.
+A `#9.1` `attempt_record` (KCI evidence): the recipient recognised the lure (`held_by: user`, `stopped_at: target`). It feeds the public warning and KCI statistics, not the incident or KRI count.
 
 ### B.9 Sextortion, Both Bridges
 
@@ -981,7 +989,15 @@ A `#9.1` `attempt_record` (KCI evidence per v2.8): the recipient recognised the 
 + [BRE: BRE-FIN.12 Authorized Crypto Transfer Made]
 ```
 
-The victim sends intimate pictures (`#9.1`, a disclosure) and then pays under the threat of publication (`#9.2`). One `pure_9_record` with two steps: no system was compromised.
+The victim sends intimate pictures (`#9.1`, a disclosure) and then pays under the threat of publication (`#9.2`). One `pure_9_record` with two steps: no IT system was compromised.
+
+### B.10 Payment Ordered, Stopped by the Bank
+
+```text
+#9.2 ||[email][@External→@Org]|| [Pattern: PATTERN-FIN.25 CEO / Executive Impersonation]
+```
+
+A clerk is deceived into ordering an urgent transfer, and the bank holds it back. The step is recorded, because the deception worked. No money moved, so there is no business event and no loss. The record names the payment that did not happen (`averted_next: "BRE-FIN.11"`): a near miss, and evidence that the bank's control held.
 
 ---
 

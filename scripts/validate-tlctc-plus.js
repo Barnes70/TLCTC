@@ -52,6 +52,8 @@ function checkRecord(r) {
     for (const e of validate.errors) errors.push(`${e.instancePath || '/'} ${e.message}${e.params && e.params.additionalProperty ? ` (${e.params.additionalProperty})` : ''}`);
     return errors;
   }
+  const v12 = r.tlctc_plus_version === '0.12';
+  const bridges = v12 || r.tlctc_plus_version === '0.11'; // versions that know #9.1 and #9.2
   const legacy = r.tlctc_plus_version === '0.9'; // v0.9 allowed step annotations inside tlctc_path
   const steps = r.tlctc_steps || [];
   const ids = new Set(steps.map((s) => s.step_id));
@@ -67,7 +69,7 @@ function checkRecord(r) {
     }
   } else if (r.record_type === 'pure_9_record') {
     if (!grammar.match('ANNOTATED_9_PATH', r.tlctc_anchor)) errors.push(`tlctc_anchor is not a path of #9 steps: ${r.tlctc_anchor}`);
-    else if (/\[(DRE:|Pattern:)/.test(r.tlctc_anchor) && r.tlctc_plus_version === '0.11') errors.push('tlctc_anchor must be the pure anchor, without DRE or Pattern annotations (§17.3)');
+    else if (/\[(DRE:|Pattern:)/.test(r.tlctc_anchor) && bridges) errors.push('tlctc_anchor must be the pure anchor, without DRE or Pattern annotations (§17.3)');
     else clusters = pathClusters(r.tlctc_anchor);
   } else if (!grammar.match('CLASSIFIED_STEP', r.attempted_step)) {
     errors.push(`attempted_step is not one classified cluster step: ${r.attempted_step}`);
@@ -80,13 +82,15 @@ function checkRecord(r) {
 
   const attempted = r.attempted_step ? pathClusters(r.attempted_step) : [];
   const named = [...clusters, ...steps.map((s) => s.cluster), ...attempted, ...(r.averted_next ? [r.averted_next] : [])];
-  if (r.tlctc_plus_version !== '0.11') {
-    if (named.some((c) => /^#9\./.test(c))) errors.push('#9.1 and #9.2 need tlctc_plus_version 0.11 (§4.5)');
-    if (r.record_type === 'pure_9_record' && Math.max(clusters.length, steps.length) > 1) errors.push('several #9 steps in a pure_9_record need tlctc_plus_version 0.11 (§4.2)');
+  const isPayment = (c) => /^BRE-FIN\./.test(c || '');
+  if (!v12 && (isPayment(r.averted_next) || steps.some((s) => s.averted_next))) errors.push('V-8: a stopped payment in averted_next needs tlctc_plus_version 0.12 (§4.3)');
+  if (!bridges) {
+    if (named.some((c) => /^#9\./.test(c))) errors.push('#9.1 and #9.2 need tlctc_plus_version 0.11 or later (§4.5)');
+    if (r.record_type === 'pure_9_record' && Math.max(clusters.length, steps.length) > 1) errors.push('several #9 steps in a pure_9_record need tlctc_plus_version 0.11 or later (§4.2)');
   } else {
     const alien = named.find((c) => bridge(c) > '2' || (/^TLCTC-09\.0[1-9]$/.test(c)));
     if (alien) errors.push(`${alien} is not a defined bridge of #9 (§4.5)`);
-    // The schema requires tlctc_steps on a v0.11 incident record, so every rule can look at the steps.
+    // The schema requires tlctc_steps on incident records since v0.11, so every rule can look at the steps.
     const nodes = (r.bre_chain || {}).nodes || [];
     const dres = r.dre || [];
     const step = (id) => steps.find((s) => s.step_id === id);
@@ -98,9 +102,16 @@ function checkRecord(r) {
       if (at && isUnresolved(at.cluster)) errors.push(`V-11: dre[${i}] sits on an unresolved step`);
       if (at && bridge(at.cluster) === '2') errors.push(`V-9: dre[${i}] sits on a #9.2 step`);
     }
+    // Since v0.12 a #9.2 step is complete with the order; a stopped payment stands in averted_next,
+    // on the record for the end of the path, on the step where further steps followed.
+    const last = steps[steps.length - 1];
+    if (isPayment(r.averted_next) && !(last && bridge(last.cluster) === '2')) errors.push('V-8: averted_next names a payment, but the path does not end with a #9.2 step');
+    const stopped = (s) => isPayment(s.averted_next) || (s === last && isPayment(r.averted_next));
     for (const s of steps) {
+      if (s.averted_next && bridge(s.cluster) !== '2') errors.push(`V-8: step ${s.step_id} carries averted_next but is not a #9.2 step`);
+      if (bridge(s.cluster) === '2' && stopped(s) && nodes.some((n) => n.linked_to_step === s.step_id && isPayment(n.code))) errors.push(`V-9: the payment of step ${s.step_id} is both stopped and recorded as a BRE`);
       if (isUnresolved(s.cluster) && !described(s)) errors.push(`R-UNRES-8: the unresolved step ${s.step_id} needs a description`);
-      if (bridge(s.cluster) === '2' && !nodes.some((n) => n.edge === 'causal' && n.linked_to_step === s.step_id && !isDuty(n))) errors.push(`V-9: the #9.2 step ${s.step_id} needs its own BRE, not only a duty (edge causal, linked_to_step ${s.step_id})`);
+      if (bridge(s.cluster) === '2' && !stopped(s) && !nodes.some((n) => n.edge === 'causal' && n.linked_to_step === s.step_id && !isDuty(n))) errors.push(`V-9: the #9.2 step ${s.step_id} needs its own BRE, not only a duty (edge causal, linked_to_step ${s.step_id})${v12 ? ", or the stopped payment in averted_next" : ""}`);
       if (r.record_type === 'pure_9_record' && bridge(s.cluster) === '1' && !described(s) && !r.averted_next && !dres.some((x) => x.linked_to_step === s.step_id)) errors.push(`V-10: step ${s.step_id} has no DRE and no averted_next, so its description must say what the person opened`);
     }
     for (const [i, n] of nodes.entries()) {

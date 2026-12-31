@@ -396,6 +396,8 @@ These are not the core paper, but they have to change in the same release.
 
 ### TLCTC+ specification and proposal
 
+**Done in the v2.9 draft on 31 December 2026:** TLCTC+ v0.12 (specification, proposal, grammar, record schema, validator, tests). It also contains C11 to C13, F1 and F11. Open for the release: the DOI of core v2.9, the page on tlctc.net with a new date, and the files that still name TLCTC+ v0.11 (glossary, operational enumeration, Ubiquiti record).
+
 | Place | Change |
 |---|---|
 | §4.3, §4.4 | A `#9.2` step is complete when the person approves or orders the payment, no longer when the money has left (C6). A payment stopped by the bank is a near miss, not an attempt. Affects `attempt_record`, `averted_next` and the validator. |

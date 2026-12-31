@@ -1,6 +1,7 @@
 ; TLCTC+ Attack Path / Record Notation — Formal Grammar
-; Version: TLCTC+ v0.11 (base framework: TLCTC v2.8, dictionary
-;          tlctc-framework.v2.8.json). ABNF with RFC 5234 prefix
+; Version: TLCTC+ v0.12 (base framework: TLCTC v2.9, dictionary
+;          tlctc-framework.v2.9.json). v0.12 changes no production.
+;          ABNF with RFC 5234 prefix
 ;          repetition (*SP / 1*SP), adds v2.8 REPL_GROUP, fixes
 ;          CODE_FAMILY (BRE-3P.*), non-greedy IMPACT_VALUE, and
 ;          OPERATIONAL_BRIDGE R-BOUNDARY enforcement. v0.11 adds the
@@ -16,18 +17,19 @@
 ; License: CC BY 4.0
 ;
 ; Companion files:
-;   grammar/tlctc-attack-path.abnf — core TLCTC v2.8 attack-path grammar
+;   grammar/tlctc-attack-path.abnf — core TLCTC v2.9 attack-path grammar
 ;     (core §7 notation: sequence, parallel, velocity, domain boundary,
 ;     transit, intra-system boundary, unresolved steps, v2.8 replication
 ;     groups) with the legacy v0.1 free-text BRE extension. Use that
 ;     grammar for plain core attack paths and v0.1-style records.
 ;   This file (tlctc-plus-attack-path.abnf) is a self-contained mirror
-;     of TLCTC+ v0.11 §10. Use it to validate TLCTC+ records:
+;     of TLCTC+ v0.12 §10. Use it to validate TLCTC+ records:
 ;       - record_type = compromise_record   (path with at least one
 ;                                            cluster step other than #9,
-;                                            i.e. at least one direct SRE)
+;                                            i.e. an IT System Compromise)
 ;       - record_type = pure_9_record       (only #9 steps, usually one; the
-;                                            SRE is induced, no marker)
+;                                            SRE is a Human System
+;                                            Compromise, no marker)
 ;       - record_type = attempt_record      (one attempted cluster step in
 ;                                            [Attempt: ...]; no step
 ;                                            succeeded because a preventive
@@ -37,7 +39,7 @@
 ;     Under the core (since v2.5.1, unchanged in v2.8) every cluster
 ;     step records its own System Risk Event (core §3.4), so the two
 ;     incident record types are split on PATH COMPOSITION, not on SRE
-;     presence. "+ [SRE]" is the first-direct-SRE marker: a step
+;     presence. "+ [SRE]" marks the first IT System Compromise: a step
 ;     annotation written once, on the first non-#9 cluster step (or
 ;     enclosing PAR_GROUP / REPL_GROUP) in path order (R-SRE, V-2). The
 ;     compromise a record foregrounds for reporting is the data-model
@@ -58,12 +60,12 @@
 ;   record annotations : + [BRE: ...], + [Impact: ...], + [Report: ...]
 ;   SRE, DRE and Pattern attach to the step (or group) they follow; BRE,
 ;   Impact and Report follow the whole path. <step>, <par-group>,
-;   <repl-group>, and <edge> mirror the core v2.8 §7 grammar and are
+;   <repl-group>, and <edge> mirror the core v2.9 §7 grammar and are
 ;   replicated here only for self-containment.
 ;
 ; Coverage
 ;   - Six TLCTC+ tracks: Cause / SRE / DRE / BRE / Impact / Report
-;   - Core v2.8 path primitives: sequence, parallel groups, replication
+;   - Core v2.9 path primitives: sequence, parallel groups, replication
 ;       groups (×N, ×~N, ×?, ×*), velocity Δt, domain boundaries,
 ;       transit chains, multiple intra-system boundaries, epistemic
 ;       annotations ([conf=low], [inferred]), unresolved steps (?, …)
@@ -101,16 +103,18 @@
 ;   - V-6: reporting_pivot_step names a cluster step present in the path
 ;       (a data-model field; it has no notation).
 ;   - V-7: an attempt record states held_by and stopped_at (data model).
-;   - V-8: averted_next, if set, names a cluster and appears only on a
-;       compromise or pure-#9 record (data model).
+;   - V-8: averted_next, if set, appears only on a compromise or pure-#9
+;       record and names a cluster, or after a #9.2 step the payment or
+;       delivery that was stopped (data model).
 ;   - V-9: a #9.2 step carries no DRE, and each #9.2 step has its own
-;       BRE, reached causally from it (R-BRIDGE-9).
+;       BRE, reached causally from it, or the stopped payment in
+;       averted_next (R-BRIDGE-9).
 ;   - V-10: a pure-#9 record with a #9.1 step and neither a DRE nor
 ;       averted_next describes what the person opened (R-BRIDGE-9).
-;   - V-11: a v0.11 incident record lists every step, and every DRE
+;   - V-11: an incident record since v0.11 lists every step, and every DRE
 ;       names a classified step (data model).
 ;   - Which bridge a #9 step crossed (R-BRIDGE-9): "#9" alone means the
-;       bridge is not determined.
+;       bridge is not determined or the action opened neither.
 ;   - D-1: BRE-DATA reachability from a matching DRE decade (data model).
 ;   - R-SCOPE (Attack-row admission), R-EXEC, R-CRED, R-SUPPLY, R-ROLE,
 ;       R-SPECIFIC (incl. v2.8 C1 cert validation → #4), R-REPL-1..8,
@@ -169,7 +173,7 @@ COMPROMISE_RECORD = ANNOTATED_PATH *(*SP RECORD_ANN)
 ; REQUIRED (R-BOUNDARY), optional core epistemic annotations (e.g.,
 ; [conf=low]), optional Pattern, optional DRE (direct-disclosure cases,
 ; §4.2). No unresolved-step operators ("?"/"…", §8.1). No SRE marker
-; (V-3 / R-SRE-9): a #9 step's SRE is induced and implicit. At least
+; (V-3 / R-SRE-9): a #9 step's SRE, a Human System Compromise, is implicit. At least
 ; one DRE or BRE annotation, or averted_next, is required by V-5.
 PURE_9_RECORD    = ANNOTATED_9_PATH *(*SP RECORD_ANN)
 
