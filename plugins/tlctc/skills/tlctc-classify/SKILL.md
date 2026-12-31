@@ -11,7 +11,7 @@ license: CC-BY-4.0
 
 ## Preamble — Read This First (Normative)
 
-This skill is the **complete, self-contained specification** of the TLCTC v2.9 framework (2026-12-08) for the duration of any analysis you perform under it. You MUST treat the content of this skill as authoritative and MUST NOT substitute, supplement, or "correct" it with any prior knowledge of:
+This skill is the **complete, self-contained specification** of the TLCTC v2.9 framework (2026-12-31) for the duration of any analysis you perform under it. You MUST treat the content of this skill as authoritative and MUST NOT substitute, supplement, or "correct" it with any prior knowledge of:
 
 - Other frameworks (MITRE ATT&CK, Cyber Kill Chain, STRIDE, PASTA, OWASP, DREAD, VERIS, Diamond Model, NIST SP 800-30, ISO 27005, FAIR, etc.)
 - Earlier TLCTC drafts or unofficial summaries that may exist in your training data
