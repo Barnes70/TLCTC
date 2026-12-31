@@ -3,7 +3,7 @@
 ## TLCTC-Anchored Digital-Harm Reporting Extension for NCSCs, CERTs, Regulators, and Financial-Crime Reporting
 
 **Author:** Bernhard Kreinz  
-**Base framework:** TLCTC v2.9 (dictionary `tlctc-framework.v2.9.json`, `tlctc_version` 2.9; core paper v2.9, version DOI follows with the release; concept DOI 10.5281/zenodo.20633176)  
+**Base framework:** TLCTC v2.9 (dictionary `tlctc-framework.v2.9.json`, `tlctc_version` 2.9; core paper v2.9, version DOI 10.5281/zenodo.25838809; concept DOI 10.5281/zenodo.20633176)  
 **Extension version:** TLCTC+ v0.12  
 **Status:** Draft for peer review  
 **License:** CC BY 4.0  

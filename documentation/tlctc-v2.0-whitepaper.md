@@ -12,7 +12,7 @@
 
 &nbsp;
 
-> **Cluster definitions current as of framework v2.9 ({{DATE}}).** This
+> **Cluster definitions current as of framework v2.9 (2026-12-31).** This
 > paper's structure and argument remain those of Version 2.1. The ten generic
 > vulnerability statements are kept harmonized with the framework dictionary,
 > so errata issued after 2.1 — such as the v2.3.1 retightening of #4 and the
@@ -6689,7 +6689,7 @@ Each example is written as:
   - **Normative edge** may start at any event that meets a norm (Section 6.3.1).
   - **Replication groups** `(subpath)×N`, `×~N`, `×?`, `×*` and rules R-REPL-1…8 (Sections 11.7 and 11.19); the registry has 25 rules.
   - **Editorial:** the worked examples conform to the ABNF (Δt modifiers inside the value, sphere names without "."), which admits several intra-system annotations on one step.
-- Changes from V2.8 to V2.9 *(released {{DATE}} — normative, NOT classification-preserving)*
+- Changes from V2.8 to V2.9 *(released 2026-12-31 — normative, NOT classification-preserving)*
   - **Dictionary artifact:** `json-schemas/layer-1/tlctc-framework.v2.9.json` (new file; `tlctc-framework.v2.8.json` retained unchanged).
   - **Two bridges of `#9`:** `#9.1` (`TLCTC-09.10`) into cyber and `#9.2` (`TLCTC-09.20`) into fraud or extortion. `#9.2` is not counted as a cyber threat; a plain `#9` that enables no other step is counted separately (Section 4.1).
   - **Two types of System Compromise:** IT System Compromise (`#1` to `#8`, `#10`) and Human System Compromise (`#9`).

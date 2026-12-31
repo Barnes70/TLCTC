@@ -1,7 +1,7 @@
 # Changes to Core v2.8 for the Next Version (v2.9)
 
-**Status:** working list, 30 December 2026. Not released and not part of v2.8.
-**Draft:** `tlctc-v2.9-core.md` with dictionary and grammar, on the local branch `core-v2.9`. Where the draft differs from this list, Part F says why.
+**Status:** done. Working list of 30 December 2026, released with v2.9 on 31 December 2026 and kept as a record. The valid list of changes is Appendix A of the v2.9 core paper.
+**Result:** `tlctc-v2.9-core.md` with dictionary and grammar. Where the result differs from this list, Part F says why.
 **Applies to:** `tlctc-v2.8-core.md` and what follows from it (dictionary, grammar, handbook).
 **Reason:** `#9` Social Engineering gets two bridges, `#9.1` into cyber and `#9.2` into fraud or extortion. TLCTC+ v0.11 already works this way (`tlctc-plus-specification.md` §4.5). The core does not yet, and in several places it says the opposite. With the bridges, the System Compromise gets two types: IT System Compromise and Human System Compromise.
 

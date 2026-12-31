@@ -231,7 +231,7 @@ v2.7 aligns the consequence side of the Cyber Bow-Tie with the Layered Event Mod
 
 **Deposit.** Released as tag `v2.8.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI 10.5281/zenodo.24987472 (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI 10.5281/zenodo.24987486 (concept 10.5281/zenodo.22697636). Both cite Layered Event Modelling v1.0 (10.5281/zenodo.23438101).
 
-## Normative Change — v2.9: Two Bridges of #9; Two Types of System Compromise ({{DATE}})
+## Normative Change — v2.9: Two Bridges of #9; Two Types of System Compromise (2026-12-31)
 
 **Scope.** One division of a cluster into two sub-clusters, one distinction in the central event, one data event for a consent obtained by deception, one reclassified pattern, and a shorter scope rule. The change items are recorded as C1–C6 in the dictionary's `changes_from_v2_8` section and in Appendix A of the v2.9 core paper.
 
@@ -250,4 +250,4 @@ v2.7 aligns the consequence side of the Cyber Bow-Tie with the Layered Event Mod
 
 **Artifacts.** `tlctc-framework.v2.9.json` (new; `tlctc-framework.v2.8.json` retained unchanged), `tlctc-v2.9-core.md`, `tlctc-v2.9-application.md` (with a new section on MISP), glossary v2.9, `grammar/tlctc-attack-path.abnf` (version 2.9), TLCTC+ v0.12, version 5 of the private MISP taxonomy (predicate `bridge`). The MISP galaxy is unchanged, because the ten cluster texts are. The v2.8 papers and their PDFs stay as deposited.
 
-**Deposit.** Released as tag `v2.9.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI {{CORE-DOI}} (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI {{APP-DOI}} (concept 10.5281/zenodo.22697636).
+**Deposit.** Released as tag `v2.9.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI 10.5281/zenodo.25838809 (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI 10.5281/zenodo.25838812 (concept 10.5281/zenodo.22697636).

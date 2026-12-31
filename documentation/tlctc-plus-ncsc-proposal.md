@@ -3,7 +3,7 @@
 ## Policy proposal aligned with TLCTC+ Specification v0.12
 
 **Author:** Bernhard Kreinz  
-**Framework version:** TLCTC v2.9 (version DOI follows with the release; concept DOI 10.5281/zenodo.20633176)  
+**Framework version:** TLCTC v2.9 (version DOI 10.5281/zenodo.25838809; concept DOI 10.5281/zenodo.20633176)  
 **Document version:** v0.12 proposal, aligned with TLCTC+ Specification v0.12  
 **Status:** Draft for peer review (ENISA / EU CSIRT alignment)  
 **License:** CC BY 4.0  

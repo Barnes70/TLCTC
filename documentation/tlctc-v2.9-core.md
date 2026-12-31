@@ -1,13 +1,11 @@
 # A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework
 
 **Author:** Bernhard Kreinz
-**Version:** 2.9 (draft, not released)
-**Date:** 2026-12-30
+**Version:** 2.9
+**Date:** 2026-12-31
 **License:** CC BY 4.0
-**DOI:** this version: assigned at release; concept DOI [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176) (always resolves to the latest version)
+**DOI:** [10.5281/zenodo.25838809](https://doi.org/10.5281/zenodo.25838809) (this version); concept DOI [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176) (always resolves to the latest version)
 
-> **Draft.** This text is a working draft of v2.9. Until its release, v2.8 is the valid version.
->
 > **Canonical version declaration.** The TLCTC framework specification is **v2.9**. The normative authority for cluster definitions, axioms, and classification rules is exactly one artifact: the machine-readable framework dictionary `json-schemas/layer-1/tlctc-framework.v2.9.json`; this paper reproduces those verbatim and supplies the derivation, notation, and per-cluster boundary tests around them. The boundary tests are normative and are homed in this paper (Section 4) by design — the dictionary deliberately carries no boundary-test field. Companion documents (application paper, glossary, mappings, tools) declare which canonical version they implement. Retired rule aliases from earlier versions (R-ABUSE, R-HUMAN, R-PHYSICAL from v2.0; R-FLOOD, R-CHANNEL, R-SUBSTRATE from v2.5) are enumerated in Section 6 and are never reused with a different meaning.
 >
 > Repository paths in this paper (`json-schemas/…`, `grammar/…`, `mappings/…`, `documentation/…`) are relative to the framework repository, https://github.com/Barnes70/TLCTC, at release tag `v2.9.0`, which this deposit archives.

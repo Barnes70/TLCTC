@@ -1,11 +1,11 @@
 # Applying the Top Level Cyber Threat Clusters: Classification, Governance, and Cross-Domain Application
 
 **Author:** Bernhard Kreinz
-**Version:** 2.9 (working draft)
-**Date:** {{DATE}}
+**Version:** 2.9
+**Date:** 2026-12-31
 **License:** CC BY 4.0
-**Companion to:** *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (the v2.9 core paper) — DOI {{CORE-DOI}}
-**DOI:** {{APP-DOI}} (this version); concept DOI [10.5281/zenodo.22697636](https://doi.org/10.5281/zenodo.22697636) (always resolves to the latest version)
+**Companion to:** *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (the v2.9 core paper) — DOI [10.5281/zenodo.25838809](https://doi.org/10.5281/zenodo.25838809)
+**DOI:** [10.5281/zenodo.25838812](https://doi.org/10.5281/zenodo.25838812) (this version); concept DOI [10.5281/zenodo.22697636](https://doi.org/10.5281/zenodo.22697636) (always resolves to the latest version)
 **Implements:** TLCTC framework specification v2.9 (canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.9.json`); this paper is the v2.9-compatible application profile and introduces no normative content of its own.
 
 ## Abstract
@@ -800,7 +800,7 @@ This glossary defines only the application- and governance-layer terms used in t
 
 ## 19. References
 
-1. Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (Version 2.9). Zenodo, {{YEAR}}. DOI: {{CORE-DOI}} — the core paper this document accompanies.
+1. Kreinz, B. *A Cause-Oriented Cyber Threat Taxonomy: The Top Level Cyber Threat Clusters Framework* (Version 2.9). Zenodo, 2026. https://doi.org/10.5281/zenodo.25838809 — the core paper this document accompanies.
 2. National Institute of Standards and Technology. *The NIST Cybersecurity Framework (CSF) 2.0.* NIST Cybersecurity White Paper NIST CSWP 29, 2024. https://doi.org/10.6028/NIST.CSWP.29
 3. MITRE Corporation. *MITRE ATT&CK: Adversarial Tactics, Techniques, and Common Knowledge.* https://attack.mitre.org/
 4. MITRE Corporation. *Common Weakness Enumeration (CWE).* https://cwe.mitre.org/
