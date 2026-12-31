@@ -9,6 +9,9 @@
         <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
             <polygon points="0 0, 10 3.5, 0 7" fill="#6b7280" />
         </marker>
+        <marker id="arrowhead-dot" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="10.5" refX="13.5" refY="5.25" orient="auto">
+            <polygon points="0 0, 15 5.25, 0 10.5" fill="#4b5563" />
+        </marker>
         <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
             <polygon points="0 0, 10 3.5, 0 7" fill="#c00000" />
         </marker>
@@ -35,8 +38,8 @@
         <path d="M 250 418 C 330 418, 370 400, 450 400" />
         <path d="M 250 478 C 330 478, 370 400, 450 400" />
         <path d="M 250 538 C 330 538, 370 400, 450 400" />
-        <path d="M 250 598 C 330 598, 370 400, 450 400" />
-        <path d="M 250 658 C 330 658, 370 400, 450 400" />
+        <path d="M 250 627 C 330 627, 370 400, 450 400" />
+        <path d="M 250 712 C 330 712, 370 400, 450 400" />
     </g>
 
     <!-- Threat PREVENT Labels -->
@@ -78,7 +81,7 @@
         <rect x="-25" y="-10" width="50" height="20" fill="#f8f9fa" opacity="0.9" rx="4" />
         <text x="0" y="4" text-anchor="middle" font-size="10" fill="#4b5563" font-weight="bold">PREVENT</text>
     </g>
-    <g transform="translate(750, 515) rotate(49.0)">
+    <g transform="translate(731, 481) rotate(47)">
         <rect x="-25" y="-10" width="50" height="20" fill="#f8f9fa" opacity="0.9" rx="4" />
         <text x="0" y="4" text-anchor="middle" font-size="10" fill="#4b5563" font-weight="bold">PREVENT</text>
     </g>
@@ -148,11 +151,16 @@
         <text x="1285" y="727" font-size="11" fill="#c00000" font-weight="bold" text-anchor="middle">REACT</text>
     </g>
 
-    <!-- Online Fraud / Scam Line -->
-    <path d="M 250 598 C 450 850, 1000 850, 1180 430" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-    <g transform="translate(722, 766) rotate(-5)">
-        <rect x="-95" y="-10" width="190" height="20" fill="#f8f9fa" opacity="0.9" rx="4" />
-        <text x="0" y="4" text-anchor="middle" font-size="10" fill="#4b5563" font-weight="bold">PREVENT (Online Fraud/Scam)</text>
+    <!-- #9.2: bridge into fraud or extortion (dotted): directly, and via the Data Risk Event (If) -->
+    <path d="M 250 655 C 450 870, 1000 870, 1180 430" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="0.1 6" stroke-linecap="round" marker-end="url(#arrowhead-dot)"/>
+    <path d="M 250 655 C 400 790, 640 810, 720 650 C 770 550, 770 446, 850 446" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-dasharray="0.1 6" stroke-linecap="round" marker-end="url(#arrowhead-dot)"/>
+    <g transform="translate(728, 632) rotate(-63)">
+        <rect x="-46" y="-10" width="92" height="20" fill="#eef7ef" opacity="0.95" rx="4" />
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="#4b5563" font-weight="bold">PREVENT (#9.2)</text>
+    </g>
+    <g transform="translate(722, 788) rotate(-8.6)">
+        <rect x="-125" y="-10" width="250" height="20" fill="#f8f9fa" opacity="0.9" rx="4" />
+        <text x="0" y="4" text-anchor="middle" font-size="10" fill="#4b5563" font-weight="bold">PREVENT (#9.2 online fraud or extortion)</text>
     </g>
 
 
@@ -196,10 +204,14 @@
         <text x="15" y="23" text-anchor="start" fill="white" font-size="13" font-weight="500">#8 Physical Attack</text>
     </g>
     <g transform="translate(30, 580)">
-        <rect width="220" height="36" rx="8" fill="#3b5971" stroke="#233a4d" stroke-width="1" filter="url(#shadow)"/>
+        <rect width="220" height="94" rx="8" fill="#3b5971" stroke="#233a4d" stroke-width="1" filter="url(#shadow)"/>
         <text x="15" y="23" text-anchor="start" fill="white" font-size="13" font-weight="500">#9 Social Engineering</text>
+        <rect x="8" y="35" width="204" height="24" rx="5" fill="#dbe9f4"/>
+        <text x="15" y="51" text-anchor="start" fill="#1e3a5f" font-size="11.5"><tspan font-weight="bold">#9.1</tspan> Bridge into cyber</text>
+        <rect x="8" y="63" width="204" height="24" rx="5" fill="#fce4d6"/>
+        <text x="15" y="79" text-anchor="start" fill="#8a2012" font-size="11.5"><tspan font-weight="bold">#9.2</tspan> Bridge into fraud or extortion</text>
     </g>
-    <g transform="translate(30, 640)">
+    <g transform="translate(30, 694)">
         <rect width="220" height="36" rx="8" fill="#3b5971" stroke="#233a4d" stroke-width="1" filter="url(#shadow)"/>
         <text x="15" y="23" text-anchor="start" fill="white" font-size="13" font-weight="500">#10 Supply Chain Attack</text>
     </g>
@@ -210,7 +222,7 @@
         <text x="100" y="26" text-anchor="middle" fill="#333" font-size="14" font-weight="bold">System Risk Event</text>
         <text x="100" y="47" text-anchor="middle" fill="#333" font-size="12">System Compromise</text>
         <text x="100" y="61" text-anchor="middle" fill="#333" font-size="12">"Loss of Control"</text>
-        <text x="100" y="82" text-anchor="middle" fill="#6b7280" font-size="11">Asset: IT system</text>
+        <text x="100" y="82" text-anchor="middle" fill="#6b7280" font-size="11">IT System or Human System</text>
     </g>
     <g transform="translate(470, 640)">
         <rect width="160" height="60" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="2" filter="url(#shadow)"/>
