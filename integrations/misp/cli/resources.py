@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -69,6 +70,11 @@ class Taxonomy:
     def tag(self, predicate: str, strategic: str) -> dict:
         e = self._entry(predicate, strategic)
         return {"name": f'{self.namespace}:{predicate}="{e["value"]}"', "colour": e["colour"]}
+
+    def bridge_tag(self, cluster: str):
+        """Tag for a bridge of #9 ('TLCTC-09.10' → 9.1-cyber), None for every other cluster id."""
+        m = re.match(r"^TLCTC-09\.([12])\d$", cluster)
+        return self.tag("bridge", f"#{m.group(1)}") if m else None
 
 
 @dataclass(frozen=True)

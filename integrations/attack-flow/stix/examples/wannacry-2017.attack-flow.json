@@ -130,10 +130,10 @@
         },
         "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
           "extension_type": "property-extension",
-          "tlctc_version": "2.8",
+          "tlctc_version": "2.9",
           "tlctc_incident_id": "WANNACRY-RANSOMWORM-2017",
           "tlctc_source": "layer3-export",
-          "tlctc_framework_ref": "tlctc-framework.v2.8.json",
+          "tlctc_framework_ref": "tlctc-framework.v2.9.json",
           "tlctc_analyst_confidence": "high",
           "tlctc_notation": "#2 →[Δt=0s] #7 + [DRE: Ac] → (#2 → #7)×*[Δt=~minutes] + [DRE: Ac]. Replication rationale (R-REPL-7, R-REPL-8): each infected host becomes a new attacker origin that scans and exploits on its own, so the recursion marker ×* applies; operator-driven deployment would be ×N. The group counts once in cluster statistics (R-REPL-3); the tens of thousands of hosts reported affected are scale, not extra steps. Sources: Microsoft Security Bulletin MS17-010 (14 March 2017); CISA Alert TA17-132A, Indicators Associated With WannaCry Ransomware (2017); UK National Audit Office, Investigation: WannaCry cyber attack and the NHS (2017)",
           "tlctc_replication_groups": [

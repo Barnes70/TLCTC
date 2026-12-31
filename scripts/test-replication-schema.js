@@ -14,7 +14,7 @@ addFormats(ajv);
 const validate = ajv.compile(schema);
 
 const record = (group) => ({
-  metadata: { incident_id: 'TEST-REPL', analyst_confidence: 'high', tlctc_version: '2.8' },
+  metadata: { incident_id: 'TEST-REPL', analyst_confidence: 'high', tlctc_version: '2.9' },
   path_sequence: [{ step_id: 's1', cluster: '#1' }, group],
 });
 const group = (multiplier, steps, extra = {}) => ({

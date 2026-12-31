@@ -11,7 +11,7 @@ from cli.resources import Resources
 RELATIONSHIPS = {"includes", "followed-by"}
 INFO_MAX = 256
 EVENT_TAGS = ("misp-galaxy:tlctc=", "tlctc:")
-CLUSTER_TAGS = ("misp-galaxy:tlctc=", "tlctc:cluster=")
+CLUSTER_TAGS = ("misp-galaxy:tlctc=", "tlctc:cluster=", "tlctc:bridge=")
 
 
 def validate_event(event: dict, res: Resources) -> list:

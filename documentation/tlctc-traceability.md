@@ -230,3 +230,24 @@ v2.7 aligns the consequence side of the Cyber Bow-Tie with the Layered Event Mod
 **Artifacts.** `tlctc-framework.v2.8.json` (new; `tlctc-framework.v2.7.json` retained unchanged), `tlctc-v2.8-core.md`, `tlctc-v2.8-application.md`, glossary v2.8, `grammar/tlctc-attack-path.abnf` (version 2.8), the Layer-3 schema with `replication_group`, the example record `wannacry-2017.json`. The v2.7 papers and their PDFs stay as deposited.
 
 **Deposit.** Released as tag `v2.8.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI 10.5281/zenodo.24987472 (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI 10.5281/zenodo.24987486 (concept 10.5281/zenodo.22697636). Both cite Layered Event Modelling v1.0 (10.5281/zenodo.23438101).
+
+## Normative Change — v2.9: Two Bridges of #9; Two Types of System Compromise ({{DATE}})
+
+**Scope.** One division of a cluster into two sub-clusters, one distinction in the central event, one data event for a consent obtained by deception, one reclassified pattern, and a shorter scope rule. The change items are recorded as C1–C6 in the dictionary's `changes_from_v2_8` section and in Appendix A of the v2.9 core paper.
+
+| Item | Change |
+|---|---|
+| C1 | `#9` has two bridges: `#9.1` (`TLCTC-09.10`) into cyber and `#9.2` (`TLCTC-09.20`) into fraud or extortion, told apart by what the deceived or coerced person's own action opens to the attacker. `#9.2` is not counted as a cyber threat. A plain `#9` that enables no other step is counted separately |
+| C2 | System Compromise has two types: IT System Compromise (`#1` to `#8`, `#10`) and Human System Compromise (`#9`). The type follows from the cluster |
+| C3 | An order or consent obtained by deception or coercion carries `[DRE: If]`. The BRE tag and the short form `#X.Y` join the core notation; R-UNRES-5 covers BRE tags |
+| C4 | OAuth consent phishing is `#9.1 + [DRE: If] → #1`, without `#4`: the app acts under its own identity |
+| C5 | The boundary to operational risk moves from core §3.5 to a new Section 9; glossary and references become Sections 10 and 11. R-SCOPE is shorter and says that it comes first; exploiting a flaw within an authorised security test is no attack; for `#9` the questions are asked about the attacker |
+| C6 | Corrections of wording: `#8.1` force and `#8.2` energy, the reading of a DCS above 1, R-TRANSIT-3, race conditions in a client, the condition of R-CRED in Axiom X and in the boundary tests of `#1` and `#4`, the start of a statutory deadline |
+
+**Correction of an earlier line.** The v2.7 table above says that the clock of a statutory deadline starts at awareness. The law sets when it starts, often at awareness; under DORA it is the classification of the incident.
+
+**Re-qualification.** Of the Layer-3 records, `ubiquiti-bec-2015.json` becomes `#9.2 + [DRE: If]` and counts as fraud, and the first step of `chaos-muddywater-falseflag-2026.json` becomes `#9.1 + [DRE: C]`. `agent-btz-usb-2008.json` keeps its path; its note now places `#8` at the moment the drive is plugged in. All other records with `#9` have a step of another cluster after it and therefore count as `#9.1`, or show no bridge. In the ATT&CK mapping, T1528 gains the path `#9 → #1` for consent phishing. All records, mappings and integrations declare 2.9.
+
+**Artifacts.** `tlctc-framework.v2.9.json` (new; `tlctc-framework.v2.8.json` retained unchanged), `tlctc-v2.9-core.md`, `tlctc-v2.9-application.md` (with a new section on MISP), glossary v2.9, `grammar/tlctc-attack-path.abnf` (version 2.9), TLCTC+ v0.12, version 5 of the private MISP taxonomy (predicate `bridge`). The MISP galaxy is unchanged, because the ten cluster texts are. The v2.8 papers and their PDFs stay as deposited.
+
+**Deposit.** Released as tag `v2.9.0`. The core PDF is deposited as a new version of its Zenodo record, version DOI {{CORE-DOI}} (concept 10.5281/zenodo.20633176); the application PDF as a new version of its record, version DOI {{APP-DOI}} (concept 10.5281/zenodo.22697636).

@@ -182,7 +182,9 @@ class _Builder:
         add("status", "unresolved" if kind == "unresolved" else "classified")
         if kind == "step":
             strategic = to_strategic(step["cluster"])
-            add("cluster", strategic, tags=self.cluster_tags(strategic))
+            tags = self.cluster_tags(strategic)
+            bridge = self.res.taxonomy.bridge_tag(step["cluster"]) if self.opt.taxonomy_tags else None
+            add("cluster", strategic, tags=tags + ([bridge] if bridge else []))
         else:
             add("unresolved-type", step["unresolved_type"])
             if step.get("estimated_count"):
@@ -266,6 +268,9 @@ def convert(doc: dict, options: Options | None = None, resources: Resources | No
     ec = entry_cluster(seq)
     if ec and options.taxonomy_tags:
         tags.append(res.taxonomy.tag("entry-cluster", ec))
+    if options.taxonomy_tags:
+        found = [res.taxonomy.bridge_tag(s["cluster"]) for s in flat_steps(seq) if item_kind(s) == "step"]
+        tags += list({t["name"]: t for t in found if t}.values())
 
     event = {
         "uuid": str(b.event_uuid),

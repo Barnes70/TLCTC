@@ -38,8 +38,10 @@
   const UNIT_SECONDS = { s: 1, sec: 1, m: 60, min: 60, h: 3600, hr: 3600, d: 86400, w: 604800, mo: 2592000, y: 31536000 };
   const QUALITATIVE_VC = { seconds: 'VC-4', minutes: 'VC-3', hours: 'VC-2', days: 'VC-1', weeks: 'VC-1', months: 'VC-1', years: 'VC-1' };
 
+  // A sub-cluster counts to its cluster: '#9.1', 'TLCTC-09.10' and '#9' are all '#9'.
   function normCluster(v) {
-    const m = /^#?0*(\d{1,2})$/.exec(String(v == null ? '' : v).trim());
+    const t = String(v == null ? '' : v).trim();
+    const m = /^#?0*(\d{1,2})(?:\.[1-9])?$/.exec(t) || /^TLCTC-(\d{2})\.\d{2}$/.exec(t);
     if (!m) return null;
     const n = +m[1];
     return n >= 1 && n <= 10 ? `#${n}` : null;

@@ -167,7 +167,7 @@
       ]
     }
   },
-  "description": "One step of a TLCTC attack path: exactly one cause cluster (Axiom VI) or an unresolved step (? / …) whose cluster cannot yet be defended on the evidence. Link each step to its successor with \"followed-by\" and put the attack velocity Δt in the reference comment. TLCTC v2.8, https://www.tlctc.net",
+  "description": "One step of a TLCTC attack path: exactly one cause cluster (Axiom VI) or an unresolved step (? / …) whose cluster cannot yet be defended on the evidence. Link each step to its successor with \"followed-by\" and put the attack velocity Δt in the reference comment. TLCTC v2.9, https://www.tlctc.net",
   "meta-category": "misc",
   "name": "tlctc-attack-step",
   "required": [

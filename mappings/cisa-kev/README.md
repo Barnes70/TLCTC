@@ -101,7 +101,7 @@ Four orthogonal failure modes — **do not collapse**:
 | `product-heuristic` | `#2 \| #3` ambiguity resolved by a rule in `product-role-heuristic.json` |
 | `unresolved` | `#2 \| #3` present but no heuristic rule matched (or no CWE at all); `primaryCluster` falls back to the left-most alternative |
 
-## Statistics (catalog version 2026.04.14; TLCTC v2.8 CWE mapping)
+## Statistics (catalog version 2026.04.14; TLCTC v2.9 CWE mapping)
 
 ### Coverage
 

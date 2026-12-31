@@ -1,9 +1,9 @@
 {
   "bundle": "tlctc-okf",
   "okf_spec_version": "0.1",
-  "tlctc_version": "2.8",
+  "tlctc_version": "2.9",
   "generator": "scripts/build-okf.js",
-  "document_count": 457,
+  "document_count": 459,
   "type_counts": {
     "attack-path": 61,
     "axiom": 10,
@@ -20,7 +20,7 @@
     "rule": 25,
     "sphere": 9,
     "sre": 1,
-    "term": 270
+    "term": 272
   },
   "documents": [
     {
@@ -160,7 +160,7 @@
       "resource": "tlctc:attack-path:chaos-muddywater-falseflag-2026",
       "tags": [
         "attack-path",
-        "cluster-9",
+        "TLCTC-09.10",
         "cluster-4",
         "cluster-1",
         "cluster-7",
@@ -834,7 +834,7 @@
       "resource": "tlctc:attack-path:ubiquiti-bec-2015",
       "tags": [
         "attack-path",
-        "cluster-9",
+        "TLCTC-09.20",
         "confidence-high"
       ]
     },
@@ -1617,7 +1617,7 @@
       "path": "/framework/system-risk-event.md",
       "type": "sre",
       "title": "System Risk Event (System Compromise, the cyber pivot)",
-      "description": "Any risk event at the system altitude: the point at which a system's behaviour, privileges, data, or trust relationships depart from what its owner controls.",
+      "description": "Any risk event at the system altitude: the point at which a system's behaviour, privileges, data, or trust relationships depart from what its owner controls, or a person's decision passes under an attacker's control.",
       "resource": "tlctc:framework:system-risk-event",
       "tags": [
         "taxonomy",
@@ -2230,7 +2230,7 @@
       "path": "/glossary/cyber-risk.md",
       "type": "term",
       "title": "Cyber Risk",
-      "description": "The probability of occurrence of a cyber event in which control over IT systems or persons is lost due to one or more of the 10 Top Level Cyber Threat Clusters, leading (via event chains) to consequential damage (impact).",
+      "description": "The probability of occurrence of a cyber event in which control over IT systems or persons is lost due to one or more of the 10 Top Level Cyber Threat Clusters (except 9.2 , which is fraud or extortion), leading (via event chains) to consequential damage (impact).",
       "resource": "tlctc:term:cyber-risk",
       "tags": [
         "glossary"
@@ -2470,7 +2470,7 @@
       "path": "/glossary/entitlement.md",
       "type": "term",
       "title": "Entitlement",
-      "description": "What an accountable grantor actually conferred on a person for an action: an access right, a role, or a mandate, held genuinely.",
+      "description": "What an accountable grantor actually conferred on a person or technical identity for an action: an access right, a role, or a mandate, held genuinely.",
       "resource": "tlctc:term:entitlement",
       "tags": [
         "glossary"
@@ -2637,6 +2637,16 @@
       ]
     },
     {
+      "path": "/glossary/human-system-compromise.md",
+      "type": "term",
+      "title": "Human System Compromise",
+      "description": "The type of System Compromise recorded by 9 Social Engineering: a person's decision is brought under the attacker's control by deception or coercion.",
+      "resource": "tlctc:term:human-system-compromise",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
       "path": "/glossary/icmp-flooding.md",
       "type": "term",
       "title": "ICMP Flooding",
@@ -2737,6 +2747,16 @@
       ]
     },
     {
+      "path": "/glossary/it-system-compromise.md",
+      "type": "term",
+      "title": "IT System Compromise",
+      "description": "The type of System Compromise recorded by the clusters 1 to 8 and 10 : the behavior, privileges, data or trust relationships of an IT or OT system, or of a communication relationship it takes part in, are brought outside what their owner controls, in service of the attacker's objective.",
+      "resource": "tlctc:term:it-system-compromise",
+      "tags": [
+        "glossary"
+      ]
+    },
+    {
       "path": "/glossary/json-architecture.md",
       "type": "term",
       "title": "JSON Architecture",
@@ -2750,7 +2770,7 @@
       "path": "/glossary/kci-key-control-indicator.md",
       "type": "term",
       "title": "KCI (Key Control Indicator)",
-      "description": "A metric that measures the operational performance of security controls, verifying that intended actions are taken at the appropriate frequency.",
+      "description": "A metric that measures the effectiveness of controls against their control objectives, verifying that intended actions are taken at the appropriate frequency.",
       "resource": "tlctc:term:kci-key-control-indicator",
       "tags": [
         "glossary"
@@ -3020,7 +3040,7 @@
       "path": "/glossary/near-miss.md",
       "type": "term",
       "title": "Near Miss",
-      "description": "In risk management, an incident without real impact: the risk event occurred — a System Risk Event, in most cases with a triggered Data Risk Event — but no business impact (Business Risk Event) followed, because a later control held or the attacker went no further.",
+      "description": "In risk management, an incident without real impact: the risk event occurred — a System Risk Event, in most cases with a triggered Data Risk Event — but no Business Risk Event other than a reporting duty followed, because a later control held or the attacker went no further.",
       "resource": "tlctc:term:near-miss",
       "tags": [
         "glossary"
@@ -3320,7 +3340,7 @@
       "path": "/glossary/r-abuse-function-misuse-determination.md",
       "type": "term",
       "title": "R-ABUSE (Function Misuse Determination) **",
-      "description": "Retired v2.0 whitepaper rule ID; not part of the v2.8 normative registry.",
+      "description": "Retired v2.0 whitepaper rule ID; not part of the v2.9 normative registry.",
       "resource": "tlctc:term:r-abuse-function-misuse-determination",
       "tags": [
         "glossary"
@@ -3370,7 +3390,7 @@
       "path": "/glossary/r-human-human-manipulation-isolation.md",
       "type": "term",
       "title": "R-HUMAN (Human Manipulation Isolation) **",
-      "description": "Retired v2.0 whitepaper rule ID; not part of the v2.8 normative registry.",
+      "description": "Retired v2.0 whitepaper rule ID; not part of the v2.9 normative registry.",
       "resource": "tlctc:term:r-human-human-manipulation-isolation",
       "tags": [
         "glossary"
@@ -3380,7 +3400,7 @@
       "path": "/glossary/r-intra-intra-system-boundary-rules.md",
       "type": "term",
       "title": "R-INTRA (Intra-System Boundary Rules)",
-      "description": "The v2.8 normative registry carries exactly two R INTRA rules governing the intra system operator ( |...| ): | Rule | Summary | | | | | R INTRA 7 | Intra system boundary crossings never change cluster classification.",
+      "description": "The v2.9 normative registry carries exactly two R INTRA rules governing the intra system operator ( |...| ): | Rule | Summary | | | | | R INTRA 7 | Intra system boundary crossings never change cluster classification.",
       "resource": "tlctc:term:r-intra-intra-system-boundary-rules",
       "tags": [
         "glossary"
@@ -3400,7 +3420,7 @@
       "path": "/glossary/r-physical-physical-domain-isolation.md",
       "type": "term",
       "title": "R-PHYSICAL (Physical Domain Isolation) **",
-      "description": "Retired v2.0 whitepaper rule ID; not part of the v2.8 normative registry.",
+      "description": "Retired v2.0 whitepaper rule ID; not part of the v2.9 normative registry.",
       "resource": "tlctc:term:r-physical-physical-domain-isolation",
       "tags": [
         "glossary"
@@ -3410,7 +3430,7 @@
       "path": "/glossary/r-repl-replication-group-rules.md",
       "type": "term",
       "title": "R-REPL (Replication Group Rules)",
-      "description": "The v2.8 normative registry carries eight R REPL rules governing the replication group (subpath)×N (core §7.8): | Rule | Summary | | | | | R REPL 1 | The multiplier is cause side structure, never an impact measurement.",
+      "description": "The v2.9 normative registry carries eight R REPL rules governing the replication group (subpath)×N (core §7.8): | Rule | Summary | | | | | R REPL 1 | The multiplier is cause side structure, never an impact measurement.",
       "resource": "tlctc:term:r-repl-replication-group-rules",
       "tags": [
         "glossary"
@@ -3430,7 +3450,7 @@
       "path": "/glossary/r-rules-quick-reference.md",
       "type": "term",
       "title": "R-* Rules Quick Reference",
-      "description": "The v2.8 normative registry contains exactly 25 rules : seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8).",
+      "description": "The v2.9 normative registry contains exactly 25 rules : seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8).",
       "resource": "tlctc:term:r-rules-quick-reference",
       "tags": [
         "glossary"
@@ -3480,7 +3500,7 @@
       "path": "/glossary/r-transit-transit-boundary-rules.md",
       "type": "term",
       "title": "R-TRANSIT (Transit Boundary Rules)",
-      "description": "The complete transit boundary rule set governing use of the transit operator ( ⇒ ): | Rule | Name | Summary | | | | | | R TRANSIT 3 | Vendor Code on Target Device | Vendor code running on the target device is NOT transit — it is the attack surface and MUST be classified by R ROLE | Only R TRANSIT 3 is part of the v2.8 normative registry.",
+      "description": "The complete transit boundary rule set governing use of the transit operator ( ⇒ ): | Rule | Name | Summary | | | | | | R TRANSIT 3 | Vendor Code on Target Device | Vendor code running on the target device is NOT transit — it is the attack surface, classified under the cluster rules (an implementation flaw typically as 3 ) | Only R TRANSIT 3 is part of the v2.9 normative registry.",
       "resource": "tlctc:term:r-transit-transit-boundary-rules",
       "tags": [
         "glossary"
@@ -4030,7 +4050,7 @@
       "path": "/glossary/threat-topology.md",
       "type": "term",
       "title": "Threat Topology",
-      "description": "A structural property of TLCTC describing whether a threat cluster (or a concrete attack step) operates primarily within the software domain's technical attack surfaces ( internal ) or enables crossing domain boundaries ( bridge ).",
+      "description": "A structural property of TLCTC describing whether a threat cluster (or a concrete attack step) operates primarily within the software domain's technical attack surfaces ( internal ) or enables crossing domain boundaries ( bridge ), into the software domain or, for 9.2 , into fraud or extortion.",
       "resource": "tlctc:term:threat-topology",
       "tags": [
         "glossary"
@@ -4858,7 +4878,7 @@
       "path": "/rules/r-scope.md",
       "type": "rule",
       "title": "R-SCOPE",
-      "description": "A step is classified under a cluster only where the action fell outside the entitlement envelope an accountable grantor actually conferred for it.",
+      "description": "Apply this rule first, to each step.",
       "resource": "tlctc:rule:R-SCOPE",
       "tags": [
         "taxonomy",
@@ -4930,7 +4950,7 @@
       "path": "/rules/r-unres-5.md",
       "type": "rule",
       "title": "R-UNRES-5",
-      "description": "DRE tags ('+ [DRE: ...]') MUST NOT be appended to '?'/'…'.",
+      "description": "DRE and BRE tags ('+ [DRE: ...]', '+ [BRE: ...]') MUST NOT be appended to '?'/'…'.",
       "resource": "tlctc:rule:R-UNRES-5",
       "tags": [
         "taxonomy",

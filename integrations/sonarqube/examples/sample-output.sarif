@@ -83,7 +83,7 @@
             }
           ],
           "properties": {
-            "tlctc_version": "2.8",
+            "tlctc_version": "2.9",
             "sonar_project": "demo"
           }
         }

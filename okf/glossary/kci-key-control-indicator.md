@@ -1,14 +1,14 @@
 ---
 type: "term"
 title: "KCI (Key Control Indicator)"
-description: "A metric that measures the operational performance of security controls, verifying that intended actions are taken at the appropriate frequency."
+description: "A metric that measures the effectiveness of controls against their control objectives, verifying that intended actions are taken at the appropriate frequency."
 resource: "tlctc:term:kci-key-control-indicator"
 tags:
   - "glossary"
 ---
 # KCI (Key Control Indicator)
 
-A metric that measures the operational performance of security controls, verifying that intended actions are taken at the appropriate frequency. KCIs provide insights on the ability to apply correct controls correctly, highlighting process weaknesses and tool effectiveness. Example: "Frequency of patch deployments per day" or "Scan verification of implemented patches" for a control requiring critical systems to be patched within 24 hours.
+A metric that measures the effectiveness of controls against their control objectives, verifying that intended actions are taken at the appropriate frequency. KCIs provide insights on the ability to apply correct controls correctly, highlighting process weaknesses and tool effectiveness. Example: "Frequency of patch deployments per day" or "Scan verification of implemented patches" for a control requiring critical systems to be patched within 24 hours.
 
 In TLCTC, KCIs sit in the cells of the cluster × function matrix and come in two forms. **Technical KCIs** measure control state and coverage: exposure figures such as unpatched critical vulnerabilities past the patch window, and the attempts the preventive controls blocked — a blocked attempt records no SRE and is control-side evidence, not a risk event (core §3.4). **Procedural KCIs** measure process performance against an SLA, such as mean time to patch (KPI facet).
 

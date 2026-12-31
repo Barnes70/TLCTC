@@ -41,7 +41,7 @@ const LEAD_IN_TIERS = [
 // The notation alphabet. Anything outside it means prose has resumed.
 const TOKENS = [
   ['dre', /^\+\s*\[DRE:\s*([^\]]*)\]/],       // must be tried before 'parallel'
-  ['cluster', /^#(\d{1,2})(?:\.\d+)?/],
+  ['cluster', /^#(\d{1,2}(?:\.[1-9])?)/],
   ['unresolved', /^(\?|…|\.\.\.)/],
   ['parallel', /^\+/],
   ['open', /^\(/],
@@ -132,6 +132,9 @@ function parseFrom(text) {
 
 // ------------------------------------------------------------- step-data side
 
+// Records write a sub-cluster as TLCTC-09.10, the notation as #9.1 (core §7.9).
+const short = (c) => String(c).replace(/^TLCTC-(\d\d)\.(\d)\d$/, (_, x, y) => `#${+x}${y === '0' ? '' : `.${y}`}`);
+
 function assembleFromSteps(items) {
   const seq = [];
   for (const it of items || []) {
@@ -139,7 +142,7 @@ function assembleFromSteps(items) {
     if (it.mode === 'replicated') { // v2.8: one position, counted once (R-REPL-3)
       const pos = { clusters: [], dre: [], repl: true };
       for (const m of it.steps || []) {
-        for (const x of (m.steps || [m])) { if (x.cluster) pos.clusters.push(x.cluster); if (x.outcomes) pos.dre.push(...x.outcomes); }
+        for (const x of (m.steps || [m])) { if (x.cluster) pos.clusters.push(short(x.cluster)); if (x.outcomes) pos.dre.push(...x.outcomes); }
         if (m.steps && m.outcomes) pos.dre.push(...m.outcomes);
       }
       seq.push(pos);
@@ -149,7 +152,7 @@ function assembleFromSteps(items) {
     if (Array.isArray(nested)) {
       const pos = { clusters: [], dre: [...(it.outcomes || [])] };
       for (const s of nested) {
-        if (s.cluster) pos.clusters.push(s.cluster);
+        if (s.cluster) pos.clusters.push(short(s.cluster));
         if (s.outcomes) pos.dre.push(...s.outcomes);
       }
       seq.push(pos);
@@ -160,7 +163,7 @@ function assembleFromSteps(items) {
       continue;
     }
     if (!it.cluster) continue;
-    seq.push({ clusters: [it.cluster], dre: [...(it.outcomes || [])] });
+    seq.push({ clusters: [short(it.cluster)], dre: [...(it.outcomes || [])] });
   }
   return seq;
 }

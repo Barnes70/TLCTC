@@ -1,7 +1,7 @@
 ---
 type: "rule"
 title: "R-UNRES-5"
-description: "DRE tags ('+ [DRE: ...]') MUST NOT be appended to '?'/'…'."
+description: "DRE and BRE tags ('+ [DRE: ...]', '+ [BRE: ...]') MUST NOT be appended to '?'/'…'."
 resource: "tlctc:rule:R-UNRES-5"
 tags:
   - "taxonomy"
@@ -12,7 +12,7 @@ machine_enforceable: false
 ---
 # R-UNRES-5
 
-DRE tags ('+ [DRE: ...]') MUST NOT be appended to '?'/'…'. Without a classified cluster there is no causal basis for asserting a data risk event in the notation.
+DRE and BRE tags ('+ [DRE: ...]', '+ [BRE: ...]') MUST NOT be appended to '?'/'…'. Without a classified cluster there is no causal basis for asserting a data or business risk event in the notation.
 
 # Schema
 

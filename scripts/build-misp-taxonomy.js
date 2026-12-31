@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * build-misp-taxonomy.js — Generate the `tlctc` MISP taxonomy (machinetag.json)
- * from the canonical TLCTC framework dictionary (v2.8; its ten cluster texts are unchanged from v2.6).
+ * from the canonical TLCTC framework dictionary (v2.9; its ten cluster texts are unchanged from v2.6; the bridges of #9 are new).
  *
  * Usage:  node scripts/build-misp-taxonomy.js            (write the file)
  *         node scripts/build-misp-taxonomy.js --check    (exit 1 if the committed file differs)
@@ -22,11 +22,11 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const DICT = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json');
+const DICT = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.9.json');
 const OUT = path.join(ROOT, 'integrations/misp/taxonomies/tlctc/machinetag.json');
 
 const NAMESPACE_DNS = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
-const TAXONOMY_VERSION = 4;
+const TAXONOMY_VERSION = 5; // 5: predicate `bridge` (v2.9, the two bridges of #9)
 
 // Fixed value slugs. Derived from the canonical names and cross-checked in
 // buildTaxonomy(); a mismatch means a cluster was renamed, which is a breaking
@@ -71,7 +71,7 @@ function entryDescription(cluster) {
 const DESCRIPTION =
   'TLCTC (Top Level Cyber Threat Clusters) is a cause-oriented cyber threat taxonomy: exactly ten ' +
   'non-overlapping clusters, each defined by the generic vulnerability an attacker exploits rather than ' +
-  'by the outcome of the attack. Tags follow TLCTC v2.8. Use cluster= for every cluster whose generic ' +
+  'by the outcome of the attack. Tags follow TLCTC v2.9. Use cluster= for every cluster whose generic ' +
   'vulnerability was exploited at some step of the attack path (one tag per distinct cluster observed) ' +
   'and entry-cluster= for the cluster of the first step.';
 
@@ -91,7 +91,19 @@ const PREDICATES = [
       'The cluster of the first step of the attack path, i.e. the initial cause. Exactly one per event.',
     exclusive: true,
   },
+  {
+    value: 'bridge',
+    expanded: 'Bridge of #9 Social Engineering',
+    description:
+      'Where a Social Engineering step leads: into cyber (#9.1) or into fraud or extortion (#9.2). Use it ' +
+      'together with cluster="09-social-engineering", one tag per bridge observed. An event whose only step ' +
+      'is #9.2 is a fraud or extortion case and is not counted as a cyber incident. No tag means that the ' +
+      'evidence does not show the bridge.',
+  },
 ];
+
+// Fixed value slugs of the two bridges, keyed by operational id.
+const BRIDGE_VALUES = { 'TLCTC-09.10': '9.1-cyber', 'TLCTC-09.20': '9.2-fraud-extortion' };
 
 function orderedClusterIds(dict) {
   const ids = Object.keys(dict.clusters || {});
@@ -120,6 +132,20 @@ function buildTaxonomy(dict) {
       };
     });
 
+  const bridges = (dict.clusters['#9'].operational_sub_threats || []).map((b) => {
+    const value = BRIDGE_VALUES[b.id];
+    if (!value) throw new Error(`#9: no fixed tag value for ${b.id}`);
+    return {
+      value,
+      expanded: `${b.short_form} ${b.name}`,
+      numerical_value: Number(b.short_form.split('.')[1]),
+      colour: CLUSTER_COLOURS['#9'],
+      description: b.definition,
+      uuid: uuid5(NAMESPACE_DNS, `tlctc:bridge="${value}"`),
+    };
+  });
+  if (bridges.length !== 2) throw new Error(`#9 has ${bridges.length} bridges, expected exactly 2`);
+
   return {
     namespace: 'tlctc',
     expanded: 'TLCTC - Top Level Cyber Threat Clusters',
@@ -132,7 +158,7 @@ function buildTaxonomy(dict) {
     ],
     uuid: uuid5(NAMESPACE_DNS, 'tlctc'),
     predicates: PREDICATES.map((p) => ({ ...p, uuid: uuid5(NAMESPACE_DNS, `tlctc:${p.value}`) })),
-    values: PREDICATES.map((p) => ({ predicate: p.value, entry: entries(p.value) })),
+    values: PREDICATES.map((p) => ({ predicate: p.value, entry: p.value === 'bridge' ? bridges : entries(p.value) })),
   };
 }
 
@@ -154,9 +180,9 @@ function main() {
   }
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, text, 'utf8');
-  console.log(`Wrote ${path.relative(ROOT, OUT)} (${Buffer.byteLength(text)} bytes, 2 predicates x 10 entries)`);
+  console.log(`Wrote ${path.relative(ROOT, OUT)} (${Buffer.byteLength(text)} bytes, cluster and entry-cluster x 10 entries, bridge x 2)`);
 }
 
-module.exports = { buildTaxonomy, serialize, uuid5, entryDescription, CLUSTER_VALUES, CLUSTER_COLOURS, NAMESPACE_DNS, DICT, OUT };
+module.exports = { buildTaxonomy, serialize, uuid5, entryDescription, CLUSTER_VALUES, BRIDGE_VALUES, CLUSTER_COLOURS, NAMESPACE_DNS, DICT, OUT };
 
 if (require.main === module) main();

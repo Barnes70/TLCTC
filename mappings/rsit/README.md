@@ -2,7 +2,7 @@
 
 Maps every value of the **Reference Security Incident Taxonomy** (RSIT, `machinev1` version 1003),
 the incident taxonomy of the TF-CSIRT working group hosted by ENISA and used by European CSIRTs and
-their tools (IntelMQ, MISP), to **TLCTC v2.8**. RSIT records the state of an incident; TLCTC
+their tools (IntelMQ, MISP), to **TLCTC v2.9**. RSIT records the state of an incident; TLCTC
 classifies its cause. For each RSIT value the mapping says what the value already proves about the
 cause, which question completes the path where it cannot, and which values are not successful
 attacks at all.
@@ -38,7 +38,7 @@ The rules that shape the table:
   A cluster tag on an attempt, an exposure or a data state would count a non-attack as an attack.
 - **Blocked attempts are control evidence.** Intrusion Attempts values assert no successful step.
   Blocked, they are evidence about the control that held (KCI; TLCTC+ `attempt_record`; application
-  paper §10), not incidents and not near misses in the TLCTC v2.8 sense. NIS2 Art. 6(5) does call a
+  paper §10), not incidents and not near misses in the TLCTC v2.9 sense. NIS2 Art. 6(5) does call a
   prevented event a near miss. Successful, they belong under the matching Intrusions value.
 - **Exposures have no SRE.** The Vulnerable class describes a state of the target. It names the
   cluster the state enables (weak cryptography → #5, as CWE-326/327/757), never a step.
@@ -72,7 +72,7 @@ The mapping does not settle what these words mean. It maps each value by its des
 `conditional` and names the question that decides. Two records with the same RSIT tag can therefore
 have different causes, and the same cause can appear under different tags. Clearing up the
 terms is a question for the RSIT community and for whoever uses them; the TLCTC definitions are in
-the [core specification](../../documentation/tlctc-v2.8-core.md).
+the [core specification](../../documentation/tlctc-v2.9-core.md).
 
 ## Build and validate
 

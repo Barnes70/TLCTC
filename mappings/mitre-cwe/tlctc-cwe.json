@@ -2,7 +2,7 @@
   "metadata": {
     "title": "TLCTC CWE Mapping",
     "description": "Maps MITRE CWE weaknesses to TLCTC threat clusters with rationale, verdict confidence, and CVE references.",
-    "tlctc_version": "2.8",
+    "tlctc_version": "2.9",
     "cwe_version": "5.1",
     "source": "https://www.tlctc.net/tlctc-mitre-cwe-mapping.html",
     "total_entries": 1013,

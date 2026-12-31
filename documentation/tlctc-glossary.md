@@ -1,15 +1,15 @@
-# TLCTC Framework Glossary — Version 2.8
+# TLCTC Framework Glossary — Version 2.9
 
 *Comprehensive definitions and concepts for the Top Level Cyber Threat Clusters framework.*
 *Author: Bernhard Kreinz | Last Updated: 30 Dec 2026*
 
 ---
 
-**Implements:** TLCTC framework specification **v2.8**. The normative authority for cluster definitions, axioms, and classification rules is the canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.8.json`, reproduced and derived in the v2.8 core paper (`documentation/tlctc-v2.8-core.md`); where an entry here and the canon differ, the canon governs.
+**Implements:** TLCTC framework specification **v2.9**. The normative authority for cluster definitions, axioms, and classification rules is the canonical dictionary `json-schemas/layer-1/tlctc-framework.v2.9.json`, reproduced and derived in the v2.9 core paper (`documentation/tlctc-v2.9-core.md`); where an entry here and the canon differ, the canon governs.
 
-> Reference lines cite the v2.8 core paper as *Core paper §n* and the v2.0 handbook, retained for its extended treatment, as *Handbook §n*. Where both are given, the core is authoritative and the handbook is the longer exposition.
+> Reference lines cite the v2.9 core paper as *Core paper §n* and the v2.0 handbook, retained for its extended treatment, as *Handbook §n*. Where both are given, the core is authoritative and the handbook is the longer exposition.
 
-This glossary contains all defined terms of the TLCTC framework, organized alphabetically, including the v2.1 boundary extensions, the v2.6 consolidation rule R-SPECIFIC (which folds the v2.5 rules R-FLOOD, R-CHANNEL and R-SUBSTRATE), the v2.7 causal and normative edges of the consequence chain, the v2.8 changes (peer authenticity as identity binding under `#4`, the normative edge from any event, replication groups), and industry terminology ("buzzwords") mapped to their correct TLCTC semantic context. Entries carried over from the V2.0/V2.1 whitepaper keep their whitepaper section cross-references. V2.1 additions are marked with *(V2.1)*; v2.5 additions with *(v2.5)*, v2.6 additions with *(v2.6)*, v2.7 additions with *(v2.7)*, v2.8 additions with *(v2.8)*. Industry terms commonly used in the field are marked with *(Industry Term)*. Rule IDs that are no longer part of the v2.8 normative registry are explicitly marked **(Deprecated alias)** or **(Retired alias)** — a retired ID keeps its original meaning and is never reused for a different proposition; the sole historical exception (the v2.1 draft R-INTRA numbering) is documented in the R-INTRA entry.
+This glossary contains all defined terms of the TLCTC framework, organized alphabetically, including the v2.1 boundary extensions, the v2.6 consolidation rule R-SPECIFIC (which folds the v2.5 rules R-FLOOD, R-CHANNEL and R-SUBSTRATE), the v2.7 causal and normative edges of the consequence chain, the v2.8 changes (peer authenticity as identity binding under `#4`, the normative edge from any event, replication groups), the v2.9 changes (the two bridges of `#9`, IT and Human System Compromise, `If` for a consent obtained by deception), and industry terminology ("buzzwords") mapped to their correct TLCTC semantic context. Entries carried over from the V2.0/V2.1 whitepaper keep their whitepaper section cross-references. V2.1 additions are marked with *(V2.1)*; v2.5 additions with *(v2.5)*, v2.6 additions with *(v2.6)*, v2.7 additions with *(v2.7)*, v2.8 additions with *(v2.8)*, v2.9 additions with *(v2.9)*. Industry terms commonly used in the field are marked with *(Industry Term)*. Rule IDs that are no longer part of the v2.9 normative registry are explicitly marked **(Deprecated alias)** or **(Retired alias)** — a retired ID keeps its original meaning and is never reused for a different proposition; the sole historical exception (the v2.1 draft R-INTRA numbering) is documented in the R-INTRA entry.
 
 ---
 
@@ -32,9 +32,9 @@ An intended action inside an **entitlement** — an access right, a role, a mand
 
 **Why it is not cluster #11.** Rights are functions — every authorization check is designed functionality — which is why Abuse of Rights and `#1 Abuse of Functions` look alike. But rights are the subset of functions that partitions the invocation of all the others, and the taxonomy turns on which side of that partition the action fell. `#1` reaches *past* the entitlement using functions the designer left open, and its generic vulnerability is reducible by design (narrow the API, tighten the scope). A granted entitlement is irreducible by design — remove it and you have removed the business. Two exposures, two levers, two owners, two registers.
 
-**Boundaries.** An insider reaching *outside* their grant is the Attack row and a cluster (the same support agent editing a region parameter to reach a record outside their territory is `#1`). A **stolen entitlement is never Abuse of Rights**: the grant attaches to the person, not the token, so credential use by a non-grantee is `#4` (R-CRED) and the functions reached with it are `#1` — an attack wearing an entitlement. Self-enrolment into a population a registration function was not meant for is `#1`, not Abuse of Rights: nobody with authority conferred anything. The row is a property of the action, not the actor (Axiom IV). The name is **Abuse of Rights**; "Abuse of Access Rights" is deprecated because an access right is only one kind of entitlement.
+**Boundaries.** An insider reaching *outside* their grant is the Attack row and a cluster (the same support agent editing a region parameter to reach a record outside their territory is `#1`). A **stolen entitlement is never Abuse of Rights**: the grant attaches to the person or technical identity, not the token, so credential use by a non-grantee is `#4` (R-CRED) and the functions reached with it are `#1` — an attack wearing an entitlement. Self-enrolment into a population a registration function was not meant for is `#1`, not Abuse of Rights: nobody with authority conferred anything. The row is a property of the action, not the actor (Axiom IV). The name is **Abuse of Rights**; "Abuse of Access Rights" is deprecated because an access right is only one kind of entitlement.
 
-**Reference:** Core paper §3.5 (cause-side partition), §6.1 (R-SCOPE); dictionary `cause_side_partition`
+**Reference:** Core paper §9 (cause-side partition), §6.1 (R-SCOPE); dictionary `cause_side_partition`
 
 **Related reading:** [Functions and Rights — why one is a threat cluster and the other is not](https://www.tlctc.net/tlctc-functions-vs-rights.html)
 
@@ -100,7 +100,7 @@ A perspective included in each TLCTC threat cluster definition that describes ho
 
 The sequence of applied Attack Vectors in a cyber incident, representing an ordered sequence of Attack Steps describing a complete attack scenario. Basic notation uses `#X → #Y → #Z` (e.g., `#9→#3→#7`). Attack paths may include velocity annotations showing the time between steps (e.g., `#9 →[Δt=24h] #4 →[Δt=12m] #1`), domain boundary markers using the `||` operator, parallel steps, and Data Risk Event tags.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §11.0 (Path Semantics); Core paper §9, §7
+**Reference:** Handbook §4.2.2 (Global Definitions), §11.0 (Path Semantics); Core paper §10, §7
 
 **Related reading:** [CrowdStrike 2024 Threat Hunting Report — TLCTC](https://www.tlctc.net/tlctc-CrowdStrike2024.html), [Mandiant M-Trends 2025 — TLCTC](https://www.tlctc.net/tlctc-mtrends-2025.html), [ENISA Threat Landscape 2025 — TLCTC](https://www.tlctc.net/tlctc-enisa-2025-threat-report.html), [Same Attack, Four Stories — vendor report comparison](https://www.tlctc.net/tlctc-threat-report-chaos.html), [PASTA threat modeling × TLCTC](https://www.tlctc.net/tlctc-pasta.html), [CKC + ATT&CK + TLCTC — Holy Trinity of Defense](https://www.tlctc.net/blog-ckc-attack-tlctc-synthesis.html), [TLCTC × Threat Modeling Manifesto](https://www.tlctc.net/tlctc-threat-modeling-manifesto.html), [20 annotated attack paths (Ransomware, BEC, OT, ...)](https://www.tlctc.net/tlctc-attack-path-examples.html), [SSDLC for developers — the "S" problem](https://www.tlctc.net/tlctc-ssdlc.html), [TLCTC v2.8 monster prompt — CTI & Forensic](https://www.tlctc.net/tlctc-prompt-cti.html), [Report-to-Radar AI prompt for TLCTC](https://www.tlctc.net/tlctc-prompt-radar.html), [TLCTC v2.8 monster prompt — SOC & Detection](https://www.tlctc.net/tlctc-prompt-soc.html), [TLCTC v2.8 monster prompts — index](https://www.tlctc.net/tlctc-prompt-index.html)
 
@@ -121,13 +121,13 @@ The JSON schema that defines the required structure for documenting attack path 
 
 A single attacker action or event that exploits exactly **one generic vulnerability** in a specific context. Each Attack Step MUST map to exactly one TLCTC cluster (per Axiom VI).
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §4.2.8 (Minimal Classification Procedure); Core paper §9, §3.5
+**Reference:** Handbook §4.2.2 (Global Definitions), §4.2.8 (Minimal Classification Procedure); Core paper §10, §9
 
 ### Attack Vector
 
 The specific path or method used by an attacker to gain unauthorized access to a target system. In the TLCTC framework, each distinct attack vector is a distinct initiating method defined by the **initial generic vulnerability targeted** (per Axiom VII). The vector label MUST be based on cause, not outcome.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), Axiom VII (§2); Core paper §9, §5
+**Reference:** Handbook §4.2.2 (Global Definitions), Axiom VII (§2); Core paper §10, §5
 
 **Related reading:** [VERIS has no cause axis — what 10,047 records show](https://www.tlctc.net/tlctc-veris.html)
 
@@ -231,7 +231,7 @@ A risk model that represents risk as a structure with five elements: Threats (le
 
 A TLCTC cluster whose generic vulnerability **inherently** enables crossing into (or leveraging over) a different domain's control regime. Bridge clusters are: `#8 Physical Attack`, `#9 Social Engineering`, and `#10 Supply Chain Attack`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.4, §5.2 (Topology Classification); Core paper §9, §3.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.4, §5.2 (Topology Classification); Core paper §10, §3.3
 
 **Related reading:** [TLCTC classification decision tree V2.0/V2.1](https://www.tlctc.net/tlctc-decision-tree.html), [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html)
 
@@ -242,7 +242,7 @@ A TLCTC cluster whose generic vulnerability **inherently** enables crossing into
 
 A step-level instance of a bridge cluster that crosses a specific domain boundary. The full notation requires the boundary to be recorded (core §7.3; compact shorthands may omit it) via the domain boundary operator `||[context][@Source→@Target]||`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.6; Core paper §9, §3.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.6; Core paper §10, §3.3
 
 ### BGP Hijacking *(Industry Term)*
 
@@ -276,7 +276,7 @@ See also: Exploiting Server (#2), Exploiting Client (#3), Implementation Flaw
 
 ### Business Risk Event (BRE)
 
-A discrete, observable business-level event on the consequence side of the Bow-Tie model, reached by a **causal** edge from a Data Risk Event or a preceding BRE (it is brought about, after a Δt), or by a **normative** edge from any event that meets a norm's condition, the System Risk Event included (a duty arises or a norm is violated; no Δt is defined). Two named kinds: Compliance Risk Event and Legal Risk Event (v2.8). Examples include notification obligations arising (normative), notifications filed, service outage declarations, media coverage, customer churn, and regulatory fines. BREs may **chain**, forming a variable-length consequence sequence (`SRE → DRE → BRE₁ → BRE₂ → ... → BREₙ`). Each causal transition has its own Δt, the interval that bounds the window for detection and intervention; a statutory deadline is not a Δt but bounds the response process from awareness. A BRE can also be entered directly by a normative edge, with no SRE or DRE before it — an unchanged process becomes non-compliant when a norm is amended: compliance risk, no cluster. An organization's Risk Appetite determines at which point a BRE is designated as the terminal **Business Impact (BI)** — BI is a role a BRE can hold, not a separate event category.
+A discrete, observable business-level event on the consequence side of the Bow-Tie model, reached by a **causal** edge from a Data Risk Event or a preceding BRE (it is brought about, after a Δt), or by a **normative** edge from any event that meets a norm's condition, the System Risk Event included (a duty arises or a norm is violated; no Δt is defined). Two named kinds: Compliance Risk Event and Legal Risk Event (v2.8). Examples include notification obligations arising (normative), notifications filed, service outage declarations, media coverage, customer churn, and regulatory fines. BREs may **chain**, forming a variable-length consequence sequence (`SRE → DRE → BRE₁ → BRE₂ → ... → BREₙ`). Each causal transition has its own Δt, the interval that bounds the window for detection and intervention; a statutory deadline is not a Δt but bounds the response process; the law sets when it starts, often at awareness. A BRE can also be entered directly by a normative edge, with no SRE or DRE before it — an unchanged process becomes non-compliant when a norm is amended: compliance risk, no cluster. An organization's Risk Appetite determines at which point a BRE is designated as the terminal **Business Impact (BI)** — BI is a role a BRE can hold, not a separate event category.
 
 **Reference:** Handbook §6.3.1 (The Consequence Chain), V1.9.1 §The Anatomy of Risk; Core paper §3.4; dictionary `consequence_chain` (v2.7; normative edge widened in v2.8)
 
@@ -341,7 +341,7 @@ See also: CWE, CVE, MITRE ATT&CK, Techniques (TTPs)
 
 Degradation or denial of service caused **primarily** by volume or intensity exceeding finite resources. Resources include: bandwidth, CPU cycles, memory, storage, database connections, API quotas, thread/process pools, file handles. Maps to `#6 Flooding Attack`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-FLOOD (§4.2.5); Core paper §9, §6.1 (R-SPECIFIC, capacity)
+**Reference:** Handbook §4.2.2 (Global Definitions), R-FLOOD (§4.2.5); Core paper §10, §6.1 (R-SPECIFIC, capacity)
 
 ### Cause-Side Partition *(v2.5)*
 
@@ -351,12 +351,12 @@ The partition of the cause side of any risk event into four rows by three questi
 | --- | --- | --- | --- | --- | --- |
 | No | — | — | Failure / external event | OpRisk | none |
 | Yes | No | — | Error in Use | OpRisk | none |
-| Yes | Yes | Yes | Abuse of Rights | OpRisk | none — no SRE; chain starts at the DRE |
-| Yes | Yes | No | Attack | Cyber | the ten TLCTC clusters; SRE recorded |
+| Yes | Yes | Yes, used against its purpose | Abuse of Rights | OpRisk | none — no SRE; chain starts at the DRE |
+| Yes | Yes | No | Attack | Cyber; `#9.2`: fraud or extortion; plain `#9`: neither | the ten TLCTC clusters; SRE recorded |
 
-Entitlement is asked only once intent is present (an unentitled actor who did not intend the outcome is Error in Use, not an attack), and *entitled* means entitled, not permitted. The partition is a property of the action, not of the actor (Axiom IV): an outsider with no grant and an insider outside their grant land in the same Attack row. Only the Attack row is in TLCTC scope; the ten clusters classify its steps and only its steps (R-SCOPE). Third party is a modifier over all four rows, carried by the domain-boundary operator, not a fifth row. Decision procedure: (1) actor? no → failure; (2) intended? no → Error in Use; (3) entitlement covering *this* action? yes → Abuse of Rights; (4) otherwise → the cluster rules (e.g. implementation flaw required → `#2/#3` per R-ROLE; designed function used outside the envelope → `#1`).
+Entitlement is asked only once intent is present (an unentitled actor who did not intend the outcome is Error in Use, not an attack), and *entitled* means entitled, not permitted. The partition is a property of the action, not of the actor (Axiom IV): an outsider with no grant and an insider outside their grant land in the same Attack row. Only the Attack row is in TLCTC scope; the ten clusters classify its steps and only its steps (R-SCOPE). Third party is a modifier over all four rows, carried by the domain-boundary operator, not a fifth row. Decision procedure: (1) actor? no → failure; (2) intended? no → Error in Use; (3) entitlement covering *this* action? yes, used against its purpose → Abuse of Rights, used for its purpose → legitimate use, no risk event; (4) otherwise → the cluster rules (e.g. implementation flaw required → `#2/#3` per R-ROLE; designed function used outside the envelope → `#1`).
 
-**Reference:** Core paper §3.5; dictionary `cause_side_partition`
+**Reference:** Core paper §9; dictionary `cause_side_partition`
 
 See also: Abuse of Rights, Error in Use, Entitlement, R-SCOPE, System Risk Event (SRE), Operational Risk (OpRisk)
 
@@ -370,7 +370,7 @@ In the TLCTC Bow-Tie model: the **System Risk Event (SRE)** — and the SRE the 
 
 A component that **consumes external responses, content, or state** relative to the attacker. The component is in "client role" for the specific interaction being classified.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-ROLE (§4.2.5); Core paper §9, §6.1
+**Reference:** Handbook §4.2.2 (Global Definitions), R-ROLE (§4.2.5); Core paper §10, §6.1
 
 ### Client-Server Relationship
 
@@ -384,7 +384,7 @@ A development role focused on implementation and craftsmanship, responsible for 
 
 ### Compliance Risk Event *(v2.8)*
 
-A Business Risk Event reached by a **normative** edge: an event meets the condition of a norm (statute, regulation, contract or policy), so that a duty arises or the norm stands violated. No Δt is defined on the edge; a statutory deadline bounds the separate response process from awareness. It branches off the chain at whichever event meets the norm's condition — the System Risk Event (an incident-reporting duty, e.g. NIS2 Art. 23), the Data Risk Event (a breach-notification duty, e.g. GDPR Art. 33) or a preceding BRE — and is entered directly when a norm newly applies to an unchanged process. A glossary term, not a dictionary type: the dictionary keeps BREs untyped.
+A Business Risk Event reached by a **normative** edge: an event meets the condition of a norm (statute, regulation, contract or policy), so that a duty arises or the norm stands violated. No Δt is defined on the edge; a statutory deadline bounds the separate response process, and the law sets when it starts, often at awareness. It branches off the chain at whichever event meets the norm's condition — the System Risk Event (an incident-reporting duty, e.g. NIS2 Art. 23), the Data Risk Event (a breach-notification duty, e.g. GDPR Art. 33) or a preceding BRE — and is entered directly when a norm newly applies to an unchanged process. A glossary term, not a dictionary type: the dictionary keeps BREs untyped.
 
 **Reference:** Core paper §3.4; dictionary `consequence_chain` (v2.8)
 
@@ -394,7 +394,7 @@ See also: Business Risk Event (BRE), Normative Edge, Legal Risk Event
 
 In the Bow-Tie model: what results after the central event, including technical and business impact (event chains). Consequences are on the right (effect) side of the Bow-Tie and are recorded as Data Risk Events. Consequences are NOT threat categories.
 
-**Reference:** Handbook §6.1 (Bow-Tie Structure), §6.4 (What TLCTC Does NOT Classify); Core paper §3.4, §3.5
+**Reference:** Handbook §6.1 (Bow-Tie Structure), §6.4 (What TLCTC Does NOT Classify); Core paper §3.4, §9
 
 ### Control
 
@@ -433,25 +433,25 @@ An evaluation of whether a control is actually working as designed in practice, 
 
 Any secret, token, key, or session artifact that enables authentication or authorization decisions. Examples include: passwords, PINs, passphrases, API keys, bearer tokens, OAuth/OIDC tokens, SAML assertions, session cookies, session identifiers, private keys, client certificate keys, Kerberos tickets, SSH keys, hardware token seeds/OTPs, biometric templates (when used as authenticators).
 
-**Reference:** Handbook §4.2.2 (Global Definitions), Axiom X (§2); Core paper §9, §5
+**Reference:** Handbook §4.2.2 (Global Definitions), Axiom X (§2); Core paper §10, §5
 
 ### Credential Acquisition
 
 The act of obtaining, capturing, exposing, deriving, or forging a credential/identity artifact. Credential acquisition maps to the **enabling cluster**—the generic vulnerability that made the acquisition possible.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-CRED (§4.2.5), Axiom X (§2); Core paper §9, §6.1, §5
+**Reference:** Handbook §4.2.2 (Global Definitions), R-CRED (§4.2.5), Axiom X (§2); Core paper §10, §6.1, §5
 
 ### Credential Application
 
 The act of presenting, using, replaying, or leveraging a credential to authenticate and operate as an identity **other than the presenter's own**. So scoped, credential application MUST always map to `#4 Identity Theft`. Authenticating as an identity the target system itself issued to the presenter through a designed enrolment function is authentication as self, not credential application in this sense — see the self-issued proviso under R-CRED.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-CRED (§4.2.5), Axiom X (§2); Core paper §9, §6.1, §5
+**Reference:** Handbook §4.2.2 (Global Definitions), R-CRED (§4.2.5), Axiom X (§2); Core paper §10, §6.1, §5
 
 ### Credential Forgery
 
 The act of creating a credential without possessing the legitimate secret. If forgery succeeds due to an implementation flaw (e.g., weak signing algorithm, missing validation, predictable tokens), the forgery step maps to `#2` or `#3` per R-ROLE. The subsequent use of the forged credential maps to `#4`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-CRED (§4.2.5); Core paper §9, §6.1
+**Reference:** Handbook §4.2.2 (Global Definitions), R-CRED (§4.2.5); Core paper §10, §6.1
 
 ### CVE (Common Vulnerabilities and Exposures)
 
@@ -465,11 +465,11 @@ The specific application of the Bow-Tie Model to cyber risk management, with the
 
 ### Cyber Incident
 
-An actual security breach or system compromise that has occurred, representing the materialization of a cyber risk event where control over IT systems or persons has been lost due to one or more of the 10 Top Level Cyber Threat Clusters.
+An actual security breach or system compromise that has occurred, representing the materialization of a cyber risk event where control over IT systems or persons has been lost due to one or more of the 10 Top Level Cyber Threat Clusters. A case whose only step is `#9.2` is a fraud or extortion case, not a cyber incident *(v2.9)*.
 
 ### Cyber Risk
 
-The probability of occurrence of a cyber event in which control over IT systems or persons is lost due to one or more of the 10 Top Level Cyber Threat Clusters, leading (via event chains) to consequential damage (impact). Cyber risks are a subset of operational risks (OpRisk).
+The probability of occurrence of a cyber event in which control over IT systems or persons is lost due to one or more of the 10 Top Level Cyber Threat Clusters (except `#9.2`, which is fraud or extortion), leading (via event chains) to consequential damage (impact). Cyber risks are a subset of operational risks (OpRisk).
 
 **Related reading:** [ENISA Gap Analysis — TLCTC](https://www.tlctc.net/tlctc-enisa-gap-analysis.html), [NIST NICE × TLCTC — workforce capabilities](https://www.tlctc.net/tlctc-NIST-NICE.html), [FAIR × TLCTC — enhanced quantitative risk](https://www.tlctc.net/tlctc-fair.html), [ISO 27000 × TLCTC — name vs game](https://www.tlctc.net/blog-iso27001-iso27005.html), [OCTAVE × TLCTC v2.0 — causal taxonomy](https://www.tlctc.net/blog-tlctc-octave.html), [EU regulation (NIS2/DORA/CRA) vs TLCTC](https://www.tlctc.net/tlctc-eu-regulation.html), [Why DORA will fail regarding cyber risks](https://www.tlctc.net/tlctc-dora-cyber-risk-failure.html), [TLCTC vs 30+ standards & regulations](https://www.tlctc.net/tlctc-regulatorsANDstandards.html), [Basel operational risk × TLCTC Bow-Tie](https://www.tlctc.net/tlctc-banks-operational-risk-basel.html), [Cyber Resilience Act (CRA) — TLCTC pain points & fixes](https://www.tlctc.net/blog-tlctc-cra-pain-points.html), [Generic vulnerabilities — software & hardware failure](https://www.tlctc.net/tlctc-generic-vulnerabilities.html), [The Two-Layer Framework](https://www.tlctc.net/blog-tlctc-two-layer-framework.html), [The Audit Trap — compliance ≠ security](https://www.tlctc.net/tlctc-audit-trap.html), [TLCTC v2.8 monster prompt — CISO & Risk](https://www.tlctc.net/tlctc-prompt-ciso.html), [The Risk Appetite Conversation Your Board Isn't Having](https://www.tlctc.net/tlctc-strategy.html), [TLCTC — the missing link (brief)](https://www.tlctc.net/tlctc-brief-doc.html), [Strategic risk management implementation guide v2.1](https://www.tlctc.net/tlctc-big-picture.html)
 
@@ -558,7 +558,7 @@ The four distinct paths that data can follow during an attack, each mapping to s
 
 An outcome event describing **Loss of Confidentiality (C)** (data stolen / unauthorized access), **Loss of Integrity (I)** (data modified / unauthorized changes), or **Loss of Availability/Accessibility (A)** (data gone or unreachable, or data present but unusable). Data Risk Events MUST be recorded separately from cluster steps, MUST NOT be used as threat categories, and MUST NOT change the cluster classification of the step that preceded them. Notation: `[DRE: C]`, `[DRE: I]`, `[DRE: A]`, or combinations. The type codes form a **refinement tree** (core §7.6; dictionary `data_risk_events`), not a flat list: `I` MAY be refined into **`Ii`** (Incorrect State — correspondence or completeness fails; the content is wrong) or **`If`** (Misattributed State — provenance or attribution fails; the record claims an origin it does not have, and its content may be perfectly accurate); `A` MAY be refined into **`Av`** (Unavailable State — data gone or unreachable) or **`Ac`** (Inaccessible State — data present but unusable). A parent code stays legal whenever the refinement is unknown or irrelevant. **Stopping rule:** a property is split only where the resulting states differ in the record's present standing — checked against its referent, declared scope, claimed origin or entitled agents — never by the story of how it came to be in that state; the vocabulary is closed at these two splits by decision, every split of `C` is refused, and so is any split by cause (Axiom III). Refinements are read off the record, never off the actor; there is no "manipulated" code. Examples: ransomware encryption = `[DRE: Ac]`; data deletion = `[DRE: Av]`; a value keyed wrongly on purpose = `[DRE: Ii]`; an entry posted under someone else's session = `[DRE: If]`; a transcript showing a command that never ran, written by code standing in for the harness = `[DRE: Ii, If]`; distinction unknown = `[DRE: I]` / `[DRE: A]`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §6.2 (Rule 2), §11.5.3; Core paper §9, §3.5, §7.6
+**Reference:** Handbook §4.2.2 (Global Definitions), §6.2 (Rule 2), §11.5.3; Core paper §10, §9, §7.6
 
 **Related reading:** [Chaos Ransomware — TLCTC forensic](https://www.tlctc.net/chaos-ransomware-tlctc-analysis.html), [VERIS has no cause axis — what 10,047 records show](https://www.tlctc.net/tlctc-veris.html), [LINDDUN vs TLCTC — complementary approaches](https://www.tlctc.net/tlctc-LINDDUN.html), [CVE lists the flaw, CVSS rates it, who names the threat?](https://www.tlctc.net/tlctc-cve-nvd.html), [GDPR vs NIS2 — different trigger points](https://www.tlctc.net/tlctc-gdpr-nis2-triggers.html), [TLCTC classification decision tree V2.0/V2.1](https://www.tlctc.net/tlctc-decision-tree.html), [TLCTC+ for NCSCs & CERTs — national reporting](https://www.tlctc.net/tlctc-plus-ncsc-proposal.html)
 
@@ -579,7 +579,7 @@ Symbol representing the time interval between threat cluster transitions in an a
 
 The environment's **intended** capability to load, interpret, or execute program content. This is the generic vulnerability exploited by `#7 Malware`. Examples: OS loaders, script interpreters, macro engines, browser JS engines, module loaders, container/virtualization runtimes.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#7 Definition); Core paper §9, §4
+**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#7 Definition); Core paper §10, §4
 
 **Related reading:** [The File Type Fallacy — extension blocklists](https://www.tlctc.net/tlctc-file-type-fallacy.html), [GovCERT-CH blocked filetypes × TLCTC](https://www.tlctc.net/tlctc-govcert-blocked-filetypes.html)
 
@@ -591,12 +591,12 @@ The environment's **intended** capability to load, interpret, or execute program
 A strategic indicator measuring the defender's **timing adequacy** relative to Attack Velocity, in two forms read on distributions rather than means *(v2.6)*: detection `DCS_d = TTD_P90 / Δt` and containment `DCS_c = TTC_P90 / Δt`, where TTD and TTC are the defender's time-to-detect and time-to-contain distributions at an edge, read at the 90th percentile. Where Δt is itself a distribution it is read at a fast percentile (P10). It answers one question: does the defender typically act before the attacker completes the transition between two adjacent steps? *(v2.7)* It is a distributional target, not a guarantee for each incident, and it is defined for Δt > 0; a transition recorded as instantaneous is prevention-only.
 
 - **Score < 1.0:** the defender's slow tail beats the attacker's fast one (for `DCS_c`, the target for stopping the transition is met; the slowest incidents can still lose)
-- **Score > 1.0:** the adversary completes the step first
-- **`DCS_d < 1` with `DCS_c > 1`:** the step is typically seen but not stopped
+- **Score > 1.0:** the timing target is missed; the score compares a slow defender with a fast attacker and does not say who usually comes first
+- **`DCS_d < 1` with `DCS_c > 1`:** the detection target is met and the containment target is missed
 
 The v2.0–v2.5 formula `DCS = MTTD / Δt` (mean time to detect) is the mean-based special case of `DCS_d` and remains valid where only means are available.
 
-Example: If a ransomware group moves from #4 to #1 in 10 minutes and your SIEM alerts in 15 minutes at P90, DCS_d = 15/10 = 1.5, indicating systematic blindness requiring automation rather than analyst intervention.
+Example: If a ransomware group moves from #4 to #1 in 10 minutes and your SIEM alerts in 15 minutes at P90, DCS_d = 15/10 = 1.5: the detection target is missed, and automation is the likely way to reach it.
 
 *Scope note.* Despite the historical name, DCS measures timing adequacy, not coverage: it assumes the relevant activity is detectable at all. A detector with 10-second MTTD but low detection probability does not have good coverage merely because Δt is 60 seconds; detection probability and rule coverage must be assessed separately (see the application paper, Part B).
 
@@ -612,13 +612,13 @@ A perspective included in each TLCTC threat cluster definition that provides gui
 
 A set of assets governed by a coherent control regime (policies, monitoring, enforcement, and accountability). Domains may be technical, organizational, or socio-technical. Examples: cyber/IT domain, physical security domain, human decision domain, vendor development domain, cloud provider control-plane domain.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.1; Core paper §9, §3.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.1; Core paper §10, §3.3
 
 ### Domain Boundary
 
 A point where responsibility spheres or control regimes change. Crossing a domain boundary means the attack moves from one set of applicable controls to a different set.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.3; Core paper §9, §3.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.3; Core paper §10, §3.3
 
 **Related reading:** [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html)
 
@@ -629,7 +629,7 @@ A point where responsibility spheres or control regimes change. Crossing a domai
 
 Notation: `||[context][@Source→@Target]||`. Used to explicitly mark where an attack path crosses responsibility spheres. The operator is required on bridge cluster steps (`#8`, `#9`, `#10`) in the full notation and MAY be used with any step that crosses a domain boundary. The context describes the transition type (e.g., [dev], [idp], [update]) and the arrow shows the direction of trust crossing. Test for `#10`: remove the attacker's subversion of the third party or of the trust artifact, not the third party itself; if the step then fails, it is `#10` (core §4). A provider that only carries the attack is marked as transit. Enables precise mapping of responsibility shifts and supply chain attack analysis.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §11.3 (Domain Boundary Operator), §5.3; Core paper §9, §7.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §11.3 (Domain Boundary Operator), §5.3; Core paper §10, §7.3
 
 **Related reading:** [STIX 2.1 and Attack Flow with TLCTC — implementation guide](https://www.tlctc.net/stix-tlctc.html), [IEC 62443 × TLCTC — industrial cybersecurity](https://www.tlctc.net/tlctc-iec62443-v2.html), [FAIR × TLCTC — enhanced quantitative risk](https://www.tlctc.net/tlctc-fair.html), [ISO/SAE 21434 × TLCTC — automotive](https://www.tlctc.net/tlctc-blog-IsoSae21434.html), [CVE lists the flaw, CVSS rates it, who names the threat?](https://www.tlctc.net/tlctc-cve-nvd.html), [EU cyber regulation needs a common taxonomy](https://www.tlctc.net/blog-eu-regulation-tlctc-taxonomy.html), [DORA TLPT × TLCTC V2.1 — boundary & velocity](https://www.tlctc.net/tlctc-regulation-dora-tlpt.html), [TLCTC classification decision tree V2.0/V2.1](https://www.tlctc.net/tlctc-decision-tree.html), [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html), [TLCTC+ for NCSCs & CERTs — national reporting](https://www.tlctc.net/tlctc-plus-ncsc-proposal.html)
 
@@ -719,9 +719,9 @@ A transition between two adjacent Attack Steps, represented by the sequence oper
 
 ### Entitlement *(v2.5)*
 
-What an accountable grantor actually conferred on a person for an action: an access right, a role, or a mandate, held genuinely. Its envelope is **scope** — the objects, the actions, and the limits (quantity, value, time, frequency) the grant covers. **Purpose** is not part of the envelope: it is the conduct norm the grant is given for; an in-envelope action against it is Abuse of Rights, and purpose never widens or narrows the envelope. **Entitled is not permitted.** Permission is what the access-control system happens to return; entitlement is what a grantor conferred. The two are supposed to coincide and frequently do not, and that gap is where the classification of a technical act can depend on a governance document — the framework refuses to pretend a question about authorization can be answered without consulting the authority. **An entitlement attaches to the person, never to the token:** an attacker holding a credential was never a grantee, so no action they take is inside any envelope (`#4` per R-CRED, then `#1`). The entitlement test is the authorization-side counterpart of R-CRED's authentication-side test (is the system deceived about who is authenticating?): both ask about the truth of a relation, never about the identity of the claimant.
+What an accountable grantor actually conferred on a person or technical identity for an action: an access right, a role, or a mandate, held genuinely. Its envelope is **scope** — the objects, the actions, and the limits (quantity, value, time, frequency) the grant covers. **Purpose** is not part of the envelope: it is the conduct norm the grant is given for; an in-envelope action against it is Abuse of Rights, and purpose never widens or narrows the envelope. **Entitled is not permitted.** Permission is what the access-control system happens to return; entitlement is what a grantor conferred. The two are supposed to coincide and frequently do not, and that gap is where the classification of a technical act can depend on a governance document — the framework refuses to pretend a question about authorization can be answered without consulting the authority. **An entitlement attaches to the person or technical identity it was granted to, never to the token:** a consent obtained by deception or coercion confers none, and an attacker holding a credential was never a grantee, so no action they take is inside any envelope (`#4` per R-CRED, then `#1`). The entitlement test is the authorization-side counterpart of R-CRED's authentication-side test (is the system deceived about who is authenticating?): both ask about the truth of a relation, never about the identity of the claimant.
 
-**Reference:** Core paper §3.5; dictionary `cause_side_partition.entitlement`
+**Reference:** Core paper §9; dictionary `cause_side_partition.entitlement`
 
 See also: Abuse of Rights, Cause-Side Partition, R-SCOPE, R-CRED
 
@@ -729,7 +729,7 @@ See also: Abuse of Rights, Cause-Side Partition, R-SCOPE, R-CRED
 
 The second row of the cause-side partition: an actor — any actor — producing an outcome they did not intend. Entitlement is not asked: a visitor who trips a breaker is Error in Use, not `#8`; an administrator who mistypes a command and drops a table is Error in Use, not `#1`. Operational risk, no cluster, no attacker's view. Error in Use can enter any altitude directly and can produce any Data Risk Event type — a misdirected email is `C`, an accidental purge is `Av`, a value keyed wrongly is `Ii` — and, where it breaks a system, it produces a System Failure, not a System Compromise.
 
-**Reference:** Core paper §3.5; dictionary `cause_side_partition`
+**Reference:** Core paper §9; dictionary `cause_side_partition`
 
 See also: Cause-Side Partition, Abuse of Rights, System Failure, Operational Risk (OpRisk)
 
@@ -751,7 +751,7 @@ The subscript (a, b, etc.) distinguishes parallel regulatory branches triggered 
 
 ### Event Chain Length *(V2.0)*
 
-The number of events between the initial incident (E1) and the event at which a regulatory duty arises (E3x). Shorter chains mean a duty can arise sooner. Since v2.7 the duty itself is reached by a normative edge with no Δt (since v2.8 from any event that meets the norm's condition, the SRE included), and its clock starts at awareness, not at the triggering event: the deadline bounds the response process from awareness. Example: NIS2 path (E1→E3b) = 2 events, early warning within 24h of becoming aware of a significant incident; GDPR path (E1→E2→E3a) = 3 events, notification within 72h of becoming aware of a personal-data breach. Understanding chain length helps CISOs structure incident response playbooks to meet multiple regulatory timelines from a single incident.
+The number of events between the initial incident (E1) and the event at which a regulatory duty arises (E3x). Shorter chains mean a duty can arise sooner. Since v2.7 the duty itself is reached by a normative edge with no Δt (since v2.8 from any event that meets the norm's condition, the SRE included), and the deadline bounds the response process, not the edge; the law sets when it starts, often at awareness. Example: NIS2 path (E1→E3b) = 2 events, early warning within 24h of becoming aware of a significant incident; GDPR path (E1→E2→E3a) = 3 events, notification within 72h of becoming aware of a personal-data breach. Understanding chain length helps CISOs structure incident response playbooks to meet multiple regulatory timelines from a single incident.
 
 ### Exploit Code
 
@@ -802,7 +802,7 @@ See also: Physical Attack (#8), USB Baiting
 
 ### Fast Velocity Class *(V2.0)*
 
-A velocity classification where attack progression occurs within minutes. Typical threat clusters: #3 (Exploiting Client), #2 (Exploiting Server). Control strategy requires automated containment and EDR blocking, as human analyst response times are insufficient. Example: Drive-by downloads, browser exploits, RCE exploitation.
+A velocity classification where attack progression occurs within minutes. Often seen at transitions of (speed belongs to the transition, not to the cluster): #3 (Exploiting Client), #2 (Exploiting Server). Control strategy requires automated containment and EDR blocking, as human analyst response times are insufficient. Example: Drive-by downloads, browser exploits, RCE exploitation.
 
 ### Flooding Attack (#6)
 
@@ -820,7 +820,7 @@ See also: Foreign Executable Content (FEC), Living Off the Land / LOLBAS, Dual-U
 
 Attacker-controlled (or otherwise untrusted) program text or bytes that are **interpreted, loaded, or executed** by a **general-purpose execution engine** in the target environment. Includes attacker-controlled commands fed into general-purpose interpreters (shells, script hosts). Domain-specific expression languages (SQL, LDAP, XPath, GraphQL, template syntax, configuration languages) are data unless they cause execution in such an engine (see Data vs Code Boundary). Natural-language instructions to a model or agent are not FEC (see Prompt Injection). FEC execution includes in-memory (fileless) execution, interpreted code, macro execution, and reflective loading—no "on-disk" requirement exists.
 
-**Reference:** Handbook §4.2.2 (Global Definitions); Core paper §4 (#7), §9; dictionary `fec`
+**Reference:** Handbook §4.2.2 (Global Definitions); Core paper §4 (#7), §10; dictionary `fec`
 
 **Related reading:** [The File Type Fallacy — extension blocklists](https://www.tlctc.net/tlctc-file-type-fallacy.html), [GovCERT-CH blocked filetypes × TLCTC](https://www.tlctc.net/tlctc-govcert-blocked-filetypes.html)
 
@@ -841,7 +841,7 @@ The single root-level vulnerability category defining a cluster — the **strate
 
 The 10 generic vulnerabilities (attack surfaces) are: functional scope/trust (#1), server-side implementation flaws (#2), client-side implementation flaws (#3), identity-artifact binding (#4), lack of sufficient control over the communication path (#5), finite capacity limitations (#6), designed execution capability (#7), physical accessibility and physical-layer properties (#8), human psychological factors (#9), and third-party trust dependencies (#10).
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §4.2.8 (Step 2), Axiom VI (§2); Core paper §9, §3.5, §5
+**Reference:** Handbook §4.2.2 (Global Definitions), §4.2.8 (Step 2), Axiom VI (§2); Core paper §10, §9, §5
 
 
 
@@ -863,6 +863,14 @@ The governance function in NIST CSF 2.0, operating at a strategic level to estab
 An application-layer denial of service attack that overwhelms a web server with seemingly legitimate HTTP requests. In TLCTC: maps to `#6 Flooding Attack` — the primary mechanism is volume exceeding finite capacity at the application layer. Distinguished from implementation-flaw-based DoS (which maps to `#2` or `#3` per R-SPECIFIC, capacity).
 
 See also: Flooding Attack (#6), DDoS, Slowloris, SYN Flood
+
+### Human System Compromise *(v2.9)*
+
+The type of System Compromise recorded by `#9` Social Engineering: a person's decision is brought under the attacker's control by deception or coercion. It occurs at the moment the person acts, for example approves a payment or types a password, and it holds for both bridges, `#9.1` and `#9.2`. Nothing about the IT system has to be compromised yet: in a romance scam the payment system works as designed. Where the person opens a system to the attacker, the IT System Compromise comes with the next step, for example `#4` when the disclosed password is used.
+
+**Reference:** Core paper §3.4; dictionary `system_risk_event`
+
+See also: IT System Compromise, System Risk Event (SRE), Social Engineering (#9)
 
 ---
 
@@ -889,9 +897,9 @@ A threat cluster where an attacker presents or uses authentication credentials (
 **Critical distinction:** Credentials have dual operational nature:
 
 - **Acquisition/Exposure:** When credentials are obtained through another cluster (e.g., #2 SQL injection, #5 MitM, #7 keylogger, #9 Phishing), map to the enabling cluster (Loss of Confidentiality consequence)
-- **Use/Application:** The subsequent *use* of acquired credentials—regardless of acquisition method—always maps to #4 Identity Theft (Loss of Control / system compromise event)
+- **Use/Application:** The subsequent *use* of acquired credentials to authenticate as an identity other than the presenter's own—regardless of acquisition method—always maps to #4 Identity Theft (Loss of Control / system compromise event)
 
-Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; credential use always maps to #4.
+Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; presenting a credential as an identity other than the presenter's own always maps to #4.
 
 **Peer authenticity *(v2.8)*:** certificate validation, chain of trust, hostname matching and expiry or revocation checking bind a presented identity to its authentic holder, so they are identity binding under `#4` (core Appendix A, C1). A check missing or weak by design is `#4`; a designed check broken in code is `#2`/`#3`, then `#4` at the presentation (R-CRED). Accepting a forged certificate as the server is a `#4` step; reading the traffic that follows is `#5` (R-MITM).
 
@@ -901,13 +909,13 @@ Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; cr
 
 A flaw in code logic, parsing, memory handling, or resource handling that causes crash, hang, or degradation when triggered—**without** requiring volume/intensity to exceed normal capacity. Includes algorithmic complexity weaknesses (e.g., ReDoS). Maps to `#2` or `#3` per R-ROLE, not `#6`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-FLOOD (§4.2.5); Core paper §9, §6.1 (R-SPECIFIC, capacity)
+**Reference:** Handbook §4.2.2 (Global Definitions), R-FLOOD (§4.2.5); Core paper §10, §6.1 (R-SPECIFIC, capacity)
 
 ### Implementation Flaw
 
 A defect in implemented logic (logic, parsing, memory handling, resource handling) enabling unintended behavior when triggered — whether that logic is realized in application source code, firmware, microcode, or hardware description logic (substrate-neutral per the substrate clause of R-SPECIFIC). Implementation flaws are exploited by `#2 Exploiting Server` (server-role) or `#3 Exploiting Client` (client-role).
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#2 and #3 Definitions); Core paper §9, §4
+**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#2 and #3 Definitions); Core paper §10, §4
 
 ### Insider Threat *(Industry Term)*
 
@@ -923,7 +931,7 @@ The dynamic component of the TLCTC JSON architecture containing specific attack 
 
 A TLCTC cluster that operates primarily **within the software domain's** attack surfaces, without inherently crossing to a different responsibility sphere. Internal clusters are: `#1` through `#7`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.5, §5.2 (Topology Classification); Core paper §9, §3.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §5.1.5, §5.2 (Topology Classification); Core paper §10, §3.3
 
 ### Insecure Deserialization *(Industry Term)*
 
@@ -938,6 +946,14 @@ See also: Exploiting Server (#2), Exploiting Client (#3), Implementation Flaw
 Notation: `|[type][@from→@to]|`. Used to annotate boundary crossings **within a single host or system**, such as sandbox escapes, privilege escalations, process boundary violations, and VM escapes. Uses single pipe delimiters to distinguish from the inter-sphere Domain Boundary Operator (`||...||`). Defined boundary types: `sandbox`, `privilege`, `process`, `hypervisor`. The `memory` type is reserved and MUST NOT be used (R-INTRA-9). Intra-system boundaries are observability annotations and never change cluster classification (R-INTRA-7). Example: `#3 |[sandbox][@renderer→@os]|` — browser exploit escaping renderer sandbox.
 
 **Reference:** Handbook §11.3.6 (Intra-System Boundary Operator); Core paper §7.5
+
+### IT System Compromise *(v2.9)*
+
+The type of System Compromise recorded by the clusters `#1` to `#8` and `#10`: the behavior, privileges, data or trust relationships of an IT or OT system, or of a communication relationship it takes part in, are brought outside what their owner controls, in service of the attacker's objective. The type follows from the cluster; nobody chooses it separately.
+
+**Reference:** Core paper §3.4; dictionary `system_risk_event`
+
+See also: Human System Compromise, System Risk Event (SRE)
 
 ---
 
@@ -960,7 +976,7 @@ This architecture separates universal framework definitions from specific attack
 
 ### KCI (Key Control Indicator)
 
-A metric that measures the operational performance of security controls, verifying that intended actions are taken at the appropriate frequency. KCIs provide insights on the ability to apply correct controls correctly, highlighting process weaknesses and tool effectiveness. Example: "Frequency of patch deployments per day" or "Scan verification of implemented patches" for a control requiring critical systems to be patched within 24 hours.
+A metric that measures the effectiveness of controls against their control objectives, verifying that intended actions are taken at the appropriate frequency. KCIs provide insights on the ability to apply correct controls correctly, highlighting process weaknesses and tool effectiveness. Example: "Frequency of patch deployments per day" or "Scan verification of implemented patches" for a control requiring critical systems to be patched within 24 hours.
 
 In TLCTC, KCIs sit in the cells of the cluster × function matrix and come in two forms. **Technical KCIs** measure control state and coverage: exposure figures such as unpatched critical vulnerabilities past the patch window, and the attempts the preventive controls blocked — a blocked attempt records no SRE and is control-side evidence, not a risk event (core §3.4). **Procedural KCIs** measure process performance against an SLA, such as mean time to patch (KPI facet).
 
@@ -976,7 +992,7 @@ A measurable value demonstrating the outcome and performance of security process
 
 ### KRI (Key Risk Indicator)
 
-A strategy-layer indicator that counts realised risk events per cause. In TLCTC a cluster's KRI counts its events and incidents: the effective compromises with impact, together with the near misses (incidents without real impact), judged against thresholds derived from risk appetite. A KRI counts events; it does not measure exposure or control state. A figure such as "number of unpatched critical vulnerabilities older than 7 days" is often called a KRI in industry, but in TLCTC it is a KCI, because it states how well a control objective is met; attempts that a preventive control stopped are likewise KCI evidence (core §3.4).
+A strategy-layer indicator that counts realised risk events per cause. In TLCTC a cluster's KRI counts its events and incidents: the effective compromises with impact, together with the near misses (incidents without real impact), judged against thresholds derived from risk appetite. `#9.2` and plain `#9` get figures of their own and do not count towards the cyber KRI *(v2.9)*. A KRI counts events; it does not measure exposure or control state. A figure such as "number of unpatched critical vulnerabilities older than 7 days" is often called a KRI in industry, but in TLCTC it is a KCI, because it states how well a control objective is met; attempts that a preventive control stopped are likewise KCI evidence (core §3.4).
 
 **Reference:** Application paper §10, §11
 
@@ -1013,7 +1029,7 @@ The integrated hierarchical framework of Key Risk Indicators (KRIs), Key Control
 
 ### Latent/Slow Velocity Class *(V2.0)*
 
-A velocity classification where attack progression occurs over days to months. Typical threat clusters: #10 (Supply Chain), #7 (APT Implants). Control strategy focuses on log retention and threat hunting, as detection windows are extended. Example: Supply chain compromises with long dwell times, persistent APT campaigns prioritizing stealth over speed.
+A velocity classification where attack progression occurs over days to months. Often seen at transitions of (speed belongs to the transition, not to the cluster): #10 (Supply Chain), #7 (APT Implants). Control strategy focuses on log retention and threat hunting, as detection windows are extended. Example: Supply chain compromises with long dwell times, persistent APT campaigns prioritizing stealth over speed.
 
 **Related reading:** [Attack velocity (Δt) — the fourth dimension of cyber risk](https://www.tlctc.net/tlctc-attack-velocity.html)
 
@@ -1080,7 +1096,7 @@ A refinement of Loss of Integrity where **correspondence or completeness** fails
 
 ### Loss of Integrity — Misattributed State (LoIf)
 
-A refinement of Loss of Integrity where **provenance or attribution** fails: the record claims an origin, author or authority it does not have, while its content may be perfectly accurate. Examples: an entry posted under someone else's open session, a forged log line, a document carrying a signature or timestamp it was not given, a tool-call transcript written by attacker code in the harness's name. DRE notation: `If` (refined) or `I` (general). Answered by segregation of duties, provenance logging and behavioural monitoring. This is the joint Parker's *Authenticity* names from the other side; TLCTC derives it from the stopping rule rather than adding a category. Not to be confused with an Incorrect State (`Ii`).
+A refinement of Loss of Integrity where **provenance or attribution** fails: the record claims an origin, author or authority it does not have, while its content may be perfectly accurate. Examples: an entry posted under someone else's open session, a forged log line, a document carrying a signature or timestamp it was not given, a tool-call transcript written by attacker code in the harness's name, an order or consent obtained by deception or coercion *(v2.9)*: it claims a free decision that was not there. DRE notation: `If` (refined) or `I` (general). Answered by segregation of duties, provenance logging and behavioural monitoring. This is the joint Parker's *Authenticity* names from the other side; TLCTC derives it from the stopping rule rather than adding a category. Not to be confused with an Incorrect State (`Ii`).
 
 ---
 
@@ -1120,7 +1136,7 @@ A threat cluster where an attacker intercepts, eavesdrops on, modifies, or relay
 
 ### Medium Velocity Class *(V2.0)*
 
-A velocity classification where attack progression occurs within hours. Typical threat clusters: #9 (Phishing), #4 (Manual Credential Abuse). Control strategy utilizes SIEM alerting and analyst triage, as human response times are sufficient for detection and initial response. Example: Phishing campaigns followed by manual reconnaissance and lateral movement.
+A velocity classification where attack progression occurs within hours. Often seen at transitions of (speed belongs to the transition, not to the cluster): #9 (Phishing), #4 (Manual Credential Abuse). Control strategy utilizes SIEM alerting and analyst triage, as human response times are sufficient for detection and initial response. Example: Phishing campaigns followed by manual reconnaissance and lateral movement.
 
 ### Mitigating Controls
 
@@ -1154,7 +1170,7 @@ See also: Identity Theft (#4), Abuse of Functions (#1), Social Engineering (#9)
 
 A controlled point on a communication path that enables interception, observation, modification, injection, replay, or protocol downgrade/stripping. The attacker has achieved the ability to influence communication between two endpoints.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-MITM (§4.2.5); Core paper §9, §6.1
+**Reference:** Handbook §4.2.2 (Global Definitions), R-MITM (§4.2.5); Core paper §10, §6.1
 
 ---
 
@@ -1162,7 +1178,7 @@ A controlled point on a communication path that enables interception, observatio
 
 ### Near Miss *(v2.8)*
 
-In risk management, an incident without real impact: the risk event occurred — a System Risk Event, in most cases with a triggered Data Risk Event — but no business impact (Business Risk Event) followed, because a later control held or the attacker went no further. Example: a phishing lure leads a user to disclose a password, which is reported and reset before anyone presents it — `#9 + [DRE: C]` with no `#4` step (R-CRED). Near misses are counted in the cluster's KRI together with the incidents that had impact. An attempt that a preventive control stopped is not one: it records no SRE, is no event, and is KCI evidence (core §3.4).
+In risk management, an incident without real impact: the risk event occurred — a System Risk Event, in most cases with a triggered Data Risk Event — but no Business Risk Event other than a reporting duty followed, because a later control held or the attacker went no further. Example: a phishing lure leads a user to disclose a password, which is reported and reset before anyone presents it — `#9.1 + [DRE: C]` with no `#4` step (R-CRED). A payment that a deceived person ordered and the bank stopped is a near miss too: the `#9.2` step is complete. Near misses are counted in the cluster's KRI together with the incidents that had impact. An attempt that a preventive control stopped is not one: it records no SRE, is no event, and is KCI evidence (core §3.4).
 
 **Reference:** Application paper §10
 
@@ -1176,7 +1192,7 @@ The National Institute of Standards and Technology Cybersecurity Framework provi
 
 ### NIS2 (Network and Information Security Directive 2) *(Industry Term)*
 
-The EU directive establishing cybersecurity risk management and incident reporting obligations for essential and important entities. In TLCTC: NIS2 is an **incident-triggered regulation** — its reporting duty arises, by a normative edge, at a significant incident (E1 — e.g. a System Compromise) regardless of whether personal data is involved. This contrasts with GDPR, which is **data-triggered** (the duty arises at E2 when personal data is affected). NIS2 Art. 23 requires an early warning within 24 hours of becoming aware of the significant incident, giving a shorter event chain length (E1→E3b = 2 events) than GDPR's notification within 72 hours of awareness (E1→E2→E3a = 3 events). In both, the deadline bounds the response process from awareness; it is not a Δt on the normative edge.
+The EU directive establishing cybersecurity risk management and incident reporting obligations for essential and important entities. In TLCTC: NIS2 is an **incident-triggered regulation** — its reporting duty arises, by a normative edge, at a significant incident (E1 — e.g. a System Compromise) regardless of whether personal data is involved. This contrasts with GDPR, which is **data-triggered** (the duty arises at E2 when personal data is affected). NIS2 Art. 23 requires an early warning within 24 hours of becoming aware of the significant incident, giving a shorter event chain length (E1→E3b = 2 events) than GDPR's notification within 72 hours of awareness (E1→E2→E3a = 3 events). In both, the deadline bounds the response process, which starts at awareness; it is not a Δt on the normative edge.
 
 **Reference:** V1.9.1 §Cyber Threat Radars
 
@@ -1249,7 +1265,7 @@ A commonly used but imprecise term that conflates multiple distinct attack mecha
 
 - **Misconfigured redirect_uri:** `#1 Abuse of Functions` (abusing legitimate OAuth functionality via configuration)
 - **XSS stealing OAuth tokens:** `#2 Exploiting Server` or `#3 Exploiting Client` → `#7 Malware` (the script executes) → `#4 Identity Theft` (the token is used)
-- **Phishing OAuth consent:** `#9 Social Engineering` → `#4 Identity Theft`
+- **Phishing OAuth consent:** `#9.1 + [DRE: If]` → `#1 Abuse of Functions` *(v2.9)*: the app acts under its own identity, so nobody is impersonated. Where the attacker obtains and presents the person's own token, for example in device code phishing, it is `#9.1 → #4`
 - **Authorization code injection:** `#1` (if design abuse) or `#2` (if server-side validation flaw)
 
 This decomposition is not creating ambiguity — it is exposing the security industry's imprecise terminology and enabling more targeted control implementation.
@@ -1274,13 +1290,13 @@ See also: STRIDE, Sub-Threat, Operational Layer
 
 Notation that denotes **concurrent** (or effectively concurrent) steps—actions that occur in the same phase where their ordering is not meaningful. Parallel steps MUST be grouped using parentheses: `(#X + #Y)`. Each element inside a parallel group is a separate Attack Step mapped to exactly one cluster.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §11.2 (Parallel Operator); Core paper §9, §7.1
+**Reference:** Handbook §4.2.2 (Global Definitions), §11.2 (Parallel Operator); Core paper §10, §7.1
 
 ### Parallel Steps
 
 Two or more clusters occurring simultaneously or in tight coordination within the same attack phase. Use when distinct generic vulnerabilities are exploited concurrently rather than sequentially.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §11.2 (Parallel Operator); Core paper §9, §7.1
+**Reference:** Handbook §4.2.2 (Global Definitions), §11.2 (Parallel Operator); Core paper §10, §7.1
 
 ### Pass-the-Hash / Pass-the-Ticket *(Industry Term)*
 
@@ -1325,8 +1341,10 @@ See also: Social Engineering (#9), Spear Phishing, Vishing, Smishing
 
 A threat cluster where an attacker gains unauthorized physical interaction with or causes physical interference to hardware, devices, or data transmission media (including wireless signals). The generic vulnerability is the physical accessibility of infrastructure and the exploitability of physical-layer properties. Encompasses two sub-cluster vectors:
 
-- **Mechanical vector (#8.1, contact):** Requires physical touch or direct interaction (tampering, theft, physical intrusion, unauthorized device connection)
-- **Signal vector (#8.2, no contact):** Exploits physical properties without direct contact (TEMPEST, signal jamming, acoustic attacks, environmental disruption)
+- **Mechanical vector (#8.1):** Force on the hardware (tampering, theft, physical intrusion, a device plugged in)
+- **Signal vector (#8.2):** Energy through the medium (TEMPEST, signal jamming, acoustic attacks, environmental disruption)
+
+Both are forms of physical contact; what differs is force or energy.
 
 **Related reading:** [CWE-514 (covert channel) → TLCTC #8](https://www.tlctc.net/blog-cwe-514-covert-channel-mapping.html), [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html)
 
@@ -1350,11 +1368,11 @@ See also: Flooding Attack (#6), Implementation Defect (Availability Context)
 
 For `#5 Man in the Middle`: **Gaining** a MitM position maps to another cluster (`#1`, `#8`, `#9`, `#10`, or `#2/#3` depending on initial generic vulnerability). **Exploiting** a MitM position (intercept, modify, relay, inject, replay, downgrade actions) maps to `#5`.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-MITM (§4.2.5); Core paper §9, §6.1
+**Reference:** Handbook §4.2.2 (Global Definitions), R-MITM (§4.2.5); Core paper §10, §6.1
 
 ### Preventive Controls
 
-In the Bow-Tie model: barriers on the left (cause) side that reduce likelihood of threats reaching the central event. Corresponds to NIST CSF PROTECT (directly) and IDENTIFY (indirectly, by finding the weakness the barrier must deny).
+In the Bow-Tie model: barriers on the left (cause) side that reduce likelihood of threats reaching the central event. Corresponds to NIST CSF PROTECT (directly), and to IDENTIFY and GOVERN (indirectly: by finding the weakness the barrier must deny, and by deciding ownership, appetite and resources).
 
 **Reference:** Handbook §6.1 (Bow-Tie Structure); Core paper §3.4
 
@@ -1431,7 +1449,7 @@ The layered privilege model in computing systems (Ring 0 through Ring 3) where e
 
 ### R-ABUSE (Function Misuse Determination) **(Deprecated alias)**
 
-*Retired v2.0 whitepaper rule ID; not part of the v2.8 normative registry. Its substance is carried unchanged by the #1 cluster definition and boundary tests (core paper §4). The ID keeps this original meaning and is never reused.*
+*Retired v2.0 whitepaper rule ID; not part of the v2.9 normative registry. Its substance is carried unchanged by the #1 cluster definition and boundary tests (core paper §4). The ID keeps this original meaning and is never reused.*
 
 Original statement: If the attacker's success does not require any implementation flaw and instead abuses intended functionality, scope, or configuration via standard interfaces using expected input types, the step MUST be classified as `#1 Abuse of Functions`.
 
@@ -1463,7 +1481,7 @@ Global mapping rule: Whenever Foreign Executable Content (FEC) is interpreted, l
 
 ### R-FLOOD (Capacity Exhaustion vs Implementation Defect) **(Retired alias)**
 
-*Retired v2.5 rule ID; since v2.6 the **capacity** clause of R-SPECIFIC, with its proposition unchanged. Not part of the v2.8 normative registry; the ID keeps its meaning and is never reused.*
+*Retired v2.5 rule ID; since v2.6 the **capacity** clause of R-SPECIFIC, with its proposition unchanged. Not part of the v2.9 normative registry; the ID keeps its meaning and is never reused.*
 
 Original statement (v2.5): If the primary mechanism is volume or intensity exhausting finite resources, classify as `#6 Flooding Attack`. If the primary mechanism is an implementation defect that causes crash/hang/degradation (including algorithmic complexity), classify as `#2` or `#3` per R-ROLE.
 
@@ -1471,7 +1489,7 @@ Original statement (v2.5): If the primary mechanism is volume or intensity exhau
 
 ### R-CHANNEL (Channel Control vs Code Flaw) **(Retired alias)**
 
-*Retired v2.5 rule ID; since v2.6 the **channel** clause of R-SPECIFIC, with its proposition unchanged until v2.8, which moved peer authenticity to `#4` (see R-SPECIFIC). Not part of the v2.8 normative registry; the ID keeps its v2.5 meaning and is never reused.*
+*Retired v2.5 rule ID; since v2.6 the **channel** clause of R-SPECIFIC, with its proposition unchanged until v2.8, which moved peer authenticity to `#4` (see R-SPECIFIC). Not part of the v2.9 normative registry; the ID keeps its v2.5 meaning and is never reused.*
 
 Original statement (v2.5): If the defective logic is itself a communication-path control — peer authenticity (certificate validation, chain of trust, hostname matching, expiry or revocation checking), channel encryption, or algorithm negotiation — the generic vulnerability is the lack of sufficient control over the communication path and the weakness classifies as `#5 Man in the Middle`, not as `#2` or `#3` under R-ROLE. R-ROLE governs only where the defect is incidental to the control rather than constitutive of it (for example, memory corruption in a TLS parser).
 
@@ -1481,9 +1499,9 @@ R-CHANNEL classifies the *weakness*; R-MITM sequences the *attack path* (positio
 
 ### R-SCOPE (Entitlement Scope Boundary) *(v2.5)*
 
-Admission rule for the whole registry: a step is classified under a cluster only where the action fell **outside the entitlement envelope** an accountable grantor actually conferred for it. Cause-side classification asks three questions in strict order — is there an actor; did they intend the outcome; did an accountable grantor confer an entitlement covering *this* action — and only an intended, unentitled action enters the Attack row, where it is classified under the cluster rules (for example `#2/#3` per R-ROLE where an implementation flaw was required, `#1` where a designed function was used outside the envelope). No actor is failure or external event; an unintended outcome is Error in Use; an intended in-grant action is **Abuse of Rights** — operational risk, no cluster, no System Risk Event, the consequence chain starting at the DRE. Entitlement means entitled, not permitted, and attaches to the person, not the token: credential use by anyone other than the grantee is never inside an envelope (`#4` per R-CRED, subsequent function use `#1`), and exploiting an implementation flaw is never inside any grant. Not an actor test (Axiom IV). Entitlement is tested after intent and before any cluster test because an entitled actor exploiting a code flaw is an attack.
+Admission rule for the whole registry: a step is classified under a cluster only where the action fell **outside the entitlement envelope** an accountable grantor actually conferred for it. Cause-side classification asks three questions in strict order — is there an actor; did they intend the outcome; did an accountable grantor confer an entitlement covering *this* action — and only an intended, unentitled action enters the Attack row, where it is classified under the cluster rules (for example `#2/#3` per R-ROLE where an implementation flaw was required, `#1` where a designed function was used outside the envelope). No actor is failure or external event; an unintended outcome is Error in Use; an intended in-grant action is **Abuse of Rights** — operational risk, no cluster, no System Risk Event, the consequence chain starting at the DRE. Entitlement means entitled, not permitted, and attaches to the person or technical identity it was granted to, not the token: credential use by anyone other than the grantee is never inside an envelope (`#4` per R-CRED, subsequent function use `#1`), and exploiting an implementation flaw is never inside any grant, except in an authorised security test. An entitlement used for its purpose is legitimate use and no risk event. For `#9` the questions are asked about the attacker, not about the deceived person *(v2.9)*. Not an actor test (Axiom IV). Entitlement is tested after intent and before any cluster test because an entitled actor exploiting a code flaw is an attack.
 
-**Reference:** Core paper §3.5, §6.1; dictionary `rules[R-SCOPE]`, `cause_side_partition`
+**Reference:** Core paper §9, §6.1; dictionary `rules[R-SCOPE]`, `cause_side_partition`
 
 See also: Cause-Side Partition, Abuse of Rights, Entitlement, Error in Use, R-CRED
 
@@ -1503,7 +1521,7 @@ See also: R-ROLE, Generic Vulnerability, Flooding Attack (#6), Man in the Middle
 
 ### R-SUBSTRATE (Physical Property vs Implemented Logic) **(Retired alias)**
 
-*Retired v2.5 rule ID; since v2.6 the **substrate** clause of R-SPECIFIC, with its proposition unchanged. Not part of the v2.8 normative registry; the ID keeps its meaning and is never reused.*
+*Retired v2.5 rule ID; since v2.6 the **substrate** clause of R-SPECIFIC, with its proposition unchanged. Not part of the v2.9 normative registry; the ID keeps its meaning and is never reused.*
 
 Original statement (v2.5): Classify as `#8 Physical Attack` only where a physical-layer property of the substrate — charge, voltage, electromagnetic emission, temperature, emission-borne timing, wear, or material state — is itself the exploited generic vulnerability. Where the physical layer serves only as the readout channel for a defect in implemented logic, classify by that defect (`#2` or `#3` per R-ROLE). Attacker proximity or possession is **not** the test.
 
@@ -1515,7 +1533,7 @@ R-SUBSTRATE is the *admission* test — whether a weakness qualifies as `#8` at 
 
 ### R-HUMAN (Human Manipulation Isolation) **(Deprecated alias)**
 
-*Retired v2.0 whitepaper rule ID; not part of the v2.8 normative registry. Its substance is carried unchanged by the #9 cluster definition and boundary tests (core paper §4) together with Axiom VI. The ID keeps this original meaning and is never reused.*
+*Retired v2.0 whitepaper rule ID; not part of the v2.9 normative registry. Its substance is carried unchanged by the #9 cluster definition and boundary tests (core paper §4) together with Axiom VI. The ID keeps this original meaning and is never reused.*
 
 Original statement: If the attacker's advantage comes from psychological manipulation of a human, that manipulation step MUST be classified as `#9 Social Engineering`, and any subsequent technical steps MUST be classified separately.
 
@@ -1523,7 +1541,7 @@ Original statement: If the attacker's advantage comes from psychological manipul
 
 ### R-INTRA (Intra-System Boundary Rules) *(V2.1)*
 
-The v2.8 normative registry carries exactly **two** R-INTRA rules governing the intra-system operator (`|...|`):
+The v2.9 normative registry carries exactly **two** R-INTRA rules governing the intra-system operator (`|...|`):
 
 | Rule | Summary |
 |---|---|
@@ -1544,7 +1562,7 @@ Global mapping rule: The method of gaining a privileged communication-path posit
 
 ### R-PHYSICAL (Physical Domain Isolation) **(Deprecated alias)**
 
-*Retired v2.0 whitepaper rule ID; not part of the v2.8 normative registry. Its sequencing substance is carried by the #8 cluster definition and boundary tests (core paper §4); its admission question is now settled normatively by R-SPECIFIC, substrate clause. The ID keeps this original meaning and is never reused.*
+*Retired v2.0 whitepaper rule ID; not part of the v2.9 normative registry. Its sequencing substance is carried by the #8 cluster definition and boundary tests (core paper §4); its admission question is now settled normatively by R-SPECIFIC, substrate clause. The ID keeps this original meaning and is never reused.*
 
 Original statement: If the attacker's advantage comes from unauthorized physical interaction or interference with hardware, facilities, media, or signals, that step MUST be classified as `#8 Physical Attack`, and subsequent technical steps MUST be classified separately. Note that the substrate clause of R-SPECIFIC corrects a latent misreading of this phrasing: attacker physical access or proximity is NOT required for `#8`.
 
@@ -1552,7 +1570,7 @@ Original statement: If the attacker's advantage comes from unauthorized physical
 
 ### R-REPL (Replication Group Rules) *(v2.8)*
 
-The v2.8 normative registry carries eight R-REPL rules governing the replication group `(subpath)×N` (core §7.8):
+The v2.9 normative registry carries eight R-REPL rules governing the replication group `(subpath)×N` (core §7.8):
 
 | Rule | Summary |
 |---|---|
@@ -1590,15 +1608,15 @@ The complete transit boundary rule set governing use of the transit operator (`�
 
 | Rule | Name | Summary |
 |---|---|---|
-| **R-TRANSIT-3** | Vendor Code on Target Device | Vendor code running on the target device is NOT transit — it is the attack surface and MUST be classified by R-ROLE |
+| **R-TRANSIT-3** | Vendor Code on Target Device | Vendor code running on the target device is NOT transit — it is the attack surface, classified under the cluster rules (an implementation flaw typically as `#3`) |
 
-Only **R-TRANSIT-3** is part of the v2.8 normative registry. The remaining v2.1 drafting guidance is non-normative notation practice: a transit party must be distinct from source and target and actually sit between them in the delivery path; the annotation is optional (recommended where the intermediary has meaningful control responsibility, omittable for pure conduits); compromise or coercion of the intermediary must be modeled as its own preceding cluster step; transit annotations never change cluster classification (see SG-2); and chained transit may be used when each party has independent analytical relevance. The withdrawn draft IDs R-TRANSIT-1, -2, -4, -5, -6, -7, -8 are not to be cited.
+Only **R-TRANSIT-3** is part of the v2.9 normative registry. The remaining v2.1 drafting guidance is non-normative notation practice: a transit party must be distinct from source and target and actually sit between them in the delivery path; the annotation is optional (recommended where the intermediary has meaningful control responsibility, omittable for pure conduits); compromise or coercion of the intermediary must be modeled as its own preceding cluster step; transit annotations never change cluster classification (see SG-2); and chained transit may be used when each party has independent analytical relevance. The withdrawn draft IDs R-TRANSIT-1, -2, -4, -5, -6, -7, -8 are not to be cited.
 
 **Reference:** core paper §6.2 (R-TRANSIT-3), §11.3.5 (Transit Boundary Operator)
 
 ### Realtime Velocity Class *(V2.0)*
 
-A velocity classification where attack progression occurs within seconds or milliseconds. Typical threat clusters: #6 (Flooding), #2 (Wormable Exploits). Control strategy must rely on architecture, hardening, and circuit breakers, as detection and response times are insufficient. Example: DDoS attacks, wormable exploits like EternalBlue, automated exploitation frameworks.
+A velocity classification where attack progression occurs within seconds or milliseconds. Often seen at transitions of (speed belongs to the transition, not to the cluster): #6 (Flooding), #2 (Wormable Exploits). Control strategy must rely on architecture, hardening, and circuit breakers, as detection and response times are insufficient. Example: DDoS attacks, wormable exploits like EternalBlue, automated exploitation frameworks.
 
 ### Regulatory Trigger Point *(V2.0)*
 
@@ -1619,7 +1637,7 @@ A parenthesised attack subpath followed by a multiplier, recording that the same
 
 The organizational owner of a domain, denoted as `@Entity`. Examples: `@Org`, `@Vendor`, `@Facilities`, `@HR`, `@CloudProvider`, `@MSP`. Different spheres have different policies, teams, governance structures, and potentially different legal boundaries. Domain boundary definitions identify where responsibility and control shift during an attack, which is critical for incident response, forensics, and legal responsibility. Defined in `tlctc-responsibility-spheres.json` and customizable per organization. Standard spheres include: Attacker Side, Third-Party/Vendor Side, Victim Side, Shared/Transit. Used in conjunction with the domain boundary operator (||) in attack path notation.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §11.4, §5.1.2; Core paper §9, §7.3, §3.3
+**Reference:** Handbook §4.2.2 (Global Definitions), §11.4, §5.1.2; Core paper §10, §7.3, §3.3
 
 ### Risk Event
 
@@ -1629,7 +1647,7 @@ In the TLCTC Bow-Tie model, the central occurrence that represents the materiali
 
 Classification of a component as server-role or client-role based on its behavior in the specific interaction being classified. The same software product MAY appear as server-role in one interaction and client-role in another. Classification MUST follow the role of the component being exploited in the step.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-ROLE (§4.2.5); Core paper §9, §6.1
+**Reference:** Handbook §4.2.2 (Global Definitions), R-ROLE (§4.2.5); Core paper §10, §6.1
 
 ### RS Container (Respond Container) *(V2.0)*
 
@@ -1674,7 +1692,7 @@ See also: Exploiting Server (#2), Exploiting Client (#3), Malware (#7)
 
 ### RFID Skimming *(Industry Term)*
 
-The unauthorized reading of RFID (Radio-Frequency Identification) chips from proximity, typically to clone access cards or extract stored data. In TLCTC: maps to `#8 Physical Attack` (specifically the `#8.2` signal vector, no contact) — the attacker exploits physical properties (radio frequency emanations) without direct contact with the target device.
+The unauthorized reading of RFID (Radio-Frequency Identification) chips from proximity, typically to clone access cards or extract stored data. In TLCTC: maps to `#8 Physical Attack` (specifically the `#8.2` signal vector) — the attacker exploits physical properties (radio frequency emanations) through the medium.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#8)
 
@@ -1768,7 +1786,7 @@ The operator meaning: the right-hand step occurs after the left-hand step, and t
 
 A component that **accepts and handles inbound requests or stimuli** relative to the attacker. The component is in "server role" for the specific interaction being classified.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-ROLE (§4.2.5); Core paper §9, §6.1
+**Reference:** Handbook §4.2.2 (Global Definitions), R-ROLE (§4.2.5); Core paper §10, §6.1
 
 ### Session Hijacking *(Industry Term)*
 
@@ -1816,7 +1834,7 @@ See also: System Risk Event (SRE), Loss of Control / System Compromise, Error in
 
 ### System Risk Event (SRE)
 
-Any risk event at the **system altitude** — the point at which a system's behavior, privileges, data, or trust relationships depart from what its owner controls — and the central event in the TLCTC Cyber Bow-Tie model. The SRE the framework defines is **System Compromise / Loss of Control**: the behavior, privileges, data, or trust relationships of a system — or of a communication relationship it takes part in — are brought outside what their owner controls, in service of an attacker's objective; reached only through cluster steps; the pivot of the bow-tie. Other events at the same altitude that serve no attacker's objective — **System Failure / Loss of Function** foremost — are operational risk, no cluster; the framework names them to place its boundary, not to classify them. Abuse of Rights produces no SRE at all — the system was obeyed, not compromised, and did not fail — so its chain begins at the DRE. One SRE is recorded **per cluster step**: the thought experiment derives each cluster as a generic vulnerability by which control departs from the owner, so every step the framework classifies takes behavior, privileges, data, or trust relationships outside what their owner controls — whether it reaches the system directly (hardware and OT included, under #8) or through a person (#9). A path of *n* cluster steps records *n* SREs, each admitting a DRE, a chained SRE against the same or another system, or both. Compromise is not confined to code execution or persistence: what makes a step a compromise is that the system's behavior passed out of its owner's control, not that the attacker acquired anything — a server-role flaw yielding an arbitrary file read has already made the system serve what its owner never authorized it to serve. The data that comes back is the DRE, on the consequence side; judging the compromise by what was obtained would let an outcome settle a cause-side question, which Axiom III forbids. The SRE is the pivot point between the cause side (threat clusters exploiting generic vulnerabilities) and the consequence side (data and business risk events); the bow-tie is a structure applied *at* an SRE, not a claim that an incident holds only one. It is the first event in the consequence chain **SRE → DRE → BRE\***, where each causal transition has its own Δt, the interval that bounds the window for detection and intervention. Not every SRE leads to a DRE — detection and containment at the central event can break the chain before data-level consequences materialize.
+Any risk event at the **system altitude** — the point at which a system's behavior, privileges, data, or trust relationships depart from what its owner controls — and the central event in the TLCTC Cyber Bow-Tie model. The SRE the framework defines is **System Compromise / Loss of Control**: the behavior, privileges, data, or trust relationships of a system — or of a communication relationship it takes part in — are brought outside what their owner controls, in service of an attacker's objective; reached only through cluster steps; the pivot of the bow-tie. Other events at the same altitude that serve no attacker's objective — **System Failure / Loss of Function** foremost — are operational risk, no cluster; the framework names them to place its boundary, not to classify them. Abuse of Rights produces no SRE at all — the system was obeyed, not compromised, and did not fail — so its chain begins at the DRE. System Compromise has two types *(v2.9)*: **IT System Compromise** (`#1` to `#8`, `#10`) and **Human System Compromise** (`#9`), where a person's decision passes under the attacker's control. One SRE is recorded **per cluster step**: the thought experiment derives each cluster as a generic vulnerability by which control departs from the owner, so every step the framework classifies takes behavior, privileges, data, or trust relationships outside what their owner controls — at an IT or OT system (hardware included, under #8) or, with #9, at a person's decision. A path of *n* cluster steps records *n* SREs, each admitting a DRE, a chained SRE against the same or another system, or both. Compromise is not confined to code execution or persistence: what makes a step a compromise is that the system's behavior passed out of its owner's control, not that the attacker acquired anything — a server-role flaw yielding an arbitrary file read has already made the system serve what its owner never authorized it to serve. The data that comes back is the DRE, on the consequence side; judging the compromise by what was obtained would let an outcome settle a cause-side question, which Axiom III forbids. The SRE is the pivot point between the cause side (threat clusters exploiting generic vulnerabilities) and the consequence side (data and business risk events); the bow-tie is a structure applied *at* an SRE, not a claim that an incident holds only one. It is the first event in the consequence chain **SRE → DRE → BRE\***, where each causal transition has its own Δt, the interval that bounds the window for detection and intervention. Not every SRE leads to a DRE — detection and containment at the central event can break the chain before data-level consequences materialize.
 
 > **Disambiguation:** "Loss of Control" is always abbreviated **SRE**, never "LoC". The abbreviation **LoC** is reserved exclusively for Loss of Confidentiality, a *consequence*-side Data Risk Event. See **Loss of Confidentiality (LoC)**.
 
@@ -1838,10 +1856,12 @@ See also: System Risk Event (SRE), Control Objective, Umbrella Controls, Local C
 
 A threat cluster where an attacker psychologically manipulates individuals into performing actions counter to their or their organization's best interests, such as divulging confidential information, granting access, executing code, or bypassing security procedures. The generic vulnerability is human psychological factors: gullibility, trust, ignorance, fear, urgency, authority bias, curiosity, or general compromisability. Often serves as the initial vector enabling other threat clusters (e.g., #9→#4 for credential harvesting, #9→#7 for malware installation, #9→#1 for feature misconfiguration).
 
-As a bridge cluster, #9 can lead to two places. The proposed sub-clusters (TLCTC+ v0.11, Operational Enumeration) are told apart by what the deceived person's own action opens to the attacker:
+As a bridge cluster, #9 can lead to two places. Its two sub-clusters *(v2.9)* are told apart by what the deceived or coerced person's own action opens to the attacker:
 
 - **Bridge into cyber (#9.1):** the person opens a system or data (access, a secret, code execution, a changed record, disclosed protected data). A further cluster step or a Data Risk Event usually follows.
-- **Bridge into fraud or extortion (#9.2):** the person hands over money, goods or a service. A business event follows directly; it is not counted as a cyber threat.
+- **Bridge into fraud or extortion (#9.2):** the person hands over money, goods or a service. The order or consent carries `[DRE: If]`, and a Business Risk Event follows; it is counted as fraud or extortion, not as a cyber threat.
+
+Where the evidence does not show the bridge, or the action opened neither, the step is plain `#9` and counted separately; if it enables a step of another cluster, it counts as `#9.1`. The step is complete when the person acts, and it records a Human System Compromise.
 
 **Related reading:** [CVE-2026-21510: Windows Shell SmartScreen bypass](https://www.tlctc.net/cve-2026-21510.html), [Topology of cyber attacks — Bridge vs Internal](https://www.tlctc.net/tlctc-topology-of-cyber-attacks.html), [TLCTC+ for NCSCs & CERTs — national reporting and the two bridges of #9](https://www.tlctc.net/tlctc-plus-ncsc-proposal.html)
 
@@ -2016,7 +2036,7 @@ Notation: `||[context][@Source⇒@Carrier→@Target]||`. An extension to the Dom
 
 Any reliance relationship where a third party can influence your domain. Examples: software components/libraries/dependencies, update/distribution channels, federation relationships (IdP/SP), managed control planes, SaaS admin consoles, signing/attestation/provenance chains, firmware/hardware supply chains, CI/CD pipeline integrations.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#10 Definition); Core paper §9, §4
+**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#10 Definition); Core paper §10, §4
 
 ### Threat (in TLCTC)
 
@@ -2030,7 +2050,7 @@ An organizational construct that groups a set of threats exploiting a common gen
 
 ### Threat Topology
 
-A structural property of TLCTC describing whether a threat cluster (or a concrete attack step) operates primarily within the software domain's technical attack surfaces (**internal**) or enables crossing domain boundaries (**bridge**).
+A structural property of TLCTC describing whether a threat cluster (or a concrete attack step) operates primarily within the software domain's technical attack surfaces (**internal**) or enables crossing domain boundaries (**bridge**), into the software domain or, for `#9.2`, into fraud or extortion.
 
 **Reference:** Handbook §5.0 (Topology in TLCTC), §5.1 (Definitions); Core paper §3.3
 
@@ -2042,7 +2062,7 @@ Precedence rules applied when a step appears to fit multiple clusters. Since v2.
 
 ### TEMPEST *(Industry Term)*
 
-A codename for standards and techniques related to electromagnetic emanation security — both the interception of unintentional electromagnetic emissions from electronic equipment and the shielding against such interception. In TLCTC: TEMPEST attacks map to `#8 Physical Attack` (specifically the `#8.2` signal vector, no contact) — exploiting physical emanation properties without direct contact with the target device. Related techniques include Van Eck Phreaking.
+A codename for standards and techniques related to electromagnetic emanation security — both the interception of unintentional electromagnetic emissions from electronic equipment and the shielding against such interception. In TLCTC: TEMPEST attacks map to `#8 Physical Attack` (specifically the `#8.2` signal vector) — exploiting physical emanation properties through the medium. Related techniques include Van Eck Phreaking.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#8)
 
@@ -2111,13 +2131,13 @@ See also: Detection Coverage Score (DCS), Attack Velocity (Δt), KCI (Key Contro
 
 The moment your domain **honors** the Third-Party Trust Link and treats a Trust Artifact/Decision as authoritative. Actions at TAE include: validate, accept, install, apply, execute, attach privileges. `#10 Supply Chain Attack` is placed at the TAE. `#10` requires the accepted artifact, or the third party issuing it, to have been subverted before acceptance (subversion test, core §4). Planting counts as subversion: an attacker-authored artifact placed in a channel the target trusts (a malicious package on a public registry, an image or model on a trusted hub, a dependency served under a trusted name) is a subverted service response of that channel, and its acceptance is the TAE. In federation, presenting an assertion as another identity is `#4`; a service provider honouring an assertion from an identity provider that was not subverted is not a step; `#10` applies only where the identity provider or its federation trust material was itself subverted (`#10 → #4`).
 
-**Reference:** Handbook §4.2.2 (Global Definitions), R-SUPPLY (§4.2.5), §4.1 (#10 Definition); Core paper §9, §6.1, §4
+**Reference:** Handbook §4.2.2 (Global Definitions), R-SUPPLY (§4.2.5), §4.1 (#10 Definition); Core paper §10, §6.1, §4
 
 ### Trust Artifact / Trust Decision (TAD)
 
 What crosses the boundary and is accepted as authoritative in a third-party trust relationship. Examples: SAML/OIDC assertions, federated tokens, signed packages/updates/container images, CI build artifacts/release binaries, policy/configuration pushes, admin actions from managed platforms, firmware images.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#10 Definition); Core paper §9, §4
+**Reference:** Handbook §4.2.2 (Global Definitions), §4.1 (#10 Definition); Core paper §10, §4
 
 ### TTP (Tactics, Techniques, and Procedures)
 
@@ -2174,7 +2194,7 @@ See also: Physical Attack (#8), Malware (#7), Evil Maid Attack
 
 Notation: `→[Δt=value]` or `→[Δt=Xh]`, `→[Δt=Xm]`, `→[Δt=Xs]`. Indicates the observed or estimated time interval between one Attack Step and the next. Velocity annotations are OPTIONAL but RECOMMENDED for operational analysis and threat intelligence sharing.
 
-**Reference:** Handbook §4.2.2 (Global Definitions), §11.5.2, §12.2 (Δt Notation); Core paper §9, §7.2
+**Reference:** Handbook §4.2.2 (Global Definitions), §11.5.2, §12.2 (Δt Notation); Core paper §10, §7.2
 
 ### Velocity Class
 
@@ -2189,7 +2209,7 @@ Categorical labels for Δt ranges that describe the defender's feasible response
 
 ### Van Eck Phreaking *(Industry Term)*
 
-A technique for eavesdropping on the contents of a CRT or LCD display by detecting and decoding the electromagnetic emissions produced by the display. In TLCTC: maps to `#8 Physical Attack` (specifically the `#8.2` signal vector, no contact) — exploiting electromagnetic emanation properties without direct physical contact.
+A technique for eavesdropping on the contents of a CRT or LCD display by detecting and decoding the electromagnetic emissions produced by the display. In TLCTC: maps to `#8 Physical Attack` (specifically the `#8.2` signal vector) — exploiting electromagnetic emanation properties through the medium.
 
 **Reference:** V1.9.1 Buzz-Word Refinement (#8)
 
@@ -2336,7 +2356,7 @@ See also: Exploiting Server (#2), SSRF, Implementation Flaw
 
 ### R-* Rules Quick Reference
 
-The v2.8 normative registry contains exactly **25 rules**: seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8). This table mirrors the canonical dictionary (`tlctc-framework.v2.8.json`); summaries are condensed, the dictionary statement governs.
+The v2.9 normative registry contains exactly **25 rules**: seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8). This table mirrors the canonical dictionary (`tlctc-framework.v2.9.json`); summaries are condensed, the dictionary statement governs.
 
 **Core rules (7):**
 
@@ -2354,7 +2374,7 @@ The v2.8 normative registry contains exactly **25 rules**: seven core rules and 
 
 | Rule | Distinguishes | Key Decision |
 | --- | --- | --- |
-| **R-TRANSIT-3** *(V2.1)* | Transit vs Attack Surface | Vendor code on target device → classify by R-ROLE, not transit |
+| **R-TRANSIT-3** *(V2.1)* | Transit vs Attack Surface | Vendor code on target device → attack surface, classified under the cluster rules, not transit |
 | **R-INTRA-7** *(V2.1)* | Annotation vs Classification | Intra-system crossings never change cluster classification |
 | **R-INTRA-9** *(V2.1)* | Memory Deferral | `memory` boundary type deferred → MUST NOT use |
 | **R-UNRES-2** *(V2.1)* | Annotation vs Cluster | `?`/`…` are epistemic annotations, not clusters (no `#11`/`#12`) |

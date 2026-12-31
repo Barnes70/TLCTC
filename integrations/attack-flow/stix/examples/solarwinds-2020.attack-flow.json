@@ -130,10 +130,10 @@
         },
         "extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a": {
           "extension_type": "property-extension",
-          "tlctc_version": "2.8",
+          "tlctc_version": "2.9",
           "tlctc_incident_id": "SOLARWINDS-SUNBURST-2020",
           "tlctc_source": "layer3-export",
-          "tlctc_framework_ref": "tlctc-framework.v2.8.json",
+          "tlctc_framework_ref": "tlctc-framework.v2.9.json",
           "tlctc_analyst_confidence": "high",
           "tlctc_notation": "#10 ||[update][@Vendor→@Org]|| →[Δt=instant] #7 + [DRE: C] →[Δt=~weeks] #7 →[Δt=?] … →[Δt=?] #1 + [DRE: C] →[Δt=?] #4 →[Δt=?] #1 + [DRE: C]. APT29/Cozy Bear attributed (Axiom IV: actor identity does not change cluster classification). Sources: CISA Alert AA20-352A (https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a); FireEye/Mandiant (https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor); Microsoft MSRC (https://www.microsoft.com/msrc/blog/2020/12/customer-guidance-on-recent-nation-state-cyber-attacks); Microsoft second-stage analysis (https://www.microsoft.com/en-us/security/blog/2021/01/20/deep-dive-into-the-solorigate-second-stage-activation-from-sunburst-to-teardrop-and-raindrop/). Correction (2026-12-30): earlier versions of this record went from SUNBURST straight to the forged tokens, with the backdoor's dormancy (up to two weeks) as the interval and the theft of the signing certificate inside the SUNBURST step. The sources do not support that: a second-stage implant ran in between, the signing certificate was reached later with administrative rights, and no source states the later intervals, so they are '?'. How the administrative rights were obtained is open: s4 is an unresolved gap, see its notes. The token forgery stays #4 without a #10: the tokens were signed with the victim organisation's own federation key, not issued by a subverted third-party identity provider"
         }

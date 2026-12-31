@@ -9,7 +9,7 @@
   'use strict';
 
   // ---------------------------------------------------------------- canon (v2.8)
-  // Names and generic vulnerabilities verbatim from tlctc-framework.v2.8.json.
+  // Names and generic vulnerabilities verbatim from tlctc-framework.v2.9.json.
   const CLUSTERS = [
     { code: '#1', n: 1, name: 'Abuse of Functions', gv: 'The inherent trust, scope, and complexity designed into software functionality and configuration.' },
     { code: '#2', n: 2, name: 'Exploiting Server', gv: 'Server-side implementation flaws enable unintended behavior.' },

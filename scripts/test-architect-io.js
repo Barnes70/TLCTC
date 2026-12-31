@@ -127,7 +127,7 @@ test('exports carry the current framework version and canonical cluster names', 
 });
 
 test('templates follow the rules the editor enforces', () => {
-  const dict = fs.readFileSync(path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json'), 'utf8');
+  const dict = fs.readFileSync(path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.9.json'), 'utf8');
   const labels = Object.fromEntries([...script.matchAll(/value: 'template:(\w+)', text: '[^']*\((\d+) steps/g)].map((m) => [m[1], +m[2]]));
   for (const [k, t] of Object.entries(app('TEMPLATES'))) {
     assert.equal(labels[k], t.path.filter((s) => s.status !== 'unresolved').length, `${k}: step count in the menu`);

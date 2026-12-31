@@ -1,8 +1,8 @@
 {
   "namespace": "tlctc",
   "expanded": "TLCTC - Top Level Cyber Threat Clusters",
-  "description": "TLCTC (Top Level Cyber Threat Clusters) is a cause-oriented cyber threat taxonomy: exactly ten non-overlapping clusters, each defined by the generic vulnerability an attacker exploits rather than by the outcome of the attack. Tags follow TLCTC v2.8. Use cluster= for every cluster whose generic vulnerability was exploited at some step of the attack path (one tag per distinct cluster observed) and entry-cluster= for the cluster of the first step.",
-  "version": 4,
+  "description": "TLCTC (Top Level Cyber Threat Clusters) is a cause-oriented cyber threat taxonomy: exactly ten non-overlapping clusters, each defined by the generic vulnerability an attacker exploits rather than by the outcome of the attack. Tags follow TLCTC v2.9. Use cluster= for every cluster whose generic vulnerability was exploited at some step of the attack path (one tag per distinct cluster observed) and entry-cluster= for the cluster of the first step.",
+  "version": 5,
   "refs": [
     "https://www.tlctc.net",
     "https://github.com/Barnes70/TLCTC",
@@ -22,6 +22,12 @@
       "description": "The cluster of the first step of the attack path, i.e. the initial cause. Exactly one per event.",
       "exclusive": true,
       "uuid": "d07b8fe2-49a9-54b1-8ab5-a4eb3c05b80c"
+    },
+    {
+      "value": "bridge",
+      "expanded": "Bridge of #9 Social Engineering",
+      "description": "Where a Social Engineering step leads: into cyber (#9.1) or into fraud or extortion (#9.2). Use it together with cluster=\"09-social-engineering\", one tag per bridge observed. An event whose only step is #9.2 is a fraud or extortion case and is not counted as a cyber incident. No tag means that the evidence does not show the bridge.",
+      "uuid": "52eac428-5511-5a21-98bd-be68577b37b9"
     }
   ],
   "values": [
@@ -192,6 +198,27 @@
           "colour": "#f59e0b",
           "description": "An attacker compromises systems by subverting third-party software, hardware, services, or update mechanisms that the target trusts and integrates, so that the subverted artifact is accepted as authoritative inside the target's domain. Generic vulnerability: Trust in third-party components and update channels can be subverted.",
           "uuid": "fbbb9c33-070c-541c-a468-b1e8b886ea00"
+        }
+      ]
+    },
+    {
+      "predicate": "bridge",
+      "entry": [
+        {
+          "value": "9.1-cyber",
+          "expanded": "#9.1 Bridge into cyber",
+          "numerical_value": 1,
+          "colour": "#f59e0b",
+          "description": "The deceived person's own action opens a system or data, or changes existing data.",
+          "uuid": "2b78aa62-65fa-5c35-8510-6cbd45762699"
+        },
+        {
+          "value": "9.2-fraud-extortion",
+          "expanded": "#9.2 Bridge into fraud or extortion",
+          "numerical_value": 2,
+          "colour": "#f59e0b",
+          "description": "The deceived person's own action orders or hands over money, goods or a service. The person is reached through an electronic channel, the telephone included.",
+          "uuid": "0df6bbca-77df-5762-a98b-da10286914b4"
         }
       ]
     }

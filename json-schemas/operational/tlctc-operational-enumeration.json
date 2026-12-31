@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "tlctc_version": "2.8",
+    "tlctc_version": "2.9",
     "release_date": "2026-06-07",
     "schema_id": "tlctc-operational-enumeration",
     "schema_version": "1.1.0",
     "publisher": "TLCTC Project",
     "license": "CC-BY-4.0",
-    "notes": "Evolving operational sub-cluster (TLCTC-XX.YY) catalogue — companion to the frozen Layer-1 strategic core. Seeded with the four reference decompositions; #9 carries a first proposal (30 December 2026); the other five open clusters and any refinements are community-extensible. Machine-readable twin of documentation/tlctc-operational-enumeration.md."
+    "notes": "Evolving operational sub-cluster (TLCTC-XX.YY) catalogue — companion to the frozen Layer-1 strategic core. Seeded with four reference decompositions; the two bridges of #9 joined with v2.9; the five open clusters and any refinements are community-extensible. Machine-readable twin of documentation/tlctc-operational-enumeration.md."
   },
   "sub_clusters": [
     {
@@ -65,7 +65,7 @@
       "strategic_id": "#8.1",
       "parent_cluster": "#8",
       "name": "Mechanical vector",
-      "definition": "Physical contact with matter (tampering, theft, intrusion into secure areas).",
+      "definition": "Force on the hardware (tampering, theft, intrusion into secure areas, a device plugged in).",
       "status": "reference"
     },
     {
@@ -73,7 +73,7 @@
       "strategic_id": "#8.2",
       "parent_cluster": "#8",
       "name": "Signal vector",
-      "definition": "Energy propagation with no direct contact (electromagnetic side-channels/TEMPEST, acoustic, environmental).",
+      "definition": "Energy through the medium (electromagnetic side-channels/TEMPEST, jamming, acoustic, environmental).",
       "status": "reference"
     },
     {
@@ -81,20 +81,20 @@
       "strategic_id": "#9.1",
       "parent_cluster": "#9",
       "name": "Bridge into cyber",
-      "definition": "The deceived person's own action opens a system or data to the attacker: it grants access, hands over a secret, executes code, changes a setting or record, or discloses protected data. Usually leads to a further cluster step or a Data Risk Event.",
-      "status": "proposed",
+      "definition": "The deceived person's own action opens a system or data, or changes existing data.",
+      "status": "reference",
       "examples": "Password typed into a fake login page (used or not); remote-access tool installed; MFA prompt approved.",
-      "notes": "Rule R-BRIDGE-9, TLCTC+ specification v0.11 §4.5. Divides #9 by where the bridge leads, not by how the attacker gets in."
+      "notes": "Core paper v2.9, §4 (#9); special cases: TLCTC+ specification v0.12, §4.5. Divides #9 by where the bridge leads, not by how the attacker gets in."
     },
     {
       "id": "TLCTC-09.20",
       "strategic_id": "#9.2",
       "parent_cluster": "#9",
       "name": "Bridge into fraud or extortion",
-      "definition": "The deceived or threatened person hands over money, goods or a service. Leads directly to the business event and is not counted as a cyber threat.",
-      "status": "proposed",
+      "definition": "The deceived person's own action orders or hands over money, goods or a service. The person is reached through an electronic channel, the telephone included.",
+      "status": "reference",
       "examples": "Romance scam payment; CEO fraud; gift card codes sent under threat.",
-      "notes": "Rule R-BRIDGE-9, TLCTC+ specification v0.11 §4.5. Divides #9 by where the bridge leads, not by how the attacker gets in."
+      "notes": "Core paper v2.9, §4 (#9); special cases: TLCTC+ specification v0.12, §4.5. Divides #9 by where the bridge leads, not by how the attacker gets in."
     },
     {
       "id": "TLCTC-10.10",

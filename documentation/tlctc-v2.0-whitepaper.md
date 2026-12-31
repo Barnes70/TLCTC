@@ -12,7 +12,7 @@
 
 &nbsp;
 
-> **Cluster definitions current as of framework v2.8 (2026-12-08).** This
+> **Cluster definitions current as of framework v2.9 ({{DATE}}).** This
 > paper's structure and argument remain those of Version 2.1. The ten generic
 > vulnerability statements are kept harmonized with the framework dictionary,
 > so errata issued after 2.1 — such as the v2.3.1 retightening of #4 and the
@@ -42,15 +42,19 @@
 > revocation checking — as identity binding under `#4` (clarification 4 of
 > §4.2.5; `#5` keeps channel encryption and algorithm negotiation), lets a
 > normative edge start at any event that meets a norm, and adds replication
-> groups to the notation (§11.7, §11.19). The DRE refinement tree (I → Ii/If,
+> groups to the notation (§11.7, §11.19). v2.9 gives `#9` two bridges, `#9.1`
+> into cyber and `#9.2` into fraud or extortion, and System Compromise two
+> types, IT System Compromise and Human System Compromise; an order or consent
+> obtained by deception or coercion carries `If`, and consent phishing is
+> `#9 → #1` (§4.1, §11.13.3; core Appendix A). The DRE refinement tree (I → Ii/If,
 > A → Av/Ac, since v2.5) and its stopping rule are defined in the core paper
 > §7.6 and are not restated here. Rule IDs stated in this paper's
 > §4.2.4–§4.2.5 (R-ABUSE, R-HUMAN, R-PHYSICAL, R-FLOOD, R-CHANNEL,
 > R-SUBSTRATE, and the draft R-TRANSIT/R-INTRA series) are retired or
 > deprecated aliases since v2.6; the normative rule registry is the 25-rule
 > set of the canonical dictionary (see the core paper §6, its Appendix A for
-> every v2.8 change, and the glossary). Where this paper's body differs from
-> the v2.8 core, the core governs. Cite the core paper:
+> every v2.9 change, and the glossary). Where this paper's body differs from
+> the v2.9 core, the core governs. Cite the core paper:
 > [10.5281/zenodo.20633176](https://doi.org/10.5281/zenodo.20633176) (concept DOI).
 
 &nbsp;
@@ -181,7 +185,7 @@ Top-Level Threat Clusters are chained into attack paths to represent complete sc
 Credentials (passwords, tokens, keys, session identifiers, and equivalent access-enabling representations) exhibit dual operational nature:
 
 - **Acquisition (Credential as Data):** (capture, exposure, derivation, forgery) maps to the enabling cluster—the generic vulnerability that made obtaining or creating the credential possible.
-- **Application (Credential as System Element):** (presenting a credential to an authentication/authorization decision point to operate as an identity not the presenter's own) always maps to **#4 Identity Theft**.
+- **Application (Credential as System Element):** (presenting a credential to an authentication/authorization decision point to operate as an identity not the presenter's own) maps to **#4 Identity Theft**.
 
 When both occur in a scenario, express as a sequence: `(enabling cluster) → #4`.
 
@@ -275,7 +279,7 @@ Each cluster below uses the same structure:
 - **Boundary Tests**
 - **Topology**
 
-> **Canonical-source note (normative):** The **Definition**, **Generic Vulnerability**, and **Attacker’s View** strings below are reproduced verbatim from the canonical machine-readable framework dictionary (`tlctc-framework.v2.8.json`), so that this document and the schema cannot drift. The **Scope** and **Developer’s View** fields are canonical in this document and are not carried in the JSON dictionary. The **Boundary Tests** are canonical in the core paper (`tlctc-v2.8-core.md` §4) and mirrored here verbatim; `build-okf` fails when the two lists differ, and `npm run sync-boundary-tests` restores the mirror. Where a conflict is suspected, the JSON dictionary governs the three JSON-owned fields, the core paper governs the boundary tests, and this document governs Scope and Developer’s View.
+> **Canonical-source note (normative):** The **Definition**, **Generic Vulnerability**, and **Attacker’s View** strings below are reproduced verbatim from the canonical machine-readable framework dictionary (`tlctc-framework.v2.9.json`), so that this document and the schema cannot drift. The **Scope** and **Developer’s View** fields are canonical in this document and are not carried in the JSON dictionary. The **Boundary Tests** are canonical in the core paper (`tlctc-v2.9-core.md` §4) and mirrored here verbatim; `build-okf` fails when the two lists differ, and `npm run sync-boundary-tests` restores the mirror. Where a conflict is suspected, the JSON dictionary governs the three JSON-owned fields, the core paper governs the boundary tests, and this document governs Scope and Developer’s View.
 
 ---
 
@@ -295,7 +299,7 @@ Each cluster below uses the same structure:
 
 - If an implementation flaw is required → #2 or #3.
 - If this step enables execution of Foreign Executable Content (FEC, see #7) → record #1 for enablement and `→ #7` for execution (`#1 → #7`).
-- If the step is primarily credential use/presentation → #4.
+- If the step is primarily the use/presentation of a credential to act as another identity → #4.
 - If the step abuses a designed enrolment/registration function to obtain an identity or permissions outside its intended population or scope → #1; subsequent authentication as self is not a #4 step (R-CRED).
 - Natural-language instructions to a model or agent — prompt injection (direct or indirect), jailbreaks, RAG or context poisoning, agent tool abuse — are #1: the model's designed function acting on input it was designed to accept, no implementation flaw, no FEC.
 - If the agent then executes code or commands whose content the attacker controls, including code it generated at the attacker's instruction → `#1 → #7` (R-EXEC); a flaw in the model-serving or agent software → #2/#3 (R-ROLE); a subverted third-party model, dataset or tool → #10 at the TAE.
@@ -324,7 +328,7 @@ Each cluster below uses the same structure:
 
 - If behavior is achieved without an implementation flaw (pure feature/config misuse) → #1.
 - If the vulnerable component is in a client role → #3.
-- TOCTOU / race conditions are implementation flaws → #2 (and `→ #7` only if FEC executes).
+- TOCTOU / race conditions are implementation flaws → #2, or #3 in a client role (and `→ #7` only if FEC executes).
 - If exploitation results in FEC execution → append `→ #7` (`#2 → #7`) per R-EXEC.
 - If exploitation yields security impact without FEC execution (e.g. authorization bypass, SQLi data read/write) → #2 only (data-vs-code boundary, #7); document outcomes as Data Risk Events.
 
@@ -371,7 +375,7 @@ Each cluster below uses the same structure:
 
 **Boundary Tests (normative):**
 
-- Credential acquisition/exposure/derivation/forgery maps to the enabling cluster; credential use/presentation always maps to #4 (R-CRED).
+- Credential acquisition/exposure/derivation/forgery maps to the enabling cluster; credential use/presentation to act as another identity always maps to #4 (R-CRED).
 - If the step creates fraudulent credentials, certificates, or tokens, map that creation/derivation to the enabling mechanism (#1/#2/#3/#7/#10 as appropriate), then map subsequent use to #4.
 - If a certificate or other peer credential is accepted without verifying that the presenter is its authentic holder (certificate validation, chain of trust, hostname matching, expiry or revocation checking), the presentation → #4 where the check is missing or weak by design; where a designed check is broken in code, the flaw is #2/#3 per R-ROLE and the presentation a separate #4 (R-SPECIFIC, channel; R-CRED).
 - If the presented credential was issued to the presenter by the target system through a designed enrolment function, the presenter is the authentic holder → not #4; examine the enrolment step under #1 (R-CRED). If enrolment was completed AS an existing identity, the path is #1 → #4.
@@ -492,7 +496,7 @@ Each cluster below uses the same structure:
 
 **Definition:** An attacker psychologically manipulates individuals into performing actions counter to their best interests.
 
-**Scope:** Psychological manipulation that causes a human to perform an action counter to security interests—disclosing information, granting access, executing content, modifying configuration, or bypassing procedures. Exploited psychological factors include trust, fear, urgency, authority bias, curiosity, ignorance, and fatigue.
+**Scope:** Psychological manipulation that causes a human to perform an action counter to security interests—disclosing information, granting access, executing content, modifying configuration, bypassing procedures, or handing over money, goods or a service. Exploited psychological factors include trust, fear, urgency, authority bias, curiosity, ignorance, and fatigue.
 
 **Generic Vulnerability:** Humans can be influenced into unsafe actions or decisions.
 
@@ -504,9 +508,12 @@ Each cluster below uses the same structure:
 
 - Technical vulnerabilities (CVEs) are never #9.
 - #9 is only the human manipulation step; subsequent technical steps map to their own clusters.
-- Typical sequences: `#9 → #4`, `#9 → #7`, `#9 → #1`.
+- Typical sequences: `#9.1 → #4`, `#9.1 → #7`, `#9.1 → #1`; `#9.2 + [DRE: If]`, then a BRE.
+- If the action of the deceived or coerced person opens a system or data, or changes existing data → `#9.1`. If the person, reached through an electronic channel (§3.3), orders or hands over money, goods or a service → `#9.2`.
+- If the attacker enters the payment order and the person only reads out a code or confirms a prompt → `#9.1` for the person's step. The attacker's own steps are classified separately (#4, #1); the payment is the BRE.
+- If the evidence does not show which bridge was crossed, or the action opened neither → `#9`, counted separately, neither as cyber nor as fraud or extortion. Where a plain `#9` enables a step of another cluster, the bridge is shown and it counts as `#9.1`.
 
-**Topology:** Bridge (Human → Cyber).
+**Topology:** Bridge (Human → Cyber, or Human → Fraud / Extortion).
 
 ---
 
@@ -624,7 +631,7 @@ This convention yields **81 operational positions** per cluster (9 sub-clusters 
 
 ##### Reference Sub-Cluster Definitions
 
-The following four clusters have been refined into sub-cluster vectors. Each decomposition preserves the top-level generic vulnerability and distinguishes vectors by architectural path or physical mechanism. The remaining six clusters (`#1`, `#4`, `#5`, `#6`, `#7`, `#9`) have analytically feasible decompositions but are left open for community refinement and empirical validation.
+The following five clusters have been refined into sub-cluster vectors. Each decomposition preserves the top-level generic vulnerability and distinguishes vectors by architectural path or physical mechanism; `#9` *(v2.9)* is the one exception and divides by where the step leads. The remaining five clusters (`#1`, `#4`, `#5`, `#6`, `#7`) have analytically feasible decompositions but are left open for community refinement and empirical validation.
 
 **#2 Exploiting Server** — *Generic vulnerability: Code imperfection in server-side software.*
 
@@ -659,10 +666,22 @@ The two vectors decompose the *physical mechanism of interaction*.
 | Operational ID | Strategic | Vector | Description |
 | --- | --- | --- | --- |
 | `TLCTC-08.00` | `#8` | *(top-level, reserved)* | Physical Attack |
-| `TLCTC-08.10` | `#8.1` | Mechanical vector | Physical contact with matter |
-| `TLCTC-08.20` | `#8.2` | Signal vector | Energy propagation, no contact required |
+| `TLCTC-08.10` | `#8.1` | Mechanical vector | Force on the hardware |
+| `TLCTC-08.20` | `#8.2` | Signal vector | Energy through the medium |
 
-*Mechanical* means the attacker physically touches or manipulates hardware: tampering, theft, intrusion into secure areas. *Signal* means the attacker exploits energy emissions or environmental conditions without direct contact: electromagnetic side-channels (TEMPEST), acoustic attacks, environmental manipulation. The distinction is falsifiable — it is physics, not interpretation — and maps to categorically different control regimes (physical access controls vs. signal shielding and emission standards).
+*Mechanical* means force on the hardware: tampering, theft, intrusion into secure areas. *Signal* means energy through the medium: electromagnetic side-channels (TEMPEST), acoustic attacks, environmental manipulation. The distinction is falsifiable — it is physics, not interpretation — and maps to categorically different control regimes (physical access controls vs. signal shielding and emission standards).
+
+**#9 Social Engineering** *(v2.9)* — *Generic vulnerability: Humans can be influenced into unsafe actions or decisions.*
+
+The two sub-clusters decompose *where the bridge leads*, by one question: what does the deceived person's own action open to the attacker? Deceived includes coerced.
+
+| Operational ID | Strategic | Vector | Description |
+| --- | --- | --- | --- |
+| `TLCTC-09.00` | `#9` | *(top-level, reserved)* | Social Engineering |
+| `TLCTC-09.10` | `#9.1` | Bridge into cyber | The person's own action opens a system or data, or changes existing data |
+| `TLCTC-09.20` | `#9.2` | Bridge into fraud or extortion | The person's own action orders or hands over money, goods or a service |
+
+*Examples:* A password typed into a fake login page is `#9.1`. A payment ordered after a call from a false CEO is `#9.2`; it is counted as fraud or extortion, not as a cyber threat. A plain `#9` means that the evidence does not show the bridge.
 
 **#10 Supply Chain Attack** — *Generic vulnerability: Necessary trust in third-party components, services, and processes.*
 
@@ -1047,7 +1066,7 @@ These rules are **global**: they apply across all clusters and are **normative**
 | Weak signing/validation allows token forgery | `#2/#3` (per R-ROLE) |
 | Compromised vendor IdP provides tokens | `#10` |
 
-2. **Use always maps to `#4`**, regardless of how the credential was obtained:
+2. **Use to act as another identity always maps to `#4`**, regardless of how the credential was obtained:
 
    - Attacker logs in with stolen password → `#4`
    - Attacker presents captured session cookie → `#4`
@@ -1390,7 +1409,7 @@ The transit operator **MUST** be used only when the intermediary infrastructure 
 
 **R-TRANSIT-3 — Vendor Code on Target Device (Normative):**
 
-Vendor code running **on the target device** is **NOT** transit. It is the attack surface and **MUST** be classified by R-ROLE. The transit operator (`⇒`) is reserved for entities that **relay or carry** the attack between spheres without processing the exploit payload on the target's behalf.
+Vendor code running **on the target device** is **NOT** transit. It is the attack surface and is classified under the cluster rules: an implementation flaw by R-ROLE, typically as `#3`; an abused designed function as `#1` (wording of v2.9). The transit operator (`⇒`) is reserved for entities that **relay or carry** the attack between spheres without processing the exploit payload on the target's behalf.
 
 **Clarifications (Normative):**
 
@@ -1574,12 +1593,12 @@ TLCTC clusters are classified into two **topology types** based on whether they 
 
 ##### Bridge Clusters
 
-**Definition:** Clusters whose generic vulnerability resides **outside the software domain** (physical domain, human decision domain, or third-party trust domain) and therefore commonly serve as **responsibility-sphere transition pivots** in attack paths.
+**Definition:** Clusters whose generic vulnerability resides **outside the software domain** (physical domain, human decision domain, or third-party trust domain) and which therefore commonly serve as **responsibility-sphere transition pivots** in attack paths.
 
 | Cluster | Bridge Type | Boundary Crossed |
 | --- | --- | --- |
 | `#8 Physical Attack` | Physical → Software | Physical security domain → Software security domain |
-| `#9 Social Engineering` | Human → IT | Human decision domain → IT domain |
+| `#9 Social Engineering` | Human → IT (`#9.1`), or Human → Fraud / Extortion (`#9.2`) | Human decision domain → IT domain, or → fraud or extortion |
 | `#10 Supply Chain Attack` | Third-Party → Organization | External vendor domain → Internal organization domain |
 
 **Characteristics of Bridge Clusters:**
@@ -1957,7 +1976,7 @@ Normative consequence:
 | `#6 Flooding Attack` | Internal | Exploits finite capacity limitations within the software domain |
 | `#7 Malware` | Internal | Exploits designed execution capability within the software domain |
 | `#8 Physical Attack` | Bridge | Exploits physical accessibility/interference to enable cyber compromise |
-| `#9 Social Engineering` | Bridge | Exploits human psychology to enable system compromise |
+| `#9 Social Engineering` | Bridge | Exploits human psychology: the person's action opens a system or data (`#9.1`), or hands over money, goods or a service (`#9.2`) |
 | `#10 Supply Chain Attack` | Bridge | Exploits trusted third-party dependencies at the Trust Acceptance Event (TAE) |
 
 #### 5.2.2 Why `#5` Is Not a Bridge (Normative)
@@ -2262,7 +2281,7 @@ The consequence side of the Bow-Tie follows a structured event chain with three 
 
 | Event Type | Abbreviation | Definition | Examples |
 | --- | --- | --- | --- |
-| **System Risk Event** | SRE | Loss of Control / System Compromise — the central Bow-Tie event | Attacker achieves RCE, persistent access established |
+| **System Risk Event** | SRE | Loss of Control / System Compromise — the central Bow-Tie event; an IT System Compromise or, with `#9`, a Human System Compromise (v2.9) | Attacker achieves RCE, persistent access established |
 | **Data Risk Event** | DRE | Loss of Confidentiality, Integrity, or Availability/Accessibility | Data exfiltrated `[DRE: C]`, records modified `[DRE: I]`, service encrypted `[DRE: Ac]` |
 | **Business Risk Event** | BRE | A discrete, observable business-level event reached by a causal edge (with Δt) from a DRE or a preceding BRE, or by a normative edge (without) from any event that meets a norm's condition, the SRE included (v2.8) | Notification duty arising (normative), notification filed, service outage declared, media coverage begins, customer churn measured, fine imposed |
 
@@ -2288,7 +2307,7 @@ SRE (system compromise)
 
 **Key properties of the consequence chain:**
 
-- Every causal transition (SRE→DRE, and DRE→BRE or BRE→BRE where one event brings about the next) has its own **Δt** — the causal interval that bounds the detection and intervention window in which all six NIST CSF functions (GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER) apply. Where a BRE follows by a normative edge (a duty arises), no Δt is defined; a statutory deadline bounds the response process from awareness.
+- Every causal transition (SRE→DRE, and DRE→BRE or BRE→BRE where one event brings about the next) has its own **Δt** — the causal interval that bounds the detection and intervention window in which all six NIST CSF functions (GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, RECOVER) apply. Where a BRE follows by a normative edge (a duty arises), no Δt is defined; a statutory deadline bounds the response process, and the law sets when it starts, often at awareness.
 - Not every SRE leads to a DRE (detection may intervene at the central event), and not every DRE leads to a BRE (containment may limit business impact). Controls at each transition point can break the chain.
 - The consequence chain mirrors the cause side: just as attack paths are variable-length sequences of cluster steps (`#9 → #4 → #1 → #7`), consequence chains are variable-length sequences of risk events (`SRE → DRE → BRE₁ → ... → BREₙ`).
 
@@ -2828,7 +2847,7 @@ DCS = MTTD / Attack Velocity (Δt)
 
 DCS < 1.0
 
-Detection faster than attacker. Control effective.
+Detection target met: typically faster than the attacker.
 
 DCS = 1.0
 
@@ -2836,7 +2855,7 @@ Matches attack speed. Marginal; no buffer.
 
 DCS > 1.0
 
-Attacker wins transition. Control ineffective.
+Detection target missed; the score does not say who usually comes first.
 
 ### 10.6 Velocity-Adjusted Targets
 
@@ -2847,7 +2866,7 @@ Organizations can set **DCS targets per velocity class** aligned to Risk Appetit
 | Latent | 7 days | ≤ 0.5 | < 3.5 days | Hunting cycles |
 | Medium | 4 hours | ≤ 0.8 | < 3.2 hours | SOC SLA, alert tuning |
 | Fast | 10 min | ≤ 0.8 | < 8 min | Automation, playbooks |
-| Realtime | 30 sec | N/A | N/A | Prevention Only |
+| Realtime | 30 sec | N/A | N/A | Prevention and automatic isolation |
 
 ### 10.7 Integrated Indicator Hierarchy
 
@@ -2906,7 +2925,7 @@ INTEGRATED KxI HIERARCHY WITH VELOCITY CONTEXT
 
 - "Unpatched servers increase exposure to Cluster #2 threats"
 - "Lack of MFA reduces control effectiveness against Cluster #4"
-- "High DCS means controls are ineffective for fast-velocity attacks"
+- "High DCS means the detection target for fast-velocity attacks is missed"
 
 ### 10.9 Operational Foundation
 
@@ -3600,7 +3619,7 @@ A textual TLCTC path is **conformant** with this specification if it satisfies a
    - `+` outside parentheses
    - boundary operator as the final element
    - adjacent boundary operators with no step between
-   - DRE tags appended to unresolved-step operators (R-UNRES-5)
+   - DRE or BRE tags appended to unresolved-step operators (R-UNRES-5)
    - partial-confidence operators such as `?#4`, `#4?`, or `#{2|7}` (R-UNRES-9)
 5. *(V2.1)* Intra-system boundary types are limited to: `sandbox`, `privilege`, `process`, `hypervisor`. The `memory` type is reserved and **MUST NOT** be used (R-INTRA-9).
 6. *(V2.1)* Any path containing `?` or `…` is accompanied by a prose annotation explaining the unresolved state (R-UNRES-8).
@@ -3662,19 +3681,20 @@ COUNT         = %x32-39 / %x31-39 1*DIGIT    ; 2 or more, no leading zero
 GEN_ANN       = DT_ANN / "[gen=" ["~"] (1*DIGIT / "?") "]"   ; ×* only: tempo per generation, generation count
 
 ; A STEP is either a classified cluster step or an unresolved-step operator.
-; Unresolved steps MUST NOT carry a DRE_TAG (R-UNRES-5).
+; Unresolved steps MUST NOT carry a DRE_TAG or a BRE_TAG (R-UNRES-5).
 STEP          = CLASSIFIED_STEP / UNRESOLVED_STEP
 CLASSIFIED_STEP = CLUSTER_REF [*SP BOUNDARY] *(*SP INTRA_BOUNDARY) STEP_TRAILER
 
 ; Shared trailer for step-level and group-level annotations/outcomes.
-STEP_TRAILER  = *(*SP STEP_ANN) [*SP DRE_TAG]
+STEP_TRAILER  = *(*SP STEP_ANN) [*SP DRE_TAG] *(*SP BRE_TAG)
 
 ; V2.1 Unresolved-Step Operators (see §11.5.4)
 UNRESOLVED_STEP  = UNRESOLVED_TOKEN [*SP BOUNDARY] *(*SP INTRA_BOUNDARY) *(*SP STEP_ANN)
 UNRESOLVED_TOKEN = "?" / "…" / "..."                 ; ? = single; … / ... = gap (≥1 step)
 
 CLUSTER_REF   = STRATEGIC / OPERATIONAL
-STRATEGIC     = "#" ( "10" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9" )
+STRATEGIC     = "#" ( "10" / "1" / "2" / "3" / "4" / "5" / "6" / "7" / "8" / "9" ) [SUB_CLUSTER]
+SUB_CLUSTER   = "." %x31-39                         ; v2.9 short form: #X.Y = TLCTC-XX.Y0 (core §4)
 OPERATIONAL   = "TLCTC-" 2DIG "." 2DIG
 
 BOUNDARY      = "||" "[" CONTEXT "]" "[" SPHERE_LIST "]" "||"
@@ -3701,6 +3721,10 @@ DRE_LIST      = DRE_LET *(*SP "," *SP DRE_LET)
 DRE_LET       = "C" / "Ii" / "If" / "I" / "Av" / "Ac" / "A"
               ; refinement tree (core §7.6): Ii/If refine I, Av/Ac refine A;
               ; two-letter codes listed before their parent for greedy matching.
+
+; BRE (Business Risk Event) annotation, core since v2.9 (core §7.6); one label per tag
+BRE_TAG       = "+" *SP "[BRE:" *SP BRE_LABEL "]"
+BRE_LABEL     = 1*(ALPHA / DIGIT / SP / "-" / "_" / "/" / "(" / ")" / "&" / "." / "'")
 
 2DIG          = DIGIT DIGIT
 SP            = %x20    ; a line break inside a displayed example is presentation and reads as SP
@@ -3746,6 +3770,8 @@ VCHAR         = %x21-7E
 | `(#X + #Y)` | Parallel or combined steps | V2.0 |
 | `→[Δt=value]→` | Temporal gap or velocity annotation | V2.0 |
 | `+ [DRE: X]` | Data risk event annotation | V2.0 |
+| `+ [BRE: label]` | Business risk event annotation | v2.9 |
+| `#X.Y` | Short form of the sub-cluster `TLCTC-XX.Y0` | v2.9 |
 | `||[ctx][@A→@B]||` | Binary inter-organizational boundary | V2.0 |
 | `||[ctx][@A⇒@T→@B]||` | Transit boundary | V2.1 |
 | `|[type][@X→@Y]|` | Intra-system boundary | V2.1 |
@@ -3903,15 +3929,14 @@ The notation is human-first. Visual clarity matters.
 
 *Each new `#3` step is justified only when evidence supports a distinct vulnerability-driven internal transition. The internal crossings remain effects and containment failures attached to `#3`, not new threat categories.*
 
-#### 11.13.3 OAuth Phishing Path
+#### 11.13.3 OAuth Consent Phishing Path *(corrected in v2.9)*
 
 ```
-#9 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| →[Δt=hours]
-#4 ||[auth][@Attacker⇒@AzureAD(OAuth)→@Target(CloudResources)]|| →[Δt=~0s]
-#1 + [DRE: C]
+#9.1 ||[email][@Attacker⇒@Microsoft(M365)→@Target]|| + [DRE: If] →[Δt=hours]
+#1 ||[auth][@Attacker⇒@AzureAD(OAuth)→@Target(CloudResources)]|| + [DRE: C]
 ```
 
-*The email provider and identity provider are topological intermediaries. The use of stolen or coerced authorization remains `#4`. Subsequent abuse of legitimate cloud functions remains `#1`.*
+*The email provider and identity provider are topological intermediaries. The person grants the attacker's app access, and the app uses the cloud functions under its own identity: nobody is impersonated, so there is no `#4`. The consent was obtained by deception, so it is no entitlement and carries `If`. Where the attacker presents the person's own token or code, the path is `#9.1 → #4`.*
 
 #### 11.13.4 SS7 Interception and Account Use
 
@@ -4330,7 +4355,7 @@ DCS = Δt_def / Δt_attack
 Interpretation (informative):
 
 - `DCS < 1` → the defender is **faster than the adversary** at that edge *(winning condition)*
-- `DCS > 1` → the adversary completes the transition before the defender responds *(losing condition)*
+- `DCS > 1` → the timing target is missed; automation is the likely way to reach it *(it does not say who usually comes first)*
 
 Example:
 
@@ -6664,6 +6689,14 @@ Each example is written as:
   - **Normative edge** may start at any event that meets a norm (Section 6.3.1).
   - **Replication groups** `(subpath)×N`, `×~N`, `×?`, `×*` and rules R-REPL-1…8 (Sections 11.7 and 11.19); the registry has 25 rules.
   - **Editorial:** the worked examples conform to the ABNF (Δt modifiers inside the value, sphere names without "."), which admits several intra-system annotations on one step.
+- Changes from V2.8 to V2.9 *(released {{DATE}} — normative, NOT classification-preserving)*
+  - **Dictionary artifact:** `json-schemas/layer-1/tlctc-framework.v2.9.json` (new file; `tlctc-framework.v2.8.json` retained unchanged).
+  - **Two bridges of `#9`:** `#9.1` (`TLCTC-09.10`) into cyber and `#9.2` (`TLCTC-09.20`) into fraud or extortion. `#9.2` is not counted as a cyber threat; a plain `#9` that enables no other step is counted separately (Section 4.1).
+  - **Two types of System Compromise:** IT System Compromise (`#1` to `#8`, `#10`) and Human System Compromise (`#9`).
+  - **`If` for an order or consent obtained by deception or coercion.** The BRE tag and the short form `#X.Y` join the core notation (Section 11.7).
+  - **Consent phishing** is `#9 → #1`, without `#4` (Section 11.13.3).
+  - **R-SCOPE** is shorter; exploiting a flaw within an authorised security test is no attack; for `#9` its questions are asked about the attacker.
+  - **Wording:** `#8.1` is force on the hardware, `#8.2` energy through the medium; a DCS above 1 means the timing target is missed; the law sets when a statutory deadline starts. The ten definitions and generic vulnerabilities are unchanged.
 
 ---
 

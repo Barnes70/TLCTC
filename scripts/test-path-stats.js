@@ -287,6 +287,12 @@ test('aggregate reports the multipliers as a separate scale list and leaves ever
   assert.deepEqual(S.toStatsJson(many).replication_groups, [{ file: 's.json', group_id: 'g', kind: 'approximate', count: 300000 }]);
 });
 
+test('a sub-cluster counts to its cluster (#9.1, TLCTC-09.20 → #9)', () => {
+  const r = rec('b.json', [step('a', 'TLCTC-09.10', { delta_t_to_next: '1h' }), step('b', '#4'), step('c', 'TLCTC-09.20', { outcomes: ['If'] })]);
+  assert.equal(S.chainOf(r), '#9 →[1h] #4 → #9');
+  assert.equal(S.aggregate([r]).steps, 3);
+});
+
 test('bundled corpus carries the records with a replication group', { skip: !fs.existsSync(BUNDLE) && 'bundle not built' }, () => {
   const ctx = { window: {} };
   vm.runInNewContext(fs.readFileSync(BUNDLE, 'utf8'), ctx);

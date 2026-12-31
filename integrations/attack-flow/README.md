@@ -1,6 +1,6 @@
 # TLCTC for Attack Flow
 
-Brings TLCTC v2.8 into the MITRE Center for Threat-Informed Defense
+Brings TLCTC v2.9 into the MITRE Center for Threat-Informed Defense
 [Attack Flow](https://github.com/center-for-threat-informed-defense/attack-flow) ecosystem.
 Attack Flow says *what* an adversary did, as a graph of ATT&CK techniques; TLCTC says *which
 generic vulnerability* each step exploited. The two are complementary, and this directory holds
@@ -9,7 +9,7 @@ the pieces that join them.
 | Piece | Path | What it is |
 |---|---|---|
 | TLCTC source bundle | `stix/tlctc-stix-bundle.json` | **Generated.** The framework as a STIX 2.1 bundle in the shape the Builder consumes for ATLAS and F3: the ten clusters as `x-mitre-tactic`, the ten cluster roots (`TLCTC-0N.00`) and the published sub-clusters as `attack-pattern`. Phase 2 makes TLCTC selectable in the Builder. |
-| TLCTC extension | `stix/tlctc-attack-flow-extension.json`, `stix/tlctc-attack-flow-extension-schema-1.1.0.json` | A STIX 2.1 `property-extension` (`extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a`, version 1.1.0) that carries cluster, sub-cluster, Δt, boundaries, DRE, FEC, unresolved state and replication-group membership on `attack-action`, path metadata and replication groups on `attack-flow`, and group metadata on `attack-operator`. Schema 1.1.0 (TLCTC v2.8) is additive; the 1.0.0 schema stays published at its URL. |
+| TLCTC extension | `stix/tlctc-attack-flow-extension.json`, `stix/tlctc-attack-flow-extension-schema-1.1.0.json` | A STIX 2.1 `property-extension` (`extension-definition--69b4eaba-45a8-4101-b935-3a7ae2cb3a1a`, version 1.1.0) that carries cluster, sub-cluster, Δt, boundaries, DRE, FEC, unresolved state and replication-group membership on `attack-action`, path metadata and replication groups on `attack-flow`, and group metadata on `attack-operator`. Schema 1.1.0 (TLCTC v2.9) is additive; the 1.0.0 schema stays published at its URL. |
 | Converter | `cli/` | Python 3.10+, standard library only. `classify`: an Attack Flow (`.afb` v2 or STIX bundle) → every action through the ATT&CK→TLCTC mapping and a derived TLCTC path. `export`: a TLCTC Layer 3 path → an Attack Flow STIX bundle with the extension, importable into the Builder. |
 | Corpus study | `study/run-study.py`, `study/results.{json,md}` | All 41 flows of the Attack Flow corpus classified; aggregates committed, corpus files not. Report: `documentation/tlctc-attack-flow-corpus-study.md`. |
 | Examples | `stix/examples/*.attack-flow.json` | Exports of the SolarWinds example, a path with a parallel group, a path with an unresolved step and the WannaCry example with a self-propagating replication group (`×*`). |

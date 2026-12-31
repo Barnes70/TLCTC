@@ -13,9 +13,9 @@ A threat cluster where an attacker presents or uses authentication credentials (
 **Critical distinction:** Credentials have dual operational nature:
 
 - **Acquisition/Exposure:** When credentials are obtained through another cluster (e.g., #2 SQL injection, #5 MitM, #7 keylogger, #9 Phishing), map to the enabling cluster (Loss of Confidentiality consequence)
-- **Use/Application:** The subsequent *use* of acquired credentials—regardless of acquisition method—always maps to #4 Identity Theft (Loss of Control / system compromise event)
+- **Use/Application:** The subsequent *use* of acquired credentials to authenticate as an identity other than the presenter's own—regardless of acquisition method—always maps to #4 Identity Theft (Loss of Control / system compromise event)
 
-Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; credential use always maps to #4.
+Non-Overlap Rule: Credential acquisition maps to the enabling threat cluster; presenting a credential as an identity other than the presenter's own always maps to #4.
 
 **Peer authenticity *(v2.8)*:** certificate validation, chain of trust, hostname matching and expiry or revocation checking bind a presented identity to its authentic holder, so they are identity binding under `#4` (core Appendix A, C1). A check missing or weak by design is `#4`; a designed check broken in code is `#2`/`#3`, then `#4` at the presentation (R-CRED). Accepting a forged certificate as the server is a `#4` step; reading the traffic that follows is `#5` (R-MITM).
 

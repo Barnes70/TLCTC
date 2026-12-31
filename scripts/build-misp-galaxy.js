@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * build-misp-galaxy.js — Generate the `tlctc` MISP galaxy (galaxies/tlctc.json +
- * clusters/tlctc.json) from the canonical TLCTC framework dictionary (v2.8) and the
+ * clusters/tlctc.json) from the canonical TLCTC framework dictionary (v2.9) and the
  * TLCTC → ATT&CK Enterprise v20 mapping.
  *
  * Usage:  node scripts/build-misp-galaxy.js                      (write the files)
@@ -34,7 +34,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
-const DICT = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json');
+const DICT = path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.9.json');
 const MAPPING = path.join(ROOT, 'mappings/mitre-attack-enterprise/tlctc-enterprise-attack.json');
 const OUT_DIR = path.join(ROOT, 'integrations/misp/galaxy');
 const OUT_GALAXY = path.join(OUT_DIR, 'galaxies/tlctc.json');
@@ -58,6 +58,7 @@ const DESCRIPTION =
   'by the outcome of the attack. Attach every cluster whose generic vulnerability was exploited at a ' +
   'successful step of the attack path. Attempted or blocked steps carry no cluster, nor do system failures, ' +
   'errors in use, or actions within rights an accountable grantor conferred (abuse of rights): those are ' +
+  // "v2.8" stays: the text is merged upstream (misp-galaxy#1355), and v2.9 changes no cluster text.
   'operational risk. Clusters follow TLCTC v2.8.';
 const CLUSTER_DESCRIPTION =
   DESCRIPTION +
@@ -115,7 +116,7 @@ function techniqueOrder(a, b) {
 }
 
 function buildGalaxy(dict, mapping, pin) {
-  if (dict.metadata.tlctc_version !== '2.8') throw new Error(`dictionary is v${dict.metadata.tlctc_version}, expected 2.8`);
+  if (dict.metadata.tlctc_version !== '2.9') throw new Error(`dictionary is v${dict.metadata.tlctc_version}, expected 2.9`);
   if (mapping.metadata.attack_version !== pin.attack_version) {
     throw new Error(`mapping is ATT&CK ${mapping.metadata.attack_version}, pin is ${pin.attack_version}`);
   }

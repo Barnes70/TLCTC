@@ -1,6 +1,6 @@
 # glossary
 
-270 document(s).
+272 document(s).
 
 - [Abuse of Functions (#1)](/glossary/abuse-of-functions-1.md) — `term`
 - [Abuse of Rights](/glossary/abuse-of-rights.md) — `term`
@@ -103,6 +103,7 @@
 - [Generic Vulnerability](/glossary/generic-vulnerability.md) — `term`
 - [GOVERN (GV)](/glossary/govern-gv.md) — `term`
 - [HTTP Flood](/glossary/http-flood.md) — `term`
+- [Human System Compromise](/glossary/human-system-compromise.md) — `term`
 - [ICMP Flooding](/glossary/icmp-flooding.md) — `term`
 - [IDENTIFY (ID)](/glossary/identify-id.md) — `term`
 - [Identity Theft (#4)](/glossary/identity-theft-4.md) — `term`
@@ -113,6 +114,7 @@
 - [Intelligence Layer](/glossary/intelligence-layer.md) — `term`
 - [Internal Cluster](/glossary/internal-cluster.md) — `term`
 - [Intra-System Boundary Operator (|...|)](/glossary/intra-system-boundary-operator.md) — `term`
+- [IT System Compromise](/glossary/it-system-compromise.md) — `term`
 - [JSON Architecture](/glossary/json-architecture.md) — `term`
 - [KCI (Key Control Indicator)](/glossary/kci-key-control-indicator.md) — `term`
 - [Keylogger](/glossary/keylogger.md) — `term`

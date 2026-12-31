@@ -2,7 +2,7 @@
 
 [ClawHub](https://github.com/openclaw/clawhub) is the public skill registry for
 [OpenClaw](https://docs.openclaw.ai). This folder holds the ClawHub edition of the
-`tlctc-classify` skill: the complete TLCTC v2.8 analysis system (10 axioms, 10 clusters,
+`tlctc-classify` skill: the complete TLCTC v2.9 analysis system (10 axioms, 10 clusters,
 17 R-* rules, SRE doctrine, DRE refinement tree, consequence chain, attack-path notation) as one `SKILL.md`.
 
 ```
@@ -64,9 +64,9 @@ clawhub login                        # prints a one-time code + URL; approve wit
 clawhub whoami
 
 npm run validate-skills
-clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.1 --dry-run
-clawhub skill publish integrations/clawhub/tlctc-classify --version 2.8.1 \
-  --changelog "Framework v2.8 (2026-12-08): certificate validation (peer authenticity) is #4 identity binding, a designed check broken in code is #2/#3 -> #4, #5 only as the compensating control on an uncontrollable path; a normative BRE edge may start at any event, the SRE included (NIS2 at the SRE, GDPR at the DRE); replication groups (xN, x~N, x?, x*) with rules R-REPL-1..8, 25 rules in total; editorial fixes."
+clawhub skill publish integrations/clawhub/tlctc-classify --version 2.9.0 --dry-run
+clawhub skill publish integrations/clawhub/tlctc-classify --version 2.9.0 \
+  --changelog "Framework v2.9: #9 has two bridges, #9.1 into cyber and #9.2 into fraud or extortion (not counted as cyber); System Compromise is an IT or a Human System Compromise; an order or consent obtained by deception carries DRE If; consent phishing is #9.1 -> #1 without #4; BRE tag and short forms #X.Y in the notation; R-SCOPE shorter, authorised security tests are no attack."
 ```
 
 Checked 2026-09-27 with clawhub CLI 0.23.3: the dry run reports

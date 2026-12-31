@@ -6,7 +6,7 @@ Machine-ingestable formal grammar for TLCTC attack path notation.
 
 | File | Contents |
 | --- | --- |
-| `tlctc-attack-path.abnf` | ABNF (RFC 5234) grammar for the **core** attack-path notation, covering v2.8 (v2.0 core, v2.1 transit/intra-system/unresolved extensions, v2.8 replication groups `×N`/`×~N`/`×?`/`×*`), and the legacy v0.1 TLCTC+ free-text BRE annotation |
+| `tlctc-attack-path.abnf` | ABNF (RFC 5234) grammar for the **core** attack-path notation, covering v2.9 (v2.0 core, v2.1 transit/intra-system/unresolved extensions, v2.8 replication groups `×N`/`×~N`/`×?`/`×*`, v2.9 sub-cluster short forms `#X.Y` and the free-text BRE tag `+ [BRE: label]`, which came from TLCTC+ v0.1) |
 | `tlctc-plus-attack-path.abnf` | ABNF (after RFC 5234; deviations listed in the file header) grammar for **TLCTC+ v0.12 records** (base TLCTC v2.9) — adds the short forms `#9.1` (bridge into cyber) and `#9.2` (bridge into fraud or extortion), the `+ [SRE]` step marker of the first IT System Compromise, `+ [DRE: ...]` (already in core), `+ [BRE: BRE-XXX.YY ...]` (structured codes only, including `BRE-3P.*`), `+ [Impact: ...]`, `+ [Report: ...]` (including `REPORT-CRA.*`), `[Attempt: ...]` for KCI attempt records, and the cause-side `[Pattern: PATTERN-XXX.YY]` step annotation. Enforces R-BOUNDARY (both strategic `#8/#9/#10` and operational `TLCTC-08/09/10.xx` require boundary) and R-PATTERN-POSITION (Pattern is bracket-only) at the grammar level. |
 
 The canonical *prose* specifications live in:
@@ -18,7 +18,7 @@ This directory is the machine-readable mirror.
 
 ### Which grammar to use
 
-- For plain TLCTC v2.8 attack paths or v0.1-style records with free-text BRE labels → `tlctc-attack-path.abnf`.
+- For plain TLCTC v2.9 attack paths or v0.1-style records with free-text BRE labels → `tlctc-attack-path.abnf`.
 - For TLCTC+ records from v0.10 to v0.12 (`compromise_record`, `pure_9_record`, or `attempt_record`) with structured PATTERN/BRE/IMPACT/REPORT codes → `tlctc-plus-attack-path.abnf`. The two incident types are split on path composition: a `compromise_record` has at least one cluster step other than #9, a `pure_9_record` has only #9 steps, usually one. Each #9 step says which bridge it crossed: `#9.1` into cyber or `#9.2` into fraud or extortion. An `attempt_record` (renamed from `near_miss_record` in v0.10 to align with the TLCTC v2.8 KCI/KRI distinction) holds one attempted step in `[Attempt: ...]` when a preventive control stopped the attack before any step succeeded; it is KCI evidence and admits only Pattern and Report annotations. Under the core (since v2.5.1, unchanged in v2.8) every cluster step records its own SRE; `+ [SRE]` is a step annotation marking the first direct one.
 
 ## What It Covers

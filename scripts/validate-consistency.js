@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * validate-consistency.js — Cross-artifact drift checks against the canonical
- * dictionary (json-schemas/layer-1/tlctc-framework.v2.8.json). Part of `npm run validate`.
+ * dictionary (json-schemas/layer-1/tlctc-framework.v2.9.json). Part of `npm run validate`.
  *
  * The dictionary is the single source of truth; several derived artifacts repeat
  * its facts (rule count, DRE code list, cluster strings). This script fails when
@@ -28,7 +28,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const readJSON = (rel) => JSON.parse(read(rel));
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
-const fw = readJSON('json-schemas/layer-1/tlctc-framework.v2.8.json');
+const fw = readJSON('json-schemas/layer-1/tlctc-framework.v2.9.json');
 const findings = [];
 const note = (s) => findings.push(s);
 const sameSet = (a, b) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
@@ -102,7 +102,7 @@ const em = /extension rules \((\d+)\):\*\*/.exec(glossary);
 if (em && Number(em[1]) !== X) note(`glossary: "extension rules (${em[1]})", registry has ${X}`);
 for (const id of ruleIds) if (!new RegExp(`\\*\\*${id}\\*\\*`).test(glossary)) note(`glossary quick reference: ${id} missing`);
 
-const core = read('documentation/tlctc-v2.8-core.md');
+const core = read('documentation/tlctc-v2.9-core.md');
 for (const id of ruleIds) if (!new RegExp(`\\*\\*${id}\\*\\*`).test(core)) note(`core paper: rule ${id} not defined in bold`);
 for (const r of fw.rules) if (!core.includes(r.statement)) note(`core paper: rule ${r.rule_id} statement not reproduced verbatim`);
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -125,8 +125,8 @@ for (const [id, c] of Object.entries(fw.clusters)) {
 // A Δt exists only on causal transitions; a BRE is reached by a causal or a
 // normative edge. These phrases said otherwise and must not come back.
 const CHAIN_DOCS = [
-  'documentation/tlctc-v2.8-core.md',
-  'documentation/tlctc-v2.8-application.md',
+  'documentation/tlctc-v2.9-core.md',
+  'documentation/tlctc-v2.9-application.md',
   'documentation/tlctc-glossary.md',
   'documentation/tlctc-v2.0-whitepaper.md',
   'documentation/tlctc-layered-event-modelling.md',
@@ -213,7 +213,7 @@ else {
 // Documents that claim to be the current version must name the dictionary's
 // version; provenance tags (*(v2.6)*, "since v2.6") are not matched here.
 const ver = fw.metadata.tlctc_version;
-const appTxt = exists('documentation/tlctc-v2.8-application.md') ? read('documentation/tlctc-v2.8-application.md') : '';
+const appTxt = exists('documentation/tlctc-v2.9-application.md') ? read('documentation/tlctc-v2.9-application.md') : '';
 for (const [label, txt] of [['core paper', core], ['application paper', appTxt], ['glossary', glossary]]) {
   for (const m of txt.matchAll(/(?:v(\d+\.\d+) normative registry|normative rule registry of v(\d+\.\d+)|TLCTC v(\d+\.\d+) core paper)/g)) {
     const v = m[1] || m[2] || m[3];
@@ -348,7 +348,7 @@ if (exists(LEM_PATH)) {
 
 // Decision trees that test #1 at Q1 must first route the specific causes (R-SPECIFIC: #1, #2
 // and #3 are residual), or a designed-by-design certificate gap stops at #1 (v2.8 gate).
-for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.8-application.md'], ['ATT&CK decision tree', 'mappings/mitre-attack-enterprise/decision-tree.md']]) {
+for (const [name, rel] of [['application paper', 'documentation/tlctc-v2.9-application.md'], ['ATT&CK decision tree', 'mappings/mitre-attack-enterprise/decision-tree.md']]) {
   const t = read(rel).replace(/\r/g, '');
   const q1 = t.search(/^Q1[: ]/m);
   const fence = t.lastIndexOf('```', q1);

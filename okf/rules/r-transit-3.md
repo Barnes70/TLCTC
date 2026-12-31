@@ -12,7 +12,7 @@ machine_enforceable: false
 ---
 # R-TRANSIT-3
 
-Vendor code running on the target device is NOT transit. Software executing on the victim's own device is the attack surface, classified by R-ROLE (typically #3), not a transit (relay/carrier) party.
+Vendor code running on the target device is NOT transit. Software executing on the victim's own device is the attack surface, classified under the cluster rules (an implementation flaw typically as #3), not a transit (relay/carrier) party.
 
 # Schema
 

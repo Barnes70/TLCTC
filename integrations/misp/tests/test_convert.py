@@ -4,7 +4,7 @@ import uuid
 from pathlib import Path
 
 from cli.convert import CONVERTER_NS, Options, build_info, convert, dumps, extract_urls
-from cli.layer3 import Layer3Error, classified_clusters, entry_cluster, load_layer3
+from cli.layer3 import Layer3Error, classified_clusters, entry_cluster, flat_steps, load_layer3
 from cli.resources import Resources
 from cli.validate import validate_event
 
@@ -136,6 +136,15 @@ class TestCorpus(unittest.TestCase):
                 ev = conv(p)
                 self.assertEqual(validate_event(ev, RES), [])
 
+    def test_bridge_of_9_is_a_private_tag_only(self):
+        for name, tag, label in (("ubiquiti-bec-2015.json", "9.2-fraud-extortion", "#9.2 "), ("chaos-muddywater-falseflag-2026.json", "9.1-cyber", "#9.1 ")):
+            p = ATTACK_PATHS / name
+            plain, private = conv(p)["Event"], conv(p, taxonomy_tags=True)["Event"]
+            self.assertNotIn("bridge", str(plain["Tag"]))
+            self.assertIn(f'tlctc:bridge="{tag}"', [t["name"] for t in private["Tag"]])
+            notation = next(a["value"] for a in plain["Object"][0]["Attribute"] if a["object_relation"] == "notation")
+            self.assertTrue(notation.startswith(label), notation)
+
     def test_tags_match_sequence(self):
         for p in ALL_FILES:
             with self.subTest(file=p.name):
@@ -149,6 +158,8 @@ class TestCorpus(unittest.TestCase):
                 ec = entry_cluster(doc["path_sequence"])
                 if ec:
                     expected.add(RES.taxonomy.tag("entry-cluster", ec)["name"])
+                expected |= {t["name"] for s in flat_steps(doc["path_sequence"]) if "cluster" in s
+                             for t in [RES.taxonomy.bridge_tag(s["cluster"])] if t}
                 both = conv(p, taxonomy_tags=True)
                 self.assertEqual({t["name"] for t in both["Event"]["Tag"]}, expected)
                 self.assertEqual(validate_event(both, RES), [])
@@ -182,7 +193,7 @@ class TestSolarWinds(unittest.TestCase):
         self.assertEqual(attr(self.pobj, "incident-id"), "SOLARWINDS-SUNBURST-2020")
         self.assertEqual(attr(self.pobj, "entry-cluster"), "#10")
         self.assertEqual(attr(self.pobj, "analyst-confidence"), "high")
-        self.assertEqual(attr(self.pobj, "tlctc-version"), "2.8")
+        self.assertEqual(attr(self.pobj, "tlctc-version"), "2.9")
         self.assertEqual([a["value"] for a in attrs(self.pobj, "data-risk-event")], ["C"])
         att = attrs(self.pobj, "layer3-json")[0]
         self.assertEqual(att["type"], "attachment")

@@ -2,7 +2,7 @@
 
 Grammar used (CLAUDE.md / core paper §11):
   step      := label [boundary] {intra} [dre]
-  label     := cluster id as written | '?' (unresolved single) | '…' (unresolved gap)
+  label     := cluster id as written, sub-clusters in short form (#9.1) | '?' (unresolved single) | '…' (unresolved gap)
   boundary  := '||[' context '][' source {'⇒' transit} '→' target ']||'
   intra     := '|[' type '][' from '→' to ']|'
   dre       := '+ [DRE: ' code {', ' code} ']'
@@ -37,7 +37,8 @@ def render_step(step: dict) -> str:
     if kind == "unresolved":
         label = "…" if step.get("unresolved_type") == "gap" else "?"
     else:
-        label = step["cluster"]
+        # a sub-cluster is shown in its short form: TLCTC-09.10 → #9.1
+        label = re.sub(r"^TLCTC-(\d\d)\.([1-9])0$", lambda m: f"#{int(m[1])}.{m[2]}", step["cluster"])
     parts = [label]
     if step.get("topology_boundary"):
         parts.append(render_boundary(step["topology_boundary"]))

@@ -1,14 +1,14 @@
 ---
 type: "term"
 title: "R-* Rules Quick Reference"
-description: "The v2.8 normative registry contains exactly 25 rules : seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8)."
+description: "The v2.9 normative registry contains exactly 25 rules : seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8)."
 resource: "tlctc:term:r-rules-quick-reference"
 tags:
   - "glossary"
 ---
 # R-* Rules Quick Reference
 
-The v2.8 normative registry contains exactly **25 rules**: seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8). This table mirrors the canonical dictionary (`tlctc-framework.v2.8.json`); summaries are condensed, the dictionary statement governs.
+The v2.9 normative registry contains exactly **25 rules**: seven core rules and eighteen extension rules (ten from v2.1, eight from v2.8). This table mirrors the canonical dictionary (`tlctc-framework.v2.9.json`); summaries are condensed, the dictionary statement governs.
 
 **Core rules (7):**
 
@@ -26,7 +26,7 @@ The v2.8 normative registry contains exactly **25 rules**: seven core rules and 
 
 | Rule | Distinguishes | Key Decision |
 | --- | --- | --- |
-| **R-TRANSIT-3** *(V2.1)* | Transit vs Attack Surface | Vendor code on target device → classify by R-ROLE, not transit |
+| **R-TRANSIT-3** *(V2.1)* | Transit vs Attack Surface | Vendor code on target device → attack surface, classified under the cluster rules, not transit |
 | **R-INTRA-7** *(V2.1)* | Annotation vs Classification | Intra-system crossings never change cluster classification |
 | **R-INTRA-9** *(V2.1)* | Memory Deferral | `memory` boundary type deferred → MUST NOT use |
 | **R-UNRES-2** *(V2.1)* | Annotation vs Cluster | `?`/`…` are epistemic annotations, not clusters (no `#11`/`#12`) |

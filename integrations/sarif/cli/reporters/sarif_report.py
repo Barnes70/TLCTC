@@ -19,7 +19,7 @@ _CLUSTERS = {
 
 def _taxonomy():
     return {
-        "name": "TLCTC", "version": "2.8",
+        "name": "TLCTC", "version": "2.9",
         "informationUri": "https://www.tlctc.net/",
         "taxa": [{"id": cid, "name": name} for cid, name in _CLUSTERS.items()],
     }

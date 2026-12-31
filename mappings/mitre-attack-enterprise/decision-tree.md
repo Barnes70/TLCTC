@@ -229,7 +229,7 @@ Credential Access techniques are almost all **acquisition** steps. Per **R-CRED 
 |---|---|---|
 | Dump-then-use | `(#1 \| #7) → #4` (extract via API or malware, then apply) | T1555* Password Stores |
 | Read-then-use | `#1 → #4` (read via API, then apply) | T1552* Unsecured Credentials, T1558.003 Kerberoasting, T1606* Forge Web Credentials |
-| Acquire by function or from a person, then use | `(#1 \| #9) → #4` | T1528 Steal App Access Token, T1697 Steal Application Specific Passwords |
+| Acquire by function or from a person, then use | `(#1 \| #9) → #4` | T1528 Steal App Access Token (consent phishing: `#9 → #1`, v2.9), T1697 Steal Application Specific Passwords |
 | Pure dump (acquisition only) | `#1 \| #7` | T1003* OS Credential Dumping, T1056* Input Capture, T1539 Steal Web Session Cookie |
 | Brute force | `#4` | T1110* (repeated application against auth surface) |
 | AiTM | `#5` (often `#1 → #5 → #4`) | T1557* Adversary-in-the-Middle |
@@ -241,7 +241,7 @@ Credential Access techniques are almost all **acquisition** steps. Per **R-CRED 
 - T1555 family was inconsistently mapped (some `#1 \| #7`, some `#1 → #4`). Standardized to `(#1 \| #7) → #4`.
 - T1003.006 DCSync is `#1`-only (designed AD replication), not `#1 \| #7` — no foreign code needs to execute on the DC.
 - T1056.002 GUI Input Capture missed `#9` for the fake-dialog social-engineering step. Now `(#1 \| #7) → #9`.
-- T1528 Steal App Access Token missed the consent-phishing variant. Now `(#1 \| #9) → #4`.
+- T1528 Steal App Access Token missed the consent-phishing variant. Since v2.9 consent phishing is `#9 → #1`: the app acts under its own identity, nobody is impersonated. The mapping is `(#1 \| #9) → #4 \| #9 → #1`.
 - T1621 MFA Request Generation (push fatigue) missed `#9` for the user-approval-under-fatigue step. Now `#1 → #9 → #4`.
 
 ## Handling Execution Techniques

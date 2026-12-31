@@ -65,7 +65,7 @@ function checkTaxonomy(dict) {
 
   // 2. predicates
   const preds = (t.predicates || []).map((p) => p.value);
-  if (preds.join(',') !== 'cluster,entry-cluster') fail(`${rel(tax.OUT)}: predicates are [${preds}], expected [cluster, entry-cluster]`);
+  if (preds.join(',') !== 'cluster,entry-cluster,bridge') fail(`${rel(tax.OUT)}: predicates are [${preds}], expected [cluster, entry-cluster, bridge]`);
   const entry = (t.predicates || []).find((p) => p.value === 'entry-cluster');
   if (!entry || entry.exclusive !== true) fail(`${rel(tax.OUT)}: entry-cluster must be exclusive: true`);
   const clusterPred = (t.predicates || []).find((p) => p.value === 'cluster');
@@ -74,6 +74,12 @@ function checkTaxonomy(dict) {
   // 3 + 4. entries vs dictionary, uuids present
   for (const p of t.predicates || []) if (!p.uuid) fail(`${rel(tax.OUT)}: predicate ${p.value} has no uuid`);
   for (const v of t.values || []) {
+    if (v.predicate === 'bridge') { // the two bridges of #9 (v2.9)
+      const want = dict.clusters['#9'].operational_sub_threats.map((b) => [tax.BRIDGE_VALUES[b.id], b.definition]);
+      const got = (v.entry || []).map((e) => [e.value, e.description]);
+      if (JSON.stringify(got) !== JSON.stringify(want)) fail(`${rel(tax.OUT)}: bridge values differ from the dictionary's #9 sub-clusters`);
+      continue;
+    }
     if (!Array.isArray(v.entry) || v.entry.length !== 10) fail(`${rel(tax.OUT)}: predicate ${v.predicate} has ${(v.entry || []).length} entries, expected 10`);
     for (const e of v.entry || []) {
       const id = Object.keys(tax.CLUSTER_VALUES).find((k) => tax.CLUSTER_VALUES[k] === e.value);

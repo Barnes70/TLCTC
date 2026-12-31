@@ -1,14 +1,14 @@
 ---
 type: "term"
 title: "R-REPL (Replication Group Rules)"
-description: "The v2.8 normative registry carries eight R REPL rules governing the replication group (subpath)×N (core §7.8): | Rule | Summary | | | | | R REPL 1 | The multiplier is cause side structure, never an impact measurement."
+description: "The v2.9 normative registry carries eight R REPL rules governing the replication group (subpath)×N (core §7.8): | Rule | Summary | | | | | R REPL 1 | The multiplier is cause side structure, never an impact measurement."
 resource: "tlctc:term:r-repl-replication-group-rules"
 tags:
   - "glossary"
 ---
 # R-REPL (Replication Group Rules)
 
-The v2.8 normative registry carries eight R-REPL rules governing the replication group `(subpath)×N` (core §7.8):
+The v2.9 normative registry carries eight R-REPL rules governing the replication group `(subpath)×N` (core §7.8):
 
 | Rule | Summary |
 |---|---|

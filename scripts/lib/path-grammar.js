@@ -1,5 +1,5 @@
 'use strict';
-// Recursive-descent parser for grammar/tlctc-attack-path.abnf (v2.8).
+// Recursive-descent parser for grammar/tlctc-attack-path.abnf (v2.9).
 // parsePath(text, { replication = true }) -> { ok: true } | { ok: false, error }
 // With replication:false it is the v2.7 grammar (no replication groups); the
 // backward-compatibility test relies on that switch.

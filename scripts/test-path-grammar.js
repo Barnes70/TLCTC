@@ -79,7 +79,7 @@ test('backward compatibility: every corpus notation the v2.7 grammar accepts is 
       for (const m of notes.matchAll(/(?:attack path|notation|path)(?:\s*\([^)]*\))?\s*:\s*([^\n]+)/gi)) texts.push(m[1].trim());
     }
   }
-  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.0-whitepaper.md']) {
+  for (const doc of ['documentation/tlctc-v2.9-core.md', 'documentation/tlctc-v2.0-whitepaper.md']) {
     for (const line of fs.readFileSync(path.join(ROOT, doc), 'utf8').split(/\r?\n/)) {
       const t = line.trim();
       if (/^(#\d|\(|TLCTC-)/.test(t)) texts.push(t);
@@ -93,7 +93,7 @@ test('backward compatibility: every corpus notation the v2.7 grammar accepts is 
 test('documentation notation blocks conform to the grammar (core, handbook, application); "Invalid:" blocks are rejected', () => {
   const { notationBlocks } = require('./lib/notation-blocks');
   const failures = [];
-  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.9-core.md', 'documentation/tlctc-v2.0-whitepaper.md', 'documentation/tlctc-v2.8-application.md']) {
+  for (const doc of ['documentation/tlctc-v2.8-core.md', 'documentation/tlctc-v2.9-core.md', 'documentation/tlctc-v2.0-whitepaper.md', 'documentation/tlctc-v2.8-application.md', 'documentation/tlctc-v2.9-application.md']) {
     const blocks = notationBlocks(fs.readFileSync(path.join(ROOT, doc), 'utf8'));
     assert.ok(blocks.length > 2, `${doc}: too few notation blocks`);
     for (const b of blocks) {

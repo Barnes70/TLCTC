@@ -1,6 +1,6 @@
 # TLCTC for MISP
 
-Brings TLCTC v2.8 into MISP as pieces that work together:
+Brings TLCTC v2.9 into MISP as pieces that work together:
 
 | Piece | Path | Upstream status |
 |---|---|---|
@@ -16,9 +16,10 @@ converter turns a Layer 3 file from `attack-paths/` into an importable event tha
 both. The taxonomy is optional, for private installs and tools that read only taxonomies.
 
 Cluster definitions and generic vulnerabilities in the taxonomy are copied
-verbatim from the v2.8 dictionary (`json-schemas/layer-1/tlctc-framework.v2.8.json`;
+verbatim from the v2.9 dictionary (`json-schemas/layer-1/tlctc-framework.v2.9.json`;
 the ten cluster texts are unchanged from v2.6, so taxonomy versions 3 (v2.7) and 4 (v2.8)
-differ from version 2 only in their description line and every UUID is the same);
+differ from version 2 only in their description line and every UUID is the same;
+version 5 (v2.9) adds the predicate `bridge` and changes no existing tag);
 `npm run validate-misp` fails on any drift. The object templates and the converter
 carry Layer 3 records of v2.6 and later, including the replication groups of v2.8.
 
@@ -84,12 +85,21 @@ attribute of the path object. The private taxonomy adds these tags (converter op
 ```
 tlctc:cluster="07-malware"                  one per distinct cluster observed (not exclusive)
 tlctc:entry-cluster="09-social-engineering" the cluster of the first step (exclusive, at most one)
+tlctc:bridge="9.1-cyber"                    where a #9 step leads (v2.9): 9.1-cyber or 9.2-fraud-extortion
 ```
 
 Values are `01-abuse-of-functions` … `10-supply-chain-attack`. Colours follow
 the TLCTC tool palette; the three bridge clusters (#8, #9, #10) share amber.
 
+The bridge comes from the record: a step with `TLCTC-09.10` or `TLCTC-09.20` gets the
+tag, a plain `#9` gets none. In the notation of the path object the step is written
+`#9.1` or `#9.2`. The galaxy has one value for Social Engineering and stays as it is.
+
 Tagging rules that follow from the framework:
+
+- **Fraud and extortion.** An event whose only step is `#9.2` is a fraud or extortion
+  case. Do not count it as a cyber incident. An event with `#9` as its only cluster and no
+  bridge is counted separately; if other clusters follow from the `#9` step, it counts as `#9.1`.
 
 - **Credentials.** A stolen-credential intrusion carries the acquiring cluster
   *and* `04-identity-theft`: acquisition maps to the enabling cluster,
@@ -108,7 +118,7 @@ Tagging rules that follow from the framework:
 
 Proposed 2026-12-10 after the maintainer asked on misp-taxonomies#348 for a galaxy instead of
 the taxonomy; merged upstream as misp-galaxy#1355 on 2026-12-11. `npm run build-misp-galaxy` (`scripts/build-misp-galaxy.js`, `--check` in
-`npm run validate`) writes both files from the v2.8 dictionary and the ATT&CK Enterprise v20
+`npm run validate`) writes both files from the v2.9 dictionary and the ATT&CK Enterprise v20
 mapping:
 
 - ten values `Abuse of Functions - #1` … `Supply Chain Attack - #10` (MISP's "name - id"
@@ -250,7 +260,8 @@ subpath repeats.
 
 - No **OpenCTI**, **Attack Flow** or **VERIS** work (separate integrations).
 - No **back-conversion** MISP → Layer 3; the `layer3-json` attachment keeps the source.
-- No sub-cluster, velocity-class or DRE **taxonomy predicates**: velocity and DRE
+- No velocity-class or DRE **taxonomy predicates**, and no sub-clusters except the two
+  bridges of `#9`: velocity and DRE
   live on the objects where they belong to a step.
 
 For STIX 2.1 output of the same attack paths see `tools/stix-exporter/`.

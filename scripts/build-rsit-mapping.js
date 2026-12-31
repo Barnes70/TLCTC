@@ -24,7 +24,7 @@ const PATHS = {
   mapping: path.join(DIR, 'tlctc-rsit.json'),
   machinev1: path.join(DIR, 'pinned/machinev1'),
   misp: path.join(ROOT, 'integrations/misp/galaxy/clusters/tlctc.json'),
-  dictionary: path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.8.json'),
+  dictionary: path.join(ROOT, 'json-schemas/layer-1/tlctc-framework.v2.9.json'),
   outJson: path.join(DIR, 'upstream/machinetag.json'),
   outMd: path.join(DIR, 'upstream/rsit_2_tlctc.md'),
   renderer: path.join(DIR, 'upstream/machinetag2tlctc.py'),

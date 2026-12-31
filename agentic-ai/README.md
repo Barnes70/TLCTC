@@ -1,10 +1,10 @@
-# TLCTC v2.8 — Agentic AI Examples
+# TLCTC v2.9 — Agentic AI Examples
 
 Machine-readable implementation artefacts for the TLCTC Agentic AI analysis.
 
 ## Source Papers
 
-These examples accompany two papers that apply TLCTC to agentic AI. The papers were written on v2.3 (February 2026); the files follow v2.8:
+These examples accompany two papers that apply TLCTC to agentic AI. The papers were written on v2.3 (February 2026); the files follow v2.9:
 
 1. **"Agentic AI Under the Microscope"** — Cause-side analysis (left side of the Bow-Tie).
    Demonstrates that all agentic AI threats decompose into the established 10 clusters, with two primary scenarios: #1 Abuse of Functions (legitimate agent compromised) and #7 Malware (malicious agent introduced). Introduces the two-layer attack surface model (Layer 1: generic software vulnerabilities; Layer 2: AI-specific manifestations of #1).
@@ -62,11 +62,11 @@ A parent code stays legal when the refinement is unknown. The vocabulary is clos
 
 These files follow the three-layer TLCTC JSON architecture:
 
-- **Layer 1 (Framework Definition):** Referenced via `framework_ref`, not duplicated. All files point to `tlctc-framework.v2.8.json` as the authoritative cluster definitions.
+- **Layer 1 (Framework Definition):** Referenced via `framework_ref`, not duplicated. All files point to `tlctc-framework.v2.9.json` as the authoritative cluster definitions.
 - **Layer 2 (Reference Registry):** `agentic-tool-profiles.json` and `agentic-irreversibility-matrix.json` extend the reference registry with agentic AI-specific context data.
 - **Layer 3 (Attack Path Instances):** The 10 individual attack path files in `attack-paths/` are instance-level records following the canonical schema.
 
-The consequence chain file (`agentic-consequence-chains.json`) records each worked example twice, in the model of the v2.8 dictionary (`consequence_chain`). The cause side is an attack path: a steered agent's tool actions are `#1` steps (R-SCOPE), each carrying the Data Risk Events it brings about. The consequence side is SRE → DRE → BRE: causal edges carry a Δt, the interval that bounds detection and response; normative edges (a duty arises) carry none. The February 2026 `C:` notation and its DRE subtypes (`.ext`, `.audit`, `.evidence`) are retired; the file's `retired_proposal` section maps each one to its v2.8 form.
+The consequence chain file (`agentic-consequence-chains.json`) records each worked example twice, in the model of the v2.9 dictionary (`consequence_chain`). The cause side is an attack path: a steered agent's tool actions are `#1` steps (R-SCOPE), each carrying the Data Risk Events it brings about. The consequence side is SRE → DRE → BRE: causal edges carry a Δt, the interval that bounds detection and response; normative edges (a duty arises) carry none. The February 2026 `C:` notation and its DRE subtypes (`.ext`, `.audit`, `.evidence`) are retired; the file's `retired_proposal` section maps each one to its v2.8 form.
 
 ## Validation
 

@@ -100,7 +100,7 @@ Each mapping carries a confidence verdict:
 
 ## Statistics
 
-Counts as of the 2026-12-08 authorization and authentication re-audits, and the 2026-12-27 update to **CWE 5.1** (`metadata.cwe_version` 5.1, `metadata.tlctc_version` 2.8), which added one weakness, CWE-1478. The file covers all 985 weaknesses of CWE 5.1 (957 not deprecated) plus 28 other ids: grouping and view nodes that real data cites, and the placeholder CWE-0. The coverage fix of 2026-11-11 had added four weaknesses that were missing (CWE-190, CWE-200, CWE-317, CWE-1426) and eight category ids that CISA KEV records cite. 792 entries carry a cluster mapping, 22 are enabling conditions, 199 are `N/A`.
+Counts as of the 2026-12-08 authorization and authentication re-audits, and the 2026-12-27 update to **CWE 5.1** (`metadata.cwe_version` 5.1, `metadata.tlctc_version` 2.9), which added one weakness, CWE-1478. The file covers all 985 weaknesses of CWE 5.1 (957 not deprecated) plus 28 other ids: grouping and view nodes that real data cites, and the placeholder CWE-0. The coverage fix of 2026-11-11 had added four weaknesses that were missing (CWE-190, CWE-200, CWE-317, CWE-1426) and eight category ids that CISA KEV records cite. 792 entries carry a cluster mapping, 22 are enabling conditions, 199 are `N/A`.
 
 - **1,013** total CWE entries
 - **34** unique mapping values

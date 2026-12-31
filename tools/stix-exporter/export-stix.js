@@ -190,7 +190,7 @@ function buildParallelGrouping(group, memberIds, opts) {
   return sdo;
 }
 
-// Replication group (TLCTC v2.8, core §6.3, R-REPL-1..8): one homogeneous
+// Replication group (TLCTC v2.9, core §6.3, R-REPL-1..8): one homogeneous
 // subpath repeated across targets. Emitted as a grouping that carries the
 // multiplier; the subpath's own order is kept by precedes edges between its
 // members. The multiplier is cause-side structure (R-REPL-1): it is never

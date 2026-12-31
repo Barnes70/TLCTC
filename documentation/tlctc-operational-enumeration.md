@@ -63,10 +63,25 @@ The vectors decompose the *physical mechanism of interaction*.
 
 | Operational ID | Strategic | Vector | Description |
 |---|---|---|---|
-| `TLCTC-08.10` | `#8.1` | Mechanical vector | Physical contact with matter (tamper, theft, intrusion) |
-| `TLCTC-08.20` | `#8.2` | Signal vector | Energy propagation, no contact (TEMPEST, acoustic, environmental) |
+| `TLCTC-08.10` | `#8.1` | Mechanical vector | Force on the hardware (tampering, theft, intrusion, a device plugged in) |
+| `TLCTC-08.20` | `#8.2` | Signal vector | Energy through the medium (TEMPEST, jamming, acoustic, environmental) |
 
 The mechanical/signal split is falsifiable physics, mapping to different control regimes (physical access control vs. emission/shielding). Status: **Reference**.
+
+### #9 Social Engineering — *generic vulnerability: human susceptibility to manipulation*
+
+*Since v2.9.* A bridge cluster leads from one domain into another. The two sub-clusters decompose *where the bridge leads*, decided by one question: what does the deceived person's own action open to the attacker? Deceived includes coerced.
+
+| Operational ID | Strategic | Vector | Description |
+|---|---|---|---|
+| `TLCTC-09.10` | `#9.1` | Bridge into cyber | The person's own action opens a system or data, or changes existing data: they grant access, hand over a secret, execute code, change a setting or record, or disclose protected data. Counted as cyber. |
+| `TLCTC-09.20` | `#9.2` | Bridge into fraud or extortion | The person's own action orders or hands over money, goods or a service. The person is reached through an electronic channel, the telephone included. The order carries `[DRE: If]`, the payment is the Business Risk Event. Counted as fraud or extortion, not as a cyber threat. |
+
+*Examples:* password typed into a fake login page → `#9.1`, used or not; remote-access tool installed → `#9.1`; romance scam payment or CEO fraud → `#9.2`; sextortion → `#9.1` for the pictures, then `#9.2` for the payment.
+
+*Same generic vulnerability:* in both, the attacker succeeds because a person can be manipulated. The sub-clusters of `#2`, `#3`, `#8` and `#10` divide by how the attacker gets in, these two by where the step leads. That is an exception to R-SUBCLUSTER for `#9` alone. A record that does not know the bridge uses `#9`; it is counted separately, unless it enables a step of another cluster, then it counts as `#9.1`.
+
+Mixed and borderline cases are in the [TLCTC+ specification](tlctc-plus-specification.md), §4.5 and §9.
 
 ### #10 Supply Chain Attack — *generic vulnerability: necessary trust in third parties*
 
@@ -84,8 +99,8 @@ The vectors decompose the *temporal phase and medium* through which the trust li
 
 ## 3. Open clusters — proposals welcome
 
-The following six clusters have analytically feasible decompositions but no published reference set. For `#9` there is a first proposal.
-Proposed sub-clusters go here; each must satisfy R-SUBCLUSTER (same generic vulnerability, different vector). The proposal for `#9` keeps the first half and departs from the second; see there.
+The following five clusters have analytically feasible decompositions but no published reference set.
+Proposed sub-clusters go here; each must satisfy R-SUBCLUSTER (same generic vulnerability, different vector).
 
 ### #1 Abuse of Functions — *generic vulnerability: inherent trust/scope/complexity of designed functionality*
 Status: **Open**. *(Proposals to be added.)*
@@ -101,23 +116,6 @@ Status: **Open**. *(Proposals to be added.)*
 
 ### #7 Malware — *generic vulnerability: the environment's designed capability to execute foreign code*
 Status: **Open**. *(Proposals to be added.)*
-
-### #9 Social Engineering — *generic vulnerability: human susceptibility to manipulation*
-
-Status: **Proposed** (30 December 2026). In force in TLCTC+ v0.11 records, not part of core v2.8.
-
-A bridge cluster leads from one domain into another. The two sub-clusters decompose *where the bridge leads*, decided by one question: what does the deceived person's own action open to the attacker?
-
-| Operational ID | Strategic | Vector | Description |
-|---|---|---|---|
-| `TLCTC-09.10` | `#9.1` | Bridge into cyber | The person opens a system or data: grants access, hands over a secret, executes code, changes a setting or record, or discloses protected data. Usually leads to a further cluster step or a Data Risk Event. |
-| `TLCTC-09.20` | `#9.2` | Bridge into fraud or extortion | The person hands over money, goods or a service. Leads directly to the business event; not counted as a cyber threat. |
-
-*Examples:* password typed into a fake login page → `#9.1`, used or not; remote-access tool installed → `#9.1`; romance scam payment or CEO fraud → `#9.2`; sextortion → `#9.1` for the pictures, then `#9.2` for the payment.
-
-*Same generic vulnerability:* in both, the attacker succeeds because a person can be manipulated. The published sub-clusters of `#2`, `#3`, `#8` and `#10` divide by how the attacker gets in, these two by where the step leads. That is an exception to R-SUBCLUSTER for `#9` alone, and the point on which I ask for review. A record that does not know the bridge uses `#9`.
-
-The full rule (`R-BRIDGE-9`), with mixed and borderline cases, is in the [TLCTC+ specification](tlctc-plus-specification.md), §4.5 and §9.
 
 ---
 

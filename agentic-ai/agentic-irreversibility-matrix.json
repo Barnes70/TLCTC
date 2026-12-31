@@ -1,11 +1,11 @@
 {
-  "title": "TLCTC v2.8 — Agentic AI Irreversibility Matrix",
+  "title": "TLCTC v2.9 — Agentic AI Irreversibility Matrix",
   "description": "Reference data mapping consequence types to their irreversibility windows and recovery feasibility. The irreversibility window is the time between a consequence event and the point at which it becomes permanent. In the v2.7/v2.8 consequence chain it is the causal Δt from a Data Risk Event to the Business Risk Event it brings about, which bounds detection and response; 'velocity exceeds the window' means DCS > 1 on that edge (DCS_d = TTD_P90 / Δt). This is the most critical parameter for consequence-side control design: if the agent's consequence velocity exceeds the irreversibility window, prevention-heavy architectures are the only viable strategy.",
-  "version": "2.8-agentic-20261212",
+  "version": "2.9-agentic-20261231",
   "license": "CC BY 4.0 — Bernhard Kreinz / tlctc.net",
   "metadata": {
-    "framework_ref": "tlctc-framework.v2.8.json",
-    "tlctc_version": "2.8",
+    "framework_ref": "tlctc-framework.v2.9.json",
+    "tlctc_version": "2.9",
     "source_paper": "The Consequence Amplifier — Agentic AI on the Right Side of the Bow-Tie, §8",
     "author": "Bernhard Kreinz",
     "date": "2026-02-25",
