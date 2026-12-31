@@ -426,6 +426,11 @@ These are not the core paper, but they have to change in the same release.
 | §13, example "one path, two regulators" | It starts the NIS2 duty at the `#9` step. NIS2 is about network and information systems, so it starts at the first IT System Compromise at the earliest, here `#4`. |
 | §15 | Phishing-resistant MFA is shown against `#9`. It stops the `#4` that follows. |
 | §16 | Agent that pays: `#1 + [DRE: If]`, then the BRE (C12, C15) |
+| new: MISP | Add how TLCTC is used in MISP (owner, 31 December 2026): the official galaxy with the ten clusters, how `#9.1` and `#9.2` are recorded there, and that `#9.2` is not counted as cyber. Check at the same time whether the taxonomy file, the galaxy and the other integrations (STIX, Attack Flow, VERIS, SARIF, Sigma, skills) need `#9.1` and `#9.2`. The ten definitions do not change, so the published galaxy stays correct. |
+
+**Decided by the owner on 31 December 2026:** the definition of `#1` stays as it is. "Or introducing foreign executable code" was considered and rejected: `#1` is often the step that brings the code in (`#1 → #7`), and R-EXEC and the boundary test already settle its execution. The core explains this in one sentence below the definition.
+
+**Figures of the core, 31 December 2026:** Figures 2, 4, 5 and 6 are redrawn or corrected. In Figure 5 the KRI counts the risk events and the KCI measures the effectiveness of the controls (owner). At the release, replace the copies on the website and check the application paper, the README and the handbook against the new Figure 5.
 
 ### Glossary
 

@@ -1,265 +1,140 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 960 780" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <style>
-            .head { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 700; }
-            .body { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 500; }
-            .label { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-weight: 600; }
-            .mono { font-family: 'Consolas', 'Courier New', monospace; font-weight: 600; }
-        </style>
-        <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#6b7280"/>
-        </marker>
-        <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-            <polygon points="0 0, 8 3, 0 6" fill="#ef4444"/>
-        </marker>
-    </defs>
-
-    <!-- ===== TWO OVERLAPPING LAYER BACKGROUNDS ===== -->
-
-    <!-- Strategic layer (blue) — extends DOWN into the overlap zone -->
-    <rect x="50" y="20" width="860" height="465" rx="16"
-          fill="#dbeafe" fill-opacity="0.35" stroke="#93c5fd" stroke-width="2"/>
-
-    <!-- Operational layer (green) — extends UP into the overlap zone -->
-    <rect x="50" y="335" width="860" height="420" rx="16"
-          fill="#dcfce7" fill-opacity="0.35" stroke="#86efac" stroke-width="2"/>
-
-    <!-- Overlap zone highlight (amber dashed border) -->
-    <rect x="55" y="340" width="850" height="140" rx="12"
-          fill="#fffbeb" fill-opacity="0.25" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="8,4"/>
-
-    <!-- ===== SIDE LABELS WITH BRACKETS ===== -->
-
-    <!-- Strategic bracket -->
-    <path d="M 38,28 L 30,28 L 30,328 L 38,328" stroke="#3b82f6" stroke-width="1.5" fill="none"/>
-    <text x="22" y="185" class="label" font-size="11" fill="#2563eb" text-anchor="middle"
-          transform="rotate(-90, 22, 185)">STRATEGIC</text>
-
-    <!-- TLCTC Bridge bracket -->
-    <path d="M 38,342 L 30,342 L 30,478 L 38,478" stroke="#d97706" stroke-width="2" fill="none"/>
-    <text x="18" y="415" class="label" font-size="10" fill="#b45309" text-anchor="middle"
-          transform="rotate(-90, 18, 415)">TLCTC BRIDGE</text>
-
-    <!-- Operational bracket -->
-    <path d="M 38,490 L 30,490 L 30,748 L 38,748" stroke="#16a34a" stroke-width="1.5" fill="none"/>
-    <text x="22" y="625" class="label" font-size="11" fill="#16a34a" text-anchor="middle"
-          transform="rotate(-90, 22, 625)">OPERATIONAL</text>
-
-    <!-- ===== STRATEGIC LAYER CONTENT ===== -->
-
-    <text x="480" y="52" class="head" font-size="15" fill="#1e40af" text-anchor="middle">
-        STRATEGIC LAYER — Where Decisions Are Made</text>
-
-    <!-- Row 1: Strategic concepts -->
-    <g transform="translate(80, 70)">
-        <rect width="240" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
-        <text x="120" y="21" class="head" font-size="12" fill="#1e3a5f" text-anchor="middle">Board / Executive Reporting</text>
-        <text x="120" y="40" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Strategic governance, risk oversight</text>
-    </g>
-    <g transform="translate(350, 70)">
-        <rect width="240" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
-        <text x="120" y="21" class="head" font-size="12" fill="#1e3a5f" text-anchor="middle">Risk Appetite &amp; Tolerance</text>
-        <text x="120" y="40" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Thresholds and boundaries</text>
-    </g>
-    <g transform="translate(620, 70)">
-        <rect width="240" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
-        <text x="120" y="21" class="head" font-size="12" fill="#1e3a5f" text-anchor="middle">KRI — Key Risk Indicators</text>
-        <text x="120" y="40" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Metrics for decision-makers</text>
-    </g>
-
-    <!-- Row 2: Strategic Notation -->
-    <g transform="translate(80, 145)">
-        <rect width="240" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
-        <text x="120" y="21" class="head" font-size="13" fill="#1e40af" text-anchor="middle">Strategic Notation</text>
-        <text x="120" y="41" class="mono" font-size="14" fill="#2563eb" text-anchor="middle">#X   (e.g. #1, #4, #10)</text>
-    </g>
-    <g transform="translate(350, 145)">
-        <rect width="510" height="52" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5"/>
-        <text x="255" y="21" class="head" font-size="12" fill="#1e3a5f" text-anchor="middle">Strategic Use Cases</text>
-        <text x="255" y="41" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Executive communication · Risk registers · Board reporting · Attack path discussion</text>
-    </g>
-
-    <!-- Row 3: Control Objectives label + NIST CSF Functions -->
-    <text x="480" y="228" class="label" font-size="12" fill="#92400e" text-anchor="middle">
-        60 Control Objectives  (6 NIST CSF Functions  ×  10 Clusters)</text>
-
-    <g transform="translate(80, 240)">
-        <rect width="125" height="38" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-        <text x="63" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">GOVERN</text>
-        <text x="63" y="32" class="body" font-size="9" fill="#b45309" text-anchor="middle">×10 clusters</text>
-    </g>
-    <g transform="translate(219, 240)">
-        <rect width="125" height="38" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-        <text x="63" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">IDENTIFY</text>
-        <text x="63" y="32" class="body" font-size="9" fill="#b45309" text-anchor="middle">×10 clusters</text>
-    </g>
-    <g transform="translate(358, 240)">
-        <rect width="125" height="38" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-        <text x="63" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">PROTECT</text>
-        <text x="63" y="32" class="body" font-size="9" fill="#b45309" text-anchor="middle">×10 clusters</text>
-    </g>
-    <g transform="translate(497, 240)">
-        <rect width="125" height="38" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-        <text x="63" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">DETECT</text>
-        <text x="63" y="32" class="body" font-size="9" fill="#b45309" text-anchor="middle">×10 clusters</text>
-    </g>
-    <g transform="translate(636, 240)">
-        <rect width="125" height="38" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-        <text x="63" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">RESPOND</text>
-        <text x="63" y="32" class="body" font-size="9" fill="#b45309" text-anchor="middle">×10 clusters</text>
-    </g>
-    <g transform="translate(775, 240)">
-        <rect width="125" height="38" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-        <text x="63" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">RECOVER</text>
-        <text x="63" y="32" class="body" font-size="9" fill="#b45309" text-anchor="middle">×10 clusters</text>
-    </g>
-
-    <!-- Dashed connector lines from NIST functions down into the overlap zone -->
-    <line x1="143" y1="278" x2="143" y2="338" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="282" y1="278" x2="282" y2="338" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="421" y1="278" x2="421" y2="338" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="560" y1="278" x2="560" y2="338" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="699" y1="278" x2="699" y2="338" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="838" y1="278" x2="838" y2="338" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-
-    <!-- ===== TLCTC OVERLAP ZONE — THE GLUE ===== -->
-
-    <text x="480" y="360" class="head" font-size="14" fill="#92400e" text-anchor="middle">
-        THE 10 TLCTC CLUSTERS — Shared Taxonomy Bridging Both Layers</text>
-
-    <!-- Row 1: Clusters #1 – #5 -->
-    <g transform="translate(80, 370)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#1 / TLCTC-01</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Abuse of Functions</text>
-    </g>
-    <g transform="translate(248, 370)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#2 / TLCTC-02</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Exploiting Server</text>
-    </g>
-    <g transform="translate(416, 370)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#3 / TLCTC-03</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Exploiting Client</text>
-    </g>
-    <g transform="translate(584, 370)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#4 / TLCTC-04</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Identity Theft</text>
-    </g>
-    <g transform="translate(750, 370)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#5 / TLCTC-05</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Man in the Middle</text>
-    </g>
-
-    <!-- Row 2: Clusters #6 – #10 -->
-    <g transform="translate(80, 420)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#6 / TLCTC-06</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Flooding Attack</text>
-    </g>
-    <g transform="translate(248, 420)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#7 / TLCTC-07</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Malware</text>
-    </g>
-    <g transform="translate(416, 420)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#8 / TLCTC-08</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Physical Attack</text>
-    </g>
-    <g transform="translate(584, 420)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#9 / TLCTC-09</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Social Engineering</text>
-    </g>
-    <g transform="translate(750, 420)">
-        <rect width="150" height="42" rx="6" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
-        <text x="75" y="17" class="head" font-size="10" fill="#92400e" text-anchor="middle">#10 / TLCTC-10</text>
-        <text x="75" y="33" class="body" font-size="9" fill="#78716c" text-anchor="middle">Supply Chain Attack</text>
-    </g>
-
-    <!-- Dashed connector lines from overlap zone down into operational -->
-    <line x1="155" y1="462" x2="155" y2="510" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="323" y1="462" x2="323" y2="510" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="491" y1="462" x2="491" y2="510" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="659" y1="462" x2="659" y2="510" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-    <line x1="825" y1="462" x2="825" y2="510" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
-
-    <!-- ===== OPERATIONAL LAYER CONTENT ===== -->
-
-    <text x="480" y="502" class="head" font-size="15" fill="#166534" text-anchor="middle">
-        OPERATIONAL LAYER — Where Defense Happens</text>
-
-    <!-- Row 1: CWE -> CVE -> TTPs -> Attack Paths -->
-    <g transform="translate(80, 520)">
-        <rect width="180" height="52" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="90" y="21" class="head" font-size="12" fill="#14532d" text-anchor="middle">CWE Weaknesses</text>
-        <text x="90" y="40" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Generic vulnerabilities</text>
-    </g>
-    <path d="M 260,546 L 290,546" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-    <g transform="translate(290, 520)">
-        <rect width="180" height="52" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="90" y="21" class="head" font-size="12" fill="#14532d" text-anchor="middle">CVE Instances</text>
-        <text x="90" y="40" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Specific vulnerabilities</text>
-    </g>
-    <path d="M 470,546 L 500,546" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-    <g transform="translate(500, 520)">
-        <rect width="180" height="52" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="90" y="21" class="head" font-size="12" fill="#14532d" text-anchor="middle">TTPs</text>
-        <text x="90" y="40" class="body" font-size="11" fill="#6b7280" text-anchor="middle">MITRE ATT&amp;CK</text>
-    </g>
-    <path d="M 680,546 L 710,546" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
-    <g transform="translate(710, 520)">
-        <rect width="190" height="52" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="95" y="21" class="head" font-size="12" fill="#14532d" text-anchor="middle">Attack Paths</text>
-        <text x="95" y="40" class="mono" font-size="11" fill="#6b7280" text-anchor="middle">#9 → #4 → #7</text>
-    </g>
-
-    <!-- Row 2: Operational Notation -->
-    <g transform="translate(80, 595)">
-        <rect width="240" height="52" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
-        <text x="120" y="21" class="head" font-size="13" fill="#166534" text-anchor="middle">Operational Notation</text>
-        <text x="120" y="41" class="mono" font-size="14" fill="#15803d" text-anchor="middle">TLCTC-XX.YY</text>
-    </g>
-    <g transform="translate(350, 595)">
-        <rect width="550" height="52" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="275" y="21" class="head" font-size="12" fill="#14532d" text-anchor="middle">Operational Use Cases</text>
-        <text x="275" y="41" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Tool integration · SIEM rules · Automation · Threat intel exchange · Sub-threat granularity</text>
-    </g>
-
-    <!-- Row 3: Controls, Failed Controls, KCI/KPI -->
-    <g transform="translate(80, 670)">
-        <rect width="250" height="55" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="125" y="22" class="head" font-size="12" fill="#14532d" text-anchor="middle">Controls &amp; Tools</text>
-        <text x="125" y="42" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Implementations per cluster</text>
-    </g>
-    <g transform="translate(360, 670)">
-        <rect width="260" height="55" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
-        <text x="130" y="22" class="head" font-size="12" fill="#991b1b" text-anchor="middle">Failed / Ineffective Controls</text>
-        <text x="130" y="42" class="body" font-size="11" fill="#ef4444" text-anchor="middle">→ Incidents / Loss Events</text>
-    </g>
-    <g transform="translate(650, 670)">
-        <rect width="250" height="55" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5"/>
-        <text x="125" y="22" class="head" font-size="12" fill="#14532d" text-anchor="middle">KCI / KPI</text>
-        <text x="125" y="42" class="body" font-size="11" fill="#6b7280" text-anchor="middle">Operational performance metrics</text>
-    </g>
-
-    <!-- ===== FEEDBACK LOOPS ===== -->
-
-    <!-- Incident feedback (red dashed, left side: Failed Controls -> Strategic) -->
-    <path d="M 360,697 L 56,697 L 56,96 L 80,96"
-          stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arr-red)"/>
-    <text class="body" font-size="11" fill="#ef4444"
-          transform="rotate(-90, 46, 420)" x="46" y="420">Incident Feedback</text>
-
-    <!-- Performance data (grey dashed, right side: KCI/KPI -> Strategic) -->
-    <path d="M 900,697 L 924,697 L 924,96 L 860,96"
-          stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6,4" fill="none" marker-end="url(#arr)" opacity="0.5"/>
-    <text class="body" font-size="11" fill="#6b7280"
-          transform="rotate(90, 942, 420)" x="942" y="420">Performance Data</text>
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 792" role="img" aria-label="The two layers of TLCTC, the clusters between them, and the risk events">
+  <defs>
+    <marker id="g" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 z" fill="#475569"/></marker>
+    <marker id="rd" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 z" fill="#b91c1c"/></marker>
+    <marker id="b" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="792" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+  <rect x="50" y="16" width="860" height="300" rx="14" fill="#f1f6fe" stroke="#93c5fd" stroke-width="2"/>
+  <text x="74" y="46" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#1e40af" text-anchor="start">STRATEGIC LAYER: where decisions are made</text>
+  <rect x="690" y="28" width="198" height="28" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="789" y="47" font-family="Consolas,'Courier New',monospace" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">#X   (e.g. #4)</text>
+  <rect x="74" y="72" width="236" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="192.0" y="97.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1e3a5f" text-anchor="middle">Risk Appetite &amp; Tolerance</text>
+  <text x="192.0" y="113.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">set for each layer and each cluster</text>
+  <rect x="652" y="72" width="236" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="770.0" y="97.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1e3a5f" text-anchor="middle">KRI: Key Risk Indicators</text>
+  <text x="770.0" y="113.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">count risk events, per cluster</text>
+  <rect x="74" y="160" width="236" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="192.0" y="178.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1e3a5f" text-anchor="middle">KCI: Key Control Indicators</text>
+  <text x="192.0" y="194.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">effectiveness of the controls;</text>
+  <text x="192.0" y="208.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">the performance part is the KPI</text>
+  <rect x="362" y="160" width="248" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="486.0" y="185.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#1e3a5f" text-anchor="middle">Executive Reporting</text>
+  <text x="486.0" y="201.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">reads KRI and KCI against the appetite</text>
+  <path d="M310,101 L650,101" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#b)"/>
+  <text x="480" y="94" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">sets thresholds</text>
+  <path d="M192,130 L192,158" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#b)"/>
+  <text x="200" y="149" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">sets targets</text>
+  <path d="M192,218 L192,246" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#b)"/>
+  <text x="200" y="236" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">against the objectives</text>
+  <text x="610" y="240" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#92400e" text-anchor="end">60 control objectives: 6 CSF functions × 10 clusters</text>
+  <rect x="74.0" y="249" width="84" height="46" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="116.0" y="270" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">GOVERN</text>
+  <text x="116.0" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle">× 10 clusters</text>
+  <rect x="164.4" y="249" width="84" height="46" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="206.4" y="270" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">IDENTIFY</text>
+  <text x="206.4" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle">× 10 clusters</text>
+  <rect x="254.8" y="249" width="84" height="46" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="296.8" y="270" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">PROTECT</text>
+  <text x="296.8" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle">× 10 clusters</text>
+  <rect x="345.20000000000005" y="249" width="84" height="46" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="387.20000000000005" y="270" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">DETECT</text>
+  <text x="387.20000000000005" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle">× 10 clusters</text>
+  <rect x="435.6" y="249" width="84" height="46" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="477.6" y="270" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">RESPOND</text>
+  <text x="477.6" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle">× 10 clusters</text>
+  <rect x="526.0" y="249" width="84" height="46" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="568.0" y="270" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">RECOVER</text>
+  <text x="568.0" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="500" fill="#475569" text-anchor="middle">× 10 clusters</text>
+  <rect x="50" y="336" width="566" height="180" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="336" y="360" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="700" fill="#92400e" text-anchor="middle">THE TEN CLUSTERS: the same causes on both layers</text>
+  <rect x="62.0" y="374" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="115.0" y="392" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#1</text>
+  <text x="115.0" y="407" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-01.00</text>
+  <text x="115.0" y="422" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Abuse of Functions</text>
+  <rect x="172.4" y="374" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="225.4" y="392" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#2</text>
+  <text x="225.4" y="407" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-02.00</text>
+  <text x="225.4" y="422" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Exploiting Server</text>
+  <rect x="282.8" y="374" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="335.8" y="392" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#3</text>
+  <text x="335.8" y="407" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-03.00</text>
+  <text x="335.8" y="422" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Exploiting Client</text>
+  <rect x="393.20000000000005" y="374" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="446.20000000000005" y="392" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#4</text>
+  <text x="446.20000000000005" y="407" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-04.00</text>
+  <text x="446.20000000000005" y="422" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Identity Theft</text>
+  <rect x="503.6" y="374" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="556.6" y="392" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#5</text>
+  <text x="556.6" y="407" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-05.00</text>
+  <text x="556.6" y="422" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Man in the Middle</text>
+  <rect x="62.0" y="440" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="115.0" y="458" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#6</text>
+  <text x="115.0" y="473" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-06.00</text>
+  <text x="115.0" y="488" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Flooding Attack</text>
+  <rect x="172.4" y="440" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="225.4" y="458" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#7</text>
+  <text x="225.4" y="473" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-07.00</text>
+  <text x="225.4" y="488" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Malware</text>
+  <rect x="282.8" y="440" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="335.8" y="458" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#8</text>
+  <text x="335.8" y="473" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-08.00</text>
+  <text x="335.8" y="488" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Physical Attack</text>
+  <rect x="393.20000000000005" y="440" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="446.20000000000005" y="458" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#9</text>
+  <text x="446.20000000000005" y="473" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-09.00</text>
+  <text x="446.20000000000005" y="488" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Social Engineering</text>
+  <rect x="503.6" y="440" width="106" height="58" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="556.6" y="458" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#92400e" text-anchor="middle">#10</text>
+  <text x="556.6" y="473" font-family="Consolas,'Courier New',monospace" font-size="10" font-weight="600" fill="#92400e" text-anchor="middle">TLCTC-10.00</text>
+  <text x="556.6" y="488" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="9.8" font-weight="500" fill="#475569" text-anchor="middle">Supply Chain Attack</text>
+  <rect x="652" y="160" width="236" height="356" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="770" y="183" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">RISK EVENTS</text>
+  <rect x="672" y="196" width="196" height="62" rx="8" fill="#fefce8" stroke="#b45309" stroke-width="1.8"/>
+  <text x="770" y="223" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#b45309" text-anchor="middle">BRE*</text>
+  <text x="770" y="241" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">Business Risk Events</text>
+  <rect x="672" y="302" width="196" height="62" rx="8" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
+  <text x="770" y="329" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#c2410c" text-anchor="middle">DRE</text>
+  <text x="770" y="347" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">Data Risk Event</text>
+  <rect x="672" y="408" width="196" height="62" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8"/>
+  <text x="770" y="435" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#b91c1c" text-anchor="middle">SRE</text>
+  <text x="770" y="453" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="500" fill="#475569" text-anchor="middle">System Risk Event: Compromise</text>
+  <path d="M770,408 L770,366" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#rd)"/>
+  <path d="M770,302 L770,260" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#rd)"/>
+  <text x="780" y="391" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c" text-anchor="start">Δt</text>
+  <text x="780" y="285" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c" text-anchor="start">Δt</text>
+  <text x="770" y="492" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">near miss: an event occurred,</text>
+  <text x="770" y="505" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10" font-weight="500" fill="#475569" text-anchor="middle">but no business impact followed</text>
+  <path d="M770,160 L770,132" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#rd)"/>
+  <text x="780" y="150" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="start">counted by</text>
+  <path d="M616,439 L670,439" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#rd)"/>
+  <text x="634" y="432" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10" font-weight="600" fill="#b91c1c" text-anchor="middle">cause</text>
+  <rect x="50" y="536" width="860" height="240" rx="14" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+  <text x="74" y="566" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="700" fill="#166534" text-anchor="start">OPERATIONAL LAYER: security operations and secure development</text>
+  <rect x="606" y="548" width="140" height="28" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="676" y="567" font-family="Consolas,'Courier New',monospace" font-size="13" font-weight="600" fill="#15803d" text-anchor="middle">TLCTC-XX.YY</text>
+  <rect x="74" y="594" width="170" height="58" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="159.0" y="619.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#14532d" text-anchor="middle">CWE</text>
+  <text x="159.0" y="635.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">weakness types</text>
+  <rect x="257" y="594" width="170" height="58" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="342.0" y="619.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#14532d" text-anchor="middle">CVE</text>
+  <text x="342.0" y="635.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">specific vulnerabilities</text>
+  <rect x="440" y="594" width="170" height="58" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="525.0" y="619.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#14532d" text-anchor="middle">MITRE ATT&amp;CK</text>
+  <text x="525.0" y="635.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">techniques (TTPs)</text>
+  <text x="342" y="672" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#166534" text-anchor="middle">each entry is mapped to the cluster whose generic vulnerability is exploited</text>
+  <rect x="74" y="690" width="536" height="66" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="342.0" y="712.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#14532d" text-anchor="middle">Controls</text>
+  <text x="342.0" y="728.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">carry out the control objectives for each cluster;</text>
+  <text x="342.0" y="742.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">measured by state, coverage and performance, e.g. time to detect and time to contain</text>
+  <rect x="652" y="594" width="236" height="162" rx="8" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+  <text x="770.0" y="657.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="700" fill="#14532d" text-anchor="middle">Incident Records</text>
+  <text x="770.0" y="673.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">attack path, e.g. #9 → #7 → #4,</text>
+  <text x="770.0" y="687.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">with the risk events</text>
+  <text x="770.0" y="701.0" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="500" fill="#475569" text-anchor="middle">and the time between them (Δt)</text>
+  <path d="M770,516 L770,592" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#rd)"/>
+  <text x="780" y="530" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="start">recorded in</text>
+  <path d="M74,723 L30,723 L30,189 L72,189" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#b)"/>
+  <text x="20" y="456" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle" transform="rotate(-90 20 456)">effectiveness measured by</text>
 </svg>

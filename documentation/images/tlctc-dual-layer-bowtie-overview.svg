@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" aria-labelledby="bowtieTitle bowtieDesc" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 262" aria-labelledby="bowtieTitle bowtieDesc" role="img">
   <title id="bowtieTitle">TLCTC Dual-Layer Bow-Tie Model</title>
   <desc id="bowtieDesc">A bow-tie diagram mapping Cyber Threat Clusters (Cause) to the System Risk Event and the SRE to DRE to BRE consequence chain, split between Strategic and Operational layers.</desc>
 
@@ -39,7 +39,7 @@
   <text class="label" x="250" y="160" fill="#18181b" text-anchor="end" font-size="10" font-weight="bold" opacity="0.6">OPERATIONAL</text>
 
   <!-- Central System Risk Event circle -->
-  <circle cx="400" cy="150" r="65" fill="#ffffff" stroke="#e74c3c" stroke-width="3"/>
+  <circle cx="400" cy="150" r="74" fill="#ffffff" stroke="#e74c3c" stroke-width="3"/>
   <text class="label" x="400" y="132" fill="#0a0a0b" text-anchor="middle" font-size="12.5" font-weight="bold">System Risk Event</text>
   <text class="label" x="400" y="149" fill="#e74c3c" text-anchor="middle" font-size="12" font-weight="bold" letter-spacing="1.5">SRE</text>
   <text class="label" x="400" y="167" fill="#6b7280" text-anchor="middle" font-size="9.5">Loss of Control</text>
@@ -66,6 +66,6 @@
   <text class="label" x="680" y="194" fill="#6b7280" text-anchor="middle" font-size="9">&#8594; Business Risk Events (BRE*)</text>
 
   <!-- Arrows from wings to center -->
-  <path d="M 300,100 Q 350,100 360,130" fill="none" stroke="#e5e7eb" stroke-width="1" marker-end="url(#arrowhead)"/>
-  <path d="M 300,200 Q 350,200 360,170" fill="none" stroke="#e5e7eb" stroke-width="1" marker-end="url(#arrowhead)"/>
+  <path d="M 262,82 Q 318,80 342,101" fill="none" stroke="#9ca3af" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+  <path d="M 262,218 Q 318,220 342,199" fill="none" stroke="#9ca3af" stroke-width="1.4" marker-end="url(#arrowhead)"/>
 </svg>
