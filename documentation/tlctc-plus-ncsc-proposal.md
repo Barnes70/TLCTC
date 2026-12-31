@@ -909,7 +909,7 @@ Conformance reminders:
 
 ## Appendix B — Sample Cases
 
-### B.1 CEO Fraud, No Direct System Compromise
+### B.1 CEO Fraud, No IT System Compromise
 
 ```text
 #9.2 ||[email][@External→@Org]|| [Pattern: PATTERN-FIN.25 CEO / Executive Impersonation]

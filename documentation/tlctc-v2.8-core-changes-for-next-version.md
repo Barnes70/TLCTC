@@ -141,7 +141,7 @@ The definition of the Business Risk Event stays word for word: it is reached fro
 
 TLCTC+ leaves the `If` out for `#9.2`. Nothing is lost: every `#9.2` step has it, so it follows from the bridge (`tlctc-plus-specification.md` §4.6).
 
-The Cyber Bow-Tie (Figure 2) already draws this path as "Online Fraud/Scam" to "Money Out". The figure needs no new arrow. Its label could name `#9.2`.
+The Cyber Bow-Tie (Figure 2) already draws this path as "Online Fraud/Scam" to "Money Out". The figure needs no new arrow, but new labels: `#9.2` Bridge into fraud or extortion on this path, `#9.1` Bridge into cyber on the path to the system (owner, 31 December 2026: the graphics have to show the new main labels). This applies to `images/tlctc-cyber-bow-tie.svg`, the version on the landing page and every copy in the papers and on the site.
 
 ### A6. Cause-side partition (§3.5)
 
