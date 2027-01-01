@@ -196,7 +196,7 @@ Initial Access techniques always cross the @Org boundary. The key distinctions:
 - T1566.001 Spearphishing Attachment → `#9 → #7` (FEC executes when attachment opened).
 - T1566.002 Spearphishing Link → `(#9 → #3 → #7) | (#9 → #4)` — browser-exploit chain ends in `#7` per R-EXEC; credential-harvest path ends at `#4`. Always chain `#7` after `#3` when FEC executes.
 - T1566.003 Spearphishing via Service → use transit operator `⇒@Service` for the relaying platform. Path: `#9 ||[human][@External⇒@Service→@Org]|| → …`.
-- T1566.004 Spearphishing Voice (vishing) → use `⇒@Telco`. Outcomes: `#9 → #4`, `#9 → #7`, and `#9 → #1` where the attacker abuses a function the call opened. Where the deceived person only makes a payment, the path ends with `#9`: they are allowed to pay, so the transfer is not `#1`.
+- T1566.004 Spearphishing Voice (vishing) → use `⇒@Telco`. Outcomes: `#9 → #4`, `#9 → #7`, and `#9 → #1` where the attacker abuses a function the call opened. Where the deceived person only makes a payment, it is `#9.2 + [DRE: If]`, then the payment as a Business Risk Event: they are allowed to pay, so the transfer is not `#1`.
 
 **Supply chain placement (R-SUPPLY)**:
 
