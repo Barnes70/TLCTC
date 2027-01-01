@@ -1,6 +1,6 @@
 # VCDB study results
 
-Generated 2026-11-03T18:36:56Z from VCDB commit `230cf22b56a481dd1a994b21e4d94c59e2bccea9` (10047 records, sha256 `e4be5dd432ccfad16520a6b60dd83e9d47c63b0f3352c26c4d43a5dd774c32c0`), mapping updated 2026-11-03.
+Generated 2027-01-01T12:13:31Z from VCDB commit `230cf22b56a481dd1a994b21e4d94c59e2bccea9` (10047 records, sha256 `e4be5dd432ccfad16520a6b60dd83e9d47c63b0f3352c26c4d43a5dd774c32c0`), mapping updated 2027-01-01.
 
 Every cell is n (percentage of the row's denominator). Strata follow the VCDB README's warning that `phidbr` and `priority` records are not randomly selected.
 
@@ -11,31 +11,31 @@ Records: 10047
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 10047 (100.0%) |
-| threat_bearing | 4070 (40.5%) |
-| threat_only | 3884 (38.7%) |
+| threat_bearing | 4081 (40.6%) |
+| threat_only | 3895 (38.8%) |
 | mixed_threat_and_operational | 186 (1.9%) |
-| operational_only | 4020 (40.0%) |
+| operational_only | 4018 (40.0%) |
 | operational_only.error_or_failure | 2578 (25.7%) |
 | operational_only.abuse_of_rights | 1413 (14.1%) |
 | operational_only.other_mix | 27 (0.3%) |
-| out_of_scope_only | 2 (0.0%) |
-| unknown_only | 1957 (19.5%) |
+| out_of_scope_only | 0 (0.0%) |
+| unknown_only | 1948 (19.4%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 4070 (100.0%) |
-| resolved | 1911 (47.0%) |
-| rule_dependent | 1311 (32.2%) |
-| cause_lost | 848 (20.8%) |
+| threat_bearing | 4081 (100.0%) |
+| resolved | 1907 (46.7%) |
+| rule_dependent | 1333 (32.7%) |
+| cause_lost | 841 (20.6%) |
 | cause_lost.malware_without_enabler | 425 (10.4%) |
 | cause_lost.credential_use_without_acquisition | 212 (5.2%) |
-| cause_lost.social_without_follow_on | 211 (5.2%) |
+| cause_lost.social_without_follow_on | 204 (5.0%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 2468 (60.6%) |
-| multi_cluster_records | 1602 (39.4%) |
-| mean_clusters_lower_bound | 1.071 |
-| mean_clusters_upper_bound | 1.909 |
+| single_cluster_records | 2462 (60.3%) |
+| multi_cluster_records | 1619 (39.7%) |
+| mean_clusters_lower_bound | 1.069 |
+| mean_clusters_upper_bound | 1.911 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -47,7 +47,7 @@ Records: 10047
 | #6 | 0 (0.0%) | 166 (1.7%) |
 | #7 | 1482 (14.8%) | 1486 (14.8%) |
 | #8 | 1593 (15.9%) | 1593 (15.9%) |
-| #9 | 573 (5.7%) | 587 (5.8%) |
+| #9 | 573 (5.7%) | 617 (6.1%) |
 | #10 | 0 (0.0%) | 18 (0.2%) |
 
 Records with two or more certain clusters: 415 (4.1%)
@@ -90,7 +90,7 @@ Records with two or more certain clusters: 415 (4.1%)
 |---|---|
 | action_unknown | 287 (2.9%) |
 | any_unresolved_item | 3250 (32.3%) |
-| unknown_only | 1957 (19.5%) |
+| unknown_only | 1948 (19.4%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |
@@ -120,9 +120,9 @@ Distinct action-variety signatures: 534 over 9815 (97.7%) records with at least 
 
 | ATT&CK-transitive agreement | n (% of records) |
 |---|---|
-| agree | 2122 (21.1%) |
-| subset | 286 (2.8%) |
-| disjoint | 21 (0.2%) |
+| agree | 2110 (21.0%) |
+| subset | 295 (2.9%) |
+| disjoint | 24 (0.2%) |
 | no-attack-edge | 7618 (75.8%) |
 
 | VERIS value | disagreeing records | direct | transitive |
@@ -134,6 +134,7 @@ Distinct action-variety signatures: 534 over 9815 (97.7%) records with at least 
 | action.hacking.variety.Buffer overflow | 5 | #2 | #3, #7 |
 | action.hacking.variety.OS commanding | 4 | #2 | #1, #4, #7 |
 | action.hacking.variety.Cryptanalysis | 3 | #5 | #1, #7 |
+| action.malware.variety.Adware | 3 | #7 | #4, #10 |
 | action.malware.variety.DoS | 1 | #7 | #1, #2, #6 |
 
 ### Stratum `year:<=2014` — timeline.incident.year <= 2014
@@ -143,31 +144,31 @@ Records: 5684
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 5684 (100.0%) |
-| threat_bearing | 1828 (32.2%) |
-| threat_only | 1728 (30.4%) |
+| threat_bearing | 1835 (32.3%) |
+| threat_only | 1735 (30.5%) |
 | mixed_threat_and_operational | 100 (1.8%) |
-| operational_only | 2541 (44.7%) |
+| operational_only | 2539 (44.7%) |
 | operational_only.error_or_failure | 1591 (28.0%) |
 | operational_only.abuse_of_rights | 936 (16.5%) |
 | operational_only.other_mix | 12 (0.2%) |
-| out_of_scope_only | 2 (0.0%) |
-| unknown_only | 1315 (23.1%) |
+| out_of_scope_only | 0 (0.0%) |
+| unknown_only | 1310 (23.0%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 1828 (100.0%) |
-| resolved | 1227 (67.1%) |
-| rule_dependent | 381 (20.8%) |
-| cause_lost | 220 (12.0%) |
+| threat_bearing | 1835 (100.0%) |
+| resolved | 1223 (66.6%) |
+| rule_dependent | 395 (21.5%) |
+| cause_lost | 217 (11.8%) |
 | cause_lost.malware_without_enabler | 91 (5.0%) |
 | cause_lost.credential_use_without_acquisition | 61 (3.3%) |
-| cause_lost.social_without_follow_on | 68 (3.7%) |
+| cause_lost.social_without_follow_on | 65 (3.5%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 1296 (70.9%) |
-| multi_cluster_records | 532 (29.1%) |
-| mean_clusters_lower_bound | 1.123 |
-| mean_clusters_upper_bound | 1.563 |
+| single_cluster_records | 1296 (70.6%) |
+| multi_cluster_records | 539 (29.4%) |
+| mean_clusters_lower_bound | 1.118 |
+| mean_clusters_upper_bound | 1.566 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -179,7 +180,7 @@ Records: 5684
 | #6 | 0 (0.0%) | 127 (2.2%) |
 | #7 | 324 (5.7%) | 327 (5.8%) |
 | #8 | 1065 (18.7%) | 1065 (18.7%) |
-| #9 | 307 (5.4%) | 316 (5.6%) |
+| #9 | 307 (5.4%) | 331 (5.8%) |
 | #10 | 0 (0.0%) | 12 (0.2%) |
 
 Records with two or more certain clusters: 262 (4.6%)
@@ -222,7 +223,7 @@ Records with two or more certain clusters: 262 (4.6%)
 |---|---|
 | action_unknown | 199 (3.5%) |
 | any_unresolved_item | 2063 (36.3%) |
-| unknown_only | 1315 (23.1%) |
+| unknown_only | 1310 (23.0%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |
@@ -252,9 +253,9 @@ Distinct action-variety signatures: 323 over 5495 (96.7%) records with at least 
 
 | ATT&CK-transitive agreement | n (% of records) |
 |---|---|
-| agree | 482 (8.5%) |
-| subset | 242 (4.3%) |
-| disjoint | 13 (0.2%) |
+| agree | 480 (8.4%) |
+| subset | 243 (4.3%) |
+| disjoint | 14 (0.2%) |
 | no-attack-edge | 4947 (87.0%) |
 
 | VERIS value | disagreeing records | direct | transitive |
@@ -265,6 +266,7 @@ Distinct action-variety signatures: 323 over 5495 (96.7%) records with at least 
 | action.malware.variety.Packet sniffer | 6 | #7 | #1 |
 | action.hacking.variety.Buffer overflow | 3 | #2 | #3, #7 |
 | action.hacking.variety.Cryptanalysis | 3 | #5 | #1, #7 |
+| action.malware.variety.Adware | 1 | #7 | #4, #10 |
 | action.malware.variety.DoS | 1 | #7 | #1, #2, #6 |
 
 ### Stratum `year:2015-2019` — timeline.incident.year in 2015..2019
@@ -274,31 +276,31 @@ Records: 3046
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 3046 (100.0%) |
-| threat_bearing | 1199 (39.4%) |
-| threat_only | 1114 (36.6%) |
+| threat_bearing | 1200 (39.4%) |
+| threat_only | 1115 (36.6%) |
 | mixed_threat_and_operational | 85 (2.8%) |
 | operational_only | 1312 (43.1%) |
 | operational_only.error_or_failure | 841 (27.6%) |
 | operational_only.abuse_of_rights | 456 (15.0%) |
 | operational_only.other_mix | 15 (0.5%) |
 | out_of_scope_only | 0 (0.0%) |
-| unknown_only | 535 (17.6%) |
+| unknown_only | 534 (17.5%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 1199 (100.0%) |
-| resolved | 634 (52.9%) |
-| rule_dependent | 145 (12.1%) |
-| cause_lost | 420 (35.0%) |
+| threat_bearing | 1200 (100.0%) |
+| resolved | 634 (52.8%) |
+| rule_dependent | 150 (12.5%) |
+| cause_lost | 416 (34.7%) |
 | cause_lost.malware_without_enabler | 223 (18.6%) |
 | cause_lost.credential_use_without_acquisition | 55 (4.6%) |
-| cause_lost.social_without_follow_on | 142 (11.8%) |
+| cause_lost.social_without_follow_on | 138 (11.5%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 945 (78.8%) |
-| multi_cluster_records | 254 (21.2%) |
+| single_cluster_records | 940 (78.3%) |
+| multi_cluster_records | 260 (21.7%) |
 | mean_clusters_lower_bound | 1.048 |
-| mean_clusters_upper_bound | 1.288 |
+| mean_clusters_upper_bound | 1.293 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -310,7 +312,7 @@ Records: 3046
 | #6 | 0 (0.0%) | 37 (1.2%) |
 | #7 | 280 (9.2%) | 281 (9.2%) |
 | #8 | 515 (16.9%) | 515 (16.9%) |
-| #9 | 237 (7.8%) | 242 (7.9%) |
+| #9 | 237 (7.8%) | 250 (8.2%) |
 | #10 | 0 (0.0%) | 6 (0.2%) |
 
 Records with two or more certain clusters: 121 (4.0%)
@@ -353,7 +355,7 @@ Records with two or more certain clusters: 121 (4.0%)
 |---|---|
 | action_unknown | 69 (2.3%) |
 | any_unresolved_item | 968 (31.8%) |
-| unknown_only | 535 (17.6%) |
+| unknown_only | 534 (17.5%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |
@@ -383,9 +385,9 @@ Distinct action-variety signatures: 325 over 3009 (98.8%) records with at least 
 
 | ATT&CK-transitive agreement | n (% of records) |
 |---|---|
-| agree | 613 (20.1%) |
-| subset | 41 (1.3%) |
-| disjoint | 8 (0.3%) |
+| agree | 606 (19.9%) |
+| subset | 46 (1.5%) |
+| disjoint | 10 (0.3%) |
 | no-attack-edge | 2384 (78.3%) |
 
 | VERIS value | disagreeing records | direct | transitive |
@@ -394,6 +396,7 @@ Distinct action-variety signatures: 325 over 3009 (98.8%) records with at least 
 | action.social.variety.Forgery | 6 | #9, #10 | #1 |
 | action.hacking.variety.OS commanding | 4 | #2 | #1, #4, #7 |
 | action.hacking.variety.Buffer overflow | 2 | #2 | #3, #7 |
+| action.malware.variety.Adware | 2 | #7 | #4, #10 |
 | action.malware.variety.Packet sniffer | 1 | #7 | #1 |
 | action.malware.variety.Scan network | 1 | #7 | #1 |
 
@@ -404,31 +407,31 @@ Records: 1317
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 1317 (100.0%) |
-| threat_bearing | 1043 (79.2%) |
-| threat_only | 1042 (79.1%) |
+| threat_bearing | 1046 (79.4%) |
+| threat_only | 1045 (79.3%) |
 | mixed_threat_and_operational | 1 (0.1%) |
 | operational_only | 167 (12.7%) |
 | operational_only.error_or_failure | 146 (11.1%) |
 | operational_only.abuse_of_rights | 21 (1.6%) |
 | operational_only.other_mix | 0 (0.0%) |
 | out_of_scope_only | 0 (0.0%) |
-| unknown_only | 107 (8.1%) |
+| unknown_only | 104 (7.9%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 1043 (100.0%) |
+| threat_bearing | 1046 (100.0%) |
 | resolved | 50 (4.8%) |
-| rule_dependent | 785 (75.3%) |
+| rule_dependent | 788 (75.3%) |
 | cause_lost | 208 (19.9%) |
 | cause_lost.malware_without_enabler | 111 (10.6%) |
 | cause_lost.credential_use_without_acquisition | 96 (9.2%) |
 | cause_lost.social_without_follow_on | 1 (0.1%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 227 (21.8%) |
-| multi_cluster_records | 816 (78.2%) |
-| mean_clusters_lower_bound | 1.009 |
-| mean_clusters_upper_bound | 3.228 |
+| single_cluster_records | 226 (21.6%) |
+| multi_cluster_records | 820 (78.4%) |
+| mean_clusters_lower_bound | 1.006 |
+| mean_clusters_upper_bound | 3.226 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -440,7 +443,7 @@ Records: 1317
 | #6 | 0 (0.0%) | 2 (0.2%) |
 | #7 | 878 (66.7%) | 878 (66.7%) |
 | #8 | 13 (1.0%) | 13 (1.0%) |
-| #9 | 29 (2.2%) | 29 (2.2%) |
+| #9 | 29 (2.2%) | 36 (2.7%) |
 | #10 | 0 (0.0%) | 0 (0.0%) |
 
 Records with two or more certain clusters: 32 (2.4%)
@@ -477,7 +480,7 @@ Records with two or more certain clusters: 32 (2.4%)
 |---|---|
 | action_unknown | 19 (1.4%) |
 | any_unresolved_item | 219 (16.6%) |
-| unknown_only | 107 (8.1%) |
+| unknown_only | 104 (7.9%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |
@@ -507,8 +510,8 @@ Distinct action-variety signatures: 66 over 1311 (99.5%) records with at least o
 
 | ATT&CK-transitive agreement | n (% of records) |
 |---|---|
-| agree | 1027 (78.0%) |
-| subset | 3 (0.2%) |
+| agree | 1024 (77.8%) |
+| subset | 6 (0.5%) |
 | disjoint | 0 (0.0%) |
 | no-attack-edge | 287 (21.8%) |
 
@@ -523,31 +526,31 @@ Records: 8110
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 8110 (100.0%) |
-| threat_bearing | 3490 (43.0%) |
-| threat_only | 3339 (41.2%) |
+| threat_bearing | 3499 (43.1%) |
+| threat_only | 3348 (41.3%) |
 | mixed_threat_and_operational | 151 (1.9%) |
-| operational_only | 3063 (37.8%) |
+| operational_only | 3061 (37.7%) |
 | operational_only.error_or_failure | 1967 (24.3%) |
 | operational_only.abuse_of_rights | 1074 (13.2%) |
 | operational_only.other_mix | 20 (0.2%) |
-| out_of_scope_only | 2 (0.0%) |
-| unknown_only | 1557 (19.2%) |
+| out_of_scope_only | 0 (0.0%) |
+| unknown_only | 1550 (19.1%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 3490 (100.0%) |
-| resolved | 1659 (47.5%) |
-| rule_dependent | 1247 (35.7%) |
-| cause_lost | 584 (16.7%) |
+| threat_bearing | 3499 (100.0%) |
+| resolved | 1656 (47.3%) |
+| rule_dependent | 1266 (36.2%) |
+| cause_lost | 577 (16.5%) |
 | cause_lost.malware_without_enabler | 261 (7.5%) |
 | cause_lost.credential_use_without_acquisition | 167 (4.8%) |
-| cause_lost.social_without_follow_on | 156 (4.5%) |
+| cause_lost.social_without_follow_on | 149 (4.3%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 2024 (58.0%) |
-| multi_cluster_records | 1466 (42.0%) |
-| mean_clusters_lower_bound | 1.066 |
-| mean_clusters_upper_bound | 2.011 |
+| single_cluster_records | 2020 (57.7%) |
+| multi_cluster_records | 1479 (42.3%) |
+| mean_clusters_lower_bound | 1.063 |
+| mean_clusters_upper_bound | 2.013 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -559,7 +562,7 @@ Records: 8110
 | #6 | 0 (0.0%) | 164 (2.0%) |
 | #7 | 1281 (15.8%) | 1285 (15.8%) |
 | #8 | 1419 (17.5%) | 1419 (17.5%) |
-| #9 | 454 (5.6%) | 462 (5.7%) |
+| #9 | 454 (5.6%) | 486 (6.0%) |
 | #10 | 0 (0.0%) | 12 (0.1%) |
 
 Records with two or more certain clusters: 336 (4.1%)
@@ -602,7 +605,7 @@ Records with two or more certain clusters: 336 (4.1%)
 |---|---|
 | action_unknown | 242 (3.0%) |
 | any_unresolved_item | 2610 (32.2%) |
-| unknown_only | 1557 (19.2%) |
+| unknown_only | 1550 (19.1%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |
@@ -632,9 +635,9 @@ Distinct action-variety signatures: 441 over 7906 (97.5%) records with at least 
 
 | ATT&CK-transitive agreement | n (% of records) |
 |---|---|
-| agree | 1734 (21.4%) |
-| subset | 282 (3.5%) |
-| disjoint | 14 (0.2%) |
+| agree | 1725 (21.3%) |
+| subset | 288 (3.6%) |
+| disjoint | 17 (0.2%) |
 | no-attack-edge | 6080 (75.0%) |
 
 | VERIS value | disagreeing records | direct | transitive |
@@ -645,6 +648,7 @@ Distinct action-variety signatures: 441 over 7906 (97.5%) records with at least 
 | action.malware.variety.Packet sniffer | 6 | #7 | #1 |
 | action.hacking.variety.Buffer overflow | 4 | #2 | #3, #7 |
 | action.hacking.variety.Cryptanalysis | 3 | #5 | #1, #7 |
+| action.malware.variety.Adware | 3 | #7 | #4, #10 |
 | action.hacking.variety.OS commanding | 2 | #2 | #1, #4, #7 |
 | action.malware.variety.DoS | 1 | #7 | #1, #2, #6 |
 
@@ -655,31 +659,31 @@ Records: 1310
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 1310 (100.0%) |
-| threat_bearing | 412 (31.5%) |
-| threat_only | 381 (29.1%) |
+| threat_bearing | 413 (31.5%) |
+| threat_only | 382 (29.2%) |
 | mixed_threat_and_operational | 31 (2.4%) |
 | operational_only | 715 (54.6%) |
 | operational_only.error_or_failure | 393 (30.0%) |
 | operational_only.abuse_of_rights | 315 (24.0%) |
 | operational_only.other_mix | 7 (0.5%) |
 | out_of_scope_only | 0 (0.0%) |
-| unknown_only | 183 (14.0%) |
+| unknown_only | 182 (13.9%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 412 (100.0%) |
-| resolved | 205 (49.8%) |
-| rule_dependent | 15 (3.6%) |
-| cause_lost | 192 (46.6%) |
-| cause_lost.malware_without_enabler | 119 (28.9%) |
+| threat_bearing | 413 (100.0%) |
+| resolved | 204 (49.4%) |
+| rule_dependent | 17 (4.1%) |
+| cause_lost | 192 (46.5%) |
+| cause_lost.malware_without_enabler | 119 (28.8%) |
 | cause_lost.credential_use_without_acquisition | 24 (5.8%) |
 | cause_lost.social_without_follow_on | 49 (11.9%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 345 (83.7%) |
-| multi_cluster_records | 67 (16.3%) |
-| mean_clusters_lower_bound | 1.114 |
-| mean_clusters_upper_bound | 1.182 |
+| single_cluster_records | 342 (82.8%) |
+| multi_cluster_records | 71 (17.2%) |
+| mean_clusters_lower_bound | 1.111 |
+| mean_clusters_upper_bound | 1.191 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -691,7 +695,7 @@ Records: 1310
 | #6 | 0 (0.0%) | 1 (0.1%) |
 | #7 | 139 (10.6%) | 139 (10.6%) |
 | #8 | 155 (11.8%) | 155 (11.8%) |
-| #9 | 95 (7.3%) | 101 (7.7%) |
+| #9 | 95 (7.3%) | 106 (8.1%) |
 | #10 | 0 (0.0%) | 6 (0.5%) |
 
 Records with two or more certain clusters: 53 (4.0%)
@@ -730,7 +734,7 @@ Records with two or more certain clusters: 53 (4.0%)
 |---|---|
 | action_unknown | 19 (1.5%) |
 | any_unresolved_item | 343 (26.2%) |
-| unknown_only | 183 (14.0%) |
+| unknown_only | 182 (13.9%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |
@@ -760,8 +764,8 @@ Distinct action-variety signatures: 151 over 1300 (99.2%) records with at least 
 
 | ATT&CK-transitive agreement | n (% of records) |
 |---|---|
-| agree | 242 (18.5%) |
-| subset | 1 (0.1%) |
+| agree | 239 (18.2%) |
+| subset | 4 (0.3%) |
 | disjoint | 7 (0.5%) |
 | no-attack-edge | 1060 (80.9%) |
 
@@ -778,31 +782,31 @@ Records: 602
 | Threat-axis purity | n (% of records) |
 |---|---|
 | records | 602 (100.0%) |
-| threat_bearing | 159 (26.4%) |
-| threat_only | 155 (25.7%) |
+| threat_bearing | 160 (26.6%) |
+| threat_only | 156 (25.9%) |
 | mixed_threat_and_operational | 4 (0.7%) |
 | operational_only | 228 (37.9%) |
 | operational_only.error_or_failure | 206 (34.2%) |
 | operational_only.abuse_of_rights | 22 (3.7%) |
 | operational_only.other_mix | 0 (0.0%) |
 | out_of_scope_only | 0 (0.0%) |
-| unknown_only | 215 (35.7%) |
+| unknown_only | 214 (35.5%) |
 | empty | 0 (0.0%) |
 
 | Cause recoverability (threat-bearing records) | n (% of threat-bearing) |
 |---|---|
-| threat_bearing | 159 (100.0%) |
-| resolved | 43 (27.0%) |
-| rule_dependent | 49 (30.8%) |
-| cause_lost | 67 (42.1%) |
-| cause_lost.malware_without_enabler | 40 (25.2%) |
-| cause_lost.credential_use_without_acquisition | 21 (13.2%) |
+| threat_bearing | 160 (100.0%) |
+| resolved | 43 (26.9%) |
+| rule_dependent | 50 (31.2%) |
+| cause_lost | 67 (41.9%) |
+| cause_lost.malware_without_enabler | 40 (25.0%) |
+| cause_lost.credential_use_without_acquisition | 21 (13.1%) |
 | cause_lost.social_without_follow_on | 6 (3.8%) |
 | cause_lost.interception_without_position | 0 (0.0%) |
-| single_cluster_records | 92 (57.9%) |
-| multi_cluster_records | 67 (42.1%) |
-| mean_clusters_lower_bound | 1.069 |
-| mean_clusters_upper_bound | 1.579 |
+| single_cluster_records | 93 (58.1%) |
+| multi_cluster_records | 67 (41.9%) |
+| mean_clusters_lower_bound | 1.062 |
+| mean_clusters_upper_bound | 1.575 |
 
 | Cluster | certain | upper bound |
 |---|---|---|
@@ -814,7 +818,7 @@ Records: 602
 | #6 | 0 (0.0%) | 1 (0.2%) |
 | #7 | 55 (9.1%) | 55 (9.1%) |
 | #8 | 17 (2.8%) | 17 (2.8%) |
-| #9 | 22 (3.7%) | 22 (3.7%) |
+| #9 | 22 (3.7%) | 23 (3.8%) |
 | #10 | 0 (0.0%) | 0 (0.0%) |
 
 Records with two or more certain clusters: 24 (4.0%)
@@ -855,7 +859,7 @@ Records with two or more certain clusters: 24 (4.0%)
 |---|---|
 | action_unknown | 26 (4.3%) |
 | any_unresolved_item | 290 (48.2%) |
-| unknown_only | 215 (35.7%) |
+| unknown_only | 214 (35.5%) |
 | unmapped_values | 0 (0.0%) |
 
 | Category | records | variety Unknown | variety Other |

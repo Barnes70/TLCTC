@@ -15,7 +15,7 @@ COVERED_ACTION = {
 }
 COVERED_ATTRIBUTE = {"confidentiality": ("data_disclosure",), "integrity": ("variety",), "availability": ("variety",)}
 FIELDS_BY_TYPE = {
-    "direct": {"targets"}, "conditional": {"targets"}, "chain": {"targets", "companion"},
+    "direct": {"targets"}, "conditional": {"targets", "otherwise"}, "chain": {"targets", "companion"},
     "context": {"context"}, "no-cluster": {"partition_row", "basis", "out_of_scope"},
     "outcome": {"dre", "certainty"}, "unresolved": set(),
 }
@@ -55,7 +55,7 @@ class MappingTests(unittest.TestCase):
             if e["mapping_type"] in ("direct", "chain"):
                 self.assertEqual(len(e["targets"]), 1, e["veris_id"])
             if e["mapping_type"] == "conditional":
-                self.assertGreaterEqual(len(e["targets"]), 2, e["veris_id"])
+                self.assertGreaterEqual(len(e["targets"]) + ("otherwise" in e), 2, e["veris_id"])
                 for t in e["targets"]:
                     self.assertIn("condition", t, e["veris_id"])
             if e["mapping_type"] == "chain":
@@ -78,6 +78,17 @@ class MappingTests(unittest.TestCase):
         self.assertEqual(self.m.get("action.hacking.variety.XSS")["mapping_type"], "conditional")
         self.assertEqual(self.m.get("action.hacking.vector.Partner")["context"]["boundary"], "@Vendor→@Org")
         self.assertEqual(self.m.get("action.unknown")["mapping_type"], "unresolved")
+
+    def test_nine_two_rows(self):
+        """v2.9: a payment ordered by the deceived person is #9.2 + [DRE: If], never a #1 step."""
+        for v in ("Pretexting", "Influence", "Scam"):
+            e = self.m.get(f"action.social.variety.{v}")
+            self.assertEqual(e["targets"], [{"tlctc": "#9"}], v)
+            self.assertEqual(e["companion"]["after_dre"], "If", v)
+            self.assertIn("#9.2 + [DRE: If]", e["companion"]["notation"], v)
+        x = self.m.get("action.social.variety.Extortion")
+        self.assertEqual([t["tlctc"] for t in x["targets"]], ["#9"])
+        self.assertIn("otherwise", x)
 
     def test_metadata(self):
         self.assertEqual(self.m.veris_version, "1.4.2")

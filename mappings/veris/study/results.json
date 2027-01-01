@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-03T18:36:56Z",
+  "generated": "2027-01-01T12:13:31Z",
   "vcdb": {
     "commit": "230cf22b56a481dd1a994b21e4d94c59e2bccea9",
     "url": "https://raw.githubusercontent.com/vz-risk/VCDB/230cf22b56a481dd1a994b21e4d94c59e2bccea9/data/joined/vcdb.json.zip",
@@ -14,9 +14,9 @@
     },
     "note": "joined dataset; VCDB's packaging excludes the web-skimmer batch"
   },
-  "mapping_updated": "2026-11-03",
+  "mapping_updated": "2027-01-01",
   "mapping_veris_version": "1.4.2",
-  "mapping_tlctc_version": "2.7",
+  "mapping_tlctc_version": "2.9",
   "strata": {
     "all": {
       "records": 10047,
@@ -60,11 +60,11 @@
           "denominator": 10047
         },
         "threat_bearing": {
-          "n": 4070,
+          "n": 4081,
           "denominator": 10047
         },
         "threat_only": {
-          "n": 3884,
+          "n": 3895,
           "denominator": 10047
         },
         "mixed_threat_and_operational": {
@@ -72,7 +72,7 @@
           "denominator": 10047
         },
         "operational_only": {
-          "n": 4020,
+          "n": 4018,
           "denominator": 10047
         },
         "operational_only.error_or_failure": {
@@ -88,11 +88,11 @@
           "denominator": 10047
         },
         "out_of_scope_only": {
-          "n": 2,
+          "n": 0,
           "denominator": 10047
         },
         "unknown_only": {
-          "n": 1957,
+          "n": 1948,
           "denominator": 10047
         },
         "empty": {
@@ -102,47 +102,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 4070,
-          "denominator": 4070
+          "n": 4081,
+          "denominator": 4081
         },
         "resolved": {
-          "n": 1911,
-          "denominator": 4070
+          "n": 1907,
+          "denominator": 4081
         },
         "rule_dependent": {
-          "n": 1311,
-          "denominator": 4070
+          "n": 1333,
+          "denominator": 4081
         },
         "cause_lost": {
-          "n": 848,
-          "denominator": 4070
+          "n": 841,
+          "denominator": 4081
         },
         "cause_lost.malware_without_enabler": {
           "n": 425,
-          "denominator": 4070
+          "denominator": 4081
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 212,
-          "denominator": 4070
+          "denominator": 4081
         },
         "cause_lost.social_without_follow_on": {
-          "n": 211,
-          "denominator": 4070
+          "n": 204,
+          "denominator": 4081
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 4070
+          "denominator": 4081
         },
         "single_cluster_records": {
-          "n": 2468,
-          "denominator": 4070
+          "n": 2462,
+          "denominator": 4081
         },
         "multi_cluster_records": {
-          "n": 1602,
-          "denominator": 4070
+          "n": 1619,
+          "denominator": 4081
         },
-        "mean_clusters_lower_bound": 1.071,
-        "mean_clusters_upper_bound": 1.909
+        "mean_clusters_lower_bound": 1.069,
+        "mean_clusters_upper_bound": 1.911
       },
       "frequency": {
         "#1": {
@@ -231,7 +231,7 @@
             "denominator": 10047
           },
           "upper": {
-            "n": 587,
+            "n": 617,
             "denominator": 10047
           }
         },
@@ -469,7 +469,7 @@
           "denominator": 10047
         },
         "unknown_only": {
-          "n": 1957,
+          "n": 1948,
           "denominator": 10047
         },
         "per_category": {
@@ -639,15 +639,15 @@
       "attack_agreement": {
         "classes": {
           "agree": {
-            "n": 2122,
+            "n": 2110,
             "denominator": 10047
           },
           "subset": {
-            "n": 286,
+            "n": 295,
             "denominator": 10047
           },
           "disjoint": {
-            "n": 21,
+            "n": 24,
             "denominator": 10047
           },
           "no-attack-edge": {
@@ -699,6 +699,12 @@
             "transitive": "#1, #7"
           },
           {
+            "veris_id": "action.malware.variety.Adware",
+            "n": 3,
+            "direct": "#7",
+            "transitive": "#4, #10"
+          },
+          {
             "veris_id": "action.malware.variety.DoS",
             "n": 1,
             "direct": "#7",
@@ -715,11 +721,11 @@
           "denominator": 5684
         },
         "threat_bearing": {
-          "n": 1828,
+          "n": 1835,
           "denominator": 5684
         },
         "threat_only": {
-          "n": 1728,
+          "n": 1735,
           "denominator": 5684
         },
         "mixed_threat_and_operational": {
@@ -727,7 +733,7 @@
           "denominator": 5684
         },
         "operational_only": {
-          "n": 2541,
+          "n": 2539,
           "denominator": 5684
         },
         "operational_only.error_or_failure": {
@@ -743,11 +749,11 @@
           "denominator": 5684
         },
         "out_of_scope_only": {
-          "n": 2,
+          "n": 0,
           "denominator": 5684
         },
         "unknown_only": {
-          "n": 1315,
+          "n": 1310,
           "denominator": 5684
         },
         "empty": {
@@ -757,47 +763,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 1828,
-          "denominator": 1828
+          "n": 1835,
+          "denominator": 1835
         },
         "resolved": {
-          "n": 1227,
-          "denominator": 1828
+          "n": 1223,
+          "denominator": 1835
         },
         "rule_dependent": {
-          "n": 381,
-          "denominator": 1828
+          "n": 395,
+          "denominator": 1835
         },
         "cause_lost": {
-          "n": 220,
-          "denominator": 1828
+          "n": 217,
+          "denominator": 1835
         },
         "cause_lost.malware_without_enabler": {
           "n": 91,
-          "denominator": 1828
+          "denominator": 1835
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 61,
-          "denominator": 1828
+          "denominator": 1835
         },
         "cause_lost.social_without_follow_on": {
-          "n": 68,
-          "denominator": 1828
+          "n": 65,
+          "denominator": 1835
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 1828
+          "denominator": 1835
         },
         "single_cluster_records": {
           "n": 1296,
-          "denominator": 1828
+          "denominator": 1835
         },
         "multi_cluster_records": {
-          "n": 532,
-          "denominator": 1828
+          "n": 539,
+          "denominator": 1835
         },
-        "mean_clusters_lower_bound": 1.123,
-        "mean_clusters_upper_bound": 1.563
+        "mean_clusters_lower_bound": 1.118,
+        "mean_clusters_upper_bound": 1.566
       },
       "frequency": {
         "#1": {
@@ -886,7 +892,7 @@
             "denominator": 5684
           },
           "upper": {
-            "n": 316,
+            "n": 331,
             "denominator": 5684
           }
         },
@@ -1124,7 +1130,7 @@
           "denominator": 5684
         },
         "unknown_only": {
-          "n": 1315,
+          "n": 1310,
           "denominator": 5684
         },
         "per_category": {
@@ -1294,15 +1300,15 @@
       "attack_agreement": {
         "classes": {
           "agree": {
-            "n": 482,
+            "n": 480,
             "denominator": 5684
           },
           "subset": {
-            "n": 242,
+            "n": 243,
             "denominator": 5684
           },
           "disjoint": {
-            "n": 13,
+            "n": 14,
             "denominator": 5684
           },
           "no-attack-edge": {
@@ -1348,6 +1354,12 @@
             "transitive": "#1, #7"
           },
           {
+            "veris_id": "action.malware.variety.Adware",
+            "n": 1,
+            "direct": "#7",
+            "transitive": "#4, #10"
+          },
+          {
             "veris_id": "action.malware.variety.DoS",
             "n": 1,
             "direct": "#7",
@@ -1364,11 +1376,11 @@
           "denominator": 3046
         },
         "threat_bearing": {
-          "n": 1199,
+          "n": 1200,
           "denominator": 3046
         },
         "threat_only": {
-          "n": 1114,
+          "n": 1115,
           "denominator": 3046
         },
         "mixed_threat_and_operational": {
@@ -1396,7 +1408,7 @@
           "denominator": 3046
         },
         "unknown_only": {
-          "n": 535,
+          "n": 534,
           "denominator": 3046
         },
         "empty": {
@@ -1406,47 +1418,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 1199,
-          "denominator": 1199
+          "n": 1200,
+          "denominator": 1200
         },
         "resolved": {
           "n": 634,
-          "denominator": 1199
+          "denominator": 1200
         },
         "rule_dependent": {
-          "n": 145,
-          "denominator": 1199
+          "n": 150,
+          "denominator": 1200
         },
         "cause_lost": {
-          "n": 420,
-          "denominator": 1199
+          "n": 416,
+          "denominator": 1200
         },
         "cause_lost.malware_without_enabler": {
           "n": 223,
-          "denominator": 1199
+          "denominator": 1200
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 55,
-          "denominator": 1199
+          "denominator": 1200
         },
         "cause_lost.social_without_follow_on": {
-          "n": 142,
-          "denominator": 1199
+          "n": 138,
+          "denominator": 1200
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 1199
+          "denominator": 1200
         },
         "single_cluster_records": {
-          "n": 945,
-          "denominator": 1199
+          "n": 940,
+          "denominator": 1200
         },
         "multi_cluster_records": {
-          "n": 254,
-          "denominator": 1199
+          "n": 260,
+          "denominator": 1200
         },
         "mean_clusters_lower_bound": 1.048,
-        "mean_clusters_upper_bound": 1.288
+        "mean_clusters_upper_bound": 1.293
       },
       "frequency": {
         "#1": {
@@ -1535,7 +1547,7 @@
             "denominator": 3046
           },
           "upper": {
-            "n": 242,
+            "n": 250,
             "denominator": 3046
           }
         },
@@ -1773,7 +1785,7 @@
           "denominator": 3046
         },
         "unknown_only": {
-          "n": 535,
+          "n": 534,
           "denominator": 3046
         },
         "per_category": {
@@ -1943,15 +1955,15 @@
       "attack_agreement": {
         "classes": {
           "agree": {
-            "n": 613,
+            "n": 606,
             "denominator": 3046
           },
           "subset": {
-            "n": 41,
+            "n": 46,
             "denominator": 3046
           },
           "disjoint": {
-            "n": 8,
+            "n": 10,
             "denominator": 3046
           },
           "no-attack-edge": {
@@ -1985,6 +1997,12 @@
             "transitive": "#3, #7"
           },
           {
+            "veris_id": "action.malware.variety.Adware",
+            "n": 2,
+            "direct": "#7",
+            "transitive": "#4, #10"
+          },
+          {
             "veris_id": "action.malware.variety.Packet sniffer",
             "n": 1,
             "direct": "#7",
@@ -2007,11 +2025,11 @@
           "denominator": 1317
         },
         "threat_bearing": {
-          "n": 1043,
+          "n": 1046,
           "denominator": 1317
         },
         "threat_only": {
-          "n": 1042,
+          "n": 1045,
           "denominator": 1317
         },
         "mixed_threat_and_operational": {
@@ -2039,7 +2057,7 @@
           "denominator": 1317
         },
         "unknown_only": {
-          "n": 107,
+          "n": 104,
           "denominator": 1317
         },
         "empty": {
@@ -2049,47 +2067,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 1043,
-          "denominator": 1043
+          "n": 1046,
+          "denominator": 1046
         },
         "resolved": {
           "n": 50,
-          "denominator": 1043
+          "denominator": 1046
         },
         "rule_dependent": {
-          "n": 785,
-          "denominator": 1043
+          "n": 788,
+          "denominator": 1046
         },
         "cause_lost": {
           "n": 208,
-          "denominator": 1043
+          "denominator": 1046
         },
         "cause_lost.malware_without_enabler": {
           "n": 111,
-          "denominator": 1043
+          "denominator": 1046
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 96,
-          "denominator": 1043
+          "denominator": 1046
         },
         "cause_lost.social_without_follow_on": {
           "n": 1,
-          "denominator": 1043
+          "denominator": 1046
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 1043
+          "denominator": 1046
         },
         "single_cluster_records": {
-          "n": 227,
-          "denominator": 1043
+          "n": 226,
+          "denominator": 1046
         },
         "multi_cluster_records": {
-          "n": 816,
-          "denominator": 1043
+          "n": 820,
+          "denominator": 1046
         },
-        "mean_clusters_lower_bound": 1.009,
-        "mean_clusters_upper_bound": 3.228
+        "mean_clusters_lower_bound": 1.006,
+        "mean_clusters_upper_bound": 3.226
       },
       "frequency": {
         "#1": {
@@ -2178,7 +2196,7 @@
             "denominator": 1317
           },
           "upper": {
-            "n": 29,
+            "n": 36,
             "denominator": 1317
           }
         },
@@ -2386,7 +2404,7 @@
           "denominator": 1317
         },
         "unknown_only": {
-          "n": 107,
+          "n": 104,
           "denominator": 1317
         },
         "per_category": {
@@ -2556,11 +2574,11 @@
       "attack_agreement": {
         "classes": {
           "agree": {
-            "n": 1027,
+            "n": 1024,
             "denominator": 1317
           },
           "subset": {
-            "n": 3,
+            "n": 6,
             "denominator": 1317
           },
           "disjoint": {
@@ -2590,11 +2608,11 @@
           "denominator": 8110
         },
         "threat_bearing": {
-          "n": 3490,
+          "n": 3499,
           "denominator": 8110
         },
         "threat_only": {
-          "n": 3339,
+          "n": 3348,
           "denominator": 8110
         },
         "mixed_threat_and_operational": {
@@ -2602,7 +2620,7 @@
           "denominator": 8110
         },
         "operational_only": {
-          "n": 3063,
+          "n": 3061,
           "denominator": 8110
         },
         "operational_only.error_or_failure": {
@@ -2618,11 +2636,11 @@
           "denominator": 8110
         },
         "out_of_scope_only": {
-          "n": 2,
+          "n": 0,
           "denominator": 8110
         },
         "unknown_only": {
-          "n": 1557,
+          "n": 1550,
           "denominator": 8110
         },
         "empty": {
@@ -2632,47 +2650,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 3490,
-          "denominator": 3490
+          "n": 3499,
+          "denominator": 3499
         },
         "resolved": {
-          "n": 1659,
-          "denominator": 3490
+          "n": 1656,
+          "denominator": 3499
         },
         "rule_dependent": {
-          "n": 1247,
-          "denominator": 3490
+          "n": 1266,
+          "denominator": 3499
         },
         "cause_lost": {
-          "n": 584,
-          "denominator": 3490
+          "n": 577,
+          "denominator": 3499
         },
         "cause_lost.malware_without_enabler": {
           "n": 261,
-          "denominator": 3490
+          "denominator": 3499
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 167,
-          "denominator": 3490
+          "denominator": 3499
         },
         "cause_lost.social_without_follow_on": {
-          "n": 156,
-          "denominator": 3490
+          "n": 149,
+          "denominator": 3499
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 3490
+          "denominator": 3499
         },
         "single_cluster_records": {
-          "n": 2024,
-          "denominator": 3490
+          "n": 2020,
+          "denominator": 3499
         },
         "multi_cluster_records": {
-          "n": 1466,
-          "denominator": 3490
+          "n": 1479,
+          "denominator": 3499
         },
-        "mean_clusters_lower_bound": 1.066,
-        "mean_clusters_upper_bound": 2.011
+        "mean_clusters_lower_bound": 1.063,
+        "mean_clusters_upper_bound": 2.013
       },
       "frequency": {
         "#1": {
@@ -2761,7 +2779,7 @@
             "denominator": 8110
           },
           "upper": {
-            "n": 462,
+            "n": 486,
             "denominator": 8110
           }
         },
@@ -2999,7 +3017,7 @@
           "denominator": 8110
         },
         "unknown_only": {
-          "n": 1557,
+          "n": 1550,
           "denominator": 8110
         },
         "per_category": {
@@ -3169,15 +3187,15 @@
       "attack_agreement": {
         "classes": {
           "agree": {
-            "n": 1734,
+            "n": 1725,
             "denominator": 8110
           },
           "subset": {
-            "n": 282,
+            "n": 288,
             "denominator": 8110
           },
           "disjoint": {
-            "n": 14,
+            "n": 17,
             "denominator": 8110
           },
           "no-attack-edge": {
@@ -3223,6 +3241,12 @@
             "transitive": "#1, #7"
           },
           {
+            "veris_id": "action.malware.variety.Adware",
+            "n": 3,
+            "direct": "#7",
+            "transitive": "#4, #10"
+          },
+          {
             "veris_id": "action.hacking.variety.OS commanding",
             "n": 2,
             "direct": "#2",
@@ -3245,11 +3269,11 @@
           "denominator": 1310
         },
         "threat_bearing": {
-          "n": 412,
+          "n": 413,
           "denominator": 1310
         },
         "threat_only": {
-          "n": 381,
+          "n": 382,
           "denominator": 1310
         },
         "mixed_threat_and_operational": {
@@ -3277,7 +3301,7 @@
           "denominator": 1310
         },
         "unknown_only": {
-          "n": 183,
+          "n": 182,
           "denominator": 1310
         },
         "empty": {
@@ -3287,47 +3311,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 412,
-          "denominator": 412
+          "n": 413,
+          "denominator": 413
         },
         "resolved": {
-          "n": 205,
-          "denominator": 412
+          "n": 204,
+          "denominator": 413
         },
         "rule_dependent": {
-          "n": 15,
-          "denominator": 412
+          "n": 17,
+          "denominator": 413
         },
         "cause_lost": {
           "n": 192,
-          "denominator": 412
+          "denominator": 413
         },
         "cause_lost.malware_without_enabler": {
           "n": 119,
-          "denominator": 412
+          "denominator": 413
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 24,
-          "denominator": 412
+          "denominator": 413
         },
         "cause_lost.social_without_follow_on": {
           "n": 49,
-          "denominator": 412
+          "denominator": 413
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 412
+          "denominator": 413
         },
         "single_cluster_records": {
-          "n": 345,
-          "denominator": 412
+          "n": 342,
+          "denominator": 413
         },
         "multi_cluster_records": {
-          "n": 67,
-          "denominator": 412
+          "n": 71,
+          "denominator": 413
         },
-        "mean_clusters_lower_bound": 1.114,
-        "mean_clusters_upper_bound": 1.182
+        "mean_clusters_lower_bound": 1.111,
+        "mean_clusters_upper_bound": 1.191
       },
       "frequency": {
         "#1": {
@@ -3416,7 +3440,7 @@
             "denominator": 1310
           },
           "upper": {
-            "n": 101,
+            "n": 106,
             "denominator": 1310
           }
         },
@@ -3634,7 +3658,7 @@
           "denominator": 1310
         },
         "unknown_only": {
-          "n": 183,
+          "n": 182,
           "denominator": 1310
         },
         "per_category": {
@@ -3804,11 +3828,11 @@
       "attack_agreement": {
         "classes": {
           "agree": {
-            "n": 242,
+            "n": 239,
             "denominator": 1310
           },
           "subset": {
-            "n": 1,
+            "n": 4,
             "denominator": 1310
           },
           "disjoint": {
@@ -3850,11 +3874,11 @@
           "denominator": 602
         },
         "threat_bearing": {
-          "n": 159,
+          "n": 160,
           "denominator": 602
         },
         "threat_only": {
-          "n": 155,
+          "n": 156,
           "denominator": 602
         },
         "mixed_threat_and_operational": {
@@ -3882,7 +3906,7 @@
           "denominator": 602
         },
         "unknown_only": {
-          "n": 215,
+          "n": 214,
           "denominator": 602
         },
         "empty": {
@@ -3892,47 +3916,47 @@
       },
       "recoverability": {
         "threat_bearing": {
-          "n": 159,
-          "denominator": 159
+          "n": 160,
+          "denominator": 160
         },
         "resolved": {
           "n": 43,
-          "denominator": 159
+          "denominator": 160
         },
         "rule_dependent": {
-          "n": 49,
-          "denominator": 159
+          "n": 50,
+          "denominator": 160
         },
         "cause_lost": {
           "n": 67,
-          "denominator": 159
+          "denominator": 160
         },
         "cause_lost.malware_without_enabler": {
           "n": 40,
-          "denominator": 159
+          "denominator": 160
         },
         "cause_lost.credential_use_without_acquisition": {
           "n": 21,
-          "denominator": 159
+          "denominator": 160
         },
         "cause_lost.social_without_follow_on": {
           "n": 6,
-          "denominator": 159
+          "denominator": 160
         },
         "cause_lost.interception_without_position": {
           "n": 0,
-          "denominator": 159
+          "denominator": 160
         },
         "single_cluster_records": {
-          "n": 92,
-          "denominator": 159
+          "n": 93,
+          "denominator": 160
         },
         "multi_cluster_records": {
           "n": 67,
-          "denominator": 159
+          "denominator": 160
         },
-        "mean_clusters_lower_bound": 1.069,
-        "mean_clusters_upper_bound": 1.579
+        "mean_clusters_lower_bound": 1.062,
+        "mean_clusters_upper_bound": 1.575
       },
       "frequency": {
         "#1": {
@@ -4021,7 +4045,7 @@
             "denominator": 602
           },
           "upper": {
-            "n": 22,
+            "n": 23,
             "denominator": 602
           }
         },
@@ -4249,7 +4273,7 @@
           "denominator": 602
         },
         "unknown_only": {
-          "n": 215,
+          "n": 214,
           "denominator": 602
         },
         "per_category": {

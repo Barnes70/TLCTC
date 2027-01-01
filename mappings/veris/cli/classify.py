@@ -68,6 +68,7 @@ def classify(record: dict, mapping: Mapping) -> dict:
     items = veris_ids(record)
     certain: list[str] = []
     one_of: list[list[str]] = []
+    established_groups: list[list[str]] = []  # one_of groups in which some step did happen
     basis: dict[str, list[str]] = {}
     chain_entries: list[tuple[str, dict]] = []
     partition_rows: set[str] = set()
@@ -99,6 +100,8 @@ def classify(record: dict, mapping: Mapping) -> dict:
             group = sorted(_cluster_ids(e), key=lambda s: int(s[1:]))
             if group not in one_of:
                 one_of.append(group)
+            if not e.get("otherwise"):
+                established_groups.append(group)
             partition_rows.add("attack")
         elif t == "context":
             c = e.get("context", {})
@@ -123,18 +126,25 @@ def classify(record: dict, mapping: Mapping) -> dict:
     upper = set(certain)
     for g in one_of:
         upper.update(g)
+    # A step that may not have happened (an extortion demand nobody gave in to) cannot stand in
+    # for the companion another step requires.
+    recorded = set(certain)
+    for g in established_groups:
+        recorded.update(g)
 
     chains = []
     for vid, e in chain_entries:
         c = _cluster_ids(e)[0]
         side = "before" if e["companion"].get("before") else "after"
-        others = sorted((upper - {c}), key=lambda s: int(s[1:]))
+        others = sorted((recorded - {c}), key=lambda s: int(s[1:]))
+        # #9.2 needs no further step: the order obtained by deception is the DRE itself (If).
+        completed = side == "after" and e["companion"].get("after_dre") in dre
         chains.append({
             "cluster": c,
             "item": vid,
             "requires": side,
             "hint": e["companion"].get(side),
-            "missing": side if not others else None,
+            "missing": side if not others and not completed else None,
             "recorded_candidates": others,
         })
 

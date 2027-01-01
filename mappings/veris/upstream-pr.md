@@ -10,7 +10,10 @@ The contribution is the generated CSV `veris-1.4.1_tlctc-2.5.csv`, placed in the
 **Status:** opened 2026-09-18 as [vz-risk/veris#507](https://github.com/vz-risk/veris/pull/507)
 (VERIS 1.4.1 → TLCTC v2.5). **2026-11-03:** branch `Barnes70/veris:tlctc-mapping` merged the
 current `master` (`dbb856e`) and replaced the file with `veris-1.4.2_tlctc-2.7.csv` (`9594433`);
-title and body updated with a dated note. No reviewer comment yet. The commands below are the
+title and body updated with a dated note. **2026-12-09:** moved to TLCTC v2.8 (`43bcf05`).
+**2027-01-01:** moved to TLCTC v2.9 (`veris-1.4.2_tlctc-2.9.csv`, 348 rows): `Extortion`,
+`Pretexting`, `Influence` and `Scam` follow the two bridges of #9. No reviewer comment yet.
+The commands below are the
 original submission; later updates copy the CSV with `git -C <tlctc-repo> show main:…` (LF),
 `git rm` the old file name, update the one line in `mappings/readme.md`, commit, push — never
 force-push.

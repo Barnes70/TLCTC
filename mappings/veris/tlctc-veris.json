@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "VERIS → TLCTC Mapping",
-    "description": "Maps every VERIS 1.4.2 action variety and vector, action result and attribute outcome enumeration to TLCTC v2.7: the cluster(s) whose generic vulnerability the action exploits (with the rule that decides), the companion step the rules require but VERIS does not record, the boundary context a vector implies, the cause-side partition row for actions that are not threats, and the Data Risk Event code for outcomes.",
+    "description": "Maps every VERIS 1.4.2 action variety and vector, action result and attribute outcome enumeration to TLCTC v2.9: the cluster(s) whose generic vulnerability the action exploits (with the rule that decides), the companion step the rules require but VERIS does not record, the boundary context a vector implies, the cause-side partition row for actions that are not threats, and the Data Risk Event code for outcomes.",
     "tlctc_version": "2.9",
     "framework_ref": "json-schemas/layer-1/tlctc-framework.v2.9.json",
     "veris_version": "1.4.2",
@@ -19,10 +19,10 @@
     "source": "https://github.com/Barnes70/TLCTC/tree/main/mappings/veris",
     "mapping_types": {
       "direct": "The value names exactly one generic vulnerability: one cluster.",
-      "conditional": "The value spans clusters; each target carries the rule and the condition under which it applies. The record alone cannot decide.",
+      "conditional": "The value spans clusters, or a cluster and no step at all; each target carries the rule and the condition under which it applies. The record alone cannot decide.",
       "chain": "The value names one cluster, and the rules require a companion step (before or after) that VERIS does not record.",
       "context": "Vectors: no cluster. The value annotates the boundary context, a responsibility-sphere crossing, an intra-system boundary, or a role hint for R-ROLE.",
-      "no-cluster": "Off the threat axis: the cause-side partition row is named (failure, error_in_use, abuse_of_rights), or the action is intentional but involves no IT-system step (row attack with out_of_scope).",
+      "no-cluster": "Off the threat axis: the cause-side partition row is named (failure, error_in_use, abuse_of_rights), or the action is intentional but is not a step of any cluster (row attack with out_of_scope).",
       "outcome": "Not a cause (Axiom III). Attribute values map to a Data Risk Event code; action results map to nothing.",
       "unresolved": "Other / Unknown: the record says something happened without saying what. An unresolved step in TLCTC notation, excluded from statistics (R-UNRES-3)."
     },
@@ -30,9 +30,11 @@
       "targets[].tlctc": "cluster id #1 … #10",
       "targets[].rule": "rule_id from the dictionary that decides the target",
       "targets[].condition": "conditional only: when this target applies",
+      "otherwise": "conditional only: when the value records no step at all (an attempt that did not succeed is not a path step)",
       "targets[].role_hint": "server | client: the R-ROLE reading VERIS implies",
       "targets[].sub_cluster_hint": "informative operational sub-cluster (e.g. 8.1 mechanical, 8.2 signal)",
       "companion.before / companion.after": "chain only: the step the rules require around the named cluster",
+      "companion.after_dre": "chain only: the Data Risk Event that completes the step where no further step follows (#9.2 + [DRE: If])",
       "companion.notation": "the sequence in TLCTC notation with placeholders in angle brackets",
       "context.boundary_context": "human | physical | update | …",
       "context.boundary": "responsibility-sphere crossing, e.g. @Vendor→@Org",
@@ -45,7 +47,7 @@
       "certainty": "outcome only: potential when the record marks the disclosure as at risk rather than confirmed"
     },
     "created": "2026-09-18",
-    "updated": "2026-11-03",
+    "updated": "2027-01-01",
     "entry_count": 338
   },
   "entries": [
@@ -1723,10 +1725,15 @@
     {
       "veris_id": "action.social.variety.Extortion",
       "veris_description": "Extortion or blackmail",
-      "mapping_type": "no-cluster",
-      "partition_row": "attack",
-      "rationale": "A demand made to a person is intentional and outside any grant, but it is not a step against an IT system; it belongs to the business-side event chain (BRE), outside the core clusters.",
-      "out_of_scope": "no IT-system step (TLCTC+)"
+      "mapping_type": "conditional",
+      "targets": [
+        {
+          "tlctc": "#9",
+          "condition": "the person gives in: #9.2 where they hand over money, goods or a service, #9.1 where they open a system or change existing data"
+        }
+      ],
+      "otherwise": "a demand alone, with nobody giving in",
+      "rationale": "Coercion of a person is #9 once the person acts on it; an extorted payment is #9.2 with the order as [DRE: If], then the payment as a Business Risk Event. It is an attack but not counted as cyber. A demand alone is not a step, because only successful steps are recorded."
     },
     {
       "veris_id": "action.social.variety.Forgery",
@@ -1755,10 +1762,11 @@
         }
       ],
       "companion": {
-        "after": "the technical follow-on (#4, #7 or #1)",
-        "notation": "#9 → <follow-on>"
+        "after": "the technical follow-on (#4, #7 or #1) after #9.1; none after #9.2, where the order itself is [DRE: If]",
+        "after_dre": "If",
+        "notation": "#9.1 → <follow-on> | #9.2 + [DRE: If]"
       },
-      "rationale": "Authority, obligation or framing used to make a person act (#9); the act they perform on a system is the separate follow-on step, typically #1 (fraudulent transfer through a designed function)."
+      "rationale": "Authority, obligation or framing used to make a person act (#9). If the person pays or orders a payment, that is #9.2 with the order as [DRE: If] and no #1 step; if the person opens a system or changes existing data, it is #9.1. VERIS does not record which, so the value stays at #9."
     },
     {
       "veris_id": "action.social.variety.Phishing",
@@ -1785,10 +1793,11 @@
         }
       ],
       "companion": {
-        "after": "#1 (the action the person performs through a designed function)",
-        "notation": "#9 → #1"
+        "after": "the technical follow-on (#4, #7 or #1) after #9.1; none after #9.2, where the order itself is [DRE: If]",
+        "after_dre": "If",
+        "notation": "#9.2 + [DRE: If] | #9.1 + [DRE: Ii] | #9.1 → <follow-on>"
       },
-      "rationale": "An invented scenario moves a person to act (#9); the action taken through a designed function (payment, account change) is a separate #1 step."
+      "rationale": "An invented scenario moves a person to act (#9). If the person pays or orders a payment, that is #9.2 with the order as [DRE: If] and no #1 step; if the person changes a stored record such as bank details, it is #9.1 + [DRE: Ii]. VERIS does not record which, so the value stays at #9."
     },
     {
       "veris_id": "action.social.variety.Prompt bombing",
@@ -1823,10 +1832,11 @@
         }
       ],
       "companion": {
-        "after": "the technical follow-on (#4, #7 or #1)",
-        "notation": "#9 → <follow-on>"
+        "after": "the technical follow-on (#4, #7 or #1) after #9.1; none after #9.2, where the order itself is [DRE: If]",
+        "after_dre": "If",
+        "notation": "#9.2 + [DRE: If] | #9.1 → <follow-on> | #9.1 + [DRE: C]"
       },
-      "rationale": "A hoax moves a person to pay, install or disclose (#9); the follow-on is a separate step (#1 payment through a designed function, #7 installed software, or a Data Risk Event C)."
+      "rationale": "A hoax moves a person to pay, install or disclose (#9). If the person pays or orders a payment, that is #9.2 with the order as [DRE: If] and no #1 step; if the person installs software, #9.1 is followed by #7; if the person discloses data, it is #9.1 + [DRE: C]. VERIS does not record which, so the value stays at #9."
     },
     {
       "veris_id": "action.social.variety.Spam",

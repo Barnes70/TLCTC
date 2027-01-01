@@ -1,7 +1,7 @@
 # VERIS → TLCTC Mapping
 
 Maps every enumeration value of **VERIS 1.4.2** (Verizon's Vocabulary for Event Recording
-and Incident Sharing) that can say something about cause or outcome to **TLCTC v2.7**: the
+and Incident Sharing) that can say something about cause or outcome to **TLCTC v2.9**: the
 cluster whose generic vulnerability the action exploits, the rule that decides where VERIS
 cannot, the companion step the rules require but VERIS does not record, the boundary context
 a vector implies, the cause-side partition row for actions that are not threats, and the Data
@@ -19,22 +19,21 @@ reproducible study runs it over the whole VERIS Community Database.
 | Pinned upstream files | `pinned/`, `PINNED.md` | VERIS enumerations, labels, ATT&CK mapping; VCDB snapshot hash |
 | Owner runbook | `upstream-pr.md` | the pull request to vz-risk/veris |
 
-Cluster names in the CSV come from the v2.7 dictionary at generation time
+Cluster names in the CSV come from the v2.9 dictionary at generation time
 (`json-schemas/layer-1/tlctc-framework.v2.9.json`); `npm run validate-veris` fails on any drift
-between the mapping, the dictionary and the pinned VERIS files. Unlike the repository's other
-mappings, which still reference the v2.6 dictionary, this one follows v2.7 so that the open
-upstream pull request names the current release; v2.7 changed no cluster, rule or DRE code, so
-every verdict is the same as under v2.6.
+between the mapping, the dictionary and the pinned VERIS files. v2.9 split #9 by
+where the bridge leads (#9.1 into cyber, #9.2 into fraud or extortion). It changed one result,
+`Extortion`, and the companion of `Pretexting`, `Influence` and `Scam`.
 
 ## What a VERIS value can say: the seven mapping types
 
 | `mapping_type` | Entries | Example |
 |---|---|---|
 | `direct` — one generic vulnerability, one cluster | 49 | `action.hacking.variety.SQLi` → #2 (R-ROLE, server role) |
-| `conditional` — several clusters, a named rule decides | 8 | `action.hacking.variety.Exploit vuln` → #2 \| #3 (R-ROLE); `DoS` → #6 \| #2 \| #3 (R-SPECIFIC, capacity); `Backdoor` → #1 \| #7 (R-EXEC) |
-| `chain` — one cluster plus a companion step VERIS does not record | 51 | `Use of stolen creds` → `<acquisition> → #4` (R-CRED); every malware variety → `<enabler> → #7` (R-EXEC); every social variety → `#9 → <follow-on>`; `RFI` → `#2 → #7` |
+| `conditional` — several clusters, or a cluster and no step; a rule or a condition decides | 9 | `action.hacking.variety.Exploit vuln` → #2 \| #3 (R-ROLE); `DoS` → #6 \| #2 \| #3 (R-SPECIFIC, capacity); `Backdoor` → #1 \| #7 (R-EXEC); `Extortion` → #9 \| no step |
+| `chain` — one cluster plus a companion step VERIS does not record | 51 | `Use of stolen creds` → `<acquisition> → #4` (R-CRED); every malware variety → `<enabler> → #7` (R-EXEC); `Phishing` → `#9 → #4`; `Scam` → `#9.1 → <follow-on>` or `#9.2 + [DRE: If]`; `RFI` → `#2 → #7` |
 | `context` — vectors: no cluster, an annotation | 65 | `action.malware.vector.Software update` → `[update]` context, R-SUPPLY; `Partner` → `@Vendor→@Org` crossing |
-| `no-cluster` — off the threat axis, partition row named | 59 | `action.error.variety.Misdelivery` → error_in_use (Axiom V); `Privilege abuse` → abuse_of_rights (R-SCOPE); `Extortion` → no IT-system step |
+| `no-cluster` — off the threat axis, partition row named | 58 | `action.error.variety.Misdelivery` → error_in_use (Axiom V); `Privilege abuse` → abuse_of_rights (R-SCOPE); `Propaganda` → no IT-system step |
 | `outcome` — not a cause (Axiom III) | 87 | `attribute.availability.variety.Obscuration` → DRE `Ac`; `Loss` → `Av`; action results → nothing |
 | `unresolved` — `Other` / `Unknown` in a threat-bearing category | 19 | `action.hacking.variety.Unknown` → `?` in notation, excluded from statistics (R-UNRES-3) |
 
@@ -52,6 +51,10 @@ The rules that follow from the framework and shape the table:
   #2 | #3 by where the encoding flaw sits, CSRF, open-redirect abuse, forced browsing and cache
   poisoning abuse designed functions (#1), session fixation and prediction are #4, entity
   expansion is #6, and RFI and insecure deserialisation are #2 followed by #7.
+- **A payment by a deceived person is #9.2, not #1.** The person orders it, so the order itself is
+  the Data Risk Event `If` and no #1 step follows (v2.9). VERIS does not record which bridge of #9
+  was crossed, so the targets stay at plain #9. `Extortion` is #9 only if the person gives in; a
+  demand alone is no step, and it never counts as the enabler of a malware or credential step.
 - **Errors and environmental events carry no cluster.** They sit on the Error in Use or Failure
   row of the cause-side partition (Axiom V, Axiom II).
 - **Misuse is Abuse of Rights.** VERIS defines misuse as entrusted resources used contrary to
@@ -79,7 +82,7 @@ score_value,related_score,references,comments,organization,creation_date,last_up
 
 One row per (VERIS value, target): a conditional value has one row per alternative with the
 condition in `comments`; a chain value carries its companion in `comments`; values with no
-cluster have `tlctc_object_id = none` and the reason in `tlctc_object_name`. 347 rows, LF, no BOM.
+cluster have `tlctc_object_id = none` and the reason in `tlctc_object_name`. 348 rows, LF, no BOM.
 
 ## Classifier
 
@@ -110,7 +113,7 @@ Every cell in `results.json` is `{n, denominator}`; strata by incident year and 
 
 ```bash
 npm run build-veris && npm run validate-veris     # CSV bytes, coverage of the pinned enum, rule/axiom/DRE ids, results.json consistency
-npm run test-veris                                # 39 unittest cases: mapping, classifier, summary, CLI, ATT&CK check, 20 VCDB golden records
+npm run test-veris                                # 44 unittest cases: mapping, classifier, summary, CLI, ATT&CK check, 20 VCDB golden records
 ```
 
 ## Licences

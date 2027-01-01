@@ -50,7 +50,7 @@ const COVERED_ATTRIBUTE = {
 const TYPES = ['direct', 'conditional', 'chain', 'context', 'no-cluster', 'outcome', 'unresolved'];
 const ALLOWED_FIELDS = {
   direct: ['targets'],
-  conditional: ['targets'],
+  conditional: ['targets', 'otherwise'],
   chain: ['targets', 'companion'],
   context: ['context'],
   'no-cluster': ['partition_row', 'basis', 'out_of_scope'],
@@ -129,7 +129,7 @@ for (const e of mapping.entries) {
   }
   if (t === 'direct' || t === 'conditional' || t === 'chain') {
     if (!Array.isArray(e.targets) || e.targets.length === 0) { fail(`${e.veris_id}: targets required`); continue; }
-    if (t === 'conditional' && e.targets.length < 2) fail(`${e.veris_id}: conditional needs 2+ targets`);
+    if (t === 'conditional' && e.targets.length + (e.otherwise ? 1 : 0) < 2) fail(`${e.veris_id}: conditional needs 2+ targets, or one target and otherwise`);
     if (t !== 'conditional' && e.targets.length !== 1) fail(`${e.veris_id}: ${t} needs exactly one target`);
     for (const tg of e.targets) {
       if (!clusters.has(tg.tlctc)) fail(`${e.veris_id}: target ${tg.tlctc} is not a cluster`);
@@ -143,6 +143,7 @@ for (const e of mapping.entries) {
       const c = e.companion;
       if (!c || (!c.before && !c.after)) fail(`${e.veris_id}: chain needs companion.before or .after`);
       if (!c || typeof c.notation !== 'string') fail(`${e.veris_id}: chain needs companion.notation`);
+      if (c && c.after_dre && (!c.after || !dreCodes.has(c.after_dre))) fail(`${e.veris_id}: companion.after_dre ${c.after_dre} needs companion.after and a DRE code`);
     }
   }
   if (t === 'context') {

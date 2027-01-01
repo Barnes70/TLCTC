@@ -17,7 +17,8 @@ RANSOMWARE = "action.malware.variety.Ransomware"
 DISCLOSURE_YES = "attribute.confidentiality.data_disclosure.Yes"
 
 # Ordering hypotheses for co-occurring clusters, from the companion rules:
-# #7 and #4 need a step before them (R-EXEC, R-CRED); #9 needs a step after it.
+# #7 and #4 need a step before them (R-EXEC, R-CRED); #9 next to another cluster comes first
+# (#9.1 enables it; #9.2 enables nothing and then the two are not ordered by a rule).
 NEEDS_BEFORE = {"#7", "#4"}
 NEEDS_AFTER = {"#9"}
 
@@ -71,7 +72,7 @@ def summarize(results: list[dict]) -> dict:
     recoverability = {
         "threat_bearing": cell(nt, nt),
         "resolved": cell(sum(1 for r in threat if not r["clusters"]["one_of"] and not lost(r)), nt),
-        "rule_dependent": cell(sum(1 for r in threat if r["clusters"]["one_of"]), nt),
+        "rule_dependent": cell(sum(1 for r in threat if r["clusters"]["one_of"] and not lost(r)), nt),
         "cause_lost": cell(sum(1 for r in threat if lost(r)), nt),
         "cause_lost.malware_without_enabler": cell(sum(1 for r in threat if lost(r, "#7", "before")), nt),
         "cause_lost.credential_use_without_acquisition": cell(sum(1 for r in threat if lost(r, "#4", "before")), nt),

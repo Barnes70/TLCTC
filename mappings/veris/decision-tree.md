@@ -28,9 +28,9 @@ Did the actor intend the outcome?
 Did an accountable grantor confer an entitlement covering THIS action?
   yes → no-cluster, partition_row = abuse_of_rights   (every misuse.* variety except Password or
                                                      Session Sharing and Evade Defenses)
-  no  → the Attack row. Is there an IT-system step?
-          no  → no-cluster, partition_row = attack, out_of_scope   (social Extortion, Propaganda;
-                                                                   physical Assault; hacking Reverse engineering)
+  no  → the Attack row. Is it a step of one of the ten clusters?
+          no  → no-cluster, partition_row = attack, out_of_scope   (social Propaganda; physical Assault;
+                                                                   hacking Reverse engineering)
           yes → Q2.
 ```
 
@@ -75,6 +75,12 @@ Q2.2 Does the value describe authenticating as an identity that is not the prese
 Q2.3 Does the value describe manipulating a person?
        every social.variety                     → chain #9, companion AFTER = the technical follow-on (#4, #7 or #1)
          except: Forgery (conditional #9 | #10 at a Trust Acceptance Event, R-SUPPLY)
+                 Pretexting, Influence, Scam (chain #9; the follow-on belongs to #9.1. If the person pays,
+                 it is #9.2 + [DRE: If] and no further step follows, in particular no #1)
+                 Extortion (conditional: #9 if the person gives in, #9.2 where they pay;
+                 a demand alone is no step)
+                 Propaganda (no-cluster, see Q1)
+       VERIS does not record which bridge of #9 was crossed, so every target stays at plain #9.
 
 Q2.4 Does the value describe interception, relay or a channel-control defect?  (R-MITM, R-SPECIFIC, channel)
        hacking AitM                             → chain #5, companion BEFORE = position acquisition
@@ -107,6 +113,9 @@ Q2.8 Does the value describe acting on the physical substrate?                 (
 The order matters only where a value could satisfy two questions; VERIS descriptions are
 usually specific enough that one applies. When a new VERIS value appears, place it by the
 first question its description satisfies and record the rule in `targets[].rule`.
+
+`Fraudulent transaction` in the same record shows the payment order (`If`): it completes a
+Pretexting, Influence or Scam entry, and the classifier reports no missing follow-on.
 
 ## Q3 — Vectors: what does the channel tell us?
 

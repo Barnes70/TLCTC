@@ -114,6 +114,29 @@ class ClassifyTests(unittest.TestCase):
         self.assertEqual(chains["#7"]["recorded_candidates"], ["#2", "#3"])
         self.assertEqual(r["dre"], ["C", "Ii"])
 
+    def test_fraudulent_order_completes_nine_two(self):
+        r = classify({"action": {"social": {"variety": ["Pretexting"]}},
+                      "attribute": {"integrity": {"variety": ["Fraudulent transaction"]}}}, self.m)
+        self.assertEqual(r["clusters"]["certain"], ["#9"])
+        self.assertEqual(r["dre"], ["If"])
+        self.assertIsNone(r["chains"][0]["missing"])
+
+    def test_pretexting_alone_still_lacks_what_followed(self):
+        r = classify({"action": {"social": {"variety": ["Pretexting"]}}}, self.m)
+        self.assertEqual(r["chains"][0]["missing"], "after")
+
+    def test_phishing_is_not_completed_by_a_fraudulent_transaction(self):
+        r = classify({"action": {"social": {"variety": ["Phishing"]}},
+                      "attribute": {"integrity": {"variety": ["Fraudulent transaction"]}}}, self.m)
+        self.assertEqual(r["chains"][0]["missing"], "after")
+
+    def test_extortion_demand_is_never_certain_and_no_enabler(self):
+        r = classify({"action": {"malware": {"variety": ["Ransomware"]}, "social": {"variety": ["Extortion"]}}}, self.m)
+        self.assertEqual(r["clusters"]["certain"], ["#7"])
+        self.assertEqual(r["clusters"]["one_of"], [["#9"]])
+        self.assertEqual(r["chains"][0]["missing"], "before")
+        self.assertEqual(r["chains"][0]["recorded_candidates"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,8 @@
  * Mappings Explorer layout), with the three ATT&CK object columns renamed for TLCTC.
  *
  * One row per (entry, target): direct/conditional/chain entries emit one row per cluster
- * target; outcome entries with a DRE code emit one row for the code; everything else
+ * target (a conditional entry with `otherwise` adds one `none` row for "no step");
+ * outcome entries with a DRE code emit one row for the code; everything else
  * (context, no-cluster, outcome without DRE, unresolved) emits one row with
  * tlctc_object_id = none so the CSV still covers every VERIS value.
  *
@@ -61,7 +62,7 @@ function dreName(dictionary, code) {
 function rowsFor(entry, dictionary) {
   const t = entry.mapping_type;
   if (t === 'direct' || t === 'conditional' || t === 'chain') {
-    return entry.targets.map((target) => {
+    const out = entry.targets.map((target) => {
       const bits = [];
       if (target.rule) bits.push(target.rule);
       if (target.condition) bits.push(`condition: ${target.condition}`);
@@ -75,6 +76,8 @@ function rowsFor(entry, dictionary) {
       bits.push(entry.rationale);
       return { id: target.tlctc, name: clusterName(dictionary, target.tlctc), comments: bits.join('; ') };
     });
+    if (entry.otherwise) out.push({ id: 'none', name: 'no step', comments: `condition: ${entry.otherwise}; ${entry.rationale}` });
+    return out;
   }
   if (t === 'outcome' && entry.dre) {
     const bits = [`DRE ${entry.dre}`];

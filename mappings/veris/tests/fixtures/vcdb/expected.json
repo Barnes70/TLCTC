@@ -854,7 +854,11 @@
       "certain": [
         "#7"
       ],
-      "one_of": [],
+      "one_of": [
+        [
+          "#9"
+        ]
+      ],
       "basis": {
         "#7": [
           "action.malware.variety.Ransomware"
@@ -862,7 +866,8 @@
       }
     },
     "clusters_upper": [
-      "#7"
+      "#7",
+      "#9"
     ],
     "chains": [
       {
@@ -1049,7 +1054,11 @@
       "certain": [
         "#7"
       ],
-      "one_of": [],
+      "one_of": [
+        [
+          "#9"
+        ]
+      ],
       "basis": {
         "#7": [
           "action.malware.variety.Ransomware",
@@ -1058,7 +1067,8 @@
       }
     },
     "clusters_upper": [
-      "#7"
+      "#7",
+      "#9"
     ],
     "chains": [
       {
